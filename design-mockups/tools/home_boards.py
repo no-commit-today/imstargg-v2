@@ -1,8 +1,8 @@
-"""홈 보드(Main · HomeMobile)와 모바일 위 한 줄(TopBarMobile)을 만든다. 사람 결정 2026-12-23, 결정 기록 78 · 80장.
+"""홈 보드(Main · HomeMobile)와 모바일 위 한 줄(TopBarMobile)을 만든다. 사람 결정 2026-12-23, 결정 기록 78 · 80 · 81장.
 
 실행: python3 -I design-mockups/tools/home_boards.py
 - 홈: 로고 · 한 줄 · 검색 양옆에 팬 키트 전신 그림(쉘리 · 스파이크, 스킨 없는 기본 모습) → 지금 진행 중(왼쪽으로 흐르는 한 줄) → 이번 패치 티어 상위(데스크탑 여섯, 모바일 셋).
-- 지금 진행 중은 이벤트 목록(maps_boards.ROTATION)의 모두다. 끊김 없이 돌게 같은 목록 둘을 잇는다(DS README HomeStrip). 멈춤 단추와 손으로 미는 것이 보드에서 실제로 된다. 티어 상위는 브롤러 표(meta_boards)의 위 여섯과 같은 값이다.
+- 지금 진행 중은 이벤트 목록(maps_boards.ROTATION)의 모두다. 끊김 없이 돌게 같은 목록 둘을 잇는다(DS README HomeStrip). 누르면 멈추고 밀면 밀리는 것이 보드에서 실제로 된다(결정 기록 81장). 티어 상위는 브롤러 표(meta_boards)의 위 여섯과 같은 값이다.
 - 검색 칸 포커스의 입력 전 목록(drop)은 통합 검색 보드의 최근 검색과 같은 마크업이다.
 """
 import sys
@@ -20,35 +20,70 @@ BEST = [("콜트", "16000001", "rare", "S", "55.8%"), ("팸", "16000016", "epic"
         ("게일", "16000035", "epic", "S", "54.9%"), ("파이퍼", "16000015", "epic", "A", "54.6%"), ("바이런", "16000042", "mythic", "A", "54.2%")]
 
 
-# 흐르는 줄의 멈춤: 멈춤 단추, 손을 대거나 미는 동안. 밀린 만큼을 움직임의 시각에 더해 그 자리에서 다시 흐른다(디자인 시스템 HomeStrip. 키보드 포커스의 자리는 보드에 두지 않았다)
-RAIL = '''  state = { stopped: false, held: false };
-  fold(rail) {
-    const width = rail.firstElementChild.getBoundingClientRect().width;
+# 흐르는 줄을 손으로 다루기(결정 기록 81장): 누르거나 마우스를 올리면 멈추고, 끌면 양쪽으로 밀리고, 놓으면 그 자리에서 다시 흐른다.
+# 잡을 때 흐른 거리를 스크롤로 옮기고(unfold: 스크롤은 0 아래로 못 가 그대로면 뒤로 밀리지 않는다), 놓은 뒤 스크롤을 움직임의 시각으로 되돌린다(fold)
+RAIL = '''  state = { held: false };
+  lap(rail) {
     const moves = [...rail.children].flatMap((list) => list.getAnimations());
-    if (!rail.scrollLeft || !width || !moves.length) return;
-    for (const move of moves) {
-      const { duration, delay } = move.effect.getComputedTiming();
-      move.currentTime = delay + ((Math.max(0, move.currentTime - delay) + (duration * rail.scrollLeft) / width) % duration);
-    }
+    const { duration = 0, delay = 0 } = moves[0]?.effect.getComputedTiming() ?? {};
+    return { moves, duration, delay, width: rail.firstElementChild.getBoundingClientRect().width };
+  }
+  unfold(rail) {
+    const { moves, duration, delay, width } = this.lap(rail);
+    if (!moves.length || !width) return;
+    const gone = (rail.scrollLeft + (Math.max(0, moves[0].currentTime - delay) / duration) * width) % width;
+    for (const move of moves) move.currentTime = delay;
+    // 같은 목록이 둘이라 한 바퀴 뒤도 같은 그림이다: 앞이 좁으면 둘째 벌로 옮겨 앞뒤로 밀 자리를 둔다
+    rail.scrollLeft = gone < (width - rail.clientWidth) / 2 ? gone + width : gone;
+  }
+  fold(rail) {
+    const { moves, duration, delay, width } = this.lap(rail);
+    if (!moves.length || !width) return;
+    for (const move of moves) move.currentTime = delay + ((Math.max(0, move.currentTime - delay) + (duration * rail.scrollLeft) / width) % duration);
     rail.scrollLeft = 0;
   }
   hold(rail) {
     clearTimeout(this.timer);
-    this.setState({ held: true });
-    if (this.touching) return;
-    this.timer = setTimeout(() => { this.fold(rail); this.setState({ held: false }); }, 3000);
+    if (!this.state.held) { this.unfold(rail); this.setState({ held: true }); }
   }
+  release(rail, after) {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => { this.fold(rail); this.setState({ held: false }); }, after);
+  }
+  rail = {
+    // 마우스: 올리면 멈추고 나가면 바로 다시 흐른다. 끄는 동안은 줄 밖으로 나가도 잡고 있다
+    enter: (e) => { if (e.pointerType === 'mouse') this.hold(e.currentTarget); },
+    leave: (e) => { if (e.pointerType === 'mouse') { this.drag = null; this.release(e.currentTarget, 0); } },
+    down: (e) => { if (e.pointerType === 'mouse' && e.button === 0) { this.drag = { x: e.clientX, from: e.currentTarget.scrollLeft }; this.moved = false; } },
+    move: (e) => {
+      if (!this.drag || !(e.buttons & 1)) return;
+      const rail = e.currentTarget, by = e.clientX - this.drag.x, { moves, width } = this.lap(rail), to = this.drag.from - by;
+      if (!this.moved && Math.abs(by) < 5) return;
+      if (!this.moved) { this.moved = true; rail.setPointerCapture(e.pointerId); }
+      rail.scrollLeft = moves.length ? ((to % width) + width) % width : to; // 흐르는 줄은 끝없이 이어진다. 움직임 줄이기면 끝에서 멈춘다
+    },
+    up: () => { this.drag = null; },
+    // 끌고 놓은 것, 멈추려고 0.5초 넘게 누르고 있던 것은 누른 것이 아니다: 카드의 링크로 가지 않는다
+    click: (e) => { if (this.moved && e.detail) { e.preventDefault(); e.stopPropagation(); this.moved = false; } },
+    still: (e) => e.preventDefault(),
+    // 손가락: 대면 멈추고 브라우저의 밀기를 그대로 쓴다. 떼고(미끄러지면 멎고) 3초 뒤 다시 흐른다
+    touch: (e) => {
+      const touching = e.touches.length > 0;
+      if (touching && !this.touching) { this.since = e.timeStamp; this.moved = false; }
+      if (!touching) this.moved = e.timeStamp - this.since > 500;
+      this.touching = touching;
+      if (touching) this.hold(e.currentTarget); else this.release(e.currentTarget, 3000);
+    },
+    menu: (e) => { if (this.touching) e.preventDefault(); },
+    slide: (e) => { if (this.timer && this.state.held && !this.touching && !this.drag && !e.currentTarget.matches(':hover')) this.release(e.currentTarget, 3000); }
+  };
 '''
-RAIL_VALS = ["stopped: String(this.state.stopped)", "paused: this.state.stopped || this.state.held ? 'true' : undefined",
-             "toggle: (e) => { if (this.state.stopped) this.fold(e.currentTarget.closest('.isg-strip').querySelector('.isg-nowrail')); this.setState({ stopped: !this.state.stopped }); }",
-             "touch: (e) => { this.touching = e.touches.length > 0; this.hold(e.currentTarget); }", "slide: (e) => { if (e.currentTarget.scrollLeft) this.hold(e.currentTarget); }"]
-PAUSE = ('<button class="isg-btn isg-btn--icon isg-strip__pause" type="button" aria-label="움직임 멈추기" aria-pressed="{{stopped}}" onClick="{{toggle}}">%s%s</button>'
-         % (c.icon(c.PAUSE, "isg-icon isg-strip__stop"), c.icon(c.PLAY, "isg-icon isg-strip__play")))
+RAIL_VALS = ["held: this.state.held ? 'true' : undefined", "rail: this.rail"]
 
 
-def strip(shape, key, title, more, href, inner, control=""):
-    return ('<section class="isg-strip" data-shape="%s" aria-labelledby="%s"><div class="isg-strip__head"><h2 id="%s">%s</h2>%s'
-            '<a class="isg-btn isg-btn--text" href="%s">%s</a></div>%s</section>' % (shape, key, key, title, control, href, more, inner))
+def strip(shape, key, title, more, href, inner):
+    return ('<section class="isg-strip" data-shape="%s" aria-labelledby="%s"><div class="isg-strip__head"><h2 id="%s">%s</h2>'
+            '<a class="isg-btn isg-btn--text" href="%s">%s</a></div>%s</section>' % (shape, key, key, title, href, more, inner))
 
 
 def now(shape):
@@ -67,7 +102,9 @@ def now(shape):
                 % ('aria-hidden="true"' if copy else 'role="list"', len(maps.ROTATION), "".join(card(m, n, e, copy) for _, m, n, e in maps.ROTATION)))
 
     return strip(shape, "now", "지금 진행 중", "이벤트 전체", "MapsDesktop.dc.html" if shape == "desktop" else "MapsMobile.dc.html",
-                 '<div class="isg-nowrail" data-paused="{{paused}}" onTouchStart="{{touch}}" onTouchEnd="{{touch}}" onTouchCancel="{{touch}}" onScroll="{{slide}}">%s%s</div>' % (cards(False), cards(True)), PAUSE)
+                 '<div class="isg-nowrail" data-paused="{{held}}" onPointerEnter="{{rail.enter}}" onPointerLeave="{{rail.leave}}" onPointerDown="{{rail.down}}" onPointerMove="{{rail.move}}"'
+                 ' onPointerUp="{{rail.up}}" onPointerCancel="{{rail.up}}" onClickCapture="{{rail.click}}" onDragStart="{{rail.still}}" onContextMenu="{{rail.menu}}" onTouchStart="{{rail.touch}}" onTouchEnd="{{rail.touch}}" onTouchCancel="{{rail.touch}}"'
+                 ' onScroll="{{rail.slide}}">%s%s</div>' % (cards(False), cards(True)))
 
 
 def best(shape):
