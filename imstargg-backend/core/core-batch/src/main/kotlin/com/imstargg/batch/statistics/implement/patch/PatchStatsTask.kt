@@ -38,6 +38,7 @@ private val log = KotlinLogging.logger {}
  * ## 평소 읽기
  * - 체크포인트 줄이 없는 패치는 줄을 만든다. 범위가 비었거나, 범위에 오늘까지의 날짜가 없거나,
  *   범위의 첫 날이 원본에 남은 가장 이른 날짜보다 이르면 만들지 않는다(앞부분이 빠진 통계가 온전해 보이지 않게).
+ *   마지막 경우는 그 패치의 통계를 다시 만들 길이 없는 것이라 실행마다 warn 로그를 남긴다.
  * - 줄의 적용한 범위가 지금의 범위와 다르면 실패한다. 섞어 읽으면 새로 든 날의 전투를 두 번 더할 수 있다.
  *   맞추기가 정상으로 끝나면 닿지 않는 자리이고, 닿았다면 정렬기의 버그나 바깥의 개입이라 조용히 넘기지 않는다.
  * - 읽은 전투가 [checkpointBattleCount] 이상 쌓이면 저장하고 체크포인트를 그 쪽의 마지막 id 로 올린다.
@@ -193,7 +194,14 @@ class PatchStatsTask(
         earliestBattleDate: LocalDate?,
     ): StatsCheckpointEntity? {
         if (dateRange.isEmpty || dateRange.startDate > today) return null
-        if (earliestBattleDate == null || earliestBattleDate > dateRange.startDate) return null
+        if (earliestBattleDate == null || earliestBattleDate > dateRange.startDate) {
+            log.warn {
+                "범위의 첫 날이 원본에 없어 체크포인트 줄을 만들지 않는다. 이 패치의 통계는 쌓이지 않는다. " +
+                    "statsType=${aggregation.statsType}, patchId=$brawlStarsPatchId, dateRange=$dateRange, " +
+                    "earliestBattleDate=$earliestBattleDate"
+            }
+            return null
+        }
 
         writer.createCheckpoint(statsType = aggregation.statsType, brawlStarsPatchId = brawlStarsPatchId, dateRange = dateRange)
         log.info { "체크포인트 줄을 만들었다. statsType=${aggregation.statsType}, patchId=$brawlStarsPatchId, dateRange=$dateRange" }

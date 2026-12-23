@@ -1,5 +1,9 @@
 package com.imstargg.batch.statistics.implement.patch
 
+import ch.qos.logback.classic.Level
+import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.spi.ILoggingEvent
+import ch.qos.logback.core.read.ListAppender
 import com.imstargg.CoreBatchContextTest
 import com.imstargg.batch.statistics.domain.StatsBattle
 import com.imstargg.batch.statistics.domain.StatsRankBattle
@@ -41,6 +45,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
+import org.slf4j.LoggerFactory
 import org.springframework.jdbc.core.JdbcTemplate
 import java.time.Clock
 import java.time.Duration
@@ -320,6 +325,49 @@ class PatchStatsTaskTest(
         assertThat(resultStatsOf(patch1103)).isEmpty()
         assertThat(resultCheckpointOf(patch1111).appliedStartDate).isEqualTo(range1111.startDate)
         assertThat(assertResultStats(patch1111, range1111)).isNotEmpty
+    }
+
+    @Test
+    fun `범위의 첫 날이 원본에 없어 줄을 만들지 않으면 warn 로그를 남긴다`() {
+        // given
+        val (patch1103) = savePatches(LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 11))
+        saveResult(LocalDate.of(2026, 11, 6))
+        saveResult(LocalDate.of(2026, 11, 13))
+
+        // when
+        val warnings = warningsOf { task().execute(aggregations.brawlerBattleResult) }
+
+        // then
+        assertThat(warnings).hasSize(1)
+        assertThat(warnings.single()).contains(
+            "statsType=BRAWLER_BATTLE_RESULT",
+            "patchId=$patch1103",
+            "dateRange=$range1103",
+            "earliestBattleDate=2026-11-06",
+        )
+    }
+
+    @Test
+    fun `범위가 비었거나 아직 오지 않아 줄을 만들지 않으면 warn 로그를 남기지 않는다`() {
+        // given
+        // 11-11 은 다음 날이 패치일이라 범위가 비었고, 11-20 은 범위의 첫 날(11-21)이 아직 오지 않았다
+        val (_, patch1111, _, patch1120) =
+            savePatches(
+                LocalDate.of(2026, 11, 3),
+                LocalDate.of(2026, 11, 11),
+                LocalDate.of(2026, 11, 12),
+                LocalDate.of(2026, 11, 20),
+            )
+        saveResult(LocalDate.of(2026, 11, 4))
+        saveResult(LocalDate.of(2026, 11, 13))
+
+        // when
+        val warnings = warningsOf { task().execute(aggregations.brawlerBattleResult) }
+
+        // then
+        assertThat(warnings).isEmpty()
+        assertThat(resultCheckpointOrNull(patch1111)).isNull()
+        assertThat(resultCheckpointOrNull(patch1120)).isNull()
     }
 
     @Test
@@ -932,6 +980,19 @@ class PatchStatsTaskTest(
         statsType: StatsType,
         patchId: Long,
     ): StatsCheckpointEntity = checkpointJpaRepository.findAllByStatsType(statsType).single { it.brawlStarsPatchId == patchId }
+
+    /** [action] 동안 [PatchStatsTask] 가 남긴 warn 로그의 메시지. */
+    private fun warningsOf(action: () -> Unit): List<String> {
+        val taskLogger = LoggerFactory.getLogger(PatchStatsTask::class.java) as Logger
+        val logAppender = ListAppender<ILoggingEvent>().apply { start() }
+        taskLogger.addAppender(logAppender)
+        try {
+            action()
+        } finally {
+            taskLogger.detachAppender(logAppender)
+        }
+        return logAppender.list.filter { it.level == Level.WARN }.map { it.formattedMessage }
+    }
 
     private fun savePatches(vararg patchDates: LocalDate): List<Long> =
         patchDates.map { patchJpaRepository.save(BrawlStarsPatchEntity(it, "")).id!! }
