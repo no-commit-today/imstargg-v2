@@ -2,7 +2,6 @@
 
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { Pause, Play } from "lucide-react";
 import { GameImage, LinkPending, modeAttr } from "@/ds/components";
 import type { RotationEvent } from "@/domains/event/model";
 import { routes } from "@/lib/routes";
@@ -50,24 +49,10 @@ function RotationCards({ rotation, renderedAt, copy }: RotationStripProps & { co
 
 /** 지금 진행 중(DS README HomeStrip): 모든 이벤트를 곧 끝나는 순서로 한 줄에 두고 왼쪽으로 천천히 흐르게 한다. 넷까지는 그대로 둔다. */
 export function RotationStrip({ rotation, renderedAt }: RotationStripProps) {
-  const { stopped, toggle, railProps } = useRotationRail();
-  const flows = rotation.length > STILL_COUNT;
+  const railProps = useRotationRail();
   return (
-    <HomeStrip
-      id="home-rotation"
-      title="지금 진행 중"
-      href={routes.events()}
-      more="이벤트 전체"
-      control={
-        flows ? (
-          <button className="isg-btn isg-btn--icon isg-strip__pause" type="button" aria-label="움직임 멈추기" aria-pressed={stopped} onClick={toggle}>
-            <Pause className="isg-icon isg-strip__stop" aria-hidden="true" />
-            <Play className="isg-icon isg-strip__play" aria-hidden="true" />
-          </button>
-        ) : null
-      }
-    >
-      {flows ? (
+    <HomeStrip id="home-rotation" title="지금 진행 중" href={routes.events()} more="이벤트 전체">
+      {rotation.length > STILL_COUNT ? (
         <div className="isg-nowrail" {...railProps}>
           <RotationCards rotation={rotation} renderedAt={renderedAt} />
           <RotationCards rotation={rotation} renderedAt={renderedAt} copy />
