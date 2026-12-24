@@ -93,7 +93,9 @@ describe("RenewalButton", () => {
     renderWithRouter(<RenewalButton type="player" tag={TAG} initial={dto()} />);
     await user.click(screen.getByRole("button", { name: "전적 갱신" }));
     expect(await screen.findByRole("button", { name: "다시 시도" })).toBeEnabled();
-    expect(screen.getByText(/갱신하지 못했어요/)).toBeInTheDocument();
+    // 실패 문구와 지난 갱신 시각은 한 줄로 잇지 않고 두 줄이다(README RenewalButton).
+    expect(screen.getByText("갱신하지 못했어요")).toBeInTheDocument();
+    expect(screen.getByText("최근 업데이트: 3분 전")).toBeInTheDocument();
   });
 
   it("클럽은 전적이 없어 버튼 글자가 '갱신' 이다(결정 기록 42장), 상태 문구는 같다", () => {
