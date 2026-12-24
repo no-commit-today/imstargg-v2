@@ -19,5 +19,4 @@ val PINNED_SQL_WRITE_FILES: Set<Violation> =
             source = "com/imstargg/infrastructure/db/core/brawlstars/collection/repository/CollectionBattleTeamPlayerJdbcRepository.kt",
             target = "",
         ),
-        Violation(rule = "STRING_SQL", source = "com/imstargg/infrastructure/db/core/lock/PostgresAdvisoryLockTemplate.kt", target = ""),
     )

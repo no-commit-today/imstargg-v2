@@ -17,6 +17,8 @@ spring:
     timeout-per-shutdown-phase: 30s
 
 server:
+  # 인증이 없고 로컬에서만 띄우는 앱이라 다른 기기에서 닿지 않게 한다
+  address: 127.0.0.1
   shutdown: graceful
 
 app:

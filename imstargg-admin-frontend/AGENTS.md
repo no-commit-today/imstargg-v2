@@ -16,7 +16,7 @@ pnpm build            # 프로덕션 빌드
 pnpm lint
 ```
 
-테스트 프레임워크 없음 — 검증은 `pnpm lint && pnpm exec tsc --noEmit && pnpm build`(core-admin 없이도 빌드된다). CI(pr-test.yml)·버전 관리(`/release`)·Deploy 워크플로 대상 아님.
+테스트 프레임워크 없음 — 검증은 `pnpm lint && pnpm exec tsc --noEmit && pnpm build`(core-admin 없이도 빌드된다). CI(pr-test.yml)는 타입과 린트만 보므로 빌드는 로컬에서 확인한다. 버전 관리(`/release`)·Deploy 워크플로 대상 아님.
 
 ## 구조
 
