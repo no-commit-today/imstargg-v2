@@ -37,6 +37,7 @@ const CHECK_MS = 2000;
  * 플레이어 · 클럽 머리의 갱신 버튼과 상태 문구(README RenewalButton). 완료되면 서버 화면을 다시 그린다.
  * 이 화면에서 누른 갱신이 완료되면 '완료'(`data-state="done"`)다: 문구가 '갱신했어요'이고, 버튼은 처음 2초 동안 그림만 체크다.
  * 처음부터 완료로 들어온 화면 · 서버 렌더 때 진행 중이던 갱신의 완료는 '가능'(최근 업데이트)이다. 다시 누르거나 태그가 바뀌면 지운다.
+ * 게임에서 찾지 못한 갱신(notFound)도 '실패'다: 이 버튼은 프로필이 있는 화면에만 있어, 없던 일처럼 돌아가면 까닭을 알 수 없다.
  * 화면 낭독기에는 늘 있는 화면 밖 상태 글자가 한 번 알린다(보이는 문구는 알림 자리가 아니라 두 번 읽히지 않는다).
  */
 export function RenewalButton({ type, tag, initial, renewedAt: fallback = null, end }: RenewalButtonProps) {
@@ -59,7 +60,7 @@ export function RenewalButton({ type, tag, initial, renewedAt: fallback = null, 
         ? "running"
         : state.type === "delayed"
           ? "delayed"
-          : state.type === "failed"
+          : state.type === "failed" || state.type === "notFound"
             ? "failed"
             : requestCompleted
               ? "done"

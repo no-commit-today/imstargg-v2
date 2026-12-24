@@ -11,7 +11,7 @@ import java.time.Instant
  * 층([PlayerPercentileStratum])마다 풀과 표본의 줄 수를 읽는다. 가중치의 분자와 분모다
  * (`docs/superpowers/specs/2026-12-22-player-percentile-registration-weight-design.md` 4.2).
  *
- * 두 수에는 없는 태그와 빈 계정도 든다. 풀은 표시와 상태도 가리지 않는다. 줄이 없는 층은 키가 없다.
+ * 두 수에는 없는 태그와 빈 계정도 든다. 풀은 표시도 가리지 않는다. 줄이 없는 층은 키가 없다.
  *
  * 세기만 하고 쓰지 않는다.
  */

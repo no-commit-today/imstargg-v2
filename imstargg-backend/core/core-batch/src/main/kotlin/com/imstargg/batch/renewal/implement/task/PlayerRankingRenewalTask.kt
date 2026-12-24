@@ -23,7 +23,7 @@ private val log = KotlinLogging.logger {}
  *
  * batch 는 renewal 파이프라인을 직접 조작하지 않고 core-api 를 호출한다.
  * 24시간 이내 COMPLETED 인 태그만 배치에서 제외하고, 나머지 세부 판정
- * (쿨다운·삭제·중복)은 core-api 상태 머신에 위임한다 — COMPLETED renewal 존재가
+ * (쿨다운·중복)은 core-api 상태 머신에 위임한다 — COMPLETED renewal 존재가
  * 곧 플레이어 데이터 존재이므로 players 테이블 조회 없이 renewal 테이블만으로 판정한다.
  */
 @Component
@@ -47,7 +47,7 @@ class PlayerRankingRenewalTask(
         for ((index, tag) in targets.withIndex()) {
             when (coreApiClient.renewPlayer(tag)) {
                 PlayerRenewalResult.ACCEPTED -> accepted++
-                PlayerRenewalResult.ALREADY_IN_PROGRESS, PlayerRenewalResult.PLAYER_DELETED -> skipped++
+                PlayerRenewalResult.ALREADY_IN_PROGRESS -> skipped++
                 PlayerRenewalResult.API_UNDER_MAINTENANCE -> {
                     log.warn { "[$STEP_NAME] 브롤스타즈 API 점검 중 - 남은 ${targets.size - index}건 중단" }
                     break

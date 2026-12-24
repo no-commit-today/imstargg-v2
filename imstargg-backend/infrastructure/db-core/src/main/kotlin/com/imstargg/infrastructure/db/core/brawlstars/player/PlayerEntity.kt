@@ -176,6 +176,7 @@ class PlayerEntity(
         status = PlayerStatus.DELETED
     }
 
+    /** 받은 프로필을 반영한다. 프로필을 받았다는 것은 게임에 있다는 뜻이므로 삭제 상태도 함께 푼다. */
     fun update(
         name: String,
         nameColor: String?,
@@ -226,5 +227,6 @@ class PlayerEntity(
         this.highestSeasonRankedElo = highestSeasonRankedElo
         this.highestAllTimeRankedRank = highestAllTimeRankedRank
         this.highestAllTimeRankedElo = highestAllTimeRankedElo
+        this.status = PlayerStatus.ACTIVE
     }
 }

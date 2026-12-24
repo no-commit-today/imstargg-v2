@@ -5,7 +5,6 @@ import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
 import com.imstargg.core.enums.BattleEventModeResultType
-import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlayerEntity
 import com.imstargg.infrastructure.db.core.test.fixture.CollectionPlayerEntityFixture.Companion.aCollectionPlayerEntity
 import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleAccumulationTallySnapshot
@@ -17,7 +16,6 @@ import com.imstargg.worker.brawlstars.implement.collection.BattleLogReader
 import com.imstargg.worker.brawlstars.implement.collection.CollectionBattleAggregateResult
 import com.imstargg.worker.brawlstars.implement.collection.CollectionBattleAggregator
 import com.imstargg.worker.brawlstars.implement.collection.CollectionBattleScheduleProperties
-import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerStatusUpdater
 import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerTargetReader
 import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerTargets
 import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceAutoRegistrar
@@ -54,7 +52,6 @@ class CollectionBattleAccumulationServiceTallyTest {
     private val targetReader = mockk<CollectionPlayerTargetReader>()
     private val battleLogReader = mockk<BattleLogReader>()
     private val aggregator = mockk<CollectionBattleAggregator>()
-    private val statusUpdater = mockk<CollectionPlayerStatusUpdater>(relaxUnitFun = true)
     private val maintenanceChecker = mockk<BrawlStarsApiMaintenanceChecker>()
     private val maintenanceAutoRegistrar = mockk<BrawlStarsApiMaintenanceAutoRegistrar>(relaxUnitFun = true)
     private val now = AtomicReference(Instant.parse("2026-12-14T03:00:00Z"))
@@ -65,7 +62,6 @@ class CollectionBattleAccumulationServiceTallyTest {
             targetReader = targetReader,
             battleLogReader = battleLogReader,
             collectionBattleAggregator = aggregator,
-            collectionPlayerStatusUpdater = statusUpdater,
             brawlStarsApiMaintenanceChecker = maintenanceChecker,
             brawlStarsApiFailureClassifier = BrawlStarsApiFailureClassifier(maintenanceAutoRegistrar),
             clock = clockReading(now),
@@ -94,7 +90,7 @@ class CollectionBattleAccumulationServiceTallyTest {
     }
 
     @Test
-    fun `표시되고 ACTIVE 인 것만 대상이라는 조건으로 뽑는다`() {
+    fun `표시된 것만 대상이라는 조건으로 뽑는다`() {
         // given
         val isTarget = slot<(CollectionPlayerEntity) -> Boolean>()
         every { targetReader.read(neededCount = any(), rate = any(), isTarget = capture(isTarget)) } returns
@@ -106,10 +102,8 @@ class CollectionBattleAccumulationServiceTallyTest {
         // then
         verify(exactly = 1) { targetReader.read(neededCount = properties.playerCount, rate = any(), isTarget = any()) }
         val condition = isTarget.captured
-        assertThat(condition(entity(statsTarget = true, status = CollectionPlayerStatus.ACTIVE))).isTrue()
-        assertThat(condition(entity(statsTarget = false, status = CollectionPlayerStatus.ACTIVE))).isFalse()
-        assertThat(condition(entity(statsTarget = true, status = CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE))).isFalse()
-        assertThat(condition(entity(statsTarget = false, status = CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE))).isFalse()
+        assertThat(condition(aCollectionPlayerEntity().withStatsTarget(true).build())).isTrue()
+        assertThat(condition(aCollectionPlayerEntity().withStatsTarget(false).build())).isFalse()
     }
 
     @Test
@@ -172,7 +166,6 @@ class CollectionBattleAccumulationServiceTallyTest {
         sut.accumulate()
 
         // then
-        verify(exactly = 1) { statusUpdater.markBattleLogUnavailable(4L) }
         sut.logSummary()
         assertThat(summaryLine()).contains(
             " requests=5 ",
@@ -245,7 +238,6 @@ class CollectionBattleAccumulationServiceTallyTest {
             ResourceAccessException("I/O error on GET request: Read timed out", SocketTimeoutException("Read timed out"))
         every { battleLogReader.read("#P5", any()) } throws clientError(HttpStatus.NOT_FOUND)
         every { aggregator.aggregate(any()) } throws QueryTimeoutException("lock timeout")
-        every { statusUpdater.markBattleLogUnavailable(5L) } throws QueryTimeoutException("lock timeout")
 
         // when
         sut.accumulate()
@@ -254,10 +246,10 @@ class CollectionBattleAccumulationServiceTallyTest {
         sut.logSummary()
         assertThat(summaryLine()).contains(
             " requests=5 ",
-            " notFound=0 ",
+            " notFound=1 ",
             " tooManyRequests=0 ",
             " underMaintenance=1 ",
-            " failed=4 ",
+            " failed=3 ",
             " insertedBattles=0 ",
         )
     }
@@ -390,21 +382,6 @@ class CollectionBattleAccumulationServiceTallyTest {
     }
 
     @Test
-    fun `404 를 받고 상태를 바꾸지 못하면 실패로 센다`() {
-        // given
-        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..1L), readCount = 1)
-        every { battleLogReader.read("#P1", any()) } throws clientError(HttpStatus.NOT_FOUND)
-        every { statusUpdater.markBattleLogUnavailable(1L) } throws QueryTimeoutException("lock timeout")
-
-        // when
-        sut.accumulate()
-
-        // then
-        sut.logSummary()
-        assertThat(summaryLine()).contains(" requests=1 ", " notFound=0 ", " failed=1 ")
-    }
-
-    @Test
     fun `뽑기가 던지면 실패한 틱으로 세고 오류 로그를 남기며 삼킨다`() {
         // given
         every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } throws QueryTimeoutException("db down") andThen
@@ -501,11 +478,6 @@ class CollectionBattleAccumulationServiceTallyTest {
                 ReflectionTestUtils.setField(it, "id", id)
             }
         }
-
-    private fun entity(
-        statsTarget: Boolean,
-        status: CollectionPlayerStatus,
-    ) = aCollectionPlayerEntity().withStatsTarget(statsTarget).withStatus(status).build()
 
     private fun clientError(status: HttpStatus): HttpClientErrorException =
         HttpClientErrorException.create(status, status.reasonPhrase, HttpHeaders(), ByteArray(0), null)

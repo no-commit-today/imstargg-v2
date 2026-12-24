@@ -137,10 +137,11 @@ imstargg-frontend/
   | `running` | `progressing && !canRenew` | 진행 중(잠금) | running |
   | `delayed` | `progressing && canRenew` | 지연 — '갱신이 지연되고 있어요' + [다시 시도] | running 문구 + [다시 시도] |
   | `completed` | `COMPLETED` | 기본(최근 갱신 시각) | 상세로 바뀐다 |
-  | `notFound` | 200 · `NOT_FOUND` | 기본 | missing — 게임에 없는 태그, 태그를 채운 검색 칸 · [다시 검색] → `/search?q={태그}` |
+  | `notFound` | 200 · `NOT_FOUND` | 실패 문구 + [다시 시도] | missing — 게임에 없는 태그, 태그를 채운 검색 칸 · [다시 검색] → `/search?q={태그}` |
   | `failed` | `FAILED` | 실패 문구 + [다시 시도] | failed — 불러오지 못했어요 |
 
   지금의 `emptyRenewal` 처럼 404 를 `NOT_FOUND` 로 합성하지 않는다.
+- **2026-12-24 바뀜(이슈 #252)**: 갱신 버튼의 `notFound` 는 기본 대신 실패 문구 + [다시 시도]다. 삭제 상태인 플레이어 · 클럽의 갱신도 받게 되어, 프로필이 있는 화면에서 갱신이 `NOT_FOUND` 로 끝날 수 있다. 기본으로 돌아가면 까닭을 알 수 없다.
 - 폴링: 진행 중 500ms, 백그라운드 중지. 완료되면 그 태그의 쿼리를 무효화하고 `router.refresh()`(없음 화면 → 상세).
 
 ### 통합 검색 (백엔드 없이)

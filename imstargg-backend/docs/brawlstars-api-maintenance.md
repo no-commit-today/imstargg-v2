@@ -29,7 +29,7 @@
 | `CollectionPlayerSnapshotRefreshService.refresh()` (`CollectionPlayerSnapshotRefresher`) | O | O |
 
 - **사전 확인**: `BrawlStarsApiMaintenanceChecker.isUnderMaintenance()` 로 DB 조회. 점검 중이면 API 호출 없이 종료
-- **503 자동 등록**: 다섯 곳 모두 공식 API 예외를 `BrawlStarsApiFailureClassifier` (`worker.brawlstars.implement`)로 가른다(404·503·오류 응답·통신 오류). 503 이면 이 분류가 `BrawlStarsApiMaintenanceAutoRegistrar.register()` 로 점검 상태를 저장하고(기본 1시간, 이미 활성 점검이 있으면 건너뜀), 뒤따르는 동작은 호출부가 고른다
+- **503 자동 등록**: 다섯 곳 모두 공식 API 예외를 `BrawlStarsApiFailureClassifier` (`worker.brawlstars.implement`)로 가른다(404·503·오류 응답·통신 오류). 503 이면 이 분류가 `BrawlStarsApiMaintenanceAutoRegistrar.register()` 로 점검 상태를 저장하고(10분, 이미 활성 점검이 있으면 건너뜀), 뒤따르는 동작은 호출부가 고른다
 - 갱신 서비스는 점검 시 FAILED 처리 후 return (throw 시 SQS 재시도 발생하므로)
 - 통계 축적은 한 틱의 요청을 함께(동시에) 보내므로 503 이 여러 건 섞일 수 있다. 결과는 한 스레드에서 차례로 가르므로 첫 503 이 점검을 등록하고 나머지는 활성 점검을 보고 건너뛴다(점검 감지 경고는 틱당 한 번). 다음 틱부터 사전 확인이 호출을 막는다. 처리 중단(break)은 플레이어 새로고침에 해당하고, 스냅샷 순회는 아래처럼 그 틱의 남은 후보를 건너뛴다
 - 스냅샷 순회는 사전 확인을 스케줄 스레드가 아니라 넘긴 일 안에서 한다. 한 틱의 새로 받기를 가상 스레드에서 함께(`concurrency`, 파드당 2) 보내고 503 을 그 스레드에서 바로 분류기로 가르므로, 등록이 동시에 일어날 수 있다(중복 줄은 무해하다, 아래 '자동 등록 동시성'). 하나라도 503 을 받으면 그 틱의 아직 보내지 않은 후보는 보내지 않고, 이미 보낸 것은 끝까지 받는다. 등록(DB 쓰기)이 실패해도 그 틱은 멈추고(경고 `점검 등록 실패`), 등록은 다음 503 이 다시 한다
@@ -60,7 +60,9 @@
 | 방식 | 모듈 | 설명 |
 |------|------|------|
 | 수동 등록 | core-admin | 관리자가 시작/종료 시간 지정하여 등록 |
-| 자동 등록 | core-worker | 503 감지 시 현재 시각 + 1시간으로 자동 등록 |
+| 자동 등록 | core-worker | 503 감지 시 현재 시각 + 10분으로 자동 등록 |
+
+자동 등록은 503 한 번으로 갱신과 수집을 모두 멈추므로 짧게 둔다. 점검이 이어지면 10분마다 공식 API 를 다시 불러 보고, 또 503 이면 새로 등록한다. 그래서 긴 점검은 여러 줄로 남고, 점검이 끝난 뒤 헛되이 멈추는 시간은 길어야 10분이다. 다시 불러 보는 사이에 접수된 사용자 갱신은 실패로 끝날 수 있다.
 
 ### 자동 등록 동시성
 

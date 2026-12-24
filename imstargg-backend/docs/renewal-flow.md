@@ -14,6 +14,8 @@
 `RenewalEntity.request()`는 모든 상태에서 호출 가능하며, `REQUESTED`로 리셋하고 실행·완료 시각을 지웁니다.
 단, 도메인 레이어(`Renewal.canRenew()`)에서 시간 기반으로 재요청 가능 여부를 제어합니다.
 
+삭제 상태(`DELETED`)인 플레이어·클럽의 갱신도 받습니다. 프로필을 다시 받으면 `ACTIVE` 로 돌아오고, 여전히 404 면 `NOT_FOUND` 로 끝납니다.
+
 ## 2. 상태 전환 규칙
 
 | 전환                          | 호출 위치       | 조건                    |
@@ -23,7 +25,7 @@
 | `PENDING` → `EXECUTING`       | core-worker     | 워커가 처리 시작        |
 | `EXECUTING` → `COMPLETED`     | core-worker     | API 호출 및 DB 갱신 성공 |
 | `EXECUTING` → `COMPLETED`     | core-worker     | battlelog 404 — 전투 0건으로 완료 |
-| `EXECUTING` → `NOT_FOUND`     | core-worker     | `/players` 404(클럽은 `/clubs` 404) |
+| `EXECUTING` → `NOT_FOUND`     | core-worker     | `/players` 404(클럽은 `/clubs` 404) — 있던 플레이어·클럽은 삭제 상태(`DELETED`)로 바꾼다 |
 | `EXECUTING` → `FAILED`        | core-worker     | 예외 발생               |
 | `*` → `REQUESTED`             | core-api        | `request()` 재요청      |
 
@@ -59,7 +61,7 @@
 통계 집계는 COMPLETED 확정 이후의 부가 작업이며 비동기(`@Async`)로 처리한다 — SQS 리스너 스레드를
 빠르게 반환시키기 위함이다. 집계 로직 내부 예외는 `@Async` 스레드에서 `AsyncExceptionHandler` 가
 로그만 남기고(허용된 드문 유실), 재시도(`CollectionBattleRetryableAggregator`, 유니크 충돌·일시 DB 오류
-대상) 소진 후의 실패도 여기서 흡수된다. 유실된 플레이어가 `stats_player` 에 `ACTIVE` 로 있으면 축적 스케줄러가
+대상) 소진 후의 실패도 여기서 흡수된다. 유실된 플레이어가 `stats_player` 에 통계 대상으로 표시돼 있으면 축적 스케줄러가
 7일 내 재수집할 수 있다.
 
 단, 태스크 제출 자체의 실패(executor 큐 포화 시 `TaskRejectedException`, 종료 중 거부)는 호출

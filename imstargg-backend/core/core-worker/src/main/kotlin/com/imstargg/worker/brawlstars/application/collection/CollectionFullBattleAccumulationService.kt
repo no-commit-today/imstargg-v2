@@ -1,6 +1,5 @@
 package com.imstargg.worker.brawlstars.application.collection
 
-import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlayerEntity
 import com.imstargg.worker.brawlstars.domain.collection.CollectionFullBattleAccumulationTally
 import com.imstargg.worker.brawlstars.domain.collection.CollectionFullBattleAccumulationTally.Outcome
@@ -13,7 +12,6 @@ import com.imstargg.worker.brawlstars.implement.collection.CollectionFullBattleL
 import com.imstargg.worker.brawlstars.implement.collection.CollectionFullBattleRetryingWriter
 import com.imstargg.worker.brawlstars.implement.collection.CollectionFullBattleScheduleProperties
 import com.imstargg.worker.brawlstars.implement.collection.CollectionFullBattleWriteFailedException
-import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerStatusUpdater
 import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerTargetReader
 import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceChecker
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -43,7 +41,6 @@ class CollectionFullBattleAccumulationService(
     private val targetReader: CollectionPlayerTargetReader,
     private val logReader: CollectionFullBattleLogReader,
     private val retryingWriter: CollectionFullBattleRetryingWriter,
-    private val statusUpdater: CollectionPlayerStatusUpdater,
     private val maintenanceChecker: BrawlStarsApiMaintenanceChecker,
     private val failureClassifier: BrawlStarsApiFailureClassifier,
     @param:Qualifier("collectionFullBattleAccumulationExecutor") private val executor: Executor,
@@ -135,11 +132,11 @@ class CollectionFullBattleAccumulationService(
     }
 
     /**
-     * `ACTIVE` 인 플레이어를 [CollectionFullBattleScheduleProperties.playerCount] 명까지 뽑는다. 표시는 가리지 않는다.
+     * 풀의 플레이어를 [CollectionFullBattleScheduleProperties.playerCount] 명까지 뽑는다. 표시는 가리지 않는다.
      * 다시 읽고도 모자라면 모자란 틱으로 세고 받은 만큼만 돌려준다.
      */
     private fun findTargetPlayers(): List<CollectionPlayerEntity> {
-        val targets = targetReader.read(properties.playerCount, candidateRate) { it.status == CollectionPlayerStatus.ACTIVE }
+        val targets = targetReader.read(properties.playerCount, candidateRate) { true }
         tally.recordTick(
             idCount = targets.idCount,
             candidateCount = targets.candidateCount,
@@ -157,7 +154,7 @@ class CollectionFullBattleAccumulationService(
             try {
                 logReader.read(tag)
             } catch (ex: Exception) {
-                return failureOutcome(player, ex).also { tally.recordRequest(it) }
+                return failureOutcome(tag, ex).also { tally.recordRequest(it) }
             }
         return write(tag, battleLog)
     }
@@ -191,46 +188,35 @@ class CollectionFullBattleAccumulationService(
         return Outcome.SUCCEEDED
     }
 
-    /**
-     * battlelog 를 받지 못한 까닭을 가른다. 503 이면 분류기가 점검을 등록한다. 등록이 던져도 503 은 점검으로 센다.
-     * 404 표시가 던지면 실패로 센다.
-     */
+    /** battlelog 를 받지 못한 까닭을 가른다. 503 이면 분류기가 점검을 등록한다. 등록이 던져도 503 은 점검으로 센다. */
     private fun failureOutcome(
-        player: CollectionPlayerEntity,
+        tag: String,
         ex: Exception,
-    ): Outcome {
-        val tag = player.brawlStarsTag
-        return try {
-            when (val failure = classify(ex)) {
-                // battlelog 404 는 /players 가 살아 있는 계정에서도 온다 — 계정을 지우지 않고 수집 대상에서만 뺀다
-                is BrawlStarsApiFailure.NotFound -> {
-                    statusUpdater.markBattleLogUnavailable(player.id!!)
-                    log.info { "[전체 전투 수집] battlelog 없음(404) — 수집 제외 tag=$tag" }
-                    Outcome.NOT_FOUND
-                }
-                is BrawlStarsApiFailure.UnderMaintenance -> {
-                    log.warn(ex) { "[전체 전투 수집] API 점검 중 감지 tag=$tag" }
-                    Outcome.UNDER_MAINTENANCE
-                }
-                is BrawlStarsApiFailure.ResponseError -> {
-                    val status = failure.exception.statusCode.value()
-                    log.warn(ex) { "[전체 전투 수집] API 오류 status=$status tag=$tag" }
-                    if (status == HttpStatus.TOO_MANY_REQUESTS.value()) Outcome.TOO_MANY_REQUESTS else Outcome.FAILED
-                }
-                is BrawlStarsApiFailure.CommunicationError -> {
-                    log.warn(ex) { "[전체 전투 수집] API 통신 실패 tag=$tag" }
-                    Outcome.FAILED
-                }
-                null -> {
-                    log.error(ex) { "[전체 전투 수집] 처리 실패 tag=$tag" }
-                    Outcome.FAILED
-                }
+    ): Outcome =
+        when (val failure = classify(ex)) {
+            // battlelog 404 는 쉬는 계정에도 오고 다시 보일 수 있다 — 세기만 하고 수집 대상에 그대로 둔다
+            is BrawlStarsApiFailure.NotFound -> {
+                log.debug { "[전체 전투 수집] battlelog 없음(404) tag=$tag" }
+                Outcome.NOT_FOUND
             }
-        } catch (markEx: Exception) {
-            log.error(markEx) { "[전체 전투 수집] 처리 실패 tag=$tag" }
-            Outcome.FAILED
+            is BrawlStarsApiFailure.UnderMaintenance -> {
+                log.warn(ex) { "[전체 전투 수집] API 점검 중 감지 tag=$tag" }
+                Outcome.UNDER_MAINTENANCE
+            }
+            is BrawlStarsApiFailure.ResponseError -> {
+                val status = failure.exception.statusCode.value()
+                log.warn(ex) { "[전체 전투 수집] API 오류 status=$status tag=$tag" }
+                if (status == HttpStatus.TOO_MANY_REQUESTS.value()) Outcome.TOO_MANY_REQUESTS else Outcome.FAILED
+            }
+            is BrawlStarsApiFailure.CommunicationError -> {
+                log.warn(ex) { "[전체 전투 수집] API 통신 실패 tag=$tag" }
+                Outcome.FAILED
+            }
+            null -> {
+                log.error(ex) { "[전체 전투 수집] 처리 실패 tag=$tag" }
+                Outcome.FAILED
+            }
         }
-    }
 
     /**
      * 분류기는 503 이면 점검을 등록(DB 쓰기)한 뒤 돌려준다. 그 등록이 던져도 503 은 점검으로 돌려준다 — 그래야 이 틱의
