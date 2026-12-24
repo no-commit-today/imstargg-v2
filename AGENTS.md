@@ -61,7 +61,7 @@ imstargg-v2/
 - **명명**. 새 작업 브랜치는 `{type}/{issue_number}-{slug}`로 짓는다. 접두사는 변경 성격에 따라 `feature/`, `fix/`, `refactor/`, `docs/`, `chore/`, `hotfix/` 중 고른다. 이슈 번호는 `#` 없이, 설명은 kebab-case로 쓴다. 같은 이슈에 `feature/201-ban-rate`, `chore/201-ban-cronjob`, `feature/201-ban-rate-screen`처럼 여러 브랜치를 쓸 수 있다.
 - 이슈를 생략하거나 번호를 아직 받지 못하면 `{type}/{slug}`를 쓴다. 이미 공유한 브랜치·PR은 이름을 바꾸거나 다시 열지 않고 PR 본문에 번호를 추가한다.
 
-**흐름**: `develop`에서 기능 브랜치 분기 → 작업 → `develop`로 PR(`pr-test.yml` 이 변경 영역 backend/frontend 테스트 — admin-frontend 는 CI 테스트 없음, 로컬 검증 필수) → 배포 준비되면 `develop` → `main` PR → 병합 후 `Deploy` 워크플로로 백엔드 앱(core-api/worker/batch) 수동 배포.
+**흐름**: `develop`에서 기능 브랜치 분기 → 작업 → `develop`로 PR(`pr-test.yml` 이 변경 영역만 검사한다: backend 는 ktlint·테스트, frontend 는 타입·린트·knip·테스트, admin-frontend 는 타입·린트, tools 는 테스트. 두 프런트의 빌드는 CI 에 없다) → 배포 준비되면 `develop` → `main` PR → 병합 후 `Deploy` 워크플로로 백엔드 앱(core-api/worker/batch) 수동 배포.
 
 **커밋·버전**: 커밋은 Conventional Commits(`feat:` `fix:` `refactor:` `docs:` `chore:` `ci:`, scope 예 `ci(deploy):`). 버전은 앱별 독립 SemVer(`develop`=SNAPSHOT, `main`=finalized) — bump·main PR 준비·hotfix·릴리즈 노트는 `/release` 스킬로 자동화(`.claude/skills/release-management/`). core-admin·admin-frontend 는 버전 관리 대상 외.
 
@@ -74,6 +74,6 @@ imstargg-v2/
 
 ## 용어 사전·도메인 정의
 
-- 용어 사전: docs/superglossary/glossary.md (이름을 짓기 전에 읽는다. 없는 단어는 /superglossary:glossary로 추가한다)
-- 도메인 정의: docs/superdomain/DOMAIN.md (도메인의 역할·관계를 바꾸는 작업 전에 읽는다. 고칠 때는 superdomain의 domain 스킬로 고친다)
-- 결정 기록: docs/superdomain/adr/ (정해진 구조·정책을 바꾸는 제안을 하거나 받으면 먼저 관련 기록을 찾아 읽는다. 비싸거나 중요한 결정을 내린 작업을 마치면 superdomain의 adr 스킬로 기록할지 제안한다. 기록에는 결정마다 이유·버린 안·비용을 적고, 결정이 아닌 코드 이름과 절차는 적지 않는다)
+- 용어 사전: docs/superglossary/glossary.md (이름을 짓기 전에 관련 용어를 검색해 따른다. 설계·계획 문서에 새 이름을 적었으면 사용자에게 보이기 전에 superglossary의 check 스킬로 대조한다. 사전에 없는 일반 단어는 그대로 쓰고, 고유한 뜻이 있거나 다른 표기·다른 뜻과 구분하거나 줄임말을 정해야 하는 단어만 superglossary의 glossary 스킬로 추가한다)
+- 도메인 정의: docs/superdomain/DOMAIN.md (도메인의 역할·관계를 바꾸는 작업 전에 읽는다. 설계 문서의 승인을 청하기 전에 superdomain의 domain 스킬로 대조하고, 바뀌는 규칙과 관계를 승인을 청하는 메시지에 적는다. 고칠 때도 domain 스킬로 고친다)
+- 결정 기록: docs/superdomain/adr/ (정해진 구조·정책을 바꾸는 제안을 하거나 받으면 먼저 `grep -rnE '^# |^## [0-9]' docs/superdomain/adr/`로 결정 제목을 훑어 관련 기록을 읽는다. 비싸거나 중요한 결정은 superdomain의 adr 스킬로 기록한다. 설계 문서를 승인받을 때 함께 확인받고, 설계 문서가 없거나 그 뒤에 정한 것은 작업을 마칠 때 제안한다. 기록에는 결정마다 정한 사람·이유·버린 안·비용을 적고, 결정이 아닌 코드 이름과 절차는 적지 않는다)

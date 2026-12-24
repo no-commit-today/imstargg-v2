@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, createEvent, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import Link from "next/link";
 import { RouterContext } from "next/dist/shared/lib/router-context.shared-runtime";
 import type { NextRouter } from "next/router";
@@ -100,12 +100,15 @@ describe("지금 진행 중 — 흐르는 줄", () => {
    * jsdom 은 배치도 CSS 움직임도 없다: 카드 다섯(200px)이 한 바퀴 1000px · 10초로 흐르고, 줄이 `flowed` px 흘러간 때로 둔다.
    * 돌려주는 함수는 지금 흐른 거리다. 화면에 맞게 그려지는지는 home.spec 이 찍은 그림으로 본다.
    */
-  function layOut(rail: HTMLElement, flowed: number) {
+  function layOut(rail: HTMLElement, flowed: number, { heldByCss = false } = {}) {
     const DELAY = 2000;
     const motions = Array.from(rail.children, (list) => {
       const motion = {
         time: DELAY + flowed * 10,
         effect: { getComputedTiming: () => ({ duration: 10_000, delay: DELAY }) },
+        get playState() {
+          return heldByCss || paused(rail) ? "paused" : "running";
+        },
         get currentTime() {
           return this.time;
         },
@@ -120,8 +123,9 @@ describe("지금 진행 중 — 흐르는 줄", () => {
       return motion;
     });
     let pressing = false;
-    rail.addEventListener("pointerdown", () => (pressing = true), true);
+    for (const type of ["pointerdown", "touchstart"]) rail.addEventListener(type, () => (pressing = true), true);
     rail.setPointerCapture = vi.fn();
+    Object.defineProperty(rail, "clientWidth", { value: 400 });
     return () => {
       expect(motions[1].currentTime).toBe(motions[0].currentTime);
       expect(rail.scrollLeft).toBe(0);
@@ -129,12 +133,26 @@ describe("지금 진행 중 — 흐르는 줄", () => {
     };
   }
   const mouse = { pointerType: "mouse", button: 0, buttons: 1, pointerId: 1 };
-  const finger = { pointerType: "touch", button: 0, buttons: 1, pointerId: 2 };
-  /** 누른 시간과 빠르기는 이벤트의 시각으로 센다. */
-  function pointerAt(rail: HTMLElement, type: "pointerDown" | "pointerMove" | "pointerUp" | "pointerCancel", timeStamp: number, clientX: number) {
-    const event = createEvent[type](rail, { ...finger, clientX });
+  type TouchType = "touchstart" | "touchmove" | "touchend" | "touchcancel";
+  /**
+   * 손가락 하나. 실제로는 카드 안의 글자에 닿는다. 빠르기는 이벤트의 시각으로 센다. 브라우저의 동작을 막지 않았으면 true.
+   * jsdom 에는 Touch 가 없어 쓰는 값만 넣는다.
+   */
+  function touchAt(rail: HTMLElement, type: TouchType, timeStamp: number, clientX: number, clientY = 20, init: EventInit & { fingers?: number } = {}) {
+    const { fingers = 1, cancelable = true } = init;
+    const touch = { identifier: 7, clientX, clientY };
+    const event = new Event(type, { bubbles: true, cancelable });
+    const lifted = type === "touchend" || type === "touchcancel";
     Object.defineProperty(event, "timeStamp", { value: timeStamp });
-    fireEvent(rail, event);
+    Object.assign(event, { changedTouches: [touch], touches: lifted ? [] : Array.from({ length: fingers }, (_, i) => ({ ...touch, identifier: 7 + i })) });
+    return fireEvent(rail.querySelector(".isg-now__name")!, event);
+  }
+  /** 왼쪽으로 `px` 를 `ms` 동안 고르게 밀고 바로 뗀다. */
+  function flick(rail: HTMLElement, px: number, ms: number, from = 1000) {
+    touchAt(rail, "touchstart", from, 300);
+    const steps = 5;
+    for (let i = 1; i <= steps; i++) touchAt(rail, "touchmove", from + (ms * i) / steps, 300 - (px * i) / steps);
+    touchAt(rail, "touchend", from + ms + 5, 300 - px);
   }
   /** 링크로 가는 click 이면 true. jsdom 은 쪽을 옮기지 못하므로 가기 직전에 막는다. */
   function clickGoes(rail: HTMLElement, init: MouseEventInit = { detail: 1 }) {
@@ -217,6 +235,23 @@ describe("지금 진행 중 — 흐르는 줄", () => {
     expect(paused(rail)).toBe(false);
   });
 
+  // WebKit 은 포인터를 줄에 붙잡을 때 카드에 pointerout 을 보내면서 어디로 갔는지(relatedTarget)를 비워 둔다. React 는 그것을 창 밖으로 나간 것으로
+  // 읽어 줄에 onPointerLeave 를 부른다: 첫 움직임만 밀리고 얼어붙었다(iPhone 녹화, 2026-12-24).
+  it("끄는 동안 카드에서 나갔다는 이벤트가 와도 끝까지 밀린다", () => {
+    const { rail } = renderRail();
+    const at = layOut(rail, 500);
+    const card = rail.querySelector(".isg-now__name")!;
+    fireEvent.pointerDown(card, { ...mouse, clientX: 200 });
+    fireEvent.pointerMove(card, { ...mouse, clientX: 180 });
+    fireEvent.pointerOut(card, { ...mouse, relatedTarget: null });
+    fireEvent.pointerLeave(rail, { ...mouse, relatedTarget: null });
+    fireEvent.pointerMove(rail, { ...mouse, clientX: 100 });
+    expect(at()).toBe(600);
+    expect(paused(rail)).toBe(true);
+    fireEvent.pointerUp(rail, { ...mouse, buttons: 0 });
+    expect(paused(rail)).toBe(false);
+  });
+
   it("끌고 놓은 것은 누른 것이 아니다. 조금 흔들린 것은 누른 것이고, Enter 는 늘 간다", () => {
     const { rail } = renderRail();
     layOut(rail, 500);
@@ -243,83 +278,202 @@ describe("지금 진행 중 — 흐르는 줄", () => {
     expect(at()).toBe(580);
   });
 
-  it("손을 대고 있는 동안은 멈추고, 천천히 밀고 떼면 3초 뒤 그 자리에서 다시 흐른다", () => {
+  /** 200ms 마다 줄이 왼쪽으로 간 거리. 제 빠르기는 1000px / 10초라 20px 이다. 그 안의 프레임이 12개나 13개라 2px 까지 다르다. */
+  const paces = (at: () => number, count: number) =>
+    Array.from({ length: count }, () => {
+      const from = at();
+      act(() => vi.advanceTimersByTime(200));
+      return at() - from;
+    });
+
+  it("손을 대고 있는 동안은 멈추고, 떼면 서 있지 않고 서서히 제 빠르기로 돌아간다", () => {
     const { rail } = renderRail();
     const at = layOut(rail, 500);
-    pointerAt(rail, "pointerDown", 1000, 200);
+    touchAt(rail, "touchstart", 1000, 200);
     act(() => vi.advanceTimersByTime(10_000));
     expect(paused(rail)).toBe(true);
-    pointerAt(rail, "pointerMove", 1200, 260);
+    touchAt(rail, "touchmove", 1200, 260);
     expect(at()).toBe(440);
     // 멈춘 채 있다가 떼면 미끄러지지 않는다.
-    pointerAt(rail, "pointerUp", 1500, 260);
-    act(() => vi.advanceTimersByTime(2900));
-    expect(paused(rail)).toBe(true);
-    act(() => vi.advanceTimersByTime(100));
+    touchAt(rail, "touchend", 1500, 260);
+    const moved = paces(at, 5);
+    expect(moved[0]).toBeGreaterThan(0);
+    expect(moved[0]).toBeLessThan(10);
+    for (let i = 1; i < moved.length; i++) expect(moved[i]).toBeGreaterThanOrEqual(moved[i - 1] - 2);
+    expect(moved.at(-1)).toBeGreaterThanOrEqual(18);
+    expect(moved.at(-1)).toBeLessThanOrEqual(20);
+    act(() => vi.advanceTimersByTime(500));
     expect(paused(rail)).toBe(false);
-    expect(at()).toBe(440);
   });
 
-  it("밀던 손을 떼면 미끄러지다 멎고, 멎은 때부터 3초를 센다", () => {
+  it("밀던 손을 떼면 그 빠르기로 미끄러지다, 멎지 않고 제 빠르기로 이어진다", () => {
     const { rail } = renderRail();
     const at = layOut(rail, 500);
-    pointerAt(rail, "pointerDown", 1000, 300);
-    for (let i = 1; i <= 5; i++) pointerAt(rail, "pointerMove", 1000 + i * 16, 300 - i * 8);
-    pointerAt(rail, "pointerUp", 1085, 260);
+    flick(rail, 40, 80);
     expect(at()).toBe(540);
-    // 0.5px/ms 로 놓았다: 멎기까지 0.5 × 325 ≒ 160px 를 더 간다.
-    act(() => vi.advanceTimersByTime(2000));
-    expect(at()).toBeGreaterThan(660);
-    expect(at()).toBeLessThan(720);
-    const settled = at();
-    expect(paused(rail)).toBe(true);
+    // 0.5px/ms 로 놓았다. 놓은 바로 다음 프레임부터 움직인다.
+    act(() => vi.advanceTimersByTime(17));
+    expect(at()).toBeGreaterThanOrEqual(547);
+    const moved = paces(at, 8);
+    for (let i = 1; i < moved.length; i++) expect(moved[i]).toBeLessThanOrEqual(moved[i - 1] + 2);
+    // 서는 때가 없다. 흐르는 만큼을 빼면 (0.5 - 0.1) × 325 = 130px 쯤을 미끄러진다.
+    expect(moved.at(-1)).toBeGreaterThanOrEqual(18);
+    expect(at() - 540 - 1617 / 10).toBeGreaterThan(120);
+    expect(at() - 540 - 1617 / 10).toBeLessThan(135);
+    act(() => vi.advanceTimersByTime(500));
+    expect(paused(rail)).toBe(false);
+  });
+
+  it("지나간 쪽으로 밀면 느려졌다가 돌아서서 다시 왼쪽으로 흐른다", () => {
+    const { rail } = renderRail();
+    const at = layOut(rail, 500);
+    flick(rail, -40, 80);
+    expect(at()).toBe(460);
+    const moved = paces(at, 9);
+    expect(moved[0]).toBeLessThan(-40);
+    for (let i = 1; i < moved.length; i++) expect(moved[i]).toBeGreaterThanOrEqual(moved[i - 1] - 2);
+    expect(moved.at(-1)).toBeGreaterThanOrEqual(18);
+    act(() => vi.advanceTimersByTime(500));
+    expect(paused(rail)).toBe(false);
+  });
+
+  it("아무리 세게 밀어도 놓은 뒤에는 한 화면 폭까지만 미끄러진다", () => {
+    const { rail } = renderRail();
+    const at = layOut(rail, 0);
+    flick(rail, 250, 50);
+    expect(at()).toBe(250);
+    // 5px/ms 로 놓았다. 처음 빠르기는 손과 같아 뚝 느려지지 않는다.
+    act(() => vi.advanceTimersByTime(17));
+    expect(at()).toBeGreaterThan(300);
+    // 한 화면 400px 과 그 사이 흐른 만큼(0.6초 · 60px)이다. 그 뒤는 CSS 가 흘린다.
     act(() => vi.advanceTimersByTime(3000));
     expect(paused(rail)).toBe(false);
+    expect(at()).toBeGreaterThan(690);
+    expect(at()).toBeLessThanOrEqual(250 + 400 + 80);
+  });
+
+  it("마우스가 올라가 있거나 키보드 포커스가 있어 CSS 가 멈춰 두는 줄이면, 미끄러지다 그대로 멎는다", () => {
+    const { rail } = renderRail();
+    const at = layOut(rail, 500, { heldByCss: true });
+    flick(rail, 40, 80);
+    act(() => vi.advanceTimersByTime(3000));
+    const settled = at();
+    expect(settled).toBeGreaterThan(690);
+    expect(settled).toBeLessThan(705);
+    act(() => vi.advanceTimersByTime(3000));
     expect(at()).toBe(settled);
+    expect(paused(rail)).toBe(false);
   });
 
   it("미끄러지는 줄을 누르면 그 자리에 멈추고, 링크로 가지 않는다", () => {
     const { rail } = renderRail();
     const at = layOut(rail, 500);
-    pointerAt(rail, "pointerDown", 1000, 300);
-    for (let i = 1; i <= 5; i++) pointerAt(rail, "pointerMove", 1000 + i * 16, 300 - i * 8);
-    pointerAt(rail, "pointerUp", 1085, 260);
+    flick(rail, 40, 80);
     act(() => vi.advanceTimersByTime(100));
     const caught = at();
     expect(caught).toBeGreaterThan(540);
-    pointerAt(rail, "pointerDown", 1200, 200);
+    touchAt(rail, "touchstart", 1200, 200);
     act(() => vi.advanceTimersByTime(5000));
     expect(at()).toBe(caught);
     expect(paused(rail)).toBe(true);
-    pointerAt(rail, "pointerUp", 1300, 200);
+    touchAt(rail, "touchend", 1300, 200);
     expect(clickGoes(rail)).toBe(false);
   });
 
-  it("위아래로 밀어 브라우저가 쪽을 밀기 시작하면(pointercancel) 미끄러지지 않고 3초 뒤 다시 흐른다", () => {
-    const { rail } = renderRail();
-    const at = layOut(rail, 500);
-    pointerAt(rail, "pointerDown", 1000, 200);
-    pointerAt(rail, "pointerMove", 1016, 203);
-    pointerAt(rail, "pointerCancel", 1030, 203);
-    act(() => vi.advanceTimersByTime(2999));
-    expect(paused(rail)).toBe(true);
-    act(() => vi.advanceTimersByTime(1));
-    expect(paused(rail)).toBe(false);
-    expect(at()).toBe(500);
-  });
-
-  it("톡 누르면 링크로 가고, 멈추려고 누르고 있던 손을 떼면 가지 않는다", () => {
+  it("거의 제 빠르기로 돌아온 줄을 톡 누르면 링크로 간다", () => {
     const { rail } = renderRail();
     layOut(rail, 500);
-    pointerAt(rail, "pointerDown", 1000, 200);
-    pointerAt(rail, "pointerUp", 1100, 200);
+    flick(rail, 40, 80);
+    act(() => vi.advanceTimersByTime(900));
+    expect(paused(rail)).toBe(true);
+    touchAt(rail, "touchstart", 5000, 200);
+    touchAt(rail, "touchend", 5100, 200);
     expect(clickGoes(rail)).toBe(true);
-    pointerAt(rail, "pointerDown", 2000, 200);
+  });
+
+  // iOS 는 첫 touchmove 를 막지 않으면 쪽 스크롤이 손가락을 가져간다. 세로로 조금만 흔들려도 그렇다.
+  it("옆으로 밀면 처음부터 쪽 스크롤을 막는다: 세로로 흔들려도 끝까지 줄이 밀린다", () => {
+    const { rail } = renderRail();
+    const at = layOut(rail, 500);
+    touchAt(rail, "touchstart", 1000, 200, 20);
+    expect(touchAt(rail, "touchmove", 1016, 180, 26)).toBe(false);
+    expect(touchAt(rail, "touchmove", 1032, 160, 50)).toBe(false);
+    expect(touchAt(rail, "touchmove", 1048, 150, 90)).toBe(false);
+    expect(at()).toBe(550);
+    // 브라우저가 이미 스크롤을 시작해 막을 수 없는 때에도 줄은 따라간다.
+    touchAt(rail, "touchmove", 1064, 100, 95, { cancelable: false });
+    expect(at()).toBe(600);
+  });
+
+  // WebKit 의 포인터 이벤트는 손가락이 세로로 흔들리면 취소된다: 손가락은 터치 이벤트로만 듣는다.
+  it("손가락의 포인터 이벤트가 취소되거나 카드에서 나가도 밀기가 끊기지 않는다", () => {
+    const { rail } = renderRail();
+    const at = layOut(rail, 500);
+    const card = rail.querySelector(".isg-now__name")!;
+    const finger = { pointerType: "touch", button: 0, buttons: 1, pointerId: 2 };
+    fireEvent.pointerDown(card, { ...finger, clientX: 200 });
+    touchAt(rail, "touchstart", 1000, 200);
+    fireEvent.pointerMove(card, { ...finger, clientX: 180 });
+    touchAt(rail, "touchmove", 1016, 180);
+    fireEvent.pointerOut(card, { ...finger, relatedTarget: null });
+    fireEvent.pointerCancel(card, finger);
+    touchAt(rail, "touchmove", 1032, 140);
+    expect(at()).toBe(560);
+    expect(rail.setPointerCapture).not.toHaveBeenCalled();
+  });
+
+  it("위아래로 밀면 쪽에 맡긴다: 줄은 밀리지 않고 서서히 다시 흐른다", () => {
+    const { rail } = renderRail();
+    const at = layOut(rail, 500);
+    touchAt(rail, "touchstart", 1000, 200, 20);
+    expect(touchAt(rail, "touchmove", 1016, 203, 40)).toBe(true);
+    // 쪽을 미는 도중에 옆으로 가도 줄은 손을 따르지 않는다.
+    expect(touchAt(rail, "touchmove", 1032, 120, 60)).toBe(true);
+    touchAt(rail, "touchend", 1048, 120, 60);
+    expect(at()).toBe(500);
+    act(() => vi.advanceTimersByTime(1500));
+    expect(paused(rail)).toBe(false);
+    expect(at()).toBeLessThan(640);
+  });
+
+  it("손가락이 둘이면(확대) 브라우저에 맡기고, 취소되면(touchcancel) 미끄러지지 않는다", () => {
+    const { rail } = renderRail();
+    const at = layOut(rail, 500);
+    touchAt(rail, "touchstart", 1000, 200);
+    touchAt(rail, "touchstart", 1010, 200, 20, { fingers: 2 });
+    expect(touchAt(rail, "touchmove", 1020, 150, 20, { fingers: 2 })).toBe(true);
+    expect(at()).toBe(500);
+    touchAt(rail, "touchstart", 2000, 300);
+    for (let i = 1; i <= 5; i++) touchAt(rail, "touchmove", 2000 + i * 16, 300 - i * 8);
+    const taken = at();
+    touchAt(rail, "touchcancel", 2085, 260);
+    expect(paces(at, 1)[0]).toBeLessThan(10);
+    expect(at()).toBeGreaterThan(taken);
+  });
+
+  it("톡 누르면(조금 흔들려도) 링크로 가고, 밀었거나 멈추려고 누르고 있던 손을 떼면 가지 않는다", () => {
+    const { rail } = renderRail();
+    layOut(rail, 500);
+    touchAt(rail, "touchstart", 1000, 200);
+    // 막으면 iOS 가 누른 것으로 치지 않는다.
+    expect(touchAt(rail, "touchmove", 1050, 197, 22)).toBe(true);
+    touchAt(rail, "touchend", 1100, 197, 22);
+    expect(clickGoes(rail)).toBe(true);
+    touchAt(rail, "touchstart", 2000, 200);
     // 누르고 있을 때 링크 메뉴가 뜨지 않는다. 손을 뗀 뒤(마우스 오른쪽)는 그대로 뜬다.
     expect(fireEvent.contextMenu(rail)).toBe(false);
-    pointerAt(rail, "pointerUp", 3000, 200);
+    touchAt(rail, "touchend", 3000, 200);
     expect(fireEvent.contextMenu(rail)).toBe(true);
     expect(clickGoes(rail)).toBe(false);
+  });
+
+  // iOS 는 민 뒤에 click 을 보내지 않는다. 막을 것이 남아 있으면 다음에 오는 화면 낭독기의 click 이 막힌다.
+  it("민 뒤 click 이 오지 않으면, 나중에 온 click 은 막지 않는다", () => {
+    const { rail } = renderRail();
+    layOut(rail, 500);
+    flick(rail, 40, 80);
+    act(() => vi.advanceTimersByTime(1000));
+    expect(clickGoes(rail)).toBe(true);
   });
 
   it("움직임 줄이기라 흐르지 않으면 스크롤로 민다: 마우스로 끄는 것만 옮겨 주고 손가락은 브라우저에 맡긴다", () => {
@@ -331,8 +485,8 @@ describe("지금 진행 중 — 흐르는 줄", () => {
     expect(rail.scrollLeft).toBe(400);
     fireEvent.pointerUp(rail, { ...mouse, buttons: 0 });
     expect(rail.scrollLeft).toBe(400);
-    pointerAt(rail, "pointerDown", 1000, 200);
-    pointerAt(rail, "pointerMove", 1016, 100);
+    touchAt(rail, "touchstart", 1000, 200);
+    expect(touchAt(rail, "touchmove", 1016, 100)).toBe(true);
     expect(rail.scrollLeft).toBe(400);
     expect(fireEvent.wheel(rail, { deltaX: 80, deltaY: 0 })).toBe(true);
   });
