@@ -61,7 +61,7 @@ imstargg-v2/
 - **명명**. 새 작업 브랜치는 `{type}/{issue_number}-{slug}`로 짓는다. 접두사는 변경 성격에 따라 `feature/`, `fix/`, `refactor/`, `docs/`, `chore/`, `hotfix/` 중 고른다. 이슈 번호는 `#` 없이, 설명은 kebab-case로 쓴다. 같은 이슈에 `feature/201-ban-rate`, `chore/201-ban-cronjob`, `feature/201-ban-rate-screen`처럼 여러 브랜치를 쓸 수 있다.
 - 이슈를 생략하거나 번호를 아직 받지 못하면 `{type}/{slug}`를 쓴다. 이미 공유한 브랜치·PR은 이름을 바꾸거나 다시 열지 않고 PR 본문에 번호를 추가한다.
 
-**흐름**: `develop`에서 기능 브랜치 분기 → 작업 → `develop`로 PR(`pr-test.yml` 이 변경 영역 backend/frontend 테스트 — admin-frontend 는 CI 테스트 없음, 로컬 검증 필수) → 배포 준비되면 `develop` → `main` PR → 병합 후 `Deploy` 워크플로로 백엔드 앱(core-api/worker/batch) 수동 배포.
+**흐름**: `develop`에서 기능 브랜치 분기 → 작업 → `develop`로 PR(`pr-test.yml` 이 변경 영역만 검사한다: backend 는 ktlint·테스트, frontend 는 타입·린트·knip·테스트, admin-frontend 는 타입·린트, tools 는 테스트. 두 프런트의 빌드는 CI 에 없다) → 배포 준비되면 `develop` → `main` PR → 병합 후 `Deploy` 워크플로로 백엔드 앱(core-api/worker/batch) 수동 배포.
 
 **커밋·버전**: 커밋은 Conventional Commits(`feat:` `fix:` `refactor:` `docs:` `chore:` `ci:`, scope 예 `ci(deploy):`). 버전은 앱별 독립 SemVer(`develop`=SNAPSHOT, `main`=finalized) — bump·main PR 준비·hotfix·릴리즈 노트는 `/release` 스킬로 자동화(`.claude/skills/release-management/`). core-admin·admin-frontend 는 버전 관리 대상 외.
 
