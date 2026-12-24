@@ -1,5 +1,7 @@
 # 2단계 조사 — 플레이어 배틀 · 플레이어 브롤러 (2026-12-06)
 
+> 참고본 폴더 `design-mockups/ref/` 는 2026-12-24 에 지웠다. 커밋 `e64beec7` 에 그대로 있다.
+
 읽은 것: `ref/wireframe/` 의 PlayerDesktop · PlayerMobile · PlayerBrawlersDesktop · PlayerBrawlersMobile 보드, canvas.json 메모(notePlayer*, noteComponents, noteApi, noteFankit, howToRead), docs/SPEC.md, docs/DECISIONS.md(7·11·12·16·17·21~24·27~29장), Components.dc.html(전적 결과·갱신 상태·상태 화면·필터), `ref/ds/README.md` 와 컴포넌트 README, `bundle.css`, 1단계 결정 기록 `project/docs/DECISIONS.md`, 외부 검토 합본 SUMMARY.md, 이 워크트리의 `imstargg-frontend`.
 표기: **[추측]** 은 근거 파일에서 확인하지 못한 판단이다. "develop" 이라고 쓴 문구·코드는 이 워크트리의 `imstargg-frontend` 를 읽은 것이고, 이 워크트리는 origin/develop 보다 12커밋 뒤다(예: `public/assets/tag-guide/` 가 없다).
 

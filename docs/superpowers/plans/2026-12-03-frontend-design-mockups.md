@@ -1,5 +1,7 @@
 # 프런트 개편 디자인(화면 시안) Implementation Plan
 
+> 참고본 폴더 `design-mockups/ref/` 는 2026-12-24 에 지웠다. 커밋 `e64beec7` 에 그대로 있다.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 와이어프레임 V65 의 화면을 디자인 시스템 V14 로 칠한 데스크탑·모바일 시안을 새 Design 캔버스에 그리고 사람 승인을 받는다.
