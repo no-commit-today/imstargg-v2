@@ -60,6 +60,6 @@ class BatchDataSourceConfigPrecedenceTest {
         private const val SOCKET_TIMEOUT_SECONDS = "600"
         private const val MAIN_RESOURCES_DIR = "src/main/resources"
         private val DEPENDENCY_CONFIG_FILES =
-            listOf("application-db.yml", "application-db-lock.yml", "logging.yml", "http-client.yml", "brawlstars-client.yml")
+            listOf("application-db.yml", "logging.yml", "http-client.yml", "brawlstars-client.yml")
     }
 }

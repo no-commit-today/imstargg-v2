@@ -58,7 +58,6 @@ class BrawlStarsRateLimiterConfigPrecedenceTest {
         private val DEPENDENCY_CONFIG_FILES =
             listOf(
                 "application-db.yml",
-                "application-db-lock.yml",
                 "application-aws-sqs.yml",
                 "application-redis.yml",
                 "logging.yml",

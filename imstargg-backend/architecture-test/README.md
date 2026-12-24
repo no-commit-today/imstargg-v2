@@ -47,9 +47,8 @@
    - `JPAUpdateClause`·`JPADeleteClause`·`SQLUpdateClause`·`SQLDeleteClause`·`SQLInsertClause` 를 import 하거나, `JPAQueryFactory`·`SQLQueryFactory` 를 import 하고 본문에 `.update(`·`.delete(`·`.insert(` 가 있으면 걸린다.
 6. 문자열 SQL: 같은 방법. 예제의 `STRING_SQL` 은 `ExStatsBulkWriter` 한 파일이다. 파일 단위라 대상은 빈 문자열이다.
    - `org.springframework.jdbc` 를 import 하거나, 본문에 `createNativeQuery(`·`prepareStatement(`·`nativeQuery = true` 가 있으면 걸린다.
-   - 운영 코드(네 앱 + `db-core` 의 `src/main/kotlin`)에 대 본 결과(테스트로 남기지 않았다): `STRING_SQL` 넷, `QUERYDSL_WRITE` 0.
-     - `PartitionManageJobConfig`, `PatchStatsWriter`, `PostgresAdvisoryLockTemplate`, `CollectionBattleTeamPlayerJdbcRepository`
-     - 스펙 §8.4 는 셋으로 적었고 잠금 템플릿(`PostgresAdvisoryLockTemplate`)이 빠져 있었다.
+   - 운영 코드(네 앱 + `db-core` 의 `src/main/kotlin`)에 대 본 결과(테스트로 남기지 않았다): `STRING_SQL` 셋, `QUERYDSL_WRITE` 0.
+     - `PartitionManageJobConfig`, `PatchStatsWriter`, `CollectionBattleTeamPlayerJdbcRepository`
 
 고정 목록 비교는 `assertPinned`/`comparePinned` 가 한다. 새 위반(added)과 사라진 항목(vanished)을 양쪽으로 보고, 실패 메시지는 개수와 함께 정렬해 한 줄에 위반 하나씩 적는다. 운영에서 알려진 위반을 이 방식으로 고정한다.
 
@@ -85,7 +84,7 @@
 | 도메인 사이 위반 | `PINNED_CROSS_DOMAIN` (0) |
 | 소스 규칙 위반 | `PINNED_SOURCE_RULES` (0) |
 | 쓰기 위반 | `PINNED_WRITE_OWNER` (0) |
-| SQL 로 쓰는 파일 | `PINNED_SQL_WRITE_FILES` (4) |
+| SQL 로 쓰는 파일 | `PINNED_SQL_WRITE_FILES` (3) |
 | 허용 관계 선언 | 코드의 도메인마다 선언돼 있어야 한다(`undeclaredDomains`) |
 | 앱 루트의 파일 자리 | 네 앱의 루트(`core-api`→`api` 등)에서 읽은 Kotlin 파일의 패키지가 `com.imstargg.{앱}` 과 하위이거나, `com.imstargg` 이면서 파일 이름이 `Application.kt` 로 끝나야 한다(`misplacedAppFiles`). 앱 패키지 밖(옛 패키지·다른 앱·루트의 다른 파일)은 소스 규칙이 보지 못해 이 테스트가 본다 |
 | 네 앱 읽힘 | `api`·`admin`·`worker`·`batch` 모듈을 모두 읽고 건너뛴 앱이 없어야 한다 |
