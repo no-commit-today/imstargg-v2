@@ -74,6 +74,6 @@ imstargg-v2/
 
 ## 용어 사전·도메인 정의
 
-- 용어 사전: docs/superglossary/glossary.md (이름을 짓기 전에 읽는다. 없는 단어는 /superglossary:glossary로 추가한다)
-- 도메인 정의: docs/superdomain/DOMAIN.md (도메인의 역할·관계를 바꾸는 작업 전에 읽는다. 고칠 때는 superdomain의 domain 스킬로 고친다)
-- 결정 기록: docs/superdomain/adr/ (정해진 구조·정책을 바꾸는 제안을 하거나 받으면 먼저 관련 기록을 찾아 읽는다. 비싸거나 중요한 결정을 내린 작업을 마치면 superdomain의 adr 스킬로 기록할지 제안한다. 기록에는 결정마다 이유·버린 안·비용을 적고, 결정이 아닌 코드 이름과 절차는 적지 않는다)
+- 용어 사전: docs/superglossary/glossary.md (이름을 짓기 전에 관련 용어를 검색해 따른다. 설계·계획 문서에 새 이름을 적었으면 사용자에게 보이기 전에 superglossary의 check 스킬로 대조한다. 사전에 없는 일반 단어는 그대로 쓰고, 고유한 뜻이 있거나 다른 표기·다른 뜻과 구분하거나 줄임말을 정해야 하는 단어만 superglossary의 glossary 스킬로 추가한다)
+- 도메인 정의: docs/superdomain/DOMAIN.md (도메인의 역할·관계를 바꾸는 작업 전에 읽는다. 설계 문서의 승인을 청하기 전에 superdomain의 domain 스킬로 대조하고, 바뀌는 규칙과 관계를 승인을 청하는 메시지에 적는다. 고칠 때도 domain 스킬로 고친다)
+- 결정 기록: docs/superdomain/adr/ (정해진 구조·정책을 바꾸는 제안을 하거나 받으면 먼저 `grep -rnE '^# |^## [0-9]' docs/superdomain/adr/`로 결정 제목을 훑어 관련 기록을 읽는다. 비싸거나 중요한 결정은 superdomain의 adr 스킬로 기록한다. 설계 문서를 승인받을 때 함께 확인받고, 설계 문서가 없거나 그 뒤에 정한 것은 작업을 마칠 때 제안한다. 기록에는 결정마다 정한 사람·이유·버린 안·비용을 적고, 결정이 아닌 코드 이름과 절차는 적지 않는다)
