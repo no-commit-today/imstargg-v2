@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BrawlerAvatar, CLUB_FALLBACK_SRC, GameImage, ProfileHero, ProfileRecord, ProfileSub } from "@/ds/components";
 import { RenewalButton } from "@/features/renewal/RenewalButton";
 import { TagCopyButton } from "@/features/tag-copy/TagCopyButton";
+import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
 import { formatNumber } from "@/lib/format";
 import { toProfileView, toRankedRecord, type ProfileView, type RankedRecordView } from "../_lib/headerView";
 import type { PlayerShell } from "../_lib/loadPlayerShell";
@@ -34,7 +35,7 @@ function RankedRecord({ ranked, percentile }: { ranked: RankedRecordView; percen
       {percentile ? (
         <ProfileSub>
           <span className="isg-profile__narrow">{ranked.elo} · </span>
-          <PercentileText value={percentile} />
+          <PercentileText value={percentile} description={METRIC_DESCRIPTION.rankedPercentile} />
         </ProfileSub>
       ) : (
         <ProfileSub narrow>{ranked.elo}</ProfileSub>
@@ -120,7 +121,7 @@ export function PlayerHeader({ shell }: { shell: Found }) {
             {percentile?.trophy ? (
               <ProfileSub join>
                 <span>
-                  <PercentileText value={percentile.trophy} />
+                  <PercentileText value={percentile.trophy} description={METRIC_DESCRIPTION.trophyPercentile} />
                 </span>
                 <span>{best}</span>
               </ProfileSub>

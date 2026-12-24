@@ -16,6 +16,7 @@ import {
   ToggleHeader,
   type TableSort,
 } from "@/ds/components";
+import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
 import { useRowMove } from "@/web/useRowMove";
 import { toResultRowView, type ResultSortKey, type ResultStatRow } from "../_lib/resultRows";
 import { STATS_TITLE_ID } from "./StatsParts";
@@ -68,15 +69,15 @@ export function ResultStatsTable({ rows, sort, onSort, busy, showBan }: ResultSt
           <SortHeader className="isg-col-num isg-num" sortKey="winRate" sort={sort} onSort={sortBy}>
             승률
           </SortHeader>
-          <SortHeader className="isg-col-num isg-num" sortKey="pickRate" sort={sort} onSort={sortBy}>
+          <SortHeader className="isg-col-num isg-num" sortKey="pickRate" sort={sort} onSort={sortBy} description={METRIC_DESCRIPTION.pickRate}>
             픽률
           </SortHeader>
           {showBan ? (
-            <SortHeader className="isg-col-wide isg-num" sortKey="banRate" sort={sort} onSort={sortBy}>
+            <SortHeader className="isg-col-wide isg-num" sortKey="banRate" sort={sort} onSort={sortBy} description={METRIC_DESCRIPTION.banRate}>
               밴률
             </SortHeader>
           ) : null}
-          <SortHeader className="isg-col-wide isg-num" sortKey="diff" sort={sort} onSort={sortBy}>
+          <SortHeader className="isg-col-wide isg-num" sortKey="diff" sort={sort} onSort={sortBy} description={METRIC_DESCRIPTION.overallDiff}>
             전체 대비
           </SortHeader>
           <SortHeader className="isg-col-wide isg-num" sortKey="battleCount" sort={sort} onSort={sortBy}>
@@ -96,8 +97,12 @@ export function ResultStatsTable({ rows, sort, onSort, busy, showBan }: ResultSt
               colSpan={MOBILE_COLUMNS}
               detail={
                 <DetailList>
-                  {showBan ? <DetailItem term="밴률">{v.banRate ?? <TableNoValue />}</DetailItem> : null}
-                  <DetailItem term="전체 대비">
+                  {showBan ? (
+                    <DetailItem term="밴률" description={METRIC_DESCRIPTION.banRate}>
+                      {v.banRate ?? <TableNoValue />}
+                    </DetailItem>
+                  ) : null}
+                  <DetailItem term="전체 대비" description={METRIC_DESCRIPTION.overallDiff}>
                     {v.diff ? <span className={diffClass(row.diff)}>{v.diff}</span> : <TableNoValue />}
                   </DetailItem>
                   <DetailItem term="전체 승률">{v.overallWinRate ?? <TableNoValue />}</DetailItem>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import clsx from "clsx";
+import { MetricDescription } from "./MetricDescription";
 import { TierBadge, type Tier } from "./TierBadge";
 
 const DASH = "–";
@@ -15,12 +16,17 @@ export type KeyCellProps = {
   value: ReactNode | null;
   /** 보조 줄. 744 이상에서만 보인다(지표 카드 안에서는 숨는다, CSS). */
   sub?: ReactNode;
+  /** 뜻이 헷갈리는 지표의 설명. 이름 뒤에 물음표가 선다. */
+  description?: string;
 };
 
-export function KeyCell({ label, value, sub }: KeyCellProps) {
+export function KeyCell({ label, value, sub, description }: KeyCellProps) {
   return (
     <div className="isg-keys__cell">
-      <dt className="isg-keys__label">{label}</dt>
+      <dt className="isg-keys__label">
+        {label}
+        {description ? <MetricDescription metric={label} text={description} /> : null}
+      </dt>
       <dd className="isg-keys__value">{value ?? DASH}</dd>
       {sub ? <dd className="isg-keys__sub">{sub}</dd> : null}
     </div>

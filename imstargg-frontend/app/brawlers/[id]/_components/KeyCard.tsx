@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { FilterBar, KeyCell, KeyTierCell, Skeleton } from "@/ds/components";
+import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
 import { formatRelativeTime } from "@/lib/time";
 import { useNow } from "@/web/useNow";
 import { HeroStateLine, type HeroState } from "./HeroState";
@@ -46,11 +47,11 @@ export function KeyCard({ eventSelect, state, ranked, lastBattleAt, renderedAt }
         <dl className="isg-keys" aria-busy={metrics ? undefined : true}>
           {metrics ? <KeyTierCell tier={metrics.tier} points={metrics.tierScore} /> : <KeyCell label="티어" value={value} />}
           <KeyCell label="승률" value={metrics ? metrics.winRate : value} />
-          <KeyCell label="픽률" value={metrics ? metrics.pickRate : value} />
+          <KeyCell label="픽률" description={METRIC_DESCRIPTION.pickRate} value={metrics ? metrics.pickRate : value} />
           {metrics ? (
-            metrics.banRate && <KeyCell label="밴률" value={metrics.banRate} />
+            metrics.banRate && <KeyCell label="밴률" description={METRIC_DESCRIPTION.banRate} value={metrics.banRate} />
           ) : ranked ? (
-            <KeyCell label="밴률" value={value} />
+            <KeyCell label="밴률" description={METRIC_DESCRIPTION.banRate} value={value} />
           ) : null}
         </dl>
       ) : (

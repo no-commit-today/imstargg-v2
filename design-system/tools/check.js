@@ -309,9 +309,15 @@ const AUDIT = String(function audit(win, doc, meta) {
     if (s.display === 'inline' || s.display === 'contents' || !visible(el)) continue;
     if (s.overflowX === 'auto' || s.overflowX === 'scroll' || s.textOverflow === 'ellipsis') continue;
     if (el.classList.contains('isg-hero__art')) continue; // 초상 창은 그림을 일부러 자른다
+    if (el.classList.contains('isg-nowrail')) continue; // 흐르는 줄은 스크롤되지 않고 줄 밖을 자른다(HomeStrip README)
     // 트리거 아래로 띄운 목록(절대 위치 isg-float)은 틀 밖으로 나오는 것이 맞다. 넘침은 문서 폭 검사가 본다
     if (Array.from(el.children).some((c) => c.classList.contains('isg-float') && cs(c).position === 'absolute')) continue;
-    if (el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1) R.clip.push(`${desc(el)}: 내용 ${el.scrollWidth} > 칸 ${el.clientWidth}`);
+    // 물음표 단추는 숫자 열 머리에서 다음 열과의 사이에 걸린다(MetricDescription README): 빼고 잰다. 화면 밖으로 나가는 것은 문서 폭 검사가 본다
+    const metricBtns = Array.from(el.querySelectorAll('.isg-metric-btn'));
+    for (const b of metricBtns) b.style.display = 'none';
+    const clipped = el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1;
+    for (const b of metricBtns) b.style.display = '';
+    if (clipped) R.clip.push(`${desc(el)}: 내용 ${el.scrollWidth} > 칸 ${el.clientWidth}`);
   }
   R.clip = R.clip.slice(0, 8);
   // 숫자는 잘리지 않는다: 작은 줄에 덧붙인 숫자가 잘리는 조상(넘침 숨김) 밖으로 나가면 실패. 말줄임은 글자 쪽만 한다
@@ -345,7 +351,7 @@ const AUDIT = String(function audit(win, doc, meta) {
   }
   // 744 미만의 글자: 옛 본문 15px·작은 글자 13px·표 강조 16px 이 남지 않는다 (탭과 상단 바 메뉴 15px, 24px 배지 13px 은 정한 값)
   // 13px 은 행의 주 정보를 맡는 data 단계(--fs-data)를 쓰는 자리에서만 맞다(2026-12-07 사람 선택 '합의안')
-  const DATA13 = '.isg-tier, .isg-result, .isg-keys__sub, .isg-table__sub, .data, .data-strong';
+  const DATA13 = '.isg-tier, .isg-result, .isg-keys__sub, .isg-table__sub, .isg-metric-desc, .data, .data-strong';
   if (meta.width < meta.desktop) for (const el of all) {
     if (skip(el) || !visible(el) || !el.closest('[class*="isg-"]') || el.closest('[data-shape="desktop"]')) continue;
     if (!Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim())) continue;

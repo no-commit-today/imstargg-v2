@@ -21,64 +21,63 @@ BEST = [("콜트", "16000001", "rare", "S", "55.8%"), ("팸", "16000016", "epic"
 
 
 # 흐르는 줄을 손으로 다루기(결정 기록 81장): 누르거나 마우스를 올리면 멈추고, 끌면 양쪽으로 밀리고, 놓으면 그 자리에서 다시 흐른다.
-# 잡을 때 흐른 거리를 스크롤로 옮기고(unfold: 스크롤은 0 아래로 못 가 그대로면 뒤로 밀리지 않는다), 놓은 뒤 스크롤을 움직임의 시각으로 되돌린다(fold)
-RAIL = '''  state = { held: false };
-  lap(rail) {
-    const moves = [...rail.children].flatMap((list) => list.getAnimations());
-    const { duration = 0, delay = 0 } = moves[0]?.effect.getComputedTiming() ?? {};
-    return { moves, duration, delay, width: rail.firstElementChild.getBoundingClientRect().width };
+# 자리는 움직임의 시각 하나로만 옮긴다. 먼저 멈추고 나서 옮긴다: 스크롤과 나누어 두면 Chrome 이 되감은 자리를 다시 그리지 않아 카드가 튄다(83장)
+RAIL = '''  flowBy(rail, by) {
+    const moves = [...rail.children].flatMap((list) => list.getAnimations()), width = rail.firstElementChild.getBoundingClientRect().width;
+    if (!moves.length || !width) return false; // 움직임 줄이기: 스크롤로 민다
+    const { duration, delay = 0 } = moves[0].effect.getComputedTiming(), passed = Math.max(0, moves[0].currentTime - delay) + (by / width) * duration;
+    for (const move of moves) move.currentTime = delay + (((passed % duration) + duration) % duration);
+    return true;
   }
-  unfold(rail) {
-    const { moves, duration, delay, width } = this.lap(rail);
-    if (!moves.length || !width) return;
-    const gone = (rail.scrollLeft + (Math.max(0, moves[0].currentTime - delay) / duration) * width) % width;
-    for (const move of moves) move.currentTime = delay;
-    // 같은 목록이 둘이라 한 바퀴 뒤도 같은 그림이다: 앞이 좁으면 둘째 벌로 옮겨 앞뒤로 밀 자리를 둔다
-    rail.scrollLeft = gone < (width - rail.clientWidth) / 2 ? gone + width : gone;
-  }
-  fold(rail) {
-    const { moves, duration, delay, width } = this.lap(rail);
-    if (!moves.length || !width) return;
-    for (const move of moves) move.currentTime = delay + ((Math.max(0, move.currentTime - delay) + (duration * rail.scrollLeft) / width) % duration);
-    rail.scrollLeft = 0;
-  }
-  hold(rail) {
-    clearTimeout(this.timer);
-    if (!this.state.held) { this.unfold(rail); this.setState({ held: true }); }
-  }
-  release(rail, after) {
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => { this.fold(rail); this.setState({ held: false }); }, after);
+  resumeLater(rail) { this.timer = setTimeout(() => { delete rail.dataset.paused; }, 3000); }
+  glide(rail, speed) {
+    let last;
+    const step = (now) => {
+      const dt = now - (last ?? now); last = now;
+      this.flowBy(rail, speed * dt); speed *= Math.exp(-dt / 325);
+      this.gliding = Math.abs(speed) > 0.02 ? requestAnimationFrame(step) : 0;
+      if (!this.gliding) this.resumeLater(rail);
+    };
+    this.gliding = requestAnimationFrame(step);
   }
   rail = {
-    // 마우스: 올리면 멈추고 나가면 바로 다시 흐른다. 끄는 동안은 줄 밖으로 나가도 잡고 있다
-    enter: (e) => { if (e.pointerType === 'mouse') this.hold(e.currentTarget); },
-    leave: (e) => { if (e.pointerType === 'mouse') { this.drag = null; this.release(e.currentTarget, 0); } },
-    down: (e) => { if (e.pointerType === 'mouse' && e.button === 0) { this.drag = { x: e.clientX, from: e.currentTarget.scrollLeft }; this.moved = false; } },
-    move: (e) => {
-      if (!this.drag || !(e.buttons & 1)) return;
-      const rail = e.currentTarget, by = e.clientX - this.drag.x, { moves, width } = this.lap(rail), to = this.drag.from - by;
-      if (!this.moved && Math.abs(by) < 5) return;
-      if (!this.moved) { this.moved = true; rail.setPointerCapture(e.pointerId); }
-      rail.scrollLeft = moves.length ? ((to % width) + width) % width : to; // 흐르는 줄은 끝없이 이어진다. 움직임 줄이기면 끝에서 멈춘다
+    down: (e) => {
+      if (this.press || e.button !== 0) return;
+      this.moved = !!this.gliding; clearTimeout(this.timer); cancelAnimationFrame(this.gliding); this.gliding = 0;
+      e.currentTarget.dataset.paused = 'true';
+      this.press = { id: e.pointerId, mouse: e.pointerType === 'mouse', at: e.timeStamp, x: e.clientX, trail: [{ t: e.timeStamp, x: e.clientX }] };
     },
-    up: () => { this.drag = null; },
+    move: (e) => {
+      const p = this.press, rail = e.currentTarget;
+      if (!p || p.id !== e.pointerId) return;
+      p.trail = [...p.trail.filter(({ t }) => e.timeStamp - t <= 100), { t: e.timeStamp, x: e.clientX }];
+      if (!p.dragging) {
+        if (Math.abs(e.clientX - p.x) < 5) return;
+        p.dragging = this.moved = true; rail.setPointerCapture(e.pointerId);
+      }
+      const by = p.x - e.clientX; p.x = e.clientX;
+      if (!this.flowBy(rail, by) && p.mouse) rail.scrollLeft += by;
+    },
+    // 마우스는 놓으면 바로(줄 위면 올린 것으로 멈춰 있다), 손가락은 미끄러지다 멎고 3초 뒤 다시 흐른다
+    up: (e) => {
+      const p = this.press, rail = e.currentTarget;
+      if (!p || p.id !== e.pointerId) return;
+      this.press = null;
+      if (p.mouse) { delete rail.dataset.paused; return; }
+      if (e.timeStamp - p.at > 500) this.moved = true;
+      const recent = p.trail.filter(({ t }) => e.timeStamp - t <= 100), a = recent[0], b = recent.at(-1);
+      const speed = e.type === 'pointerup' && p.dragging && a && b.t > a.t ? (a.x - b.x) / (b.t - a.t) : 0;
+      if (Math.abs(speed) > 0.02) this.glide(rail, speed); else this.resumeLater(rail);
+    },
+    // 트랙패드의 옆 밀기
+    wheel: (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) this.flowBy(e.currentTarget, e.deltaX); },
     // 끌고 놓은 것, 멈추려고 0.5초 넘게 누르고 있던 것은 누른 것이 아니다: 카드의 링크로 가지 않는다
     click: (e) => { if (this.moved && e.detail) { e.preventDefault(); e.stopPropagation(); this.moved = false; } },
     still: (e) => e.preventDefault(),
-    // 손가락: 대면 멈추고 브라우저의 밀기를 그대로 쓴다. 떼고(미끄러지면 멎고) 3초 뒤 다시 흐른다
-    touch: (e) => {
-      const touching = e.touches.length > 0;
-      if (touching && !this.touching) { this.since = e.timeStamp; this.moved = false; }
-      if (!touching) this.moved = e.timeStamp - this.since > 500;
-      this.touching = touching;
-      if (touching) this.hold(e.currentTarget); else this.release(e.currentTarget, 3000);
-    },
-    menu: (e) => { if (this.touching) e.preventDefault(); },
-    slide: (e) => { if (this.timer && this.state.held && !this.touching && !this.drag && !e.currentTarget.matches(':hover')) this.release(e.currentTarget, 3000); }
+    menu: (e) => { if (this.press && !this.press.mouse) e.preventDefault(); }
   };
 '''
-RAIL_VALS = ["held: this.state.held ? 'true' : undefined", "rail: this.rail"]
+RAIL_VALS = ["rail: this.rail"]
 
 
 def strip(shape, key, title, more, href, inner):
@@ -102,9 +101,8 @@ def now(shape):
                 % ('aria-hidden="true"' if copy else 'role="list"', len(maps.ROTATION), "".join(card(m, n, e, copy) for _, m, n, e in maps.ROTATION)))
 
     return strip(shape, "now", "지금 진행 중", "이벤트 전체", "MapsDesktop.dc.html" if shape == "desktop" else "MapsMobile.dc.html",
-                 '<div class="isg-nowrail" data-paused="{{held}}" onPointerEnter="{{rail.enter}}" onPointerLeave="{{rail.leave}}" onPointerDown="{{rail.down}}" onPointerMove="{{rail.move}}"'
-                 ' onPointerUp="{{rail.up}}" onPointerCancel="{{rail.up}}" onClickCapture="{{rail.click}}" onDragStart="{{rail.still}}" onContextMenu="{{rail.menu}}" onTouchStart="{{rail.touch}}" onTouchEnd="{{rail.touch}}" onTouchCancel="{{rail.touch}}"'
-                 ' onScroll="{{rail.slide}}">%s%s</div>' % (cards(False), cards(True)))
+                 '<div class="isg-nowrail" onPointerDown="{{rail.down}}" onPointerMove="{{rail.move}}" onPointerUp="{{rail.up}}" onPointerCancel="{{rail.up}}" onPointerLeave="{{rail.up}}"'
+                 ' onWheel="{{rail.wheel}}" onClickCapture="{{rail.click}}" onDragStart="{{rail.still}}" onContextMenu="{{rail.menu}}">%s%s</div>' % (cards(False), cards(True)))
 
 
 def best(shape):

@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { BrawlerAvatar, DataTable, NameCell, SortHeader, TableRoleName, TableRow, type TableSort } from "@/ds/components";
+import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
 import { useRowMove } from "@/web/useRowMove";
 import { toRankRowView, type RankSortKey, type RankStatRow } from "../_lib/rankRows";
 import { STATS_TITLE_ID } from "./StatsParts";
@@ -36,7 +37,13 @@ export function RankStatsTable({ rows, sort, onSort, busy }: RankStatsTableProps
             <th className="isg-col-name" scope="col">
               브롤러
             </th>
-            <SortHeader className="isg-col-count isg-num" sortKey="averageRank" sort={sort} onSort={sortBy}>
+            <SortHeader
+              className="isg-col-count isg-num"
+              sortKey="averageRank"
+              sort={sort}
+              onSort={sortBy}
+              description={METRIC_DESCRIPTION.averageRank}
+            >
               평균 순위
             </SortHeader>
             <SortHeader className="isg-col-count isg-num" sortKey="battleCount" sort={sort} onSort={sortBy}>

@@ -15,6 +15,7 @@ import {
   ToggleHeader,
   type TableSort,
 } from "@/ds/components";
+import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
 import type { StatsFilter } from "@/domains/statistics/queries";
 import { toRowView, type BrawlerSortKey, type BrawlerStatRow } from "../_lib/brawlerRows";
 import { HardEnemies } from "./HardEnemies";
@@ -65,15 +66,21 @@ export function BrawlersTable({ rows, sort, onSort, busy, statsFilter, showBan }
           <SortHeader className="isg-col-num isg-num" sortKey="winRate" sort={sort} onSort={sortBy}>
             승률
           </SortHeader>
-          <SortHeader className="isg-col-num isg-num" sortKey="pickRate" sort={sort} onSort={sortBy}>
+          <SortHeader className="isg-col-num isg-num" sortKey="pickRate" sort={sort} onSort={sortBy} description={METRIC_DESCRIPTION.pickRate}>
             픽률
           </SortHeader>
           {showBan ? (
-            <SortHeader className="isg-col-wide isg-col-ban isg-num" sortKey="banRate" sort={sort} onSort={sortBy}>
+            <SortHeader className="isg-col-wide isg-col-ban isg-num" sortKey="banRate" sort={sort} onSort={sortBy} description={METRIC_DESCRIPTION.banRate}>
               밴률
             </SortHeader>
           ) : null}
-          <SortHeader className="isg-col-wide isg-col-star isg-num" sortKey="starPlayerRate" sort={sort} onSort={sortBy}>
+          <SortHeader
+            className="isg-col-wide isg-col-star isg-num"
+            sortKey="starPlayerRate"
+            sort={sort}
+            onSort={sortBy}
+            description={METRIC_DESCRIPTION.starPlayerRate}
+          >
             스타플레이어
           </SortHeader>
           <SortHeader className="isg-col-wide isg-num" sortKey="battleCount" sort={sort} onSort={sortBy}>
@@ -93,7 +100,11 @@ export function BrawlersTable({ rows, sort, onSort, busy, statsFilter, showBan }
               colSpan={MOBILE_COLUMNS}
               detail={
                 <DetailList>
-                  {showBan ? <DetailItem term="밴률">{v.banRate ?? <TableNoValue />}</DetailItem> : null}
+                  {showBan ? (
+                    <DetailItem term="밴률" description={METRIC_DESCRIPTION.banRate}>
+                      {v.banRate ?? <TableNoValue />}
+                    </DetailItem>
+                  ) : null}
                   <DetailItem term="전투">{v.battles}</DetailItem>
                   <DetailItem term="상대하기 어려운 브롤러" full>
                     <HardEnemies brawlerId={v.id} filter={statsFilter} />

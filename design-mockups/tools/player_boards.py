@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 
 import maps_boards as maps  # noqa: E402
 import profile_hero as hero  # noqa: E402
 import state_pins  # noqa: E402
+import tips  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT / "project"
@@ -352,23 +353,26 @@ PCT_TROPHY = "64.20"
 PCT_RANKED = "0.35"
 
 
-def pct_text(value):
-    """'상위 N%' 앞에 순위표 그림(팬 키트 icon_leaderboards, 꾸밈)을 둔다(사람 지시 2026-12-13)."""
-    return '<img class="isg-profile__sub-icon" src="%s" alt="">상위 %s%%' % (ASSETS["fankit"]["icon_leaderboards"], value)
+def pct_text(value, text, side):
+    """'상위 N%' 앞에 순위표 그림(팬 키트 icon_leaderboards, 꾸밈)을 둔다(사람 지시 2026-12-13). (글자, 설명)을 준다: 작은 줄은 넘친 글자를 자르므로 설명은 칸에 둔다."""
+    button, box = tips.split("상위 %", text, side)
+    return '<img class="isg-profile__sub-icon" src="%s" alt="">상위 %s%%%s' % (ASSETS["fankit"]["icon_leaderboards"], value, button), box
 
 
 def records(shape, ranked):
     """기록 띠(결정 기록 71장). 1024 이상 트로피 · 경쟁전 · 명성 · 승리, 1024 미만 트로피 + 둘째 칸(경쟁전, 없으면 명성).
     값이 없는 칸은 두지 않는다. 경쟁전 점수에는 '엘로' 라는 말을 쓰지 않는다(사람 지시 2026-12-13)."""
-    trophy = hero.record("트로피", "36,670", hero.sub('<span>%s</span><span>최고 37,120</span>' % pct_text(PCT_TROPHY), "isg-profile__sub--join l-has-pct")
-                         + hero.sub("최고 37,120", "l-no-pct"), img=ASSETS["front"]["icon_trophy"])
+    pct_t, tip_t = pct_text(PCT_TROPHY, tips.TOP_TROPHY, "start")
+    pct_r, tip_r = pct_text(PCT_RANKED, tips.TOP_RANKED, "end" if shape == "mobile" else "start")
+    trophy = hero.record("트로피", "36,670", hero.sub('<span>%s</span><span>최고 37,120</span>' % pct_t, "isg-profile__sub--join l-has-pct")
+                         + hero.sub("최고 37,120", "l-no-pct") + tip_t, img=ASSETS["front"]["icon_trophy"], cls="l-help")
     rank = ''
     if ranked:
         wide = ' <span class="isg-profile__wide">%s</span>'
         rank = hero.record("경쟁전 시즌 51", "마스터 II",
-                           hero.sub('<span class="isg-profile__narrow">9,250 · </span>%s' % pct_text(PCT_RANKED), "l-has-pct")
+                           hero.sub('<span class="isg-profile__narrow">9,250 · </span>%s' % pct_r, "l-has-pct")
                            + hero.sub("9,250", "l-no-pct isg-profile__narrow")
-                           + hero.sub("최고 마스터 III%s · 프로%s" % (wide % "9,512", wide % "11,979")),
+                           + hero.sub("최고 마스터 III%s · 프로%s" % (wide % "9,512", wide % "11,979")) + tip_r, cls="l-help",
                            img=ASSETS["ranked"]["masters_2"], rank=True, aside=hero.aside("9,250", wide=True))
     fame = hero.record("명성", "태양 II", hero.sub("레벨 %s · 프레스티지 %s" % (PLAYER["level"], PLAYER["prestige"])), img=ASSETS["player"]["28000402"],
                        aside=hero.aside(PLAYER["fame_n"]), cls="isg-profile__wide" if ranked else "")
