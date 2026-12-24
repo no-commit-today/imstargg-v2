@@ -289,7 +289,7 @@ class CollectionPlayerSnapshotRefresherTest(
 
     private fun pool() =
         collectionPlayerRepository.findAll().sortedBy { it.id }.map {
-            listOf(it.id, it.brawlStarsTag, it.status, it.createdAt, it.updatedAt)
+            listOf(it.id, it.brawlStarsTag, it.statsTarget, it.createdAt, it.updatedAt)
         }
 
     private fun players() =

@@ -18,8 +18,6 @@ class ClubService(
         clubRepository.find(tag)
             ?: throw CoreException(ErrorType.NOT_FOUND, "tag=$tag")
 
-    fun isDeleted(tag: BrawlStarsTag): Boolean = clubRepository.isDeleted(tag)
-
     fun search(
         search: ClubSearch,
         offsetLimit: OffsetLimit,

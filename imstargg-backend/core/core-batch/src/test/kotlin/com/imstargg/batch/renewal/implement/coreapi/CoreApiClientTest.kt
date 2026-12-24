@@ -46,18 +46,6 @@ class CoreApiClientTest {
     }
 
     @Test
-    fun `410 응답이면 PLAYER_DELETED 를 반환한다`() {
-        // given
-        server.expect(requestTo("/v1/players/%23AAA/renewal")).andRespond(withStatus(HttpStatus.GONE))
-
-        // when
-        val result = sut.renewPlayer("#AAA")
-
-        // then
-        assertThat(result).isEqualTo(PlayerRenewalResult.PLAYER_DELETED)
-    }
-
-    @Test
     fun `503 응답이면 API_UNDER_MAINTENANCE 를 반환한다`() {
         // given
         server

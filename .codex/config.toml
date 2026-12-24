@@ -1,0 +1,11 @@
+# 이 프로젝트에서만 superkit의 Codex 플러그인을 사용한다.
+[marketplaces.superkit]
+source_type = "git"
+source = "https://github.com/Cho-D-YoungRae/superkit.git"
+ref = "main"
+
+[plugins."superdomain@superkit"]
+enabled = true
+
+[plugins."superglossary@superkit"]
+enabled = true

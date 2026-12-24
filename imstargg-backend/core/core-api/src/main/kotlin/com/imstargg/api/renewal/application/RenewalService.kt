@@ -29,23 +29,17 @@ class RenewalService(
         renewalRepository.find(tag, RenewalType.CLUB)
             ?: throw CoreException(ErrorType.NOT_FOUND, "tag=$tag")
 
-    fun renewPlayer(tag: BrawlStarsTag): Renewal {
-        if (brawlStarsRequester.isPlayerDeleted(tag)) {
-            throw CoreException(ErrorType.PLAYER_DELETED, "tag=$tag")
-        }
-        return doRenew(tag, RenewalType.PLAYER) {
+    /** 삭제 상태인 플레이어도 받는다. 다시 살아났으면 반영이 상태를 풀고, 정말 없으면 갱신이 '대상 없음'으로 끝난다. */
+    fun renewPlayer(tag: BrawlStarsTag): Renewal =
+        doRenew(tag, RenewalType.PLAYER) {
             renewalProducer.producePlayerRenewal(tag)
         }
-    }
 
-    fun renewClub(tag: BrawlStarsTag): Renewal {
-        if (brawlStarsRequester.isClubDeleted(tag)) {
-            throw CoreException(ErrorType.CLUB_DELETED, "tag=$tag")
-        }
-        return doRenew(tag, RenewalType.CLUB) {
+    /** 삭제 상태인 클럽도 받는다([renewPlayer] 와 같다). */
+    fun renewClub(tag: BrawlStarsTag): Renewal =
+        doRenew(tag, RenewalType.CLUB) {
             renewalProducer.produceClubRenewal(tag)
         }
-    }
 
     private fun doRenew(
         tag: BrawlStarsTag,

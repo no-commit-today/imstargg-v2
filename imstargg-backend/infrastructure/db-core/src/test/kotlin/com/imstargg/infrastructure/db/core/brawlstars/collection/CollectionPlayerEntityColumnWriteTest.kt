@@ -1,7 +1,6 @@
 package com.imstargg.infrastructure.db.core.brawlstars.collection
 
 import com.imstargg.DbCoreContextTest
-import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.SelectCapturingStatementInspector
 import org.assertj.core.api.Assertions.assertThat
@@ -33,55 +32,6 @@ class CollectionPlayerEntityColumnWriteTest(
     @AfterEach
     fun tearDown() {
         repository.deleteAllInBatch()
-    }
-
-    @Test
-    fun `404 처리가 옛 상태를 읽은 뒤 표시가 켜져도 표시를 되돌리지 않는다`() {
-        // given
-        val id = tx { repository.save(CollectionPlayerEntity("#A", statsTarget = false)).id!! }
-
-        // when
-        tx {
-            val stale = repository.findById(id).get()
-            tx { repository.findById(id).get().markStatsTarget() }
-            stale.markBattleLogUnavailable()
-        }
-
-        // then
-        val saved = tx { repository.findById(id).get() }
-        assertThat(saved.statsTarget).isTrue()
-        assertThat(saved.status).isEqualTo(CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE)
-    }
-
-    @Test
-    fun `표시 켜기가 옛 상태를 읽은 뒤 404 처리가 끝나도 상태를 되돌리지 않는다`() {
-        // given
-        val id = tx { repository.save(CollectionPlayerEntity("#A", statsTarget = false)).id!! }
-
-        // when
-        tx {
-            val stale = repository.findById(id).get()
-            tx { repository.findById(id).get().markBattleLogUnavailable() }
-            stale.markStatsTarget()
-        }
-
-        // then
-        val saved = tx { repository.findById(id).get() }
-        assertThat(saved.statsTarget).isTrue()
-        assertThat(saved.status).isEqualTo(CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE)
-    }
-
-    @Test
-    fun `상태를 바꾸면 상태와 수정 시각만 쓴다`() {
-        // given
-        val id = tx { repository.save(CollectionPlayerEntity("#A", statsTarget = false)).id!! }
-        SelectCapturingStatementInspector.statements.clear()
-
-        // when
-        tx { repository.findById(id).get().markBattleLogUnavailable() }
-
-        // then
-        assertThat(updatedColumns()).containsExactlyInAnyOrder("status", "updated_at")
     }
 
     @Test

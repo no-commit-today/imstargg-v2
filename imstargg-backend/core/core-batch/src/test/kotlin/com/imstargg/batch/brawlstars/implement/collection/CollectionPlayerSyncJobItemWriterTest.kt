@@ -2,7 +2,6 @@ package com.imstargg.batch.brawlstars.implement.collection
 
 import com.imstargg.CoreBatchContextTest
 import com.imstargg.batch.brawlstars.implement.collection.CollectionBattleTestSupport.TeamsStorage
-import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlayerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionBattleTeamPlayerJdbcRepository
@@ -51,14 +50,9 @@ class CollectionPlayerSyncJobItemWriterTest(
     }
 
     @Test
-    fun `표시된 태그를 다시 만나도 새로 넣지 않고 상태를 유지한다`() {
+    fun `표시된 태그를 다시 만나도 새로 넣지 않는다`() {
         // given
-        collectionPlayerJpaRepository.save(
-            aCollectionPlayerEntity()
-                .withBrawlStarsTag("#A")
-                .withStatus(CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE)
-                .build(),
-        )
+        collectionPlayerJpaRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#A").build())
         val battle = support.saveResultBattle(battleKey = "k1", teams = listOf(listOf("#A", "#B")), storage = TeamsStorage.ROWS)
 
         // when
@@ -66,9 +60,6 @@ class CollectionPlayerSyncJobItemWriterTest(
 
         // then
         assertThat(collectionPlayerJpaRepository.count()).isEqualTo(2)
-        val statusByTag = playersByTag().mapValues { it.value.status }
-        assertThat(statusByTag["#A"]).isEqualTo(CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE)
-        assertThat(statusByTag["#B"]).isEqualTo(CollectionPlayerStatus.ACTIVE)
     }
 
     @Test
@@ -109,22 +100,14 @@ class CollectionPlayerSyncJobItemWriterTest(
     @Test
     fun `있는데 표시가 꺼진 태그는 표시를 켠다`() {
         // given
-        collectionPlayerJpaRepository.save(
-            aCollectionPlayerEntity()
-                .withBrawlStarsTag("#A")
-                .withStatsTarget(false)
-                .withStatus(CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE)
-                .build(),
-        )
+        collectionPlayerJpaRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#A").withStatsTarget(false).build())
         val battle = support.saveResultBattle(battleKey = "k1", teams = listOf(listOf("#A", "#B")), storage = TeamsStorage.ROWS)
 
         // when
         writeInTransaction(writerOf(statsTarget = true), battle)
 
         // then
-        val a = playersByTag().getValue("#A")
-        assertThat(a.statsTarget).isTrue()
-        assertThat(a.status).isEqualTo(CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE)
+        assertThat(playersByTag().getValue("#A").statsTarget).isTrue()
         assertThat(collectionPlayerJpaRepository.count()).isEqualTo(2)
     }
 

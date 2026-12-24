@@ -26,6 +26,7 @@ function dto(o: Partial<RenewalResponse> = {}): RenewalResponse {
 const RUNNING = dto({ status: "EXECUTING", progressing: true, canRenew: false, renewedAt: null });
 const DELAYED = dto({ status: "PENDING", progressing: true, canRenew: true, renewedAt: null });
 const FAILED = dto({ status: "FAILED", renewedAt: null });
+const NOT_FOUND = dto({ status: "NOT_FOUND", renewedAt: null });
 
 describe("RenewalButton", () => {
   it("404(기록 없음)는 기본 버튼과 '최근 업데이트 없음'이다", () => {
@@ -80,9 +81,10 @@ describe("RenewalButton", () => {
     expect(screen.getByRole("button", { name: "다시 시도" })).toBeEnabled();
   });
 
-  it("NOT_FOUND 는 기본 버튼이다", () => {
-    renderWithRouter(<RenewalButton type="player" tag={TAG} initial={dto({ status: "NOT_FOUND", renewedAt: null })} />);
-    expect(screen.getByRole("button", { name: "전적 갱신" })).toBeEnabled();
+  it("NOT_FOUND(프로필은 있는데 게임에서 찾지 못함)도 실패 문구와 [다시 시도] 다", () => {
+    renderWithRouter(<RenewalButton type="player" tag={TAG} initial={NOT_FOUND} />);
+    expect(screen.getByText("갱신하지 못했어요")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "다시 시도" })).toBeEnabled();
   });
 
   it("요청 자체가 실패하면 실패 문구와 [다시 시도] 로 바뀐다", async () => {
@@ -91,7 +93,9 @@ describe("RenewalButton", () => {
     renderWithRouter(<RenewalButton type="player" tag={TAG} initial={dto()} />);
     await user.click(screen.getByRole("button", { name: "전적 갱신" }));
     expect(await screen.findByRole("button", { name: "다시 시도" })).toBeEnabled();
-    expect(screen.getByText(/갱신하지 못했어요/)).toBeInTheDocument();
+    // 실패 문구와 지난 갱신 시각은 한 줄로 잇지 않고 두 줄이다(README RenewalButton).
+    expect(screen.getByText("갱신하지 못했어요")).toBeInTheDocument();
+    expect(screen.getByText("최근 업데이트: 3분 전")).toBeInTheDocument();
   });
 
   it("클럽은 전적이 없어 버튼 글자가 '갱신' 이다(결정 기록 42장), 상태 문구는 같다", () => {
@@ -262,15 +266,18 @@ describe("RenewalButton — 완료", () => {
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
-  it("누른 갱신이 실패로 끝나면 실패 문구이고 서버 화면을 다시 그리지 않는다", async () => {
+  it.each([
+    ["실패", FAILED],
+    ["게임에 없음", NOT_FOUND],
+  ] as const)("누른 갱신이 %s 으로 끝나면 실패 문구이고 서버 화면을 다시 그리지 않는다", async (_name, ended) => {
     const user = userEvent.setup();
     const at = requestedAt();
-    let phase: "idle" | "running" | "failed" = "idle";
+    let phase: "idle" | "running" | "ended" = "idle";
     let gets = 0;
     server.use(
       http.get(URL_, () => {
-        if (phase === "running" && ++gets >= 2) phase = "failed";
-        return HttpResponse.json(phase === "failed" ? { ...FAILED, requestedAt: at } : phase === "running" ? running(at) : dto());
+        if (phase === "running" && ++gets >= 2) phase = "ended";
+        return HttpResponse.json(phase === "ended" ? { ...ended, requestedAt: at } : phase === "running" ? running(at) : dto());
       }),
       http.post(URL_, () => {
         phase = "running";

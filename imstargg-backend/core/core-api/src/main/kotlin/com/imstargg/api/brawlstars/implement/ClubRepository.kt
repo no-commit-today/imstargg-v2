@@ -9,7 +9,6 @@ import com.imstargg.api.support.Slice
 import com.imstargg.api.support.jpa.toPageable
 import com.imstargg.api.support.jpa.toSlice
 import com.imstargg.core.enums.ClubMemberRole
-import com.imstargg.core.enums.ClubStatus
 import com.imstargg.core.enums.ClubType
 import com.imstargg.core.enums.EnumCodeType
 import com.imstargg.infrastructure.db.core.brawlstars.player.ClubEntity
@@ -27,11 +26,6 @@ class ClubRepository(
     private val clubMemberJpaRepository: ClubMemberJpaRepository,
     private val brawlStarsImageRepositoryWithCache: BrawlStarsImageRepositoryWithCache,
 ) {
-    fun isDeleted(tag: BrawlStarsTag): Boolean {
-        val entity = clubJpaRepository.findByBrawlStarsTag(tag.value) ?: return false
-        return entity.status == ClubStatus.DELETED
-    }
-
     fun find(tag: BrawlStarsTag): Club? {
         val clubEntity = clubJpaRepository.findByBrawlStarsTag(tag.value) ?: return null
         val memberEntities = clubMemberJpaRepository.findAllByClub(clubEntity)

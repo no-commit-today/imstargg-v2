@@ -4,7 +4,7 @@ import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.Coll
 import org.springframework.stereotype.Component
 import kotlin.random.Random
 
-/** 풀에서 ID 를 무작위로 골라 정확히 일치하는 줄만 읽는다. 조건(표시 · 상태)은 걸지 않는다. */
+/** 풀에서 ID 를 무작위로 골라 정확히 일치하는 줄만 읽는다. 표시는 가리지 않는다. */
 @Component
 class CollectionPlayerCandidateReader(
     private val collectionPlayerRepository: CollectionPlayerJpaRepository,

@@ -2,7 +2,7 @@
 
 수집 대상 플레이어 풀(`stats_player`)의 최신 프로필을 `collection_player_snapshot` 에 받아 두는 core-worker 의 스케줄이다. 운영 프로필에서만 켜진다(`app.schedule.collection-player-snapshot-refresh`). 결정의 이유는 [결정 기록](../../docs/superdomain/adr/2026-12-11-player-snapshot-in-brawlstars-collection.md), 설계는 `docs/superpowers/specs/2026-12-03-player-percentile-design.md` 에 있다.
 
-틱마다(`interval`) 풀의 가장 큰 ID 까지에서 ID 를 무작위로 골라 정확히 일치하는 줄을 읽고, 줄이 있는 것을 모두 후보로 둔다. 통계 대상 표시(`statistics_target`)와 상태(전투 기록을 볼 수 없음)는 가리지 않는다. 후보 가운데 스냅샷이 없는 것을 먼저 그다음 받은 시각이 이른 것부터 `player-count` 개 받는다. 같으면(배포 직후의 아직 받지 않은 것끼리 등) 후보를 섞은 차례를 따른다 — ID 차례로 풀지 않는다. 한 틱에서 점검(503)을 받으면 그 틱의 남은 후보는 보내지 않는다. 풀 테이블에는 쓰지 않는다.
+틱마다(`interval`) 풀의 가장 큰 ID 까지에서 ID 를 무작위로 골라 정확히 일치하는 줄을 읽고, 줄이 있는 것을 모두 후보로 둔다. 통계 대상 표시(`statistics_target`)는 가리지 않는다. 후보 가운데 스냅샷이 없는 것을 먼저 그다음 받은 시각이 이른 것부터 `player-count` 개 받는다. 같으면(배포 직후의 아직 받지 않은 것끼리 등) 후보를 섞은 차례를 따른다 — ID 차례로 풀지 않는다. 한 틱에서 점검(503)을 받으면 그 틱의 남은 후보는 보내지 않는다. 풀 테이블에는 쓰지 않는다.
 
 **고르는 ID 의 수는 고른 ID 가운데 풀에 줄이 있던 몫을 따른다.** 줄이 없는 ID 가 늘어도 후보가 같은 수(44개)로 남게 한다.
 

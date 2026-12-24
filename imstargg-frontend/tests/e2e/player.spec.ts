@@ -159,7 +159,7 @@ test.describe("없음 화면과 갱신 전이", () => {
     await expect(page.getByRole("navigation", { name: "플레이어 보기" })).toBeVisible();
   });
 
-  test("playerMissing: 불러오기 → 게임에 없는 태그(태그를 채운 검색 칸) → [다시 검색] 은 그 태그의 /search", async ({ page }) => {
+  test("playerMissing: 불러오기 → 게임에 없는 태그(태그를 채운 검색 칸) → [다시 검색] 은 그 태그의 /search → 다시 들어오면 [불러오기]", async ({ page }) => {
     await open(page, url(TAGS.playerMissing), 390);
     await page.getByRole("button", { name: `${TAGS.playerMissing} 플레이어 불러오기` }).click();
     await expect(page.getByRole("heading", { name: "게임에 없는 플레이어 태그예요" })).toBeVisible({ timeout: 15_000 });
@@ -167,7 +167,11 @@ test.describe("없음 화면과 갱신 전이", () => {
     await expect(page.getByRole("link", { name: "다시 검색" })).toHaveAttribute("href", `/search?q=${encodeURIComponent(TAGS.playerMissing)}`);
     await page.getByRole("link", { name: "다시 검색" }).click();
     await expect(page).toHaveURL(new RegExp(`/search\\?q=${encodeURIComponent(TAGS.playerMissing)}$`));
-    await expect(page.getByRole("link", { name: `${TAGS.playerMissing} 플레이어 불러오기` })).toBeVisible();
+    await page.getByRole("link", { name: `${TAGS.playerMissing} 플레이어 불러오기` }).click();
+    await expect(page).toHaveURL(new RegExp(`${url(TAGS.playerMissing)}$`));
+    await expect(page.getByRole("button", { name: `${TAGS.playerMissing} 플레이어 불러오기` })).toBeEnabled();
+    await page.reload();
+    await expect(page.getByRole("button", { name: `${TAGS.playerMissing} 플레이어 불러오기` })).toBeEnabled();
   });
 
   /** 이 쪽의 갱신 요청(POST)을 기다린다. */

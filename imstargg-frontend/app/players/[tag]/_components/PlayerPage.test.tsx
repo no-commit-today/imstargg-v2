@@ -2,12 +2,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
+import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import type { BattleResponse } from "@/domains/battle/dto";
 import { toBattle } from "@/domains/battle/model";
 import type { RenewalResponse } from "@/domains/renewal/dto";
 import { server } from "../../../../tests/setup/msw";
-import { renderWithRouter } from "../../../../tests/setup/nextRouter";
+import { RouterProvider, renderWithRouter } from "../../../../tests/setup/nextRouter";
 import { BattlesTab } from "./BattlesTab";
 import { PlayerPage } from "./PlayerPage";
 
@@ -171,6 +172,27 @@ describe("PlayerPage — 없음 화면의 갱신", () => {
     const search = screen.getByRole("search");
     expect(within(search).getByRole("searchbox", { name: "플레이어 태그" })).toHaveValue(TAG);
     expect(within(search).getByRole("link", { name: "다시 검색" })).toHaveAttribute("href", `/search?q=${ENC}`);
+  });
+
+  it("전에 NOT_FOUND 로 끝난 태그도 [불러오기] 로 다시 불러와 성공하면 프로필이 보인다", async () => {
+    const user = userEvent.setup();
+    const api = { found: false, initial: renewal({ status: "NOT_FOUND", renewedAt: null }), after: [RUNNING, renewal({})] };
+    useApi(api);
+    const { router, queryClient, rerender } = await renderPage();
+    await user.click(screen.getByRole("button", { name: `${TAG} 플레이어 불러오기` }));
+    await waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1), { timeout: 5000 });
+    // 가짜 라우터의 refresh 는 아무것도 하지 않는다: 프로필이 생긴 서버 화면을 여기서 다시 그린다.
+    api.found = true;
+    const refreshed = await PlayerPage({ tag: ENC, children: <p>탭 내용</p> });
+    rerender(
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} pathname={`/players/${ENC}`}>
+          {refreshed}
+        </RouterProvider>
+      </QueryClientProvider>,
+    );
+    expect(screen.getByRole("heading", { level: 1, name: PLAYER.name })).toBeInTheDocument();
+    expect(screen.getByText("탭 내용")).toBeInTheDocument();
   });
 
   it("진행 중인데 canRenew 면 delayed: 같은 문구에 [다시 시도]", async () => {

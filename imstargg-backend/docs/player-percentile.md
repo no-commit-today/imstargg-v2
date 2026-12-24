@@ -6,7 +6,7 @@ core-batch 의 `playerPercentileJob` 이다. 한 시간마다 플레이어 스�
 
 설정은 `app.statistics.player-percentile.*` 이고 기본값이 설계가 고정한 값이다(`core/core-batch/src/main/resources/application.yml`). 창의 길이(`trophy-window-days`, `ranked-window-divisor`, `ranked-window-cap-hours`)는 바꾸면 다음 실행에 반영되고 다시 모을 것이 없다. 남기는 세대는 `keep-generations`(48)개다.
 
-**모집단은 풀 전체의 유효 계정이다.** 풀은 수집 대상 플레이어 테이블(`stats_player`)의 모든 줄이고, 유효 계정은 거기서 없는 태그와 빈 계정을 뺀 것이다. 스냅샷 수집이 통계 대상 표시(`statistics_target`)와 상태(전투 기록을 볼 수 없음)를 가리지 않으므로 백분위도 가리지 않는다. 표시의 뜻은 [통계 대상 표시](stats-battle-data-strategy.md#11-수집-대상-플레이어와-통계-대상-표시)에 있다.
+**모집단은 풀 전체의 유효 계정이다.** 풀은 수집 대상 플레이어 테이블(`stats_player`)의 모든 줄이고, 유효 계정은 거기서 없는 태그와 빈 계정을 뺀 것이다. 스냅샷 수집이 통계 대상 표시(`statistics_target`)를 가리지 않으므로 백분위도 가리지 않는다. 표시의 뜻은 [통계 대상 표시](stats-battle-data-strategy.md#11-수집-대상-플레이어와-통계-대상-표시)에 있다.
 
 **분포는 표본을 등록 시기로 가중해 추정한 풀의 분포다.** 표본은 창 안에 받은 줄이다. 어느 등록 시기의 계정이 표본에 많이 들었는지가 값을 바꾸지 않게 한다. 이유와 버린 안은 [결정 기록](../../docs/superdomain/adr/2026-12-22-percentile-whole-pool-weighted-by-registration.md)에 있다.
 

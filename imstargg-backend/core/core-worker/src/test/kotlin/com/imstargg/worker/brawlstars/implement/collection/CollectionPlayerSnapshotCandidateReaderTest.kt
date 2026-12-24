@@ -1,7 +1,6 @@
 package com.imstargg.worker.brawlstars.implement.collection
 
 import com.imstargg.CoreWorkerContextTest
-import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerSnapshotJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
@@ -31,9 +30,7 @@ class CollectionPlayerSnapshotCandidateReaderTest(
             (1..32).map {
                 aCollectionPlayerEntity()
                     .withBrawlStarsTag("#P$it")
-                    .withStatus(
-                        if (it == 5) CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE else CollectionPlayerStatus.ACTIVE,
-                    ).withStatsTarget(it !in NOT_STATS_TARGET_IDS)
+                    .withStatsTarget(it !in NOT_STATS_TARGET_IDS)
                     .build()
             },
         )
@@ -84,18 +81,6 @@ class CollectionPlayerSnapshotCandidateReaderTest(
         assertThat(actual.candidates).hasSize(1)
         assertThat(actual.candidates.single().collectionPlayerId).isEqualTo(3L)
         assertThat(actual.candidates.single().receivedAt).isNull()
-    }
-
-    @Test
-    fun `상태를 가리지 않는다`() {
-        // given
-        val sut = sut(listOf(5L, 6L))
-
-        // when
-        val actual = sut.read(2)
-
-        // then
-        assertThat(actual.candidates.map { it.collectionPlayerId }).containsExactlyInAnyOrder(5L, 6L)
     }
 
     @Test
@@ -209,7 +194,7 @@ class CollectionPlayerSnapshotCandidateReaderTest(
 
     private fun snapshotOfPool() =
         collectionPlayerRepository.findAll().sortedBy { it.id }.map {
-            listOf(it.id, it.brawlStarsTag, it.status, it.statsTarget, it.createdAt, it.updatedAt)
+            listOf(it.id, it.brawlStarsTag, it.statsTarget, it.createdAt, it.updatedAt)
         }
 
     private fun sut(

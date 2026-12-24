@@ -40,7 +40,7 @@
      - 저장소: `db.core` 아래 이름이 `Repository` 로 끝나는 타입. `find`·`exists`·`count`·`get`·`aggregate` 로 시작하면 읽기, 그 밖은 쓰기(`WRITE_REPOSITORY`).
    - 위반은 `(규칙, 출발 파일, 타입#메서드)` 다.
    - 운영 코드에 대 본 결과(던져 버린 프로브, 테스트로 남기지 않았다): 네 앱이 `db.core`·`redis.core` 타입에 부르는 호출 가운데
-     - 엔티티 쓰기: `check`·`uncheck`·`delete`·`restore`·`markBattleLogUnavailable`·`update`·`updateContent`·`updateType`, 그리고 상태 전이 `toCompleted`·`toExecuting`·`toFailed`·`toNotFound`·`markDeleted`·`toPending`(20개 호출 지점). `getXxx`·`rankCounts` 는 읽기로 풀렸다. `@MappedSuperclass`·`@Embeddable` 에는 쓰기 호출이 없었다.
+     - 엔티티 쓰기: `check`·`uncheck`·`delete`·`restore`·`update`·`updateContent`·`updateType`, 그리고 상태 전이 `toCompleted`·`toExecuting`·`toFailed`·`toNotFound`·`markDeleted`·`toPending`(19개 호출 지점). `getXxx`·`rankCounts` 는 읽기로 풀렸다. `@MappedSuperclass`·`@Embeddable` 에는 쓰기 호출이 없었다.
      - 저장소 쓰기: `delete`·`deleteById`·`deleteAllByTypeAndBrawlStarsId`·`deleteAllInBatch`·`deleteByBrawlerBrawlStarsIdAndType`·`deleteByTypeAndBrawlStarsId`·`flush`·`save`·`saveAll`·`saveAllAndFlush`. `aggregatePlayerBrawlerResults` 는 읽기로 풀렸다. 오분류로 보이는 것은 없었다.
      - 캐시 쓰기: `PlayerBrawlerStatsCacheStore` 의 `evict`(스펙 §8.4 가 알려 둔 1곳. 출발 클래스 이름이 빈 익명 클래스 호출 포함)와 `put`. `find` 는 읽기. 이름이 `Store` 여도 `redis.core` 라서 잡힌다.
 5. QueryDSL 쓰기: Konsist 로 파일의 import 와 본문을 본다. 예제의 `QUERYDSL_WRITE` 는 `ExStatsEraser` 한 파일이다.

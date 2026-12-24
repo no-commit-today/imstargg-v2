@@ -59,6 +59,24 @@ class ClubRenewalServiceTest(
     }
 
     @Test
+    fun `삭제 상태인 클럽을 다시 받으면 renewal 을 COMPLETED 로 끝내고 클럽을 ACTIVE 로 되돌린다`() {
+        // given
+        val tag = "#CLUBBACK"
+        clubRepository.save(aClubEntity().withBrawlStarsTag(tag).withStatus(ClubStatus.DELETED).build())
+        savePendingRenewal(tag)
+
+        every { brawlStarsClient.getClub(tag) } returns createClubResponse(tag)
+
+        // when
+        sut.renew(tag)
+
+        // then
+        val saved = renewalRepository.findByBrawlStarsTagAndType(tag, RenewalType.CLUB)!!
+        assertThat(saved.status).isEqualTo(RenewalStatus.COMPLETED)
+        assertThat(clubRepository.findByBrawlStarsTag(tag)!!.status).isEqualTo(ClubStatus.ACTIVE)
+    }
+
+    @Test
     fun `클럽 404 뒤 NOT_FOUND 전이가 버전 충돌로 실패해도 클럽의 삭제 표시는 남는다`() {
         // given - 삭제 표시와 NOT_FOUND 전이는 따로 커밋된다
         val tag = "#CLUB404CONFLICT"

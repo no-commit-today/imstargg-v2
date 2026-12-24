@@ -24,7 +24,7 @@ import kotlin.math.ceil
 private val log = KotlinLogging.logger {}
 
 /**
- * 수집 대상 플레이어 풀에서 계정을 골라 스냅샷을 새로 받는다(순회). 표시와 상태는 가리지 않는다.
+ * 수집 대상 플레이어 풀에서 계정을 골라 스냅샷을 새로 받는다(순회). 표시는 가리지 않는다.
  *
  * 고르는 ID 의 수는 고른 ID 가운데 줄이 있던 몫([candidateRate])에 맞춘다 — 줄이 없는 ID 가 늘어도 쓸 수 있는 후보가
  * 평소의 수(ID `playerCount × candidateMultiplier` 개에 [CANDIDATE_BASELINE_RATE] 를 곱한 수)로 남게 한다.

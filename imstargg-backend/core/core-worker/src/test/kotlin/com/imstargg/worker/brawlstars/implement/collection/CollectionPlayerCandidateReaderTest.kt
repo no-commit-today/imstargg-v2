@@ -1,7 +1,6 @@
 package com.imstargg.worker.brawlstars.implement.collection
 
 import com.imstargg.CoreWorkerContextTest
-import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.CollectionPlayerEntityFixture.Companion.aCollectionPlayerEntity
@@ -86,28 +85,22 @@ class CollectionPlayerCandidateReaderTest(
     }
 
     @Test
-    fun `표시와 상태를 가리지 않고 준다`() {
+    fun `표시를 가리지 않고 준다`() {
         // given
         collectionPlayerRepository.saveAll(
             listOf(
                 aCollectionPlayerEntity().withBrawlStarsTag("#P1").withStatsTarget(false).build(),
-                aCollectionPlayerEntity()
-                    .withBrawlStarsTag("#P2")
-                    .withStatus(CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE)
-                    .build(),
-                aCollectionPlayerEntity().withBrawlStarsTag("#P3").build(),
+                aCollectionPlayerEntity().withBrawlStarsTag("#P2").withStatsTarget(true).build(),
             ),
         )
-        val sut = sut(listOf(1L, 2L, 3L))
+        val sut = sut(listOf(1L, 2L))
 
         // when
-        val actual = sut.read(3)
+        val actual = sut.read(2)
 
         // then
-        assertThat(actual.idCount).isEqualTo(3)
-        assertThat(actual.players.map { it.id }).containsExactlyInAnyOrder(1L, 2L, 3L)
-        assertThat(actual.players.single { it.id == 1L }.statsTarget).isFalse()
-        assertThat(actual.players.single { it.id == 2L }.status).isEqualTo(CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE)
+        assertThat(actual.idCount).isEqualTo(2)
+        assertThat(actual.players.associate { it.id to it.statsTarget }).isEqualTo(mapOf(1L to false, 2L to true))
     }
 
     @Test
