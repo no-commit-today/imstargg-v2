@@ -1,10 +1,8 @@
 package com.imstargg.api.brawlstars.application
 
 import com.imstargg.CoreApiContextTest
-import com.imstargg.api.brawlstars.domain.BrawlStarsTag
 import com.imstargg.api.brawlstars.domain.player.ClubSearch
 import com.imstargg.api.support.OffsetLimit
-import com.imstargg.core.enums.ClubStatus
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.ClubJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.ClubEntityFixture.Companion.aClubEntity
@@ -83,30 +81,6 @@ class ClubServiceTest(
                 .extracting<String> { it.tag.value }
                 .containsExactlyInAnyOrder("#A", "#B")
             assertThat(result.hasNext).isFalse()
-        }
-    }
-
-    @Nested
-    inner class IsDeleted {
-        @Test
-        fun `DELETED 클럽이면 true 를 반환한다`() {
-            // given
-            clubJpaRepository.save(aClubEntity().withBrawlStarsTag("#CDEL").withStatus(ClubStatus.DELETED).build())
-
-            // when
-            val result = sut.isDeleted(BrawlStarsTag("#CDEL"))
-
-            // then
-            assertThat(result).isTrue()
-        }
-
-        @Test
-        fun `없는 클럽이면 false 를 반환한다`() {
-            // when
-            val result = sut.isDeleted(BrawlStarsTag("#CNONE"))
-
-            // then
-            assertThat(result).isFalse()
         }
     }
 }

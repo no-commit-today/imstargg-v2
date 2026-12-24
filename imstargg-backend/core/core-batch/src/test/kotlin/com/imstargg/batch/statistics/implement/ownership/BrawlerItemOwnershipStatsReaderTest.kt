@@ -3,7 +3,6 @@ package com.imstargg.batch.statistics.implement.ownership
 import com.imstargg.CoreBatchContextTest
 import com.imstargg.batch.statistics.domain.ownership.PlayerBrawlerOwnershipSnapshot
 import com.imstargg.core.enums.BuffyType
-import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.core.enums.PlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlayerEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
@@ -167,27 +166,6 @@ class BrawlerItemOwnershipStatsReaderTest(
         // then
         assertThat(totalRead).isEqualTo(0L)
         assertThat(snapshots).isEmpty()
-    }
-
-    @Test
-    fun `풀의 상태가 전투 기록 없음이어도 표시됐으면 읽는다`() {
-        // given - battlelog 만 숨긴 계정의 프로필은 정상이라 소유 통계에 들어간다
-        collectionPlayerJpaRepository.save(
-            aCollectionPlayerEntity()
-                .withBrawlStarsTag("#P1")
-                .withStatus(CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE)
-                .withStatsTarget(true)
-                .build(),
-        )
-        saveRegisteredPlayerWithBrawler("#P1", 16000001L)
-
-        // when
-        val snapshots = mutableListOf<PlayerBrawlerOwnershipSnapshot>()
-        val totalRead = sut.read { snapshots += it }
-
-        // then
-        assertThat(totalRead).isEqualTo(1L)
-        assertThat(snapshots.map { it.brawlerBrawlStarsId }).containsExactly(16000001L)
     }
 
     @Test

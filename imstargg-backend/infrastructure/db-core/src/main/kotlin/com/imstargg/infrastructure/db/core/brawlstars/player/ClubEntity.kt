@@ -76,6 +76,7 @@ class ClubEntity(
         status = ClubStatus.DELETED
     }
 
+    /** 받은 클럽 정보를 반영한다. 정보를 받았다는 것은 게임에 있다는 뜻이므로 삭제 상태도 함께 푼다. */
     fun update(
         badgeBrawlStarsId: Long,
         name: String,
@@ -92,5 +93,6 @@ class ClubEntity(
         this.requiredTrophies = requiredTrophies
         this.trophies = trophies
         this.familyFriendly = familyFriendly
+        this.status = ClubStatus.ACTIVE
     }
 }

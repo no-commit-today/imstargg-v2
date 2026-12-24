@@ -4,7 +4,6 @@ import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
-import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlayerEntity
 import com.imstargg.infrastructure.db.core.test.fixture.CollectionPlayerEntityFixture.Companion.aCollectionPlayerEntity
 import com.imstargg.worker.brawlstars.domain.collection.CollectionFullBattle
@@ -17,7 +16,6 @@ import com.imstargg.worker.brawlstars.implement.collection.CollectionFullBattleR
 import com.imstargg.worker.brawlstars.implement.collection.CollectionFullBattleScheduleProperties
 import com.imstargg.worker.brawlstars.implement.collection.CollectionFullBattleWriteFailedException
 import com.imstargg.worker.brawlstars.implement.collection.CollectionFullBattleWriteResult
-import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerStatusUpdater
 import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerTargetReader
 import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerTargets
 import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceAutoRegistrar
@@ -57,7 +55,6 @@ class CollectionFullBattleAccumulationServiceTest {
     private val targetReader = mockk<CollectionPlayerTargetReader>()
     private val logReader = mockk<CollectionFullBattleLogReader>()
     private val retryingWriter = mockk<CollectionFullBattleRetryingWriter>()
-    private val statusUpdater = mockk<CollectionPlayerStatusUpdater>(relaxUnitFun = true)
     private val maintenanceChecker = mockk<BrawlStarsApiMaintenanceChecker>()
     private val maintenanceAutoRegistrar = mockk<BrawlStarsApiMaintenanceAutoRegistrar>(relaxUnitFun = true)
     private val now = AtomicReference(Instant.parse("2026-12-14T03:00:00Z"))
@@ -91,7 +88,7 @@ class CollectionFullBattleAccumulationServiceTest {
     }
 
     @Test
-    fun `ACTIVE 이기만 하면 대상이라는 조건으로 뽑는다`() {
+    fun `표시를 가리지 않고 모두 대상이라는 조건으로 뽑는다`() {
         // given
         val sut = service()
         val isTarget = slot<(CollectionPlayerEntity) -> Boolean>()
@@ -103,10 +100,8 @@ class CollectionFullBattleAccumulationServiceTest {
         // then
         verify(exactly = 1) { targetReader.read(neededCount = 1, rate = any(), isTarget = any()) }
         val condition = isTarget.captured
-        assertThat(condition(entity(statsTarget = false, status = CollectionPlayerStatus.ACTIVE))).isTrue()
-        assertThat(condition(entity(statsTarget = true, status = CollectionPlayerStatus.ACTIVE))).isTrue()
-        assertThat(condition(entity(statsTarget = true, status = CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE))).isFalse()
-        assertThat(condition(entity(statsTarget = false, status = CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE))).isFalse()
+        assertThat(condition(aCollectionPlayerEntity().withStatsTarget(false).build())).isTrue()
+        assertThat(condition(aCollectionPlayerEntity().withStatsTarget(true).build())).isTrue()
     }
 
     @Test
@@ -135,7 +130,7 @@ class CollectionFullBattleAccumulationServiceTest {
     }
 
     @Test
-    fun `404 면 전투 기록 없음으로 표시하고 404 로 센다`() {
+    fun `404 면 저장하지 않고 404 로 센다`() {
         // given
         val sut = service()
         every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(7L..7L))
@@ -145,14 +140,13 @@ class CollectionFullBattleAccumulationServiceTest {
         sut.accumulate()
 
         // then
-        verify(exactly = 1) { statusUpdater.markBattleLogUnavailable(7L) }
         verify(exactly = 0) { retryingWriter.write(any()) }
         sut.logSummary()
         assertThat(summaryLine()).contains(" requests=1 ", " notFound=1 ", " failed=0 ")
     }
 
     @Test
-    fun `429 면 따로 세고 상태를 바꾸지 않으며 남은 플레이어를 부르지 않는다`() {
+    fun `429 면 따로 세고 남은 플레이어를 부르지 않는다`() {
         // given
         val sut = service(playerCount = 2)
         every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(1L..2L))
@@ -163,7 +157,6 @@ class CollectionFullBattleAccumulationServiceTest {
 
         // then
         verify(exactly = 0) { logReader.read("#P2") }
-        verify(exactly = 0) { statusUpdater.markBattleLogUnavailable(any()) }
         verify(exactly = 0) { maintenanceAutoRegistrar.register() }
         sut.logSummary()
         assertThat(summaryLine()).contains(" requests=1 ", " tooManyRequests=1 ", " failed=0 ")
@@ -371,22 +364,6 @@ class CollectionFullBattleAccumulationServiceTest {
     }
 
     @Test
-    fun `404 를 받고 상태를 바꾸지 못하면 실패로 센다`() {
-        // given
-        val sut = service()
-        every { targetReader.read(neededCount = any(), rate = any(), isTarget = any()) } returns targets(players(7L..7L))
-        every { logReader.read("#P7") } throws clientError(HttpStatus.NOT_FOUND)
-        every { statusUpdater.markBattleLogUnavailable(7L) } throws QueryTimeoutException("lock timeout")
-
-        // when
-        sut.accumulate()
-
-        // then
-        sut.logSummary()
-        assertThat(summaryLine()).contains(" requests=1 notFound=0 ", " failed=1 ")
-    }
-
-    @Test
     fun `요약을 남기지 않은 구간은 다음 요약의 경과 시간에 든다`() {
         // given - 모은 것 없이 5분, 그 뒤 한 틱을 돌고 5분
         val sut = service()
@@ -436,7 +413,6 @@ class CollectionFullBattleAccumulationServiceTest {
         targetReader = targetReader,
         logReader = logReader,
         retryingWriter = retryingWriter,
-        statusUpdater = statusUpdater,
         maintenanceChecker = maintenanceChecker,
         failureClassifier = BrawlStarsApiFailureClassifier(maintenanceAutoRegistrar),
         executor = executor,
@@ -463,11 +439,6 @@ class CollectionFullBattleAccumulationServiceTest {
                 ReflectionTestUtils.setField(it, "id", id)
             }
         }
-
-    private fun entity(
-        statsTarget: Boolean,
-        status: CollectionPlayerStatus,
-    ) = aCollectionPlayerEntity().withStatsTarget(statsTarget).withStatus(status).build()
 
     // 전투의 내용은 이 서비스가 보지 않는다 — 수와 그대로 넘기는지만 본다
     private fun battleLog(

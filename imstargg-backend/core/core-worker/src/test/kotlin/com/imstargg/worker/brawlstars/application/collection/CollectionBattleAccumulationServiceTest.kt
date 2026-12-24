@@ -11,7 +11,6 @@ import com.imstargg.client.brawlstars.response.BattleResponse
 import com.imstargg.client.brawlstars.response.BattleResultResponse
 import com.imstargg.client.brawlstars.response.EventResponse
 import com.imstargg.client.brawlstars.response.ListResponse
-import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.core.enums.PlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.player.repository.PlayerJpaRepository
@@ -151,9 +150,6 @@ class CollectionBattleAccumulationServiceTest(
 
         // then
         verify(exactly = requestedTags().size - 1) { collectionBattleAggregator.aggregate(any()) }
-        assertThat(
-            collectionPlayerRepository.findById(idByTag.getValue(failedTag.get())).get().status,
-        ).isEqualTo(CollectionPlayerStatus.ACTIVE)
         assertThat(brawlStarsApiMaintenanceRepository.count()).isEqualTo(0)
         val errors = logAppender.list.filter { it.level == Level.ERROR }
         assertThat(errors).hasSize(1)
@@ -178,9 +174,6 @@ class CollectionBattleAccumulationServiceTest(
 
         // then
         verify(exactly = requestedTags().size - 1) { collectionBattleAggregator.aggregate(any()) }
-        assertThat(
-            collectionPlayerRepository.findById(idByTag.getValue(failedTag.get())).get().status,
-        ).isEqualTo(CollectionPlayerStatus.ACTIVE)
         val errors = logAppender.list.filter { it.level == Level.ERROR }
         assertThat(errors).hasSize(1)
         assertThat(errors.single().formattedMessage).isEqualTo("[배틀 통계 축적] 처리 실패 tag=${failedTag.get()}")
@@ -188,7 +181,7 @@ class CollectionBattleAccumulationServiceTest(
     }
 
     @Test
-    fun `403 은 표시하지 않고 경고만 남긴다`() {
+    fun `403 은 경고만 남긴다`() {
         // given
         val failedTag = stubFailingFirstRequest(forbidden())
 
@@ -196,9 +189,6 @@ class CollectionBattleAccumulationServiceTest(
         sut.accumulate()
 
         // then
-        assertThat(
-            collectionPlayerRepository.findById(idByTag.getValue(failedTag.get())).get().status,
-        ).isEqualTo(CollectionPlayerStatus.ACTIVE)
         verify(exactly = requestedTags().size - 1) { collectionBattleAggregator.aggregate(any()) }
         val warn = logAppender.list.single { it.level == Level.WARN }
         assertThat(warn.formattedMessage).isEqualTo("[배틀 통계 축적] API 오류 status=403 tag=${failedTag.get()}")
@@ -218,45 +208,21 @@ class CollectionBattleAccumulationServiceTest(
     }
 
     @Test
-    fun `battlelog 404 면 stats_player 를 BATTLE_LOG_UNAVAILABLE 로 표시하고 행과 player 는 유지한다`() {
-        // given
-        playerRepository.saveAll((1..200).map { aPlayerEntity().withBrawlStarsTag("#P$it").build() })
-        every { brawlStarsClient.getPlayerRecentBattles(any()) } throws notFound()
+    fun `battlelog 404 를 받은 플레이어도 다음 틱에 다시 뽑고 player 는 그대로 둔다`() {
+        // given - 풀에 한 명만 두어 틱마다 그 플레이어가 뽑히게 한다
+        jdbcTemplate.execute("TRUNCATE TABLE stats_player RESTART IDENTITY")
+        collectionPlayerRepository.save(aCollectionPlayerEntity().withBrawlStarsTag("#P1").build())
+        playerRepository.save(aPlayerEntity().withBrawlStarsTag("#P1").build())
+        every { brawlStarsClient.getPlayerRecentBattles("#P1") } throws notFound() andThen emptyBattles()
 
         // when
         sut.accumulate()
-
-        // then
-        val tags = requestedTags()
-        assertThat(tags).isNotEmpty()
-        tags.forEach { tag ->
-            assertThat(collectionPlayerRepository.findById(idByTag.getValue(tag)).get().status)
-                .isEqualTo(CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE)
-            assertThat(playerRepository.findByBrawlStarsTag(tag)!!.status).isEqualTo(PlayerStatus.ACTIVE)
-        }
-        assertThat(collectionPlayerRepository.count()).isEqualTo(200)
-    }
-
-    @Test
-    fun `ACTIVE 인 stats_player 만 뽑는다`() {
-        // given
-        // 10의 배수 태그만 ACTIVE 로 남긴다 — 첫 읽기에서 못 찾아도 다시 읽기가 이 틱에서 본 비율로 더 많이 고른다
-        val activeTags = (10..200 step 10).map { "#P$it" }.toSet()
-        collectionPlayerRepository.saveAll(
-            collectionPlayerRepository
-                .findAll()
-                .filter { it.brawlStarsTag !in activeTags }
-                .onEach { it.markBattleLogUnavailable() },
-        )
-        every { brawlStarsClient.getPlayerRecentBattles(any()) } returns emptyBattles()
-
-        // when
         sut.accumulate()
 
         // then
-        assertThat(requestedTags())
-            .isNotEmpty()
-            .allMatch { it in activeTags }
+        verify(exactly = 2) { brawlStarsClient.getPlayerRecentBattles("#P1") }
+        verify(exactly = 1) { collectionBattleAggregator.aggregate(emptyList()) }
+        assertThat(playerRepository.findByBrawlStarsTag("#P1")!!.status).isEqualTo(PlayerStatus.ACTIVE)
     }
 
     @Test
@@ -299,33 +265,9 @@ class CollectionBattleAccumulationServiceTest(
     }
 
     @Test
-    fun `점검 응답이 섞여도 404 인 플레이어는 모두 표시한다`() {
-        // given - 처음 도착한 요청만 점검(503), 나머지는 battlelog 404
-        val maintenanceTag = AtomicReference<String>()
-        every { brawlStarsClient.getPlayerRecentBattles(any()) } answers {
-            if (maintenanceTag.compareAndSet(null, firstArg())) throw serviceUnavailable()
-            throw notFound()
-        }
-
-        // when
-        sut.accumulate()
-
-        // then - 점검 응답에서 멈추지 않으므로 처리 순서상 그 뒤의 404 도 표시된다
-        val notFoundTags = requestedTags() - maintenanceTag.get()
-        assertThat(notFoundTags).isNotEmpty()
-        notFoundTags.forEach { tag ->
-            assertThat(collectionPlayerRepository.findById(idByTag.getValue(tag)).get().status)
-                .isEqualTo(CollectionPlayerStatus.BATTLE_LOG_UNAVAILABLE)
-        }
-        assertThat(collectionPlayerRepository.findById(idByTag.getValue(maintenanceTag.get())).get().status)
-            .isEqualTo(CollectionPlayerStatus.ACTIVE)
-        assertThat(brawlStarsApiMaintenanceRepository.count()).isEqualTo(1)
-    }
-
-    @Test
-    fun `뽑을 ACTIVE 플레이어가 없으면 API 를 부르지 않는다`() {
+    fun `뽑을 플레이어가 없으면 API 를 부르지 않는다`() {
         // given
-        collectionPlayerRepository.saveAll(collectionPlayerRepository.findAll().onEach { it.markBattleLogUnavailable() })
+        jdbcTemplate.execute("TRUNCATE TABLE stats_player RESTART IDENTITY")
 
         // when
         sut.accumulate()

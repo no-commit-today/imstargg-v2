@@ -1,7 +1,6 @@
 package com.imstargg.worker.brawlstars.application.collection
 
 import com.imstargg.core.enums.BattleEventModeResultType
-import com.imstargg.core.enums.CollectionPlayerStatus
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionPlayerEntity
 import com.imstargg.worker.brawlstars.domain.Battle
 import com.imstargg.worker.brawlstars.domain.collection.CollectionBattleAccumulationTally
@@ -14,7 +13,6 @@ import com.imstargg.worker.brawlstars.implement.BrawlStarsApiFailureClassifier
 import com.imstargg.worker.brawlstars.implement.collection.BattleLogReader
 import com.imstargg.worker.brawlstars.implement.collection.CollectionBattleAggregator
 import com.imstargg.worker.brawlstars.implement.collection.CollectionBattleScheduleProperties
-import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerStatusUpdater
 import com.imstargg.worker.brawlstars.implement.collection.CollectionPlayerTargetReader
 import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceChecker
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -44,7 +42,6 @@ class CollectionBattleAccumulationService(
     private val targetReader: CollectionPlayerTargetReader,
     private val battleLogReader: BattleLogReader,
     private val collectionBattleAggregator: CollectionBattleAggregator,
-    private val collectionPlayerStatusUpdater: CollectionPlayerStatusUpdater,
     private val brawlStarsApiMaintenanceChecker: BrawlStarsApiMaintenanceChecker,
     private val brawlStarsApiFailureClassifier: BrawlStarsApiFailureClassifier,
     clock: Clock,
@@ -107,10 +104,9 @@ class CollectionBattleAccumulationService(
                 }
                 val outcome =
                     when (val failure = classify(ex)) {
-                        // battlelog 404 는 /players 가 살아 있는 계정에서도 온다 — 계정을 지우지 않고 수집 대상에서만 뺀다
+                        // battlelog 404 는 쉬는 계정에도 오고 다시 보일 수 있다 — 세기만 하고 수집 대상에 그대로 둔다
                         is BrawlStarsApiFailure.NotFound -> {
-                            collectionPlayerStatusUpdater.markBattleLogUnavailable(collectionPlayer.id!!)
-                            log.info { "[배틀 통계 축적] battlelog 없음(404) — 수집 제외 tag=$tag" }
+                            log.debug { "[배틀 통계 축적] battlelog 없음(404) tag=$tag" }
                             Outcome.NOT_FOUND
                         }
                         is BrawlStarsApiFailure.UnderMaintenance -> {
@@ -257,17 +253,14 @@ class CollectionBattleAccumulationService(
     }
 
     /**
-     * 표시되고 `ACTIVE` 인 플레이어를 [CollectionBattleScheduleProperties.playerCount] 명까지 읽는다. ID 를 무작위로 골라
+     * 표시된 플레이어를 [CollectionBattleScheduleProperties.playerCount] 명까지 읽는다. ID 를 무작위로 골라
      * 정확히 일치하는 줄만 읽으므로 연속 ID 를 읽지 않는다 — stats_player 는 같은 전투의 팀원·상대가 연속 ID 로 적재되므로
      * (core-batch `CollectionPlayerSyncJobItemWriter`), 한 ID 에서 연속 N명을 읽으면 전투 로그가 겹치는 플레이어가
      * 묶여 battle_key 중복으로 걸러지고 수집량이 거의 늘지 않는다.
-     * battlelog 404 로 표시된(`BATTLE_LOG_UNAVAILABLE`) 줄과 표시 없는 줄은 뽑지 않는다. 다시 읽고도 모자라면 모자란 채 돌려준다.
+     * 표시 없는 줄은 뽑지 않는다. 다시 읽고도 모자라면 모자란 채 돌려준다.
      */
     private fun findTargetPlayers(): List<CollectionPlayerEntity> {
-        val targets =
-            targetReader.read(properties.playerCount, candidateRate) {
-                it.statsTarget && it.status == CollectionPlayerStatus.ACTIVE
-            }
+        val targets = targetReader.read(properties.playerCount, candidateRate) { it.statsTarget }
         tally.recordTick(
             idCount = targets.idCount,
             candidateCount = targets.candidateCount,

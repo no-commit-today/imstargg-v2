@@ -165,7 +165,7 @@ class CollectionFullBattleAccumulationTally(
         TOO_MANY_REQUESTS,
         UNDER_MAINTENANCE,
 
-        /** 받기 실패(404 · 429 · 503 밖의 오류, 응답을 읽지 못함, 404 표시 실패) */
+        /** 받기 실패(404 · 429 · 503 밖의 오류, 응답을 읽지 못함) */
         FAILED,
 
         /** 받았지만 저장하지 못했다. 그 호출의 전투는 버린다 */

@@ -356,6 +356,44 @@ class PlayerRenewalServiceTest(
     }
 
     @Test
+    fun `삭제 상태인 플레이어를 다시 받으면 renewal 을 COMPLETED 로 끝내고 플레이어를 ACTIVE 로 되돌린다`() {
+        // given
+        val tag = "#RENEWBACK"
+        playerRepository.save(aPlayerEntity().withBrawlStarsTag(tag).withStatus(PlayerStatus.DELETED).build())
+        savePendingRenewal(tag)
+
+        every { brawlStarsClient.getPlayerInformation(tag) } returns createPlayerResponse(tag)
+        every { brawlStarsClient.getPlayerRecentBattles(tag) } returns ListResponse(items = emptyList(), paging = null)
+        justRun { collectionBattleAggregator.asyncAggregate(any()) }
+
+        // when
+        sut.renew(tag)
+
+        // then
+        val saved = renewalRepository.findByBrawlStarsTagAndType(tag, RenewalType.PLAYER)!!
+        assertThat(saved.status).isEqualTo(RenewalStatus.COMPLETED)
+        assertThat(playerRepository.findByBrawlStarsTag(tag)!!.status).isEqualTo(PlayerStatus.ACTIVE)
+    }
+
+    @Test
+    fun `삭제 상태인 플레이어가 여전히 404 면 renewal 을 NOT_FOUND 로 끝내고 삭제 상태로 둔다`() {
+        // given
+        val tag = "#RENEWSTILL404"
+        playerRepository.save(aPlayerEntity().withBrawlStarsTag(tag).withStatus(PlayerStatus.DELETED).build())
+        savePendingRenewal(tag)
+
+        every { brawlStarsClient.getPlayerInformation(tag) } throws notFound()
+
+        // when
+        sut.renew(tag)
+
+        // then
+        val saved = renewalRepository.findByBrawlStarsTagAndType(tag, RenewalType.PLAYER)!!
+        assertThat(saved.status).isEqualTo(RenewalStatus.NOT_FOUND)
+        assertThat(playerRepository.findByBrawlStarsTag(tag)!!.status).isEqualTo(PlayerStatus.DELETED)
+    }
+
+    @Test
     fun `플레이어 404 뒤 NOT_FOUND 전이가 버전 충돌로 실패해도 플레이어의 삭제 표시는 남는다`() {
         // given - 삭제 표시와 NOT_FOUND 전이는 따로 커밋된다
         val tag = "#RENEW404CONFLICT"

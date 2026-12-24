@@ -15,7 +15,8 @@ class BrawlStarsApiMaintenanceAutoRegistrar(
     private val clock: Clock,
 ) {
     companion object {
-        private const val DEFAULT_DURATION_HOURS = 1L
+        // 503 한 번으로 등록하므로 짧게 둔다. 점검이 이어지면 끝난 뒤의 첫 503 이 다시 등록한다
+        private const val DEFAULT_DURATION_MINUTES = 10L
     }
 
     fun register() {
@@ -23,7 +24,7 @@ class BrawlStarsApiMaintenanceAutoRegistrar(
         if (brawlStarsApiMaintenanceJpaRepository.existsByStartTimeLessThanEqualAndEndTimeGreaterThanEqual(now, now)) {
             return
         }
-        val endTime = now.plus(Duration.ofHours(DEFAULT_DURATION_HOURS))
+        val endTime = now.plus(Duration.ofMinutes(DEFAULT_DURATION_MINUTES))
         brawlStarsApiMaintenanceJpaRepository.save(
             BrawlStarsApiMaintenanceEntity(
                 startTime = now,

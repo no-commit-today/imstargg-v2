@@ -572,7 +572,7 @@ class PlayerPercentileValueSyncerTest(
 
     private fun poolStates(): List<List<Any?>> =
         collectionPlayerRepository.findAll().sortedBy { it.id }.map {
-            listOf(it.id, it.brawlStarsTag, it.status, it.createdAt, it.updatedAt)
+            listOf(it.id, it.brawlStarsTag, it.statsTarget, it.createdAt, it.updatedAt)
         }
 
     /** 지금 트랜잭션의 영속성 컨텍스트에 든 스냅샷 엔티티 수. */

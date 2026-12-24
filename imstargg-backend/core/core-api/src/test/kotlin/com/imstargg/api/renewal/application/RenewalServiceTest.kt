@@ -57,19 +57,19 @@ class RenewalServiceTest(
     @Nested
     inner class RenewPlayer {
         @Test
-        fun `삭제된 플레이어 갱신 요청 시 PLAYER_DELETED 예외가 발생한다`() {
-            // given
+        fun `삭제 상태인 플레이어도 갱신을 받는다`() {
+            // given - 다시 살아났을 수 있다. 정말 없으면 워커가 NOT_FOUND 로 끝낸다
             val tag = BrawlStarsTag("#PDEL")
             playerJpaRepository.save(
                 aPlayerEntity().withBrawlStarsTag(tag.value).withStatus(PlayerStatus.DELETED).build(),
             )
 
             // when
-            val ex = catchThrowableOfType(CoreException::class.java) { sut.renewPlayer(tag) }
+            val result = sut.renewPlayer(tag)
 
             // then
-            assertThat(ex.errorType).isEqualTo(ErrorType.PLAYER_DELETED)
-            verify(exactly = 0) { renewalProducer.producePlayerRenewal(tag) }
+            assertThat(result.status).isEqualTo(RenewalStatus.PENDING)
+            verify { renewalProducer.producePlayerRenewal(tag) }
         }
 
         @Test
@@ -173,19 +173,19 @@ class RenewalServiceTest(
     @Nested
     inner class RenewClub {
         @Test
-        fun `삭제된 클럽 갱신 요청 시 CLUB_DELETED 예외가 발생한다`() {
-            // given
+        fun `삭제 상태인 클럽도 갱신을 받는다`() {
+            // given - 다시 살아났을 수 있다. 정말 없으면 워커가 NOT_FOUND 로 끝낸다
             val tag = BrawlStarsTag("#CDEL")
             clubJpaRepository.save(
                 aClubEntity().withBrawlStarsTag(tag.value).withStatus(ClubStatus.DELETED).build(),
             )
 
             // when
-            val ex = catchThrowableOfType(CoreException::class.java) { sut.renewClub(tag) }
+            val result = sut.renewClub(tag)
 
             // then
-            assertThat(ex.errorType).isEqualTo(ErrorType.CLUB_DELETED)
-            verify(exactly = 0) { renewalProducer.produceClubRenewal(tag) }
+            assertThat(result.status).isEqualTo(RenewalStatus.PENDING)
+            verify { renewalProducer.produceClubRenewal(tag) }
         }
 
         @Test
