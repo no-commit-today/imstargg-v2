@@ -137,7 +137,7 @@ imstargg-frontend/
   | `running` | `progressing && !canRenew` | 진행 중(잠금) | running |
   | `delayed` | `progressing && canRenew` | 지연 — '갱신이 지연되고 있어요' + [다시 시도] | running 문구 + [다시 시도] |
   | `completed` | `COMPLETED` | 기본(최근 갱신 시각) | 상세로 바뀐다 |
-  | `notFound` | 200 · `NOT_FOUND` | 실패 문구 + [다시 시도] | missing — 게임에 없는 태그, 태그를 채운 검색 칸 · [다시 검색] → `/search?q={태그}` |
+  | `notFound` | 200 · `NOT_FOUND` | 실패 문구 + [다시 시도] | 이 화면에서 불러온 결과면 missing — 게임에 없는 태그, 태그를 채운 검색 칸 · [다시 검색] → `/search?q={태그}`. 전에 끝난 기록이면 ready(2026-12-24, #259) |
   | `failed` | `FAILED` | 실패 문구 + [다시 시도] | failed — 불러오지 못했어요 |
 
   지금의 `emptyRenewal` 처럼 404 를 `NOT_FOUND` 로 합성하지 않는다.

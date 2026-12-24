@@ -29,7 +29,7 @@ const homeLink = (
 
 /**
  * 플레이어 · 클럽이 아직 우리 DB 에 없을 때의 쪽 전체 상태(보드 PlayerNotFound*).
- * 불러오기 → 진행 중 → 완료되면 서버 화면을 다시 그려 상세가 된다.
+ * 불러오기 → 진행 중 → 완료되면 서버 화면을 다시 그려 상세가 된다. 게임에 없음(NOT_FOUND)으로 끝나면 '게임에 없는 태그'다.
  * 태그가 게임 태그 꼴이 아니면(주소로 들어온 `abc!` · `#PO0L`) 처음부터 '게임에 없는 태그'다: 갱신 상태를 부르지 않고
  * [불러오기] 도 두지 않는다(갱신 훅을 쓰지 않는 자리로 먼저 가른다).
  */
@@ -50,14 +50,15 @@ function RenewableNotFound({ type, tag, initial, footer }: EntityNotFoundProps) 
     initial,
     onCompleted: () => router.refresh(),
   });
-  // 완료(COMPLETED)는 이 화면에서 진행 중(불러오기 · running · delayed)을 본 뒤에만 '불러오는 중' 이다: router.refresh 가
-  // 상세를 가져올 때까지 [불러오기] 로 되돌아가지 않게. 처음부터 완료였는데 프로필이 없으면 다시 불러올 수 있게 ready 로 둔다.
+  // 끝난 결과(COMPLETED · NOT_FOUND)는 이 화면에서 갱신이 진행 중(running · delayed)인 것을 본 뒤에만 그 결과로 읽는다.
+  // 완료는 router.refresh 가 상세를 가져올 때까지 '불러오는 중' 이고, 없음은 '게임에 없는 태그'다. 처음부터 끝나 있던 것은
+  // 옛 기록이라 다시 불러올 수 있게 ready 로 둔다. 누른 것만으로는 세지 않는다: 요청이 실패했을 때 옛 결과를 새 결과로 읽게 된다.
   const [sawActive, setSawActive] = useState(false);
-  if (!sawActive && (triggering || isRenewalActive(state))) setSawActive(true);
+  if (!sawActive && isRenewalActive(state)) setSawActive(true);
   const name = NAME[type];
   const home = homeLink;
 
-  if (state.type === "notFound" && !triggering) {
+  if (state.type === "notFound" && sawActive && !triggering) {
     return (
       <StateView type={`${type}-missing`} footer={footer} actions={home}>
         <MissingSearch type={type} tag={tag} />
