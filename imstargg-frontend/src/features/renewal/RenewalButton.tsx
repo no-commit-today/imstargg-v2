@@ -95,16 +95,14 @@ export function RenewalButton({ type, tag, initial, renewedAt: fallback = null, 
       <div className="isg-refresh__info">
         <p className="isg-refresh__meta" suppressHydrationWarning>
           {retry ? <CircleAlert className="isg-icon isg-icon--sm" aria-hidden="true" /> : null}
-          {done
-            ? DONE_TEXT
-            : view === "delayed"
-              ? "갱신이 지연되고 있어요"
-              : view === "failed"
-                ? lastAt
-                  ? `갱신하지 못했어요 · ${time}`
-                  : "갱신하지 못했어요"
-                : time}
+          {done ? DONE_TEXT : view === "delayed" ? "갱신이 지연되고 있어요" : view === "failed" ? "갱신하지 못했어요" : time}
         </p>
+        {/* 한 줄로 이으면 744 미만에서 이름 칸을 눌러 태그 · 복사 버튼과 겹친다 */}
+        {view === "failed" && lastAt ? (
+          <p className="isg-refresh__meta" suppressHydrationWarning>
+            {time}
+          </p>
+        ) : null}
       </div>
       <span className="isg-sr" role="status">
         {done ? DONE_TEXT : ""}
