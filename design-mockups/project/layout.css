@@ -44,3 +44,26 @@
 
 /* 시안 자리표시: CDN 그림 자리. 핀은 바탕 없는 점선 원 + 첫 글자(디자인 결정 기록 3장). */
 .isg-avatar.isg-avatar--pin.ph-pin { box-shadow: none; outline: 1px dashed var(--line-control); outline-offset: -1px; }
+
+/* 지표 설명(결정 기록 84 · 85장). 물음표와 상자의 모양은 디자인 시스템 MetricDescription 이고, 여기서는 얹었을 때 뜨는 것과 자리만 정한다(실제 화면에서는 코드가 한다). */
+.l-help { position: relative; }
+.l-desc {
+  position: absolute;
+  top: calc(100% + var(--space-4));
+  left: 50%;
+  z-index: 20;
+  margin: 0;
+  transform: translateX(-50%);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.l-desc--start { left: 0; transform: none; }
+.l-desc--end { left: auto; right: 0; transform: none; }
+/* 표 머리의 물음표는 다음 열과의 사이에 있다: 상자는 머리 칸 바로 아래, 다음 열로 조금 넘어간 자리 */
+th > .l-desc { top: 100%; left: auto; right: calc(-1 * var(--space-64)); transform: none; }
+/* 경쟁전 구간이면 밴률이 끼어 칸이 옮겨 간다: 옮겨 간 자리에서도 화면 안에 든다 */
+[data-range="ranked"] .l-ban + div > .l-help > .l-desc { left: auto; right: 0; }
+.isg-keys[data-shape="mobile"]:has(> :nth-child(4)) > :nth-child(3) .l-desc { left: 0; right: auto; }
+/* 스쳐 지나갈 때는 뜨지 않게 조금 기다린다. 사라질 때는 바로다 */
+:is(th, .l-help):has(.isg-metric-btn:is(:hover, :focus)) > .l-desc { visibility: visible; opacity: 1; transition: opacity 0s var(--delay-busy), visibility 0s var(--delay-busy); }

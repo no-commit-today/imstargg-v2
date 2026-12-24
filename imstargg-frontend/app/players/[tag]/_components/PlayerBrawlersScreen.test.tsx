@@ -311,7 +311,8 @@ describe("PlayerBrawlersScreen", () => {
       useStats({});
       renderScreen(TROPHY_31, PERCENTILES);
       const th = screen.getByRole("columnheader", { name: "트로피 상위" });
-      expect(within(th).queryByRole("button")).toBeNull();
+      expect(within(th).queryByRole("button", { name: "트로피 상위" })).toBeNull();
+      expect(within(th).getByRole("button", { name: "트로피 상위 설명" })).toBeInTheDocument();
       expect(th).not.toHaveAttribute("aria-sort");
     });
 

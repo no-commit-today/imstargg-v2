@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
 import parts  # noqa: E402
 import state_pins  # noqa: E402
+import tips  # noqa: E402
 
 PROJECT = Path(__file__).resolve().parent.parent / "project"
 
@@ -83,9 +84,9 @@ def table(shape, label, href):
             <th class="isg-col-name" scope="col">브롤러</th>
             <th class="isg-col-tier" scope="col" aria-sort="descending">{sort_button("티어")}</th>
             <th class="isg-col-num isg-num" scope="col">{sort_button("승률")}</th>
-            <th class="isg-col-num isg-num" scope="col">{sort_button("픽률")}</th>
-            <th class="isg-col-wide isg-col-ban isg-num l-ban" scope="col">{sort_button("밴률")}</th>
-            <th class="isg-col-wide isg-col-star isg-num" scope="col">{sort_button("스타플레이어")}</th>
+            <th class="isg-col-num isg-num" scope="col">{tips.sort(sort_button("픽률"), "픽률", tips.PICK)}</th>
+            <th class="isg-col-wide isg-col-ban isg-num l-ban" scope="col">{tips.sort(sort_button("밴률"), "밴률", tips.BAN)}</th>
+            <th class="isg-col-wide isg-col-star isg-num" scope="col">{tips.sort(sort_button("스타플레이어"), "스타플레이어", tips.STAR)}</th>
             <th class="isg-col-wide isg-num" scope="col">{sort_button("전투")}</th>
             <th class="isg-col-toggle" scope="col"><span class="isg-sr">더 보기</span></th>
           </tr>
@@ -109,7 +110,7 @@ def table(shape, label, href):
             <tr class="isg-table__detail" id="{{{{r.detailId}}}}" hidden="{{{{r.collapsed}}}}">
               <td colspan="5">
                 <dl class="isg-table__dl">
-                  <div class="l-ban"><dt>밴률</dt><dd>{{{{r.ban}}}}</dd></div>
+                  <div class="l-ban"><dt class="l-help">{tips.word("밴률", tips.BAN, "start")}</dt><dd>{{{{r.ban}}}}</dd></div>
                   <div><dt>전투</dt><dd>{{{{r.games}}}}</dd></div>
                   <div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd>
 {pins(href, 20, True)}                  </dd></div>

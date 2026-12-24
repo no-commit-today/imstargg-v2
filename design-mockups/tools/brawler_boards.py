@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 폴더를 경로에 넣지 않는다
 import maps_boards as maps  # noqa: E402
 import parts  # noqa: E402
+import tips  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT / "project"
@@ -138,15 +139,15 @@ def tier_badge():
 
 def keys(shape):
     cell = lambda label, value, sub=None, cls="isg-keys__value": (  # noqa: E731
-        '<div class="isg-keys__cell"><dt class="isg-keys__label">%s</dt><dd class="%s">%s</dd>%s</div>'
+        '<div class="isg-keys__cell"><dt class="isg-keys__label l-help">%s</dt><dd class="%s">%s</dd>%s</div>'
         % (label, cls, value, '<dd class="isg-keys__sub">%s</dd>' % sub if sub else ''))
     cells = ''
     if shape == "mobile":
         cells += cell("티어", tier_badge() + '<span class="isg-keys__score">%s점</span>' % HERO["score"],
                       cls="isg-keys__value isg-keys__tier")
-    cells += cell("승률", HERO["win"]) + cell("픽률", HERO["pick"], HERO["star"] if shape == "desktop" else None)
+    cells += cell("승률", HERO["win"]) + cell(tips.word("픽률", tips.PICK, "end"), HERO["pick"], HERO["star"] if shape == "desktop" else None)
     # 밴률은 경쟁전 구간에만 칸을 둔다(결정 기록 70장). 숨기지 않고 아예 넣지 않아야 부품이 칸 수(2×2 · 1024 의 작은 숫자)를 바로 센다
-    cells += '<sc-if value="{{ranked}}" hint-placeholder-val="{{false}}">%s</sc-if>' % cell("밴률", HERO["ban"])
+    cells += '<sc-if value="{{ranked}}" hint-placeholder-val="{{false}}">%s</sc-if>' % cell(tips.word("밴률", tips.BAN, "end"), HERO["ban"])
     return '<dl class="isg-keys" data-shape="%s">%s</dl>' % (shape, cells)
 
 
@@ -213,14 +214,15 @@ def mtable(rows, head, win_head, shape, label_id, trio=False, bare=False):
                     % (cell, win, battles))
     return ('<div class="isg-table-wrap"><table class="isg-table" data-shape="%s" aria-labelledby="%s"><thead><tr>'
             '<th scope="col">%s</th><th class="isg-col-num isg-num" scope="col">%s</th><th class="isg-col-count isg-num" scope="col">전투</th>'
-            '</tr></thead><tbody>%s</tbody></table></div>' % (shape, label_id, head, win_head, "".join(body)))
+            '</tr></thead><tbody>%s</tbody></table></div>' % (shape, label_id, head, tips.word(*win_head, "end" if shape == "mobile" else ""), "".join(body)))
 
 
 # 상대 표의 주어는 카드 제목이 맡는다('콜트에게 어려운 상대', 결정 기록 75장: 열 '콜트 승률' 은 긴 이름에서 잘렸다). 조합 표는 열 제목에 쓴다('조합 승률', 디자인 시스템 DataTable).
 # 제목 글자 폭 44px 이 모바일 열(isg-col-num 56, 안쪽 48)에 든다(360 측정).
 # 전투 열은 isg-col-count(96)다. 전투 수가 6자리(117,749 · 558,223)라 isg-col-num(56 · 64)에서 칸 끝에 닿았다(사람 지시, 결정 기록 62장, DataTable README).
-WIN_ENEMY = "승률"
-WIN_TEAM = "조합 승률"
+WIN_ENEMY = ("승률", tips.ENEMY)
+WIN_PAIR = ("조합 승률", tips.PAIR)
+WIN_TRIO = ("조합 승률", tips.TRIO)
 
 
 def mcard(title, rows, head, win_head, shape, key, trio=False, bare=False):
@@ -239,8 +241,8 @@ def seg(label, opts, checked):
 def matchups_section(shape):
     hard = mcard("%s에게 어려운 상대" % HERO["name"], HARD[:5], "상대", WIN_ENEMY, shape, "hard")
     easy = mcard("%s에게 쉬운 상대" % HERO["name"], EASY, "상대", WIN_ENEMY, shape, "easy")
-    pair = mcard("함께하면 좋은 브롤러", PAIR, "팀원", WIN_TEAM, shape, "pair")  # 2인은 이름을 둔다(사람 댓글, 결정 기록 35장)
-    trio = mcard("함께하면 좋은 3인 조합", TRIO, "팀원", WIN_TEAM, shape, "trio", trio=True, bare=shape == "mobile")
+    pair = mcard("함께하면 좋은 브롤러", PAIR, "팀원", WIN_PAIR, shape, "pair")  # 2인은 이름을 둔다(사람 댓글, 결정 기록 35장)
+    trio = mcard("함께하면 좋은 3인 조합", TRIO, "팀원", WIN_TRIO, shape, "trio", trio=True, bare=shape == "mobile")
     if shape == "desktop":
         inner = '<div class="l-mgrid">%s%s%s%s</div>' % (hard, easy, pair, trio)
         h = "title-2"
@@ -288,7 +290,7 @@ def events_card(shape):
                     % (tile, name, '', href, mode_name, r["map"], cells))
     head = '<th scope="col">이벤트</th><th class="%s isg-num" scope="col">승률</th>' % ("isg-col-num" if shape == "desktop" else "isg-col-count")
     if shape == "desktop":
-        head += '<th class="isg-col-wide isg-num" scope="col">전체 대비</th><th class="isg-col-count isg-num" scope="col">전투</th>'
+        head += '<th class="isg-col-wide isg-num" scope="col">%s</th><th class="isg-col-count isg-num" scope="col">전투</th>' % tips.word("전체 대비", tips.DIFF)
     # 목록을 늘리는 '더 보기' 는 카드 안 가운데 보조 버튼 한 모양(점검 F31). 빌드 한 묶음만 펴는 '기어 n개 더 보기' 는 왼쪽 글자 버튼 그대로
     more = ('<div class="l-more"><button class="isg-btn isg-btn--secondary" type="button" aria-expanded="false">이벤트 %d개 더 보기</button></div>' % (len(EVENTS) - 3)
             if shape == "mobile" else '')
@@ -316,8 +318,8 @@ def build_card(shape):
                 if shape == "mobile" and title == "기어" and len(items) > 3 else '')
         gid = "%s-b-%d" % (shape[0], len(groups))
         groups.append('<section class="l-bgroup" aria-labelledby="%s"><div class="l-bgroup__head"><h3 id="%s" class="label l-reset">%s</h3>'
-                      '<span class="caption" style="color: var(--ink-3)">보유율</span></div><ul class="l-reset l-blist">%s</ul>%s</section>'
-                      % (gid, gid, title, "".join(rows), more))
+                      '<span class="caption l-help" style="color: var(--ink-3)">%s</span></div><ul class="l-reset l-blist">%s</ul>%s</section>'
+                      % (gid, gid, title, "보유율" if groups else tips.word("보유율", tips.OWN, "end" if shape == "mobile" else ""), "".join(rows), more))
     bar = ('<div class="isg-filterbar" data-shape="%s" role="group" aria-label="빌드 거르기">%s</div>' % (shape, select("트로피 구간", "브롤러 1,000+")))
     return ('<section id="build" class="isg-card" data-shape="%s" aria-labelledby="%s-build"><header class="isg-card__head"><h2 id="%s-build" class="isg-card__title">빌드</h2>%s</header>'
             '<div class="isg-card__body l-build">%s</div></section>' % (shape, shape[0], shape[0], bar, "".join(groups)))

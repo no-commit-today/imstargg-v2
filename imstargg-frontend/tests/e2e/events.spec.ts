@@ -29,7 +29,8 @@ async function smallTargets(page: Page): Promise<string[]> {
       const r = el.getBoundingClientRect();
       // 보이지 않는 것(접힌 펼침 행 · isg-sr 1px · display:none)은 뺀다.
       if (r.width <= 1 || r.height <= 1 || getComputedStyle(el).visibility === "hidden") continue;
-      if (r.height < 44) out.push(`${el.tagName.toLowerCase()}.${el.className} "${(el.textContent ?? "").trim().slice(0, 20)}" ${Math.round(r.height)}px`);
+      // 펼친 내용이 움직이는 동안의 소수점 오차(43.99…)는 작은 것이 아니다.
+      if (r.height < 43.9) out.push(`${el.tagName.toLowerCase()}.${el.className} "${(el.textContent ?? "").trim().slice(0, 20)}" ${Math.round(r.height)}px`);
     }
     return out;
   });

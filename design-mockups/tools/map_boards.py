@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I 는 스크립트 
 import maps_boards as maps  # noqa: E402
 import parts  # noqa: E402
 import state_pins  # noqa: E402
+import tips  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT / "project"
@@ -132,7 +133,8 @@ def table(shape, rows, href):
             '            <th class="isg-col-wide isg-num" scope="col">%s</th>\n'
             '            <th class="isg-col-toggle" scope="col"><span class="isg-sr">더 보기</span></th>\n'
             '          </tr>\n        </thead>\n'
-            % (sort_button("티어"), sort_button("승률"), sort_button("픽률"), sort_button("밴률"), sort_button("전체 대비"), sort_button("전투")))
+            % (sort_button("티어"), sort_button("승률"), tips.sort(sort_button("픽률"), "픽률", tips.PICK), tips.sort(sort_button("밴률"), "밴률", tips.BAN),
+               tips.sort(sort_button("전체 대비"), "전체 대비", tips.DIFF), sort_button("전투")))
     body = []
     prefix = "md" if shape == "desktop" else "mm"
     for r in rows:
@@ -162,8 +164,8 @@ def table(shape, rows, href):
             '          <tr class="isg-table__detail" id="%s"%s>\n' % (detail_id, "" if expanded else " hidden")
             + '            <td colspan="5">\n'
             '              <dl class="isg-table__dl">\n'
-            '                <div class="l-ban"><dt>밴률</dt><dd>%s</dd></div>\n' % EXAMPLE_BAN[r["name"]]
-            + '                <div><dt>전체 대비</dt><dd><span class="%s">%s</span></dd></div>\n' % (DIFF[r["delta"][0]], r["delta"])
+            '                <div class="l-ban"><dt class="l-help">%s</dt><dd>%s</dd></div>\n' % (tips.word("밴률", tips.BAN, "start"), EXAMPLE_BAN[r["name"]])
+            + '                <div><dt class="l-help">%s</dt><dd><span class="%s">%s</span></dd></div>\n' % (tips.word("전체 대비", tips.DIFF, "start"), DIFF[r["delta"][0]], r["delta"])
             + '                <div><dt>전체 승률</dt><dd>%s</dd></div>\n' % r["whole"]
             + '                <div><dt>전투</dt><dd>%s</dd></div>\n' % r["games"]
             + '                <div class="isg-table__dl-full"><dt>함께하면 좋은 브롤러</dt><dd>%s</dd></div>\n' % pins(r["mates"], href, True)
@@ -197,7 +199,7 @@ def rank_table(shape, href):
             '      <table class="isg-table" data-shape="%s" aria-labelledby="stats-title">\n' % shape
             + '        <thead><tr><th class="isg-col-rank isg-col-desktop" scope="col">순위</th><th class="isg-col-name" scope="col">브롤러</th>'
             '<th class="isg-col-count isg-num" scope="col" aria-sort="ascending">%s</th><th class="isg-col-count isg-num" scope="col">%s</th></tr></thead>\n'
-            % (sort_button("평균 순위"), sort_button("전투"))
+            % (tips.sort(sort_button("평균 순위"), "평균 순위", tips.AVG_RANK), sort_button("전투"))
             + '        <tbody>\n' + ''.join(body) + '        </tbody>\n      </table>\n    </div>\n')
 
 

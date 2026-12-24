@@ -4,8 +4,9 @@ import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { BrawlerAvatar, Button, Card, FilterBar, GameImage, Select, Skeleton, StateView, TableNoValue } from "@/ds/components";
+import { BrawlerAvatar, Button, Card, FilterBar, GameImage, MetricDescription, Select, Skeleton, StateView, TableNoValue } from "@/ds/components";
 import type { Brawler, BrawlerItems } from "@/domains/brawler/model";
+import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
 import type { ItemOwnership } from "@/domains/statistics/model";
 import { statsQueries } from "@/domains/statistics/queries";
 import { DEFAULT_TROPHY_RANGE, parseTrophyRange, type BrawlerTrophyRange } from "@/domains/statistics/ranges";
@@ -100,7 +101,7 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, ini
   } else {
     body = (
       <div className="isg-card__body grid grid-cols-[minmax(0,1fr)] gap-16 md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] lg:grid-cols-[repeat(auto-fit,minmax(172px,1fr))]">
-        {groups.map((g) => {
+        {groups.map((g, i) => {
           const headId = `${groupId}-${g.key}`;
           const gears = g.key === "gears";
           const more = gears ? g.rows.length - GEAR_ROWS_MOBILE : 0;
@@ -110,7 +111,11 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, ini
                 <h3 id={headId} className="label m-0">
                   {g.title}
                 </h3>
-                <span className="caption text-ink-3">보유율</span>
+                <span className="caption text-ink-3">
+                  보유율
+                  {/* 되풀이되는 이름이라 처음 하나에만 둔다(README MetricDescription). */}
+                  {i === 0 ? <MetricDescription metric="보유율" text={METRIC_DESCRIPTION.ownershipRate} /> : null}
+                </span>
               </div>
               <ul className="m-0 grid list-none p-0">
                 {g.rows.map((row, i) => (

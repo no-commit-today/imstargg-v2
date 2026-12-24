@@ -7,6 +7,7 @@ export { GameImage } from "./GameImage";
 export { ItemSlots, ItemSlotsButton, type BuffySlot, type ItemSlot } from "./ItemSlots";
 export { KeyCell, KeyTierCell } from "./KeyMetric";
 export { LinkPending } from "./LinkPending";
+export { MetricDescription } from "./MetricDescription";
 export { MODE_KEYS, ModeLabel, modeAttr } from "./ModeLabel";
 export { ProfileHero, ProfileRecord, ProfileSub } from "./ProfileHero";
 export { RARITIES } from "./RarityLabel";

@@ -3,7 +3,7 @@
 import { useId, type ReactNode } from "react";
 import Link from "next/link";
 import clsx from "clsx";
-import { BrawlerAvatar, Button, Card, DataTable, Dialog, NameCell, Skeleton, StateView, TableRow } from "@/ds/components";
+import { BrawlerAvatar, Button, Card, DataTable, Dialog, MetricDescription, NameCell, Skeleton, StateView, TableRow } from "@/ds/components";
 import { CARD_ROWS, toMatchupView, type MatchupRow } from "../_lib/matchupRows";
 
 export type MatchupColumns = {
@@ -11,6 +11,8 @@ export type MatchupColumns = {
   subject: string;
   /** 승률 열: 주어를 쓴다 — '콜트 승률'(상대) · '조합 승률'(조합)(DataTable README). */
   rate: string;
+  /** 승률 열의 설명: 누구의 승률인지(README MetricDescription). */
+  rateDescription: string;
 };
 
 type TableProps = {
@@ -28,8 +30,9 @@ export function MatchupTable({ rows, columns, busy, portraitOnlyMobile, ...label
       <thead>
         <tr>
           <th scope="col">{columns.subject}</th>
-          <th className="isg-col-num isg-num" scope="col">
+          <th className="isg-col-num isg-num" scope="col" aria-label={columns.rate}>
             {columns.rate}
+            <MetricDescription metric={columns.rate} text={columns.rateDescription} />
           </th>
           <th className="isg-col-count isg-num" scope="col">
             전투
