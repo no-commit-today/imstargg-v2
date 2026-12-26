@@ -8,6 +8,8 @@ data class BattlePlayerResponse(
     val name: String,
     val rankedRank: RankedRank?,
     val brawler: BattlePlayerBrawlerResponse,
+    val stats: BattlePlayerStatsResponse?,
+    val bannedBrawler: BrawlerResponse?,
 ) {
     companion object {
         fun of(player: BattlePlayer) =
@@ -16,6 +18,8 @@ data class BattlePlayerResponse(
                 name = player.name,
                 rankedRank = player.rankedRank,
                 brawler = BattlePlayerBrawlerResponse.of(player.brawler),
+                stats = player.stats?.let { BattlePlayerStatsResponse.of(it) },
+                bannedBrawler = player.bannedBrawler?.let { BrawlerResponse.of(it) },
             )
     }
 }

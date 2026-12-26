@@ -31,6 +31,9 @@ const player = (tag: string, name: string, b: ReturnType<typeof brawler>, trophi
   rankedRank: null,
   brawler: { brawler: b, power: 11, trophies, trophyChange: null },
 });
+type Player = BattleResponse["teams"][number][number];
+/** 도우미가 만든 팀원에 전투 수치(처치 · 사망 · 피해량)를 단다. */
+const withStats = (p: ReturnType<typeof player>, kills: number, deaths: number, damageDealt: number) => ({ ...p, stats: { kills, deaths, damageDealt } }) as Player;
 const GEM = { id: 15000007, mode: { id: 0, name: { ko: "젬그랩" }, iconImageUrl: null, resultType: "RESULT" }, mapName: { ko: "암석 광산" }, brawlStarsMapName: null, mapImageUrl: null };
 const SHOWDOWN = { id: 15000959, mode: { id: 6, name: { ko: "솔로 쇼다운" }, iconImageUrl: null, resultType: "RANK" }, mapName: { ko: "플라잉 판타지" }, brawlStarsMapName: null, mapImageUrl: null };
 
@@ -242,14 +245,141 @@ describe("BattlesTab", () => {
     expect(screen.queryByText("더 이상 기록이 없어요")).toBeNull();
   });
 
-  it("그리지 않는 것: 유형 칩 · 모드 셀렉트 · 처치 · 사망 · 피해량 · 밴", async () => {
+  describe("접힌 행의 전투 수치", () => {
+    const NO_STATS = "처치 · 사망 · 피해량 기록 없음";
+    /** 내 수치만 다른 승패 전투. */
+    const mine = (i: number, ...stats: [number, number, number]) =>
+      versus(i, "VICTORY", { teams: [[withStats(player(TAG, "방랑하는고래", PAM), ...stats)], [withStats(player("#OPP1", "Kairos", FRANK), 1, 1, 100)]] });
+    const battleItems = () => screen.getAllByRole("listitem").filter((li) => li.classList.contains("isg-result-row"));
+
+    it("목록에 값이 하나라도 있으면 'K/D · 피해' 열을 두고, 빈 승패 행과 쇼다운은 '–' 다", () => {
+      useMore([]);
+      renderWithProviders(<BattlesTab tag={TAG} firstPage={page([mine(0, 6, 2, 58340), versus(1, "DEFEAT"), SOLO], false)} />);
+      expect(screen.getByText("K/D · 피해")).toBeInTheDocument();
+      const [filled, empty, showdown] = battleItems();
+      // 보이는 글자는 두 모양 모두 낭독에서 빼고, 낭독 글 하나만 읽힌다.
+      for (const text of ["6 / 2", "58,340", "6/2", "58.3K"]) expect(within(filled).getByText(text).closest("[aria-hidden='true']")).not.toBeNull();
+      for (const text of ["6/2", "58.3K"]) expect(within(filled).getByText(text).previousElementSibling).toHaveClass("text-ink-3"); // 아이콘은 시안대로 옅게
+      expect(within(filled).getByText("처치 6, 사망 2, 피해량 58,340")).toHaveClass("isg-sr");
+      expect(within(filled).queryByText(NO_STATS)).toBeNull();
+      for (const row of [empty, showdown]) {
+        expect(within(row).getByText(NO_STATS)).toBeInTheDocument();
+        expect(within(row).queryByText(/^처치 \d/)).toBeNull();
+      }
+      expect(within(showdown).getByText("솔로 · 10명")).toBeInTheDocument();
+    });
+
+    it.each([
+      ["null", null],
+      ["없는 필드(옛 응답)", undefined],
+    ])("목록에 값이 하나도 없으면(%s) 머리와 칸이 없다", (_, stats) => {
+      useMore([]);
+      const teams = [[{ ...player(TAG, "방랑하는고래", PAM), stats }], [{ ...player("#OPP1", "Kairos", FRANK), stats }]] as BattleResponse["teams"];
+      renderWithProviders(<BattlesTab tag={TAG} firstPage={page([versus(0, "VICTORY", { teams }), SOLO], false)} />);
+      expect(screen.queryByText("K/D · 피해")).toBeNull();
+      expect(screen.queryByText(NO_STATS)).toBeNull();
+    });
+
+    it("진짜 0 은 '0 / 0' 과 '0' 으로 보인다", () => {
+      useMore([]);
+      renderWithProviders(<BattlesTab tag={TAG} firstPage={page([mine(0, 0, 0, 0)], false)} />);
+      const [row] = battleItems();
+      expect(within(row).getByText("0 / 0")).toBeInTheDocument();
+      expect(within(row).getByText("처치 0, 사망 0, 피해량 0")).toBeInTheDocument();
+      expect(within(row).queryByText(NO_STATS)).toBeNull();
+    });
+
+    it("더 보기로 첫 값이 붙으면 열이 생기고, 펼쳐 둔 전투는 펼친 채다", async () => {
+      const user = userEvent.setup();
+      useMore([{ body: { content: [mine(40, 6, 2, 58340)], hasNext: false } }]);
+      renderWithProviders(<BattlesTab tag={TAG} firstPage={page([versus(0, "DEFEAT"), SOLO], true)} />);
+      await user.click(rows()[0]);
+      expect(screen.queryByText("K/D · 피해")).toBeNull();
+      await user.click(screen.getByRole("button", { name: "더 보기" }));
+      expect(await screen.findByText("K/D · 피해")).toBeInTheDocument();
+      expect(rows()[0]).toHaveAttribute("aria-expanded", "true");
+      expect(screen.getByRole("region", { name: "우리 팀 패배" })).toBeInTheDocument();
+    });
+  });
+
+  describe("펼친 팀 카드의 전투 수치와 밴", () => {
+    const ME_P = player(TAG, "방랑하는고래", PAM, 812);
+    const MATE = player("#MATE", "다람쥐", GALE);
+    const OPP1 = player("#OPP1", "Kairos", FRANK, 840);
+    const OPP2 = player("#OPP2", "루미", BYRON, null);
+    const MORTIS = brawler(16000011, "모티스");
+    const CROW = brawler(16000012, "크로우");
+    const withBan = (p: ReturnType<typeof player>, ban: ReturnType<typeof brawler>) => ({ ...p, bannedBrawler: ban }) as unknown as Player;
+
+    /** 전투 하나를 그려 펼치고 두 팀 카드를 준다. */
+    async function openTeams(teams: Player[][], over: Partial<BattleResponse> = {}) {
+      const user = userEvent.setup();
+      renderWithProviders(<BattlesTab tag={TAG} firstPage={page([versus(0, "DEFEAT", { teams, ...over })], false)} />);
+      await user.click(rows()[0]);
+      return { ours: screen.getByRole("region", { name: "우리 팀 패배" }), theirs: screen.getByRole("region", { name: "상대 팀 승리" }) };
+    }
+    const bars = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLElement>("[data-damage-bar]"));
+    const widths = (el: HTMLElement) => bars(el).map((bar) => (bar.firstElementChild as HTMLElement).style.width);
+    const pins = (el: HTMLElement) => within(el).queryAllByRole("img").map((img) => img.getAttribute("alt"));
+
+    it("값이 있으면 K/D · 피해량 열과, 두 팀의 최댓값을 가득으로 한 막대가 있다", async () => {
+      const { ours, theirs } = await openTeams([
+        [withStats(ME_P, 3, 4, 21880), withStats(MATE, 2, 5, 10940)],
+        [withStats(OPP1, 7, 2, 43760), withStats(OPP2, 5, 1, 0)],
+      ]);
+      for (const head of ["K/D", "피해량", "피해"]) expect(within(ours).getByText(head)).toBeInTheDocument();
+      for (const text of ["3/4", "21,880", "21.9K"]) expect(within(ours).getByText(text)).toBeInTheDocument();
+      expect(within(ours).getByText("처치 3, 사망 4, 피해량 21,880")).toHaveClass("isg-sr");
+      expect(widths(ours)).toEqual(["50%", "25%"]);
+      expect(widths(theirs)).toEqual(["100%", "0%"]);
+      for (const bar of bars(ours)) expect(bar.closest("[aria-hidden='true']")).not.toBeNull();
+    });
+
+    it("값이 없는 전투(듀얼처럼 같은 태그가 셋인 팀)에는 두 열과 막대가 없다", async () => {
+      const { ours } = await openTeams([[ME_P, ME_P, ME_P] as Player[], [OPP1, OPP1, OPP1] as Player[]], { mode: "DUELS" });
+      expect(within(ours).getAllByRole("listitem")).toHaveLength(3);
+      expect(within(ours).queryByText("K/D")).toBeNull();
+      expect(within(ours).queryByText(/기록 없음/)).toBeNull();
+      expect(bars(ours)).toHaveLength(0);
+    });
+
+    it("일부 팀원에게만 값이 있으면 두 팀에 열을 두고 빈 팀원만 기록 없음이다", async () => {
+      const { ours, theirs } = await openTeams([[withStats(ME_P, 1, 1, 100), MATE as Player], [OPP1 as Player]]);
+      expect(within(ours).getAllByText("처치 · 사망 · 피해량 기록 없음")).toHaveLength(1);
+      expect(within(theirs).getByText("K/D")).toBeInTheDocument();
+      expect(within(theirs).getAllByText("처치 · 사망 · 피해량 기록 없음")).toHaveLength(1);
+      expect(bars(theirs)).toHaveLength(0);
+    });
+
+    it("두 팀의 피해량이 모두 0 이면 숫자 0 만 있고 막대가 없다", async () => {
+      const { ours, theirs } = await openTeams([[withStats(ME_P, 0, 1, 0)], [withStats(OPP1, 1, 0, 0)]]);
+      expect(within(ours).getByText("처치 0, 사망 1, 피해량 0")).toBeInTheDocument();
+      expect([...bars(ours), ...bars(theirs)]).toHaveLength(0);
+    });
+
+    it("밴 줄: 팀마다 팀원 차례로 핀을 두고 겹쳐도 묶지 않는다. 친선전에도 있다", async () => {
+      const { ours, theirs } = await openTeams([[withBan(ME_P, MORTIS), withBan(MATE, MORTIS)], [withBan(OPP1, CROW), withBan(OPP2, MORTIS)]], { type: "FRIENDLY" });
+      expect(within(ours).getByText("밴")).toBeInTheDocument();
+      expect(pins(ours)).toEqual(["모티스", "모티스"]);
+      expect(pins(theirs)).toEqual(["크로우", "모티스"]);
+    });
+
+    it("한 팀에만 밴이 있으면 그 팀 카드에만 밴 줄이 있다", async () => {
+      const { ours, theirs } = await openTeams([[ME_P, MATE] as Player[], [withBan(OPP1, CROW), OPP2 as Player]]);
+      expect(within(ours).queryByText("밴")).toBeNull();
+      expect(within(theirs).getByText("밴")).toBeInTheDocument();
+      expect(pins(theirs)).toEqual(["크로우"]);
+    });
+  });
+
+  it("값이 없는 응답: 유형 칩 · 모드 셀렉트 · 전투 수치 · 밴을 그리지 않는다", async () => {
     const user = userEvent.setup();
     useMore([]);
     renderWithProviders(<BattlesTab tag={TAG} firstPage={page(FIRST, false)} />);
     for (const toggle of rows()) await user.click(toggle);
     expect(screen.queryByRole("radiogroup", { name: "전투 유형" })).toBeNull();
     expect(screen.queryByText("전체 모드")).toBeNull();
-    expect(screen.queryByText(/처치|사망|피해/)).toBeNull();
+    expect(screen.queryByText(/K\/D|처치|사망|피해/)).toBeNull();
     expect(screen.queryByText("밴")).toBeNull();
   });
 

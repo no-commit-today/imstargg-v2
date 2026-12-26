@@ -1,21 +1,36 @@
 import { describe, expect, it } from "vitest";
-import type { Battle, BattlePlayer } from "@/domains/battle/model";
+import type { Battle, BattlePlayer, BattlePlayerStats } from "@/domains/battle/model";
 import type { RankedRank } from "@/domains/enums/rankedRank";
 import { formatDuration, toBattleRow } from "./battleRows";
 
 const ME = "#2LYV0CGPJ";
 
-function p(tag: string, name: string, brawler: [number, string], o: { power?: number; trophies?: number | null; rank?: RankedRank | null } = {}): BattlePlayer {
+interface PlayerOptions {
+  power?: number;
+  trophies?: number | null;
+  rank?: RankedRank | null;
+  /** 처치 · 사망 · 피해량 */
+  stats?: [number, number, number];
+  ban?: [number, string];
+}
+
+const toStats = ([kills, deaths, damageDealt]: [number, number, number]): BattlePlayerStats => ({ kills, deaths, damageDealt });
+const toBrawler = ([id, name]: [number, string]) =>
+  ({ id, name, rarity: "EPIC", role: "TANK", portraitImageUrl: `portrait/${id}`, pinImageUrl: `pin/${id}` }) as const;
+
+function p(tag: string, name: string, brawler: [number, string], o: PlayerOptions = {}): BattlePlayer {
   return {
     tag,
     name,
     rankedRank: o.rank ?? null,
     brawler: {
-      brawler: { id: brawler[0], name: brawler[1], rarity: "EPIC", role: "TANK", portraitImageUrl: `portrait/${brawler[0]}`, pinImageUrl: `pin/${brawler[0]}` },
+      brawler: toBrawler(brawler),
       power: o.power ?? 11,
       trophies: o.trophies === undefined ? 800 : o.trophies,
       trophyChange: null,
     },
+    stats: o.stats ? toStats(o.stats) : null,
+    bannedBrawler: o.ban ? toBrawler(o.ban) : null,
   };
 }
 
@@ -146,6 +161,86 @@ describe("toBattleRow — 결과형", () => {
     const r = toBattleRow(battle({ event: null, mode: "BRAWL_BALL" }), ME);
     expect(r.mode).toEqual({ name: "브롤볼", key: null, iconUrl: null });
     expect(r.mapName).toBeNull();
+  });
+});
+
+describe("toBattleRow — 전투 수치", () => {
+  const me = (stats?: [number, number, number]) => p("#2lyv0cgpj", "방랑하는고래", [16000016, "팸"], { stats });
+  const other = (tag: string, stats?: [number, number, number]) => p(tag, tag, [16000020, "프랭크"], { stats });
+  const versusPanel = (teams: BattlePlayer[][], over: Partial<Battle> = {}) => {
+    const panel = toBattleRow(battle({ teams, ...over }), ME).panel;
+    if (panel?.type !== "versus") throw new Error("versus");
+    return panel;
+  };
+  const ratios = (teams: BattlePlayer[][]) => versusPanel(teams).teams.map((t) => t.players.map((x) => x.stats?.damageRatio));
+
+  it("내 수치는 내 태그로 찾은 팀원의 값이고, 낭독 글은 원래 값이다", () => {
+    expect(toBattleRow(battle({ teams: [[other("#AAA", [1, 1, 100]), me([6, 2, 58340])], [other("#CCC", [9, 9, 900])]] }), ME).stats).toEqual({
+      kills: 6,
+      deaths: 2,
+      damage: "58,340",
+      damageCompact: "58.3K",
+      spoken: "처치 6, 사망 2, 피해량 58,340",
+    });
+  });
+
+  it("진짜 0 은 값이고, 값이 없으면 null 이다", () => {
+    expect(toBattleRow(battle({ teams: [[me([0, 0, 0])], [other("#CCC")]] }), ME).stats).toMatchObject({ kills: 0, deaths: 0, damage: "0", damageCompact: "0" });
+    expect(toBattleRow(battle({ teams: [[me()], [other("#CCC", [1, 1, 1])]] }), ME).stats).toBeNull();
+  });
+
+  it("등록되지 않은 브롤러로 한 전투에도 내 수치가 있다", () => {
+    const unknown = { ...me([3, 1, 20000]), brawler: { brawler: null, power: 11, trophies: 10, trophyChange: null } };
+    const row = toBattleRow(battle({ teams: [[unknown], [other("#CCC")]] }), ME);
+    expect(row.me).toBeNull();
+    expect(row.stats?.damage).toBe("20,000");
+  });
+
+  it("내 태그가 팀에 없으면 다른 팀원의 수치를 내 것으로 보이지 않는다", () => {
+    expect(toBattleRow(battle({ teams: [[other("#AAA", [5, 5, 500])], [other("#CCC", [5, 5, 500])]] }), ME).stats).toBeNull();
+  });
+
+  it("결과도 순위도 없는 모드에도 값이 있으면 보인다", () => {
+    const over: Partial<Battle> = { mode: "UNKNOWN", type: null, result: null };
+    const teams = [[me([2, 1, 300])], [other("#CCC", [1, 2, 200])]];
+    expect(toBattleRow(battle({ teams, ...over }), ME).stats?.kills).toBe(2);
+    expect(versusPanel(teams, over).hasStats).toBe(true);
+  });
+
+  it("막대 비율은 두 팀을 합친 최댓값이 기준이다", () => {
+    expect(ratios([[me([1, 1, 50000]), other("#AAA", [1, 1, 25000])], [other("#CCC", [1, 1, 100000])]])).toEqual([[0.5, 0.25], [1]]);
+  });
+
+  it("두 팀의 피해량이 모두 0 이면 비율이 없다", () => {
+    expect(ratios([[me([1, 0, 0])], [other("#CCC", [0, 1, 0])]])).toEqual([[null], [null]]);
+  });
+
+  it("아무에게도 값이 없으면 hasStats 가 거짓이고, 일부에게만 있으면 참이며 빈 팀원은 null 이다", () => {
+    expect(versusPanel([[me()], [other("#CCC")]]).hasStats).toBe(false);
+    const partial = versusPanel([[me([1, 1, 10])], [other("#CCC")]]);
+    expect(partial.hasStats).toBe(true);
+    expect(partial.teams[1].players[0].stats).toBeNull();
+  });
+});
+
+describe("toBattleRow — 밴", () => {
+  it("팀마다 팀원 차례로 모으고, 겹쳐도 묶지 않으며, 밴이 없는 팀은 비어 있다", () => {
+    const teams = [
+      [
+        p("#AAA", "가", [16000001, "콜트"], { ban: [16000011, "모티스"] }),
+        p("#2lyv0cgpj", "나", [16000002, "불"], { ban: [16000012, "크로우"] }),
+        p("#BBB", "다", [16000003, "브록"], { ban: [16000011, "모티스"] }),
+      ],
+      [p("#CCC", "라", [16000020, "프랭크"])],
+    ];
+    const panel = toBattleRow(battle({ type: "FRIENDLY", teams }), ME).panel;
+    if (panel?.type !== "versus") throw new Error("versus");
+    expect(panel.teams[0].bans).toEqual([
+      { name: "모티스", imageUrl: "pin/16000011" },
+      { name: "크로우", imageUrl: "pin/16000012" },
+      { name: "모티스", imageUrl: "pin/16000011" },
+    ]);
+    expect(panel.teams[1].bans).toEqual([]);
   });
 });
 

@@ -12,6 +12,8 @@ function player(tag: string): BattlePlayer {
     name: tag,
     rankedRank: null,
     brawler: { brawler: null, power: 11, trophies: null, trophyChange: null },
+    stats: null,
+    bannedBrawler: null,
   };
 }
 

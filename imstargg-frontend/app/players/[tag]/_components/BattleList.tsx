@@ -8,7 +8,7 @@ import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
 import { toBattleRow } from "../_lib/battleRows";
 import { usePlayerBattles } from "../_lib/usePlayerBattles";
-import { BattleRow, DESKTOP_COLS } from "./BattleRow";
+import { BattleRow, desktopCols } from "./BattleRow";
 
 const FOOT = "flex justify-center px-16 pt-8 pb-16";
 
@@ -40,6 +40,9 @@ export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceRe
         return { key: n === 0 ? battle.battleTime : `${battle.battleTime}#${n}`, view: toBattleRow(battle, tag) };
       });
   }, [query.data, tag]);
+
+  // 한 전투라도 내 전투 수치가 있을 때만 그 열을 둔다. 더 보기로 첫 값이 붙으면 그때 생긴다.
+  const showStats = rows.some((r) => r.view.stats !== null);
 
   // 더 보기를 누른 뒤 단추가 사라지면(끝 · 실패) 포커스를 그 자리의 글자 · [다시 시도]로 옮긴다.
   // 다시 시도가 성공해 [다시 시도] 가 [더 보기]로 바뀌면(포커스가 문서 처음으로 빠짐) [더 보기]로 옮긴다.
@@ -119,17 +122,18 @@ export function BattleList({ tag, firstPage }: { tag: string; firstPage: SliceRe
           <StateView type="battles-empty" />
         ) : (
           <>
-            <div className={`label grid gap-x-8 px-20 pb-4 text-ink-3 max-md:hidden lg:gap-x-12 lg:px-24 ${DESKTOP_COLS}`} aria-hidden="true">
+            <div className={`label grid gap-x-8 px-20 pb-4 text-ink-3 max-md:hidden lg:gap-x-12 lg:px-24 ${desktopCols(showStats)}`} aria-hidden="true">
               <span>결과</span>
               <span>모드 · 맵</span>
               <span>내 브롤러</span>
+              {showStats ? <span className="text-right whitespace-nowrap">K/D · 피해</span> : null}
               <span>우리 팀 vs 상대</span>
               <span className="text-right">트로피</span>
               <span />
             </div>
             <ol className="m-0 grid list-none gap-4 px-8 pb-4">
               {rows.map((r) => (
-                <BattleRow key={r.key} row={r.view} now={now} />
+                <BattleRow key={r.key} row={r.view} now={now} showStats={showStats} />
               ))}
             </ol>
             {foot}

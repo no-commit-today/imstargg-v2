@@ -49,6 +49,22 @@
        "power": 10,
        "trophies": 1126,
        "trophyChange": -5
+      },
+      "stats": {
+       "kills": 5,
+       "deaths": 2,
+       "damageDealt": 965354
+      },
+      "bannedBrawler": {
+       "id": 16000011,
+       "name": {
+        "en": "MORTIS",
+        "ko": "모티스"
+       },
+       "rarity": "MYTHIC",
+       "role": "ASSASSIN",
+       "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+       "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
       }
      },
      {
@@ -70,6 +86,22 @@
        "power": 10,
        "trophies": 517,
        "trophyChange": null
+      },
+      "stats": {
+       "kills": 4,
+       "deaths": 3,
+       "damageDealt": 41230
+      },
+      "bannedBrawler": {
+       "id": 16000030,
+       "name": {
+        "en": "EMZ",
+        "ko": "엠즈"
+       },
+       "rarity": "EPIC",
+       "role": "CONTROLLER",
+       "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000030.webp",
+       "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000030.webp"
       }
      },
      {
@@ -91,6 +123,22 @@
        "power": 11,
        "trophies": 1108,
        "trophyChange": null
+      },
+      "stats": {
+       "kills": 3,
+       "deaths": 3,
+       "damageDealt": 28760
+      },
+      "bannedBrawler": {
+       "id": 16000012,
+       "name": {
+        "en": "CROW",
+        "ko": "크로우"
+       },
+       "rarity": "LEGENDARY",
+       "role": "ASSASSIN",
+       "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000012.webp",
+       "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000012.webp"
       }
      }
     ],
@@ -114,11 +162,27 @@
        "power": 10,
        "trophies": 1065,
        "trophyChange": null
+      },
+      "stats": {
+       "kills": 6,
+       "deaths": 4,
+       "damageDealt": 512400
+      },
+      "bannedBrawler": {
+       "id": 16000001,
+       "name": {
+        "en": "COLT",
+        "ko": "콜트"
+       },
+       "rarity": "RARE",
+       "role": "DAMAGE_DEALER",
+       "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000001.webp",
+       "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000001.webp"
       }
      },
      {
       "tag": "#J2L99V8L",
-      "name": "붉은여우21",
+      "name": "아주긴이름을가진별빛고래왕국민",
       "rankedRank": null,
       "brawler": {
        "brawler": {
@@ -135,6 +199,22 @@
        "power": 11,
        "trophies": 1267,
        "trophyChange": null
+      },
+      "stats": {
+       "kills": 2,
+       "deaths": 4,
+       "damageDealt": 870
+      },
+      "bannedBrawler": {
+       "id": 16000016,
+       "name": {
+        "en": "PAM",
+        "ko": "팸"
+       },
+       "rarity": "EPIC",
+       "role": "SUPPORT",
+       "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000016.webp",
+       "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000016.webp"
       }
      },
      {
@@ -156,6 +236,22 @@
        "power": 11,
        "trophies": 1026,
        "trophyChange": null
+      },
+      "stats": {
+       "kills": 4,
+       "deaths": 4,
+       "damageDealt": 30115
+      },
+      "bannedBrawler": {
+       "id": 16000011,
+       "name": {
+        "en": "MORTIS",
+        "ko": "모티스"
+       },
+       "rarity": "MYTHIC",
+       "role": "ASSASSIN",
+       "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000011.webp",
+       "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000011.webp"
       }
      }
     ]
@@ -210,6 +306,11 @@
        "power": 11,
        "trophies": 727,
        "trophyChange": 7
+      },
+      "stats": {
+       "kills": 42,
+       "deaths": 15,
+       "damageDealt": 99949
       }
      },
      {
@@ -231,6 +332,11 @@
        "power": 11,
        "trophies": 1337,
        "trophyChange": null
+      },
+      "stats": {
+       "kills": 3,
+       "deaths": 5,
+       "damageDealt": 20440
       }
      },
      {
@@ -252,6 +358,11 @@
        "power": 11,
        "trophies": 1345,
        "trophyChange": null
+      },
+      "stats": {
+       "kills": 6,
+       "deaths": 4,
+       "damageDealt": 31870
       }
      }
     ],
@@ -275,6 +386,11 @@
        "power": 11,
        "trophies": 880,
        "trophyChange": null
+      },
+      "stats": {
+       "kills": 4,
+       "deaths": 7,
+       "damageDealt": 25010
       }
      },
      {
@@ -296,6 +412,11 @@
        "power": 11,
        "trophies": 845,
        "trophyChange": null
+      },
+      "stats": {
+       "kills": 5,
+       "deaths": 8,
+       "damageDealt": 18330
       }
      },
      {
@@ -317,6 +438,11 @@
        "power": 11,
        "trophies": 732,
        "trophyChange": null
+      },
+      "stats": {
+       "kills": 2,
+       "deaths": 9,
+       "damageDealt": 9870
       }
      }
     ]
@@ -371,6 +497,11 @@
        "power": 10,
        "trophies": 1063,
        "trophyChange": -5
+      },
+      "stats": {
+       "kills": 8,
+       "deaths": 3,
+       "damageDealt": 48210
       }
      },
      {
@@ -392,6 +523,11 @@
        "power": 11,
        "trophies": 1352,
        "trophyChange": null
+      },
+      "stats": {
+       "kills": 2,
+       "deaths": 6,
+       "damageDealt": 15220
       }
      },
      {
@@ -413,6 +549,63 @@
        "power": 9,
        "trophies": 822,
        "trophyChange": null
+      },
+      "stats": {
+       "kills": 5,
+       "deaths": 5,
+       "damageDealt": 33300
+      }
+     },
+     {
+      "tag": "#GYQP0JQQ",
+      "name": "하얀여우81",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000035,
+        "name": {
+         "en": "GALE",
+         "ko": "게일"
+        },
+        "rarity": "EPIC",
+        "role": "CONTROLLER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000035.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000035.webp"
+       },
+       "power": 9,
+       "trophies": 822,
+       "trophyChange": null
+      },
+      "stats": {
+       "kills": 0,
+       "deaths": 0,
+       "damageDealt": 0
+      }
+     },
+     {
+      "tag": "#29JQGUVQ",
+      "name": "빛나는여우82",
+      "rankedRank": null,
+      "brawler": {
+       "brawler": {
+        "id": 16000002,
+        "name": {
+         "en": "BULL",
+         "ko": "불"
+        },
+        "rarity": "RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000002.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000002.webp"
+       },
+       "power": 9,
+       "trophies": 822,
+       "trophyChange": null
+      },
+      "stats": {
+       "kills": 7,
+       "deaths": 4,
+       "damageDealt": 40980
       }
      }
     ],
@@ -436,6 +629,11 @@
        "power": 10,
        "trophies": 948,
        "trophyChange": null
+      },
+      "stats": {
+       "kills": 3,
+       "deaths": 6,
+       "damageDealt": 22140
       }
      },
      {
@@ -457,6 +655,11 @@
        "power": 9,
        "trophies": 1313,
        "trophyChange": null
+      },
+      "stats": {
+       "kills": 9,
+       "deaths": 2,
+       "damageDealt": 61050
       }
      },
      {
@@ -478,6 +681,63 @@
        "power": 11,
        "trophies": 900,
        "trophyChange": null
+      },
+      "stats": {
+       "kills": 1,
+       "deaths": 7,
+       "damageDealt": 12090
+      }
+     },
+     {
+      "tag": "#2V2J02J0Y",
+      "name": "작은고래83",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000018,
+        "name": {
+         "en": "DARRYL",
+         "ko": "대릴"
+        },
+        "rarity": "SUPER_RARE",
+        "role": "TANK",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000018.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000018.webp"
+       },
+       "power": 11,
+       "trophies": 900,
+       "trophyChange": null
+      },
+      "stats": {
+       "kills": 4,
+       "deaths": 4,
+       "damageDealt": 27770
+      }
+     },
+     {
+      "tag": "#LJR9C289",
+      "name": "푸른고래84",
+      "rankedRank": "PRO",
+      "brawler": {
+       "brawler": {
+        "id": 16000000,
+        "name": {
+         "en": "SHELLY",
+         "ko": "쉘리"
+        },
+        "rarity": "STARTING_BRAWLER",
+        "role": "DAMAGE_DEALER",
+        "portraitImageUrl": "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+        "pinImageUrl": "https://cdn.imstargg.com/brawler/pin/16000000.webp"
+       },
+       "power": 11,
+       "trophies": 900,
+       "trophyChange": null
+      },
+      "stats": {
+       "kills": 6,
+       "deaths": 5,
+       "damageDealt": 35410
       }
      }
     ]
@@ -532,7 +792,9 @@
        "power": 11,
        "trophies": 504,
        "trophyChange": 0
-      }
+      },
+      "stats": null,
+      "bannedBrawler": null
      },
      {
       "tag": "#U9L00C2L0",
@@ -553,7 +815,9 @@
        "power": 9,
        "trophies": 1378,
        "trophyChange": null
-      }
+      },
+      "stats": null,
+      "bannedBrawler": null
      },
      {
       "tag": "#RCRQJYPR",
@@ -574,7 +838,9 @@
        "power": 9,
        "trophies": 1248,
        "trophyChange": null
-      }
+      },
+      "stats": null,
+      "bannedBrawler": null
      }
     ],
     [
@@ -597,7 +863,9 @@
        "power": 9,
        "trophies": 1307,
        "trophyChange": null
-      }
+      },
+      "stats": null,
+      "bannedBrawler": null
      },
      {
       "tag": "#Y2PLV0P88",
@@ -618,7 +886,9 @@
        "power": 11,
        "trophies": 1122,
        "trophyChange": null
-      }
+      },
+      "stats": null,
+      "bannedBrawler": null
      },
      {
       "tag": "#YUQJR2LC",
@@ -639,7 +909,9 @@
        "power": 9,
        "trophies": 918,
        "trophyChange": null
-      }
+      },
+      "stats": null,
+      "bannedBrawler": null
      }
     ]
    ]
