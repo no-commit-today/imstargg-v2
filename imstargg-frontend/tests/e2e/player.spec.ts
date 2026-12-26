@@ -9,7 +9,7 @@ import { expect, test, type Page } from "@playwright/test";
  * - 갱신 전이(픽스처 서버 시나리오, 갱신 상태를 처음으로 돌리고 차례로): 없음 → 불러오기 → 상세(두 탭), 게임에 없는 태그 → [다시 검색],
  *   실패 → [다시 시도], 머리의 갱신 지연 → [다시 시도]. 다른 스펙 파일에 두지 않는다: 같은 목 서버의 플레이어 갱신을 지우는 초기화가
  *   다른 일꾼에서 겹치면 서로의 전이를 지운다(직렬은 한 파일 안에서만 지켜진다).
- * - 360 · 390 · 743 · 744 · 1023 · 1024 · 1440 가로 넘침 0(펼친 전투 포함), 없음 화면 360 · 390 · 743 · 744 · 1024 · 1440, 744 미만 누르는 대상 44px 이상.
+ * - 360 · 390 · 743 · 744 · 1023 · 1024 · 1190 · 1440 가로 넘침 0(펼친 전투 포함. 전투 줄은 카드 안에서도 잰다), 없음 화면 360 · 390 · 743 · 744 · 1024 · 1440, 744 미만 누르는 대상 44px 이상.
  * - 360 · 1440 머리의 '상위 N%' 그림이 글자와 같은 줄이고 경쟁전 점수가 하나만 보인다. 띠는 헤더에 붙고 기록 띠가 32px 걸친다.
  */
 
@@ -17,7 +17,8 @@ const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../fixtures/api/tags.
 const url = (tag: string, tab = "") => `/players/${encodeURIComponent(tag)}${tab}`;
 const OK = url(TAGS.playerOk);
 const OK_BRAWLERS = url(TAGS.playerOk, "/brawlers");
-const WIDTHS = [360, 390, 743, 744, 1023, 1024, 1440];
+/** 1190: 배틀 탭의 사이드가 전투 칼럼 옆에 붙기 시작하는 폭. */
+const WIDTHS = [360, 390, 743, 744, 1023, 1024, 1190, 1440];
 const MOCK = "http://127.0.0.1:4010";
 
 async function open(page: Page, target: string, width: number) {
@@ -84,10 +85,11 @@ test.describe("/players/[tag] 첫 HTML", () => {
     expect(html.match(/<li class="isg-result-row"/g)?.length).toBe(25);
     expect(html).toContain('<nav class="isg-tabs" aria-label="플레이어 보기">');
     expect(html).toMatch(/property="og:image" content="[^"]*\/opengraph-image/);
-    // 그리지 않는 것: 유형 칩 · 모드 셀렉트 · 처치/피해 · 밴.
+    expect(html).toContain("K/D · 피해");
+    for (const text of ["5 / 2", "965,354", "처치 5, 사망 2, 피해량 965,354"]) expect(row).toContain(text);
+    // 그리지 않는 것: 유형 칩 · 모드 셀렉트.
     expect(html).not.toContain('aria-label="전투 유형"');
     expect(html).not.toContain("전체 모드");
-    expect(html).not.toMatch(/처치|피해량|>밴</);
   });
 
   test("playerOk 브롤러 탭: 같은 머리 · 역할 칸 · 보유 브롤러 표 · 같은 OG 그림", async ({ request }) => {
@@ -211,18 +213,40 @@ test.describe("없음 화면과 갱신 전이", () => {
 });
 
 test.describe("/players/[tag] 모양", () => {
-  /** 결과형 · 순위형 전투를 하나씩 편다(펼친 팀 카드 · 순위 카드까지 잰다). */
-  async function expandTwo(page: Page) {
-    await page.getByRole("button", { name: /^브롤볼 .*팀 상세$/ }).first().click();
-    await page.getByRole("button", { name: /^솔로 쇼다운 .*팀 상세$/ }).first().click();
-    await expect(page.getByRole("region", { name: /^우리 팀/ }).first()).toBeVisible();
+  /** 브롤볼(전투 수치 · 밴) · 핫존(5대5) · 녹아웃(값 없음) · 솔로 쇼다운(순위 카드)을 하나씩 편다. */
+  async function expandBattles(page: Page) {
+    for (const mode of ["브롤볼", "핫존", "녹아웃", "솔로 쇼다운"]) {
+      await page.getByRole("button", { name: new RegExp(`^${mode} .*팀 상세$`) }).first().click();
+    }
+    await expect(page.getByRole("region", { name: /^우리 팀/ })).toHaveCount(3);
+  }
+
+  /**
+   * 칸이 줄이나 카드 안쪽(여백 뺀 자리)의 오른쪽 끝을 넘는 전투 줄 · 선수 줄. 카드가 넘친 것을 가려 문서 폭으로는 보이지 않고, 줄은 grid 라 내용만큼 함께 늘어나
+   * 줄의 끝만으로도 보이지 않는다. 핀 묶음은 넘치면 자르는 것이 정한 모양이라 뺀다.
+   */
+  async function overflowingRows(page: Page): Promise<string[]> {
+    return page.evaluate(() => {
+      const rows = Array.from(document.querySelectorAll<HTMLElement>(".isg-result-row > div:first-child, .isg-result-row section li"));
+      return rows.flatMap((row) => {
+        const card = row.closest("section")!;
+        const inset = [card, row.closest("ol, ul")!].reduce((sum, el) => sum + parseFloat(getComputedStyle(el).paddingRight), 0);
+        const edge = Math.min(row.getBoundingClientRect().right, card.getBoundingClientRect().right - inset) + 0.5;
+        const over = Array.from(row.querySelectorAll<HTMLElement>("*")).filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 1 && r.height > 1 && r.right > edge && el.closest(".isg-avatar-group") === null;
+        });
+        return over.length > 0 ? [`${(row.textContent ?? "").slice(0, 40)} | ${over[0].className}`] : [];
+      });
+    });
   }
 
   for (const width of WIDTHS) {
-    test(`${width}px: 배틀 탭(전투 둘을 편 뒤) · 브롤러 탭 가로 넘침이 없다`, async ({ page }) => {
+    test(`${width}px: 배틀 탭(전투 넷을 편 뒤) · 브롤러 탭 가로 넘침이 없다`, async ({ page }) => {
       await open(page, OK, width);
-      await expandTwo(page);
+      await expandBattles(page);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+      expect(await overflowingRows(page)).toEqual([]);
       await open(page, OK_BRAWLERS, width);
       await expect(page.getByRole("table", { name: "보유 브롤러" })).toBeVisible();
       if (width < 744) await page.getByRole("button", { name: /더 보기$/ }).first().click();
@@ -230,10 +254,30 @@ test.describe("/players/[tag] 모양", () => {
     });
   }
 
+  test("값이 없는 전투의 '–' 는 744 이상에만 있고, 미만의 둘째 줄에는 없다", async ({ page }) => {
+    await open(page, OK, 390);
+    const missing = page.locator(".isg-result-row").getByText("처치 · 사망 · 피해량 기록 없음").locator("..");
+    expect(await missing.count()).toBeGreaterThan(0);
+    await expect(missing.filter({ visible: true })).toHaveCount(0);
+    await page.setViewportSize({ width: 744, height: 900 });
+    await expect(missing.filter({ visible: true })).toHaveCount(await missing.count());
+  });
+
+  test("744px: 열이 다섯인 팀 표는 위아래로 쌓여 선수 이름이 보인다(폭 80 이상이거나 잘리지 않는다)", async ({ page }) => {
+    await open(page, OK, 744);
+    await expandBattles(page);
+    const hidden = await page.locator(".isg-result-row").first().locator("section li a").evaluateAll((links) =>
+      links.filter((a) => a.clientWidth < 80 && a.scrollWidth > a.clientWidth).map((a) => `${a.textContent} ${a.clientWidth}px`),
+    );
+    expect(hidden).toEqual([]);
+    const tops = await page.locator(".isg-result-row").first().locator("section").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+    expect(tops[1]).toBeGreaterThan(tops[0]);
+  });
+
   for (const width of WIDTHS.filter((w) => w < 744)) {
     test(`${width}px: 누르는 대상이 44px 이상이다(펼친 전투 · 펼친 역할 칸 · 펼친 브롤러 행 포함)`, async ({ page }) => {
       await open(page, OK, width);
-      await expandTwo(page);
+      await expandBattles(page);
       await settle(page);
       expect(await smallTargets(page)).toEqual([]);
       await open(page, OK_BRAWLERS, width);

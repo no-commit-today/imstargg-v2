@@ -17,6 +17,8 @@ function player(tag: string, brawlerId: number, name: string, role: BrawlerRole 
       trophies: 900,
       trophyChange: null,
     },
+    stats: null,
+    bannedBrawler: null,
   };
 }
 

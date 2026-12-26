@@ -1,17 +1,18 @@
 import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 import type { BattleType } from "@/domains/battle/dto";
-import type { Battle, BattlePlayer, BattleResult } from "@/domains/battle/model";
+import type { Battle, BattlePlayer, BattlePlayerStats, BattleResult } from "@/domains/battle/model";
 import { modeLabel } from "@/domains/battle/modeLabels";
 import type { EventModeKey } from "@/domains/event/modeKey";
 import { rankedRankImagePath, rankedRankLabel } from "@/domains/enums/rankedRank";
 import type { Rarity } from "@/ds/components";
-import { formatNumber } from "@/lib/format";
+import { formatCompactNumber, formatNumber } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { isSameTag } from "@/lib/tag";
 
 /*
  * 전투 한 줄(보드 PlayerDesktop · PlayerMobile 의 `l-battle`, 디자인 시스템에 없는 조립)의 값.
- * 처치 · 사망 · 피해량과 밴은 응답에 없어 두지 않는다(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 1절).
+ * 전투 수치 · 밴의 유무는 묶음의 유무로만 가른다. 숫자의 참 · 거짓이나 전투 유형 · 날짜로 가르지 않는다
+ * (설계 `docs/superpowers/specs/2026-12-26-battle-player-stats-design.md` 5절).
  */
 
 export type BattleResultView = { type: BattleResult } | { type: "rank"; rank: number };
@@ -19,6 +20,17 @@ export type BattleResultView = { type: BattleResult } | { type: "rank"; rank: nu
 export interface PinView {
   name: string;
   imageUrl: string | null;
+}
+
+export interface StatsView {
+  kills: number;
+  deaths: number;
+  /** 원래 값("58,340"). */
+  damage: string;
+  /** 744 미만의 줄인 값("58.3K"). */
+  damageCompact: string;
+  /** 화면 낭독기가 읽는 글. 줄이지 않은 값이다. */
+  spoken: string;
 }
 
 export interface PanelPlayer {
@@ -35,17 +47,21 @@ export interface PanelPlayer {
   trophies: string | null;
   /** 경쟁전 랭크(경쟁전 전투의 랭크 열). 없으면 null. */
   rank: { name: string; iconUrl: string } | null;
+  /** damageRatio: 그 전투의 두 팀에서 가장 큰 피해량에 견준 비율(0~1). 모두 0 이면 null. */
+  stats: (StatsView & { damageRatio: number | null }) | null;
 }
 
 export interface PanelTeam {
   label: "우리 팀" | "상대 팀";
   result: BattleResult | null;
+  /** 이 팀이 밴한 브롤러(팀원 차례). 겹쳐도 묶지 않는다. */
+  bans: PinView[];
   players: PanelPlayer[];
 }
 
 export type BattlePanel =
-  /** 결과형: 우리 팀 · 상대 팀 카드. 경쟁전이면 트로피 열 대신 랭크 열. */
-  | { type: "versus"; ranked: boolean; teams: PanelTeam[] }
+  /** 결과형: 우리 팀 · 상대 팀 카드. 경쟁전이면 트로피 열 대신 랭크 열. 전투 수치 열은 한 명이라도 값이 있을 때(hasStats)만 둔다. */
+  | { type: "versus"; ranked: boolean; hasStats: boolean; teams: PanelTeam[] }
   /** 순위형(쇼다운): 순위 카드(팀 차례가 순위다). */
   | { type: "rank"; cards: { rank: number; me: boolean; players: PanelPlayer[] }[] };
 
@@ -59,6 +75,8 @@ export interface BattleRowView {
   typeTag: string | null;
   duration: string | null;
   me: { name: string; rarity: Rarity | null; portraitUrl: string | null; power: string; powerLabel: string; star: boolean } | null;
+  /** 내 전투 수치. 값이 없는 전투이거나 내 태그가 팀에 없으면 null. */
+  stats: StatsView | null;
   /** 접힌 줄의 팀 칸: 결과형은 팀원 · 상대 핀, 순위형은 '솔로 · 10명' 같은 글자. 팀이 없으면 null. */
   lineup: { type: "versus"; mates: PinView[]; opponents: PinView[] } | { type: "count"; label: string } | null;
   /** 내 트로피 변동. 경쟁전 · 친선처럼 트로피가 걸리지 않은 전투는 null('–'). */
@@ -92,7 +110,12 @@ function pin(p: BattlePlayer): PinView {
   return { name: p.brawler.brawler?.name ?? p.name, imageUrl: p.brawler.brawler?.pinImageUrl ?? null };
 }
 
-function panelPlayer(p: BattlePlayer, battle: Battle, tag: string, index: number): PanelPlayer {
+function toStatsView({ kills, deaths, damageDealt }: BattlePlayerStats): StatsView {
+  const damage = formatNumber(damageDealt);
+  return { kills, deaths, damage, damageCompact: formatCompactNumber(damageDealt), spoken: `처치 ${kills}, 사망 ${deaths}, 피해량 ${damage}` };
+}
+
+function panelPlayer(p: BattlePlayer, battle: Battle, tag: string, index: number, maxDamage: number): PanelPlayer {
   const b = p.brawler;
   return {
     key: `${p.tag}-${index}`,
@@ -106,7 +129,12 @@ function panelPlayer(p: BattlePlayer, battle: Battle, tag: string, index: number
     powerLabel: `파워 ${b.power}`,
     trophies: b.trophies === null ? null : formatNumber(b.trophies),
     rank: p.rankedRank ? { name: rankedRankLabel(p.rankedRank), iconUrl: rankedRankImagePath(p.rankedRank) } : null,
+    stats: p.stats ? { ...toStatsView(p.stats), damageRatio: maxDamage > 0 ? p.stats.damageDealt / maxDamage : null } : null,
   };
+}
+
+function teamBans(team: BattlePlayer[]): PinView[] {
+  return team.flatMap((p) => (p.bannedBrawler ? [{ name: p.bannedBrawler.name, imageUrl: p.bannedBrawler.pinImageUrl }] : []));
 }
 
 function countLabel(teams: BattlePlayer[][]): string {
@@ -125,6 +153,8 @@ export function toBattleRow(battle: Battle, tag: string): BattleRowView {
   const meBrawler = mePlayer?.brawler.brawler ?? null;
   const ranked = battle.rank !== null;
   const result = teamResult(battle);
+  const maxDamage = Math.max(0, ...teams.flat().map((p) => p.stats?.damageDealt ?? 0));
+  const toPanelPlayer = (p: BattlePlayer, index: number) => panelPlayer(p, battle, tag, index, maxDamage);
 
   let lineup: BattleRowView["lineup"] = null;
   let panel: BattlePanel | null = null;
@@ -136,7 +166,7 @@ export function toBattleRow(battle: Battle, tag: string): BattleRowView {
         cards: teams.map((team, i) => ({
           rank: i + 1,
           me: team.some((p) => isSameTag(p.tag, tag)),
-          players: team.map((p, j) => panelPlayer(p, battle, tag, j)),
+          players: team.map(toPanelPlayer),
         })),
       };
     } else {
@@ -150,9 +180,10 @@ export function toBattleRow(battle: Battle, tag: string): BattleRowView {
       panel = {
         type: "versus",
         ranked: battle.type === "SOLO_RANKED",
+        hasStats: teams.flat().some((p) => p.stats !== null),
         teams: [
-          { label: "우리 팀", result, players: mine.map((p, j) => panelPlayer(p, battle, tag, j)) },
-          { label: "상대 팀", result: result ? OPPOSITE[result] : null, players: others.map((p, j) => panelPlayer(p, battle, tag, j)) },
+          { label: "우리 팀", result, bans: teamBans(mine), players: mine.map(toPanelPlayer) },
+          { label: "상대 팀", result: result ? OPPOSITE[result] : null, bans: teamBans(others), players: others.map(toPanelPlayer) },
         ],
       };
     }
@@ -180,6 +211,7 @@ export function toBattleRow(battle: Battle, tag: string): BattleRowView {
             star: battle.starPlayerTag !== null && isSameTag(battle.starPlayerTag, tag),
           }
         : null,
+    stats: mePlayer?.stats ? toStatsView(mePlayer.stats) : null,
     lineup,
     trophyChange: battle.trophyChange,
     panel,

@@ -20,11 +20,21 @@ export interface BattlePlayerBrawler {
   trophyChange: number | null;
 }
 
+/** 전투 수치. 값이 없는 전투에는 묶음이 통째로 없다(0 은 값이다). */
+export interface BattlePlayerStats {
+  kills: number;
+  deaths: number;
+  damageDealt: number;
+}
+
 export interface BattlePlayer {
   tag: string;
   name: string;
   rankedRank: RankedRank | null;
   brawler: BattlePlayerBrawler;
+  stats: BattlePlayerStats | null;
+  /** 이 팀원이 밴한 브롤러. */
+  bannedBrawler: Brawler | null;
 }
 
 export interface BattleEvent {
@@ -75,6 +85,8 @@ function toBattlePlayer(dto: BattlePlayerResponse): BattlePlayer {
     name: displayName(dto.name, dto.tag),
     rankedRank: dto.rankedRank,
     brawler: toBattlePlayerBrawler(dto.brawler),
+    stats: dto.stats ?? null,
+    bannedBrawler: dto.bannedBrawler ? toBrawler(dto.bannedBrawler) : null,
   };
 }
 

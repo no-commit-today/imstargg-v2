@@ -1,10 +1,29 @@
 import { describe, it, expect } from "vitest";
-import { formatNumber, formatPercent } from "@/lib/format";
+import { formatCompactNumber, formatNumber, formatPercent } from "@/lib/format";
 
 describe("formatNumber", () => {
   it("uses ko-KR thousands separators", () => {
     expect(formatNumber(1234567)).toBe("1,234,567");
     expect(formatNumber(0)).toBe("0");
+  });
+});
+
+describe("formatCompactNumber", () => {
+  it.each([
+    [0, "0"],
+    [870, "870"],
+    [999, "999"],
+    [1000, "1.0K"],
+    [58340, "58.3K"],
+    [61050, "61.1K"], // 61.05 는 이진 소수로 61.0499… 라 toFixed 만 쓰면 61.0 이 된다
+    [99949, "99.9K"],
+    [99950, "100K"],
+    [328713, "329K"],
+    [999499, "999K"],
+    [999500, "1.0M"],
+    [1662074, "1.7M"],
+  ])("%i 은 %s", (n, text) => {
+    expect(formatCompactNumber(n)).toBe(text);
   });
 });
 
