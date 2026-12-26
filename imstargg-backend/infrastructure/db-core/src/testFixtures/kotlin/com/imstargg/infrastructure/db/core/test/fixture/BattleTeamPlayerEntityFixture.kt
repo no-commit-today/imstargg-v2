@@ -1,8 +1,10 @@
 package com.imstargg.infrastructure.db.core.test.fixture
 
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerBannedBrawlerEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerBrawlerEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerStatsEmbeddable
 
 class BattleTeamPlayerEntityFixture {
     private var battle: BattleEntity = BattleEntityFixture.aBattleEntity().build()
@@ -11,6 +13,8 @@ class BattleTeamPlayerEntityFixture {
     private var brawlStarsTag: String = "#PLAYER1"
     private var name: String = "Player1"
     private var brawler: BattleTeamPlayerBrawlerEmbeddable = defaultBrawler()
+    private var stats: BattleTeamPlayerStatsEmbeddable? = null
+    private var bannedBrawler: BattleTeamPlayerBannedBrawlerEmbeddable? = null
 
     companion object {
         fun aBattleTeamPlayerEntity() = BattleTeamPlayerEntityFixture()
@@ -114,6 +118,10 @@ class BattleTeamPlayerEntityFixture {
 
     fun withBrawler(value: BattleTeamPlayerBrawlerEmbeddable) = apply { brawler = value }
 
+    fun withStats(value: BattleTeamPlayerStatsEmbeddable?) = apply { stats = value }
+
+    fun withBannedBrawler(value: BattleTeamPlayerBannedBrawlerEmbeddable?) = apply { bannedBrawler = value }
+
     fun build() =
         BattleTeamPlayerEntity(
             battle = battle,
@@ -122,5 +130,7 @@ class BattleTeamPlayerEntityFixture {
             brawlStarsTag = brawlStarsTag,
             name = name,
             brawler = brawler,
+            stats = stats,
+            bannedBrawler = bannedBrawler,
         )
 }

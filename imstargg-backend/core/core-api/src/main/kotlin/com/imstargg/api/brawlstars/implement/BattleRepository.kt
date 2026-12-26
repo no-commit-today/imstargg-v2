@@ -5,6 +5,7 @@ import com.imstargg.api.brawlstars.domain.BrawlStarsTag
 import com.imstargg.api.brawlstars.domain.battle.Battle
 import com.imstargg.api.brawlstars.domain.battle.BattlePlayer
 import com.imstargg.api.brawlstars.domain.battle.BattlePlayerBrawler
+import com.imstargg.api.brawlstars.domain.battle.BattlePlayerStats
 import com.imstargg.api.brawlstars.domain.brawler.Brawlers
 import com.imstargg.api.brawlstars.domain.event.BattleEvent
 import com.imstargg.api.support.OffsetLimit
@@ -18,6 +19,7 @@ import com.imstargg.core.enums.RankedRank
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerBrawlerEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.battle.BattleTeamPlayerStatsEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.battle.repository.BattleTeamPlayerJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.battle.toTeams
@@ -120,6 +122,15 @@ class BattleRepository(
                     null
                 },
             brawler = toBattlePlayerBrawler(battleType = battleType, brawler = player.brawler, brawlers = brawlers),
+            stats = player.stats?.let(::toBattlePlayerStats),
+            bannedBrawler = player.bannedBrawler?.let { brawlers.find(BrawlStarsId(it.brawlStarsId)) },
+        )
+
+    private fun toBattlePlayerStats(stats: BattleTeamPlayerStatsEmbeddable): BattlePlayerStats =
+        BattlePlayerStats(
+            kills = stats.kills,
+            deaths = stats.deaths,
+            damageDealt = stats.damageDealt,
         )
 
     private fun toBattlePlayerBrawler(
