@@ -23,6 +23,7 @@ class BattleEventService(
 
     /**
      * 경쟁전 이벤트는 시즌마다 맵 풀이 달라지므로 시즌 단위로 조회한다.
+     * 모드 번호순, 같은 모드 안에서는 맵 번호순이며 모드 없는 맵은 맨 뒤에 둔다.
      */
     fun getRankedEvents(seasonId: Int? = null): List<BattleEvent> {
         val season =
@@ -30,7 +31,12 @@ class BattleEventService(
                 ?: throw CoreException(ErrorType.INVALID_REQUEST, "seasonId=$seasonId")
         val ids = battleEventRepositoryWithCache.findAllRankedEventBrawlStarsIds(season.id)
         val eventsById = battleEventRepositoryWithCache.findAllByIds(ids)
-        return ids.mapNotNull(eventsById::get)
+        return ids
+            .mapNotNull(eventsById::get)
+            .sortedWith(
+                compareBy(nullsLast<Long>()) { event: BattleEvent -> event.mode?.id?.value }
+                    .thenBy { it.id.value },
+            )
     }
 
     /**

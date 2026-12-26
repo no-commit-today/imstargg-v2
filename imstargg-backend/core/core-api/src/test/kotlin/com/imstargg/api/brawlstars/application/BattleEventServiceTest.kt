@@ -11,6 +11,7 @@ import com.imstargg.infrastructure.db.core.brawlstars.BrawlStarsImageType
 import com.imstargg.infrastructure.db.core.brawlstars.MessageEntity
 import com.imstargg.infrastructure.db.core.brawlstars.MessageType
 import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventEntity
+import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventModeEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.BattleEventRankedEventEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventModeJpaRepository
@@ -316,6 +317,25 @@ class BattleEventServiceTest(
     }
 
     @Test
+    fun `getRankedEvents 는 모드 번호순, 같은 모드 안에서는 맵 번호순으로 반환하고 모드 없는 맵은 맨 뒤에 둔다`() {
+        // given
+        val gemGrab = battleEventModeJpaRepository.save(aBattleEventModeEntity().withBrawlStarsId(0L).build())
+        val knockout = battleEventModeJpaRepository.save(aBattleEventModeEntity().withBrawlStarsId(20L).build())
+        saveRankedEvent(seasonId = CURRENT_SEASON_ID, eventBrawlStarsId = 15_000_101L, mode = null)
+        saveRankedEvent(seasonId = CURRENT_SEASON_ID, eventBrawlStarsId = 15_000_102L, mode = knockout)
+        saveRankedEvent(seasonId = CURRENT_SEASON_ID, eventBrawlStarsId = 15_000_105L, mode = gemGrab)
+        saveRankedEvent(seasonId = CURRENT_SEASON_ID, eventBrawlStarsId = 15_000_104L, mode = knockout)
+        saveRankedEvent(seasonId = CURRENT_SEASON_ID, eventBrawlStarsId = 15_000_103L, mode = gemGrab)
+
+        // when
+        val result = sut.getRankedEvents()
+
+        // then
+        assertThat(result.map { it.id.value })
+            .containsExactly(15_000_103L, 15_000_105L, 15_000_102L, 15_000_104L, 15_000_101L)
+    }
+
+    @Test
     fun `getRankedEvents 는 seasonId 로 과거 시즌 이벤트를 반환한다`() {
         // given
         saveRankedEvent(seasonId = CURRENT_SEASON_ID, eventBrawlStarsId = 15_000_101L)
@@ -367,11 +387,12 @@ class BattleEventServiceTest(
     private fun saveRankedEvent(
         seasonId: Int,
         eventBrawlStarsId: Long,
+        mode: BattleEventModeEntity? = null,
     ) {
         battleEventJpaRepository.save(
             aBattleEventEntity()
                 .withBrawlStarsId(eventBrawlStarsId)
-                .withMode(null)
+                .withMode(mode)
                 .build(),
         )
         battleEventRankedEventJpaRepository.save(
