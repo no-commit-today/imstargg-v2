@@ -22,11 +22,22 @@ export interface BattlePlayerBrawlerResponse {
   trophyChange: number | null;
 }
 
+/** 팀원의 전투 수치. */
+export interface BattlePlayerStatsResponse {
+  kills: number;
+  deaths: number;
+  damageDealt: number;
+}
+
 export interface BattlePlayerResponse {
   tag: string;
   name: string;
   rankedRank: RankedRank | null;
   brawler: BattlePlayerBrawlerResponse;
+  /** 값이 없는 전투(쇼다운 · 듀얼 · 2026-11-20 전)는 null. core-api 1.9 까지의 응답에는 필드가 없다. */
+  stats?: BattlePlayerStatsResponse | null;
+  /** 이 팀원이 밴한 브롤러. 밴이 없거나 등록되지 않은 브롤러면 null. core-api 1.9 까지의 응답에는 필드가 없다. */
+  bannedBrawler?: BrawlerResponse | null;
 }
 
 export interface BattleResponse {

@@ -29,6 +29,24 @@ const baseDto: BattleResponse = {
 };
 
 describe("toBattle", () => {
+  const withPlayer = (over: Partial<BattleResponse["teams"][number][number]>) =>
+    toBattle({ ...baseDto, teams: [[{ ...baseDto.teams[0][0], ...over }]] }).teams[0][0];
+  const MORTIS = { id: 16000011, name: { ko: "모티스", en: "MORTIS" }, rarity: "MYTHIC", role: "ASSASSIN", portraitImageUrl: null, pinImageUrl: "pin/16000011" } as const;
+
+  it("팀원의 전투 수치를 옮기고, 진짜 0 은 값이다", () => {
+    expect(withPlayer({ stats: { kills: 6, deaths: 2, damageDealt: 58340 } }).stats).toEqual({ kills: 6, deaths: 2, damageDealt: 58340 });
+    expect(withPlayer({ stats: { kills: 0, deaths: 0, damageDealt: 0 } }).stats).toEqual({ kills: 0, deaths: 0, damageDealt: 0 });
+  });
+
+  it("팀원이 밴한 브롤러를 옮긴다", () => {
+    expect(withPlayer({ bannedBrawler: MORTIS }).bannedBrawler).toMatchObject({ id: 16000011, name: "모티스", pinImageUrl: "pin/16000011" });
+  });
+
+  it("전투 수치 · 밴이 null 이거나 필드가 없으면(옛 응답) null", () => {
+    expect(withPlayer({ stats: null, bannedBrawler: null })).toMatchObject({ stats: null, bannedBrawler: null });
+    expect(withPlayer({})).toMatchObject({ stats: null, bannedBrawler: null });
+  });
+
   it("결과를 victory · defeat · draw 로 옮기고 모르는 값 · 없음은 null", () => {
     expect(toBattle(baseDto).result).toBe("victory");
     expect(toBattle({ ...baseDto, result: "DEFEAT" }).result).toBe("defeat");
