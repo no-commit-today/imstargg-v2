@@ -1,32 +1,17 @@
 import { Fragment, type ReactNode } from "react";
-import Link from "next/link";
-import { BrawlerAvatar, CLUB_FALLBACK_SRC, GameImage, ProfileHero, ProfileRecord, ProfileSub } from "@/ds/components";
+import { BrawlerAvatar, GameImage, ProfileHero, ProfileRecord, ProfileSub } from "@/ds/components";
 import { RenewalButton } from "@/features/renewal/RenewalButton";
 import { TagCopyButton } from "@/features/tag-copy/TagCopyButton";
 import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
 import { formatNumber } from "@/lib/format";
 import { toProfileView, toRankedRecord, type ProfileView, type RankedRecordView } from "../_lib/headerView";
 import type { PlayerShell } from "../_lib/loadPlayerShell";
+import { ClubLink } from "./ClubLink";
 import { PercentileText } from "./PercentileText";
 
 type Found = Extract<PlayerShell, { type: "found" }>;
 
 const TITLE_ID = "player-name";
-
-/** 클럽 링크: 클럽 배지가 응답에 없어 고정 클럽 그림이다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 7절). */
-function ClubLink({ club, wide }: { club: NonNullable<ProfileView["club"]>; wide?: boolean }) {
-  return (
-    <Link
-      href={club.href}
-      // 요청을 줄이려 끈다. loading 이 없는 동적 주소(클럽 상세)의 미리 받기는 라우터 상태만 받고 쪽 데이터(클럽 로더)는 부르지 않는다.
-      prefetch={false}
-      className={wide ? "isg-profile__club isg-profile__wide" : "isg-profile__club"}
-    >
-      <GameImage src={CLUB_FALLBACK_SRC} alt="" />
-      <span>{club.name}</span>
-    </Link>
-  );
-}
 
 /** 경쟁전 칸. 점수는 744 이상에서 랭크 이름 옆, 미만에서 첫 작은 줄 맨 앞이다: 두 벌을 두고 CSS 가 하나만 보인다. */
 function RankedRecord({ ranked, percentile }: { ranked: RankedRecordView; percentile: string | null }) {

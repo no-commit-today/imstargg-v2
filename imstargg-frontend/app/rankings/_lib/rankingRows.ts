@@ -11,6 +11,7 @@ export const DEFAULT_COUNTRY: Country = "global";
 
 /** 표 한 줄(플레이어 · 브롤러 · 클럽 랭킹 공용). 응답에 없는 값(랭킹 갱신 시각)은 두지 않는다. */
 export interface RankingRowView {
+  /** 태그. */
   key: string;
   rank: number;
   /** 순위 변동(양수가 오름). 지난 랭킹에 없던 줄은 "new"('신규'). */
