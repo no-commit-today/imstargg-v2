@@ -54,6 +54,8 @@ class StatisticsCacheKeyTest {
             mapOf(
                 "BattleResultStatsRepositoryWithCache.findBrawlerResultStats" to
                     "'v9:brawlerResultStats:' + #eventId + ':' + #tierRange + ':' + #patchId",
+                "BattleResultStatsRepositoryWithCache.findBrawlerEventResultStats" to
+                    "'v1:brawlerEventResultStats:' + #brawlerId + ':' + #tierRange + ':' + #patchId",
                 "BattleResultStatsRepositoryWithCache.findBrawlerPairResultStats" to
                     "'v6:brawlerPairResultStats:' + #brawlerId + ':' + #tierRange + ':' + #patchId",
                 "BattleResultStatsRepositoryWithCache.findBrawlerEnemyResultStats" to

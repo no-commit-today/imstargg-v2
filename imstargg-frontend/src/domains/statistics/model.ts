@@ -1,5 +1,6 @@
 import type {
   BrawlerEnemyResultStatsItemResponse,
+  BrawlerEventResultStatsItemResponse,
   BrawlerItemOwnershipStatsResponse,
   BrawlerPairResultStatsItemResponse,
   BrawlerRankStatsResponse,
@@ -31,6 +32,13 @@ export interface BrawlerRankStats {
   brawler: Brawler | null;
   totalBattleCount: number;
   averageRank: number;
+}
+
+/** 한 브롤러의 이벤트 하나에서의 성적. 어떤 이벤트가 지금 열려 있는지는 모른다. */
+export interface EventResultStatsItem {
+  eventId: number;
+  battleCount: number;
+  winRate: number;
 }
 
 export interface PairResultStatsItem {
@@ -107,6 +115,10 @@ export function toBrawlerRankStats(dto: BrawlerRankStatsResponse): BrawlerRankSt
     totalBattleCount: dto.totalBattleCount,
     averageRank: dto.averageRank,
   };
+}
+
+export function toEventResultStatsItem(dto: BrawlerEventResultStatsItemResponse): EventResultStatsItem {
+  return { eventId: dto.eventId, battleCount: dto.battleCount, winRate: dto.winRate };
 }
 
 export function toPairResultStatsItem(

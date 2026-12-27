@@ -12,6 +12,14 @@ export function diffPercentPoint(eventRate: number, overallRate: number | null):
   return (shownTenths(eventRate) - shownTenths(overallRate)) / 10;
 }
 
+const MINUS = "−";
+
+/** 전체 대비 글자: 부호를 늘 붙인다(빼기는 U+2212, Delta 와 같다). 0 은 "±0.0%p". */
+export function formatPercentPoint(diff: number): string {
+  const sign = diff > 0 ? "+" : diff < 0 ? MINUS : "±";
+  return `${sign}${Math.abs(diff).toFixed(1)}%p`;
+}
+
 /** 티어가 없는(표본 부족) 행을 뺀다. */
 export function withTier<T extends { tier: StatsTier | null }>(rows: T[]): T[] {
   return rows.filter((row) => row.tier !== null);

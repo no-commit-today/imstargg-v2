@@ -8,7 +8,7 @@ const PATCHES: StatsPatch[] = [
   { patchDate: "2026-10-14", lastBattleAt: "2026-11-10T00:00:00Z" },
 ];
 
-const ALL_KEYS: StatsFilterKeys = { tier: true, patch: true, trophy: true, event: true };
+const ALL_KEYS: StatsFilterKeys = { tier: true, patch: true, trophy: true };
 
 function renderFilter(search: string, defaults: StatsFilterDefaults = {}, keys: StatsFilterKeys = ALL_KEYS) {
   window.history.replaceState(null, "", `/brawlers/16000001${search}`);
@@ -50,29 +50,21 @@ describe("useStatsFilter", () => {
     expect(result.current.filter.tierRange).toBe("RANKED_MYTHIC_PLUS");
   });
 
-  describe("event", () => {
-    it("숫자면 eventId, 아니면 null(전체)", () => {
-      expect(renderFilter("?event=15000007").result.current.filter.eventId).toBe(15000007);
-      expect(renderFilter("?event=abc").result.current.filter.eventId).toBeNull();
-      expect(renderFilter("").result.current.filter.eventId).toBeNull();
-    });
+  it("고르면 주소에 쓰고 기본값이면 지운다(해시는 남는다)", () => {
+    const { result } = renderFilter("#stats");
+    act(() => result.current.setFilter({ trophyRange: "TROPHY_2000_PLUS" }));
+    expect(window.location.search).toBe("?trophy=TROPHY_2000_PLUS");
+    act(() => result.current.setFilter({ trophyRange: "TROPHY_1000_PLUS" }));
+    expect(window.location.search).toBe("");
+    expect(window.location.hash).toBe("#stats");
+  });
 
-    it("고르면 주소에 event 를 쓰고, null 이면 지운다(해시는 남는다)", () => {
-      const { result } = renderFilter("#stats");
-      act(() => result.current.setFilter({ eventId: 15000007 }));
-      expect(window.location.search).toBe("?event=15000007");
-      expect(result.current.filter.eventId).toBe(15000007);
-      act(() => result.current.setFilter({ eventId: null }));
-      expect(window.location.search).toBe("");
-      expect(window.location.hash).toBe("#stats");
-      expect(result.current.filter.eventId).toBeNull();
-    });
-
-    it("켜지 않은 키는 읽지도 쓰지도 않는다", () => {
-      const { result } = renderFilter("?event=15000007", {}, { tier: true, patch: true });
-      expect(result.current.filter.eventId).toBeUndefined();
-      act(() => result.current.setFilter({ eventId: 1 }));
-      expect(window.location.search).toBe("?event=15000007");
-    });
+  it("켜지 않은 키는 읽지도 쓰지도 않고, 모르는 키는 주소에 그대로 둔다", () => {
+    const { result } = renderFilter("?event=15000007&trophy=TROPHY_2000_PLUS", {}, { tier: true, patch: true });
+    expect(result.current.filter).toEqual({ tierRange: "TROPHY_1000_PLUS", patchDate: "2026-11-11" });
+    act(() => result.current.setFilter({ trophyRange: "TROPHY_500_PLUS" }));
+    expect(window.location.search).toBe("?event=15000007&trophy=TROPHY_2000_PLUS");
+    act(() => result.current.setFilter({ tierRange: "TROPHY_2000_PLUS" }));
+    expect(window.location.search).toBe("?event=15000007&trophy=TROPHY_2000_PLUS&tier=TROPHY_2000_PLUS");
   });
 });

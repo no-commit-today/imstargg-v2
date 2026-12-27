@@ -57,6 +57,7 @@ export const queryKeys = {
     patches: () => [...queryKeys.statistics.all, "patches"] as const,
     brawlerResult: (p: Params) => [...queryKeys.statistics.all, "brawler-result", p] as const,
     brawlerRank: (p: Params) => [...queryKeys.statistics.all, "brawler-rank", p] as const,
+    eventResult: (p: Params) => [...queryKeys.statistics.all, "event-result", p] as const,
     pairResult: (p: Params) => [...queryKeys.statistics.all, "pair-result", p] as const,
     trioResult: (p: Params) => [...queryKeys.statistics.all, "trio-result", p] as const,
     enemyResult: (p: Params) => [...queryKeys.statistics.all, "enemy-result", p] as const,

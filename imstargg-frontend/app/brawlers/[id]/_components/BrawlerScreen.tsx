@@ -32,11 +32,11 @@ import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
 import { routes } from "@/lib/routes";
 import { CRUMB_LINK } from "@/shell/pageContent";
 import { useActiveSection } from "@/web/useActiveSection";
-import { parseEventChoice, toEventOptions } from "../_lib/eventOptions";
 import { heroMeta, heroMetrics } from "../_lib/heroView";
 import type { BrawlerPageData } from "../_lib/loadBrawlerPage";
 import { BrawlerHero } from "./BrawlerHero";
 import { BuildCard } from "./BuildCard";
+import { EventsCard } from "./EventsCard";
 import type { HeroState } from "./HeroState";
 import { KeyCard } from "./KeyCard";
 import { MatchupSection } from "./MatchupSection";
@@ -46,11 +46,12 @@ import { serverSnapshot } from "@/web/serverSnapshot";
 import { StatsMetaLine } from "@/features/stats-meta/StatsMetaLine";
 import { useRetry } from "@/web/queryFailed";
 
-/** 주소 키(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절): event · tier · patch · trophy. 기본값은 주소에서 뺀다. 렌더마다 새 객체를 만들지 않게 모듈에 둔다. */
-const FILTER_KEYS = { event: true, tier: true, patch: true, trophy: true } as const;
+/** 주소 키(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 5절): tier · patch · trophy. 기본값은 주소에서 뺀다. 렌더마다 새 객체를 만들지 않게 모듈에 둔다.
+ * 이벤트 셀렉트가 있던 때에 공유된 주소의 `event` 는 읽지 않는다: 모든 이벤트로 연다. */
+const FILTER_KEYS = { tier: true, patch: true, trophy: true } as const;
 const FILTER_DEFAULTS = {};
-/** 쪽 안 목차의 절. '잘 맞는 이벤트'(#maps)는 이벤트별 승률 묶음 API 가 없어 그리지 않으므로 목차에도 없다. */
-const TOC_IDS = ["overview", "matchups", "build", "ranking"] as const;
+/** 쪽 안 목차의 절. */
+const TOC_IDS = ["overview", "matchups", "maps", "build", "ranking"] as const;
 const TIER_OPTIONS: readonly SelectOption[] = STATS_TIER_RANGES.map((v) => ({
   value: v,
   label: TIER_RANGE_LABELS[v],
@@ -59,9 +60,9 @@ const TIER_OPTIONS: readonly SelectOption[] = STATS_TIER_RANGES.map((v) => ({
 
 /**
  * 브롤러 상세 화면(보드 BrawlerDesktop · BrawlerMobile)의 본문. 서버가 받은 기본 조건 값을 첫 그림으로 쓰고,
- * 이벤트(머리 지표만) · 티어 구간 · 패치 · 트로피 구간(빌드만)은 주소 + 쿼리로 바꾼다(RSC 요청 없음).
- * 차례: (경로 · 머리 · 지표 카드(1024 미만) · 쪽 필터 · 목차) → 이기는 법 → 광고(이기는 법에 표가 있을 때) → 빌드 → 랭킹.
- * 744 · 1024 에서 자리가 바뀌는 것은 CSS 로만 가르고, 이벤트 셀렉트 · 지표만 두 자리(머리 · 지표 카드)에 그린다(README BrawlerHero).
+ * 티어 구간 · 패치 · 트로피 구간(빌드만)은 주소 + 쿼리로 바꾼다(RSC 요청 없음). 머리 지표는 늘 모든 이벤트 합산이다.
+ * 차례: (경로 · 머리 · 지표 카드(1024 미만) · 쪽 필터 · 목차) → 이기는 법 → 광고(이기는 법에 표가 있을 때) → 잘 맞는 이벤트 → 빌드 → 랭킹.
+ * 744 · 1024 에서 자리가 바뀌는 것은 CSS 로만 가르고, 지표만 두 자리(머리 · 지표 카드)에 그린다(README BrawlerHero).
  */
 export function BrawlerScreen({
   brawler,
@@ -74,11 +75,12 @@ export function BrawlerScreen({
   trio,
   ownership,
   ranking,
-  events,
+  eventStats,
+  rotation,
+  rankedEvents,
   renderedAt,
 }: BrawlerPageData) {
   const { filter, setFilter } = useStatsFilter(FILTER_KEYS, FILTER_DEFAULTS, patches);
-  const eventId = parseEventChoice(events, filter.eventId);
   const patchDate = filter.patchDate;
   const statsFilter = toStatsFilter(filter);
   const isDefault = isDefaultStatsFilter(statsFilter, patches);
@@ -90,8 +92,8 @@ export function BrawlerScreen({
 
   // 머리 지표는 표가 아니라 앞 조건 값을 두지 않는다(keepPreviousData 없음): 받는 동안 덩어리(aria-busy).
   const head = useQuery({
-    ...statsQueries.brawlerResult(eventId, statsFilter),
-    ...serverSnapshot(isDefault && eventId === null ? stats : null, renderedAt),
+    ...statsQueries.brawlerResult(null, statsFilter),
+    ...serverSnapshot(isDefault ? stats : null, renderedAt),
   });
   const headRetry = useRetry(head);
   const metrics = useMemo(
@@ -122,7 +124,6 @@ export function BrawlerScreen({
 
   const lastBattleAt = patches.find((p) => p.patchDate === patchDate)?.lastBattleAt ?? null;
 
-  const eventOptions = useMemo(() => toEventOptions(events), [events]);
   const patchOptions = useMemo(
     () => patches.map((p) => ({ value: p.patchDate, label: formatPatchLabel(p.patchDate) })),
     [patches],
@@ -143,17 +144,6 @@ export function BrawlerScreen({
       trigger={<Button variant="icon" icon={Info} label={`${brawler.name} 정보`} />}
     />
   ) : null;
-
-  // 지표에만 걸려 그것이 바꾸는 숫자 옆(머리 · 지표 카드)에 선다. 쪽 필터 줄에 두면 상대 · 조합 표까지 거르는 것처럼 읽힌다.
-  const eventSelect =
-    statsFilter !== null ? (
-      <Select
-        label="이벤트"
-        value={eventId === null ? "" : String(eventId)}
-        options={eventOptions}
-        onValueChange={(v) => setFilter({ eventId: v === "" ? null : Number(v) })}
-      />
-    ) : null;
 
   return (
     <>
@@ -181,12 +171,11 @@ export function BrawlerScreen({
             meta={heroMeta(brawler)}
             portraitUrl={brawler.portraitImageUrl}
             infoButton={infoButton}
-            eventSelect={eventSelect}
             state={heroState}
             ranked={ranked}
             titleRef={headRetry.focusRef}
           />
-          <KeyCard eventSelect={eventSelect} state={heroState} ranked={ranked} lastBattleAt={lastBattleAt} renderedAt={renderedAt} />
+          <KeyCard state={heroState} ranked={ranked} lastBattleAt={lastBattleAt} renderedAt={renderedAt} />
         </div>
         {statsFilter !== null ? (
           <div className="contents lg:flex lg:items-center lg:justify-between lg:gap-12">
@@ -199,7 +188,7 @@ export function BrawlerScreen({
               />
               <Select label="패치" value={statsFilter.patchDate} options={patchOptions} onValueChange={(v) => setFilter({ patchDate: v })} />
             </FilterBar>
-            {/* 1024 미만은 지표 카드의 두 줄이 맡는다 */}
+            {/* 1024 미만은 지표 카드의 첫 줄이 맡는다 */}
             {heroState.type === "ok" && lastBattleAt ? (
               <StatsMetaLine
                 className="max-lg:hidden"
@@ -213,12 +202,13 @@ export function BrawlerScreen({
         <Tabs label="목차">
           <Tab href="#overview" label="개요" current={current("overview")} />
           <Tab href="#matchups" label="이기는 법" current={current("matchups")} />
+          <Tab href="#maps" label="이벤트" current={current("maps")} />
           <Tab href="#build" label="빌드" current={current("build")} />
           <Tab href="#ranking" label="랭킹" current={current("ranking")} className="max-md:hidden" />
         </Tabs>
       </div>
       {statsFilter !== null ? (
-        <MatchupSection brawler={brawler} filter={statsFilter} eventPicked={eventId !== null} isDefault={isDefault} initial={{ enemy, pair, trio }} renderedAt={renderedAt} />
+        <MatchupSection brawler={brawler} filter={statsFilter} isDefault={isDefault} initial={{ enemy, pair, trio }} renderedAt={renderedAt} />
       ) : (
         <section id="matchups" className="flex flex-col gap-12" aria-labelledby={matchupsTitleId}>
           <h2 id={matchupsTitleId} className="isg-section-title">
@@ -229,6 +219,14 @@ export function BrawlerScreen({
           </div>
         </section>
       )}
+      <EventsCard
+        brawler={brawler}
+        filter={statsFilter}
+        patches={patches}
+        isDefault={isDefault}
+        initial={{ overall: stats, eventStats, rotation, rankedEvents }}
+        renderedAt={renderedAt}
+      />
       <BuildCard
         brawler={brawler}
         items={items}

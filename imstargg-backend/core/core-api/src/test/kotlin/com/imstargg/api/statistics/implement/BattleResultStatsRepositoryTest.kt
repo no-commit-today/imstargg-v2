@@ -129,6 +129,35 @@ class BattleResultStatsRepositoryTest(
     }
 
     @Test
+    fun `findBrawlerEventResultStats - 그 브롤러의 이벤트별 줄만 읽고 다른 브롤러와 패치와 구간의 줄은 넣지 않는다`() {
+        // given
+        saveResult(patchId = patchId, eventId = 100L, brawlerId = 10L, victoryCount = 150, defeatCount = 50)
+        saveResult(patchId = patchId, eventId = 200L, brawlerId = 10L, victoryCount = 100, defeatCount = 300)
+        saveResult(patchId = patchId, eventId = 300L, brawlerId = 11L, victoryCount = 300, defeatCount = 300)
+        saveResult(patchId = otherPatchId, eventId = 400L, brawlerId = 10L, victoryCount = 300, defeatCount = 300)
+        saveResult(
+            patchId = patchId,
+            eventId = 500L,
+            brawlerId = 10L,
+            victoryCount = 300,
+            defeatCount = 300,
+            tierRange = otherTierRange,
+        )
+
+        // when
+        val result =
+            sut.findBrawlerEventResultStats(
+                brawlerId = BrawlStarsId(10L),
+                tierRange = tierRange,
+                patchId = patchId,
+            )
+
+        // then
+        assertThat(result.items.map { Triple(it.eventId.value, it.battleCount, it.winRate) })
+            .containsExactly(Triple(200L, 400L, 0.25), Triple(100L, 200L, 0.75))
+    }
+
+    @Test
     fun `findBrawlerPairResultStats - X 가 짝인 줄은 읽지 않고 분모는 X 줄 합 ÷ 2 다`() {
         // given - X(10) 의 줄 Σn = 30 + 30 + 40 = 100 → X 의 팀 50. (20, 10) 줄과 다른 티어 구간의 줄은 넣지 않는다.
         savePair(brawler = 10L, pairBrawler = 20L, victoryCount = 15, defeatCount = 15)

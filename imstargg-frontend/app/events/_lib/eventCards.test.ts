@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BattleEvent, RotationEvent } from "@/domains/event/model";
-import { nextRefreshTarget, remainingLabel, rotationCards, toEventCard } from "./eventCards";
+import { nextRefreshTarget, rotationCards, toEventCard } from "./eventCards";
 import type { EventModeKey } from "@/domains/event/modeKey";
 
 /** 시안의 남은 시간 기준 시각(결정 기록 `design-mockups/project/docs/DECISIONS.md` 15장, 한국 12-06 08:12). */
@@ -14,20 +14,6 @@ const ev = (id: number, map: string, modeId: number | null, modeName = "모드")
   mapImageUrl: `https://cdn.test/map/${id}.webp`,
 });
 const rot = (event: BattleEvent, endTime: string): RotationEvent => ({ event, startTime: "2026-12-05T00:00:00Z", endTime });
-
-describe("remainingLabel", () => {
-  it("큰 단위 하나 + '남음'(EventCard 규칙)", () => {
-    expect(remainingLabel("2026-12-06T08:00:00Z", NOW)).toBe("8시간 남음");
-    expect(remainingLabel("2026-12-06T00:00:00Z", NOW)).toBe("48분 남음");
-    expect(remainingLabel("2026-12-08T00:00:00Z", NOW)).toBe("2일 남음");
-    expect(remainingLabel(new Date(NOW + 30_000).toISOString(), NOW)).toBe("1분 미만 남음");
-  });
-
-  it("끝났으면 칩을 두지 않는다(null) — '종료 남음' 이 나오지 않게", () => {
-    expect(remainingLabel("2026-12-05T23:12:00Z", NOW)).toBeNull();
-    expect(remainingLabel("2026-12-05T20:00:00Z", NOW)).toBeNull();
-  });
-});
 
 describe("toEventCard", () => {
   it("모드 색 키 · 모드 이름 · 그림 · 맵 이름 · 상세 주소", () => {

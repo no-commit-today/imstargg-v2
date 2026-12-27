@@ -5,6 +5,7 @@ import com.imstargg.api.statistics.domain.BrawlerBanCount
 import com.imstargg.api.statistics.domain.BrawlerEnemyResultCount
 import com.imstargg.api.statistics.domain.BrawlerEnemyResultStats
 import com.imstargg.api.statistics.domain.BrawlerEventResultCount
+import com.imstargg.api.statistics.domain.BrawlerEventResultStats
 import com.imstargg.api.statistics.domain.BrawlerPairResultCount
 import com.imstargg.api.statistics.domain.BrawlerPairResultStats
 import com.imstargg.api.statistics.domain.BrawlerResultStats
@@ -88,6 +89,28 @@ class BattleResultStatsRepository(
                 totalCount = entity.totalCount,
             )
         }
+    }
+
+    fun findBrawlerEventResultStats(
+        brawlerId: BrawlStarsId,
+        tierRange: StatsTierRange,
+        patchId: Long,
+    ): BrawlerEventResultStats {
+        val counts: List<BrawlerEventResultCount> =
+            battleResultJpaRepository
+                .findAllByBrawlStarsPatchIdAndTierRangeAndBrawlerBrawlStarsId(
+                    brawlStarsPatchId = patchId,
+                    tierRange = tierRange,
+                    brawlerBrawlStarsId = brawlerId.value,
+                ).map { entity ->
+                    BrawlerEventResultCount(
+                        eventId = BrawlStarsId(entity.eventBrawlStarsId),
+                        brawlerId = BrawlStarsId(entity.brawlerBrawlStarsId),
+                        resultCount = entity.resultCount.toResultCount(),
+                        starPlayerCount = entity.starPlayerCount,
+                    )
+                }
+        return BrawlerEventResultStats.create(counts)
     }
 
     fun findBrawlerPairResultStats(

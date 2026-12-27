@@ -3,6 +3,7 @@ import type { ListResponse } from "@/lib/http/types";
 import { toUrlPath } from "@/lib/tag";
 import type {
   BrawlerEnemyResultStatsItemResponse,
+  BrawlerEventResultStatsItemResponse,
   BrawlerItemOwnershipStatsResponse,
   BrawlerPairResultStatsItemResponse,
   BrawlerRankStatsResponse,
@@ -26,7 +27,7 @@ export type BrawlerRankParams = {
   patchDate: string;
 };
 
-/** 한 브롤러 기준 조합 통계(2인 · 3인 · 상대)의 쿼리 인자. 세 경로가 같은 계약이다. */
+/** 한 브롤러 기준 통계(이벤트별 · 2인 · 3인 · 상대)의 쿼리 인자. 네 경로가 같은 계약이다. */
 export type BrawlerCombinationParams = {
   brawlerId: number;
   tierRange: StatsTierRangeDto;
@@ -51,6 +52,12 @@ export const statsApi = {
   brawlerRank: (p: BrawlerRankParams, opts?: FetchOpts) =>
     apiFetch<ListResponse<BrawlerRankStatsResponse>>(
       `/v1/statistics/brawler/rank${buildQuery(p)}`,
+      opts,
+    ),
+
+  eventResult: (p: BrawlerCombinationParams, opts?: FetchOpts) =>
+    apiFetch<ListResponse<BrawlerEventResultStatsItemResponse>>(
+      `/v1/statistics/brawler/event/result${buildQuery(p)}`,
       opts,
     ),
 

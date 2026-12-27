@@ -30,8 +30,6 @@ export type MatchupSectionProps = {
   brawler: Brawler;
   /** 표와 같은 티어 · 패치. 이벤트는 넣지 않는다(상성 · 조합 API 에 이벤트가 없다). */
   filter: StatsFilter;
-  /** 머리 지표에 이벤트를 골랐는가: 이 절은 이벤트를 따르지 않으므로 제목 옆에 '모든 이벤트' 를 단다. */
-  eventPicked: boolean;
   /** 기본 조건(트로피 1,000+ · 최신 패치)인가: 그때만 서버 값을 initialData 로 쓴다. */
   isDefault: boolean;
   initial: { enemy: EnemyResultStatsItem[] | null; pair: PairResultStatsItem[] | null; trio: TrioResultStatsItem[] | null };
@@ -59,7 +57,7 @@ function cardState(busy: boolean, retry: Retry<unknown>, rows: MatchupRow[] | un
  * 앞 표를 두고 aria-busy 다. 광고는 화면 관례대로 '데이터가 있는' 때만 절 바로 뒤에 둔다: 카드 가운데 표가 하나라도 있을 때다
  * (모두 받는 중 · 실패 · 데이터가 부족해요면 없다). fragment 로 돌려 광고도 main 의 flex 항목이 된다.
  */
-export function MatchupSection({ brawler, filter, eventPicked, isDefault, initial, renderedAt }: MatchupSectionProps) {
+export function MatchupSection({ brawler, filter, isDefault, initial, renderedAt }: MatchupSectionProps) {
   const titleId = useId();
   const [enemyPick, setEnemyPick] = useState<EnemyPick>("hard");
   const [comboPick, setComboPick] = useState<ComboPick>("pair");
@@ -119,12 +117,9 @@ export function MatchupSection({ brawler, filter, eventPicked, isDefault, initia
   return (
     <>
       <section id="matchups" className="flex flex-col gap-12" aria-labelledby={titleId}>
-        <div className="flex items-center gap-8">
-          <h2 id={titleId} className="isg-section-title">
-            이기는 법
-          </h2>
-          {eventPicked ? <span className="isg-tag">모든 이벤트</span> : null}
-        </div>
+        <h2 id={titleId} className="isg-section-title">
+          이기는 법
+        </h2>
         <div className="flex flex-col gap-12 md:grid md:grid-cols-2 md:gap-16">
           <div className="flex flex-col gap-8 md:contents">
             <SegmentedControl label="상대 목록" value={enemyPick} options={ENEMY_OPTIONS} onValueChange={setEnemyPick} className="md:hidden" />

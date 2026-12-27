@@ -83,7 +83,7 @@ ImStarGG 는 브롤스타즈 전적·통계 서비스다. 화면의 주인공은
 
 - 글자 클래스(`.small`, `.body` 등)는 크기가 고정이다. 744 이상 전용 클래스(`title-1` · `title-3` · `body` · `body-strong` · `small` · `small-strong` · `metric-lg` · `metric-sm`)는 744 미만에 쓰지 않는다. 대신 `title-2` · `title-section` · `body-compact` · `body-compact-strong` · `data` · `data-strong` · `caption` · `label` · `metric-md` · `metric-xs` 나 모양 변수(`--fs-body` · `--fs-small` · `--fs-data` 등)를 쓴다.
 - 744 에서 단계가 바뀌는 제목은 반응형 클래스를 쓴다: 쪽 제목 `isg-page-title`(`title-2` → `title-1`), 절 제목 `isg-section-title`(`title-section` → `title-2`).
-- 작은 표시(전투 행의 유형 · 클럽 유형 · 이벤트 상세 머리의 상태 칩)는 `isg-tag` 하나다: 높이 20, 놓인 면의 채움(`--control-bg`), 작은 글자(`--fs-small`) 600. 맨 앞에 16px 게임 그림 `<img class="isg-tag__img" alt="">` 을 둘 수 있다(글자와 4px, `object-fit: contain`).
+- 작은 표시(전투 행의 유형 · 클럽 유형 · 이벤트 상세 머리의 상태 칩 · 브롤러 상세 '잘 맞는 이벤트' 의 제목 안)는 `isg-tag` 하나다: 높이 20, 놓인 면의 채움(`--control-bg`), 작은 글자(`--fs-small`) 600. 맨 앞에 16px 게임 그림 `<img class="isg-tag__img" alt="">` 을 둘 수 있다(글자와 4px, `object-fit: contain`).
 - 작은 글자는 둘로 가른다. 그 행의 주 정보(전투 결과 · 처치/사망 · 피해 · 팀 표 숫자 · 보유율)는 `data` 13/18, 메타 정보(시간 · 개수 · 바닥글)는 `caption` 12/16 이다. 이벤트 카드 글자는 사람 요청으로 정한 크기라 `caption` 그대로다(외부 검토 2026-12-07, 사람이 합의안을 고름).
 - 744 미만의 글자는 744 이상보다 크지 않다. 본문 14, 작은 글자 12, 주 정보의 작은 줄 13(데스크탑 `small` 과 같은 값)이다. 탭과 상단 바 메뉴는 15px 이다. 검색 입력만 16px 이다(더 작으면 iOS 가 화면을 확대한다).
 - 소개 · 이용약관의 글 문단은 `isg-prose` 를 단다. 본문 글자(744 미만 14, 이상 15)에 줄 22px 이고, 낱말 가운데서 줄을 바꾸지 않는다(`word-break: keep-all`). 칸보다 긴 낱말만 그 안에서 바꾼다.
@@ -117,7 +117,7 @@ ImStarGG 는 브롤스타즈 전적·통계 서비스다. 화면의 주인공은
 
 - 모양은 둘뿐이다. 뷰포트 744 미만은 모바일 모양, 744 이상은 데스크탑 모양이다(`breakpoint-desktop`, iPad 세로의 가장 좁은 폭, 사람 결정 2026-12-19). 창이 조금 좁아졌다고 휴대폰 모양이 되지 않게 1024 에서 낮췄다.
 - 자리가 많이 드는 것만 1024(`breakpoint-wide`)부터 편다. 744~1023 에서는 이렇게 둔다. 새 모양을 만들지 않고, 여기에 더하려면 잰 폭을 근거로 적는다.
-  - 브롤러 상세 머리(`BrawlerHero`): 머리 카드 + 지표 카드(`KeyMetric` 의 `isg-keycard`: 이벤트 셀렉트 · 전투 수 · 지표). 글자도 744 미만과 같다. 1024~1199 는 머리 한 줄의 사이를 20px 로 좁히고, 경쟁전 구간의 지표를 `metric-md` 로 둔다.
+  - 브롤러 상세 머리(`BrawlerHero`): 머리 카드 + 지표 카드(`KeyMetric` 의 `isg-keycard`: 전투 수 · 지표). 글자도 744 미만과 같다. 1024~1199 는 머리 한 줄의 사이를 20px 로 좁히고, 경쟁전 구간의 지표를 `metric-md` 로 둔다.
   - 플레이어 기록 띠(`ProfileHero`): 경쟁전 칸이 있으면 2×2.
   - 이벤트 상세 머리(`MapHero`): 맵 칸 176px 과 작은 상위 셋(1024 부터 240px).
   - 목록 머리 띠(`PageHead`)와 홈(`HomeHero`)의 그림: 더 작게.

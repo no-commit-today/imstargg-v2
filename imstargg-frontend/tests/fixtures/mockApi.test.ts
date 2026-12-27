@@ -232,6 +232,7 @@ describe("픽스처 API", () => {
       "/v1/statistics/brawler/trio/result?brawlerId=16000001&tierRange=TROPHY_1000_PLUS&patchDate=2026-11-11",
       "/v1/statistics/brawler/enemy/result?brawlerId=16000001&tierRange=TROPHY_1000_PLUS&patchDate=2026-11-11",
       "/v1/statistics/brawler/item/ownership?brawlerId=16000001&trophyRange=TROPHY_1000_PLUS",
+      "/v1/statistics/brawler/event/result?brawlerId=16000001&tierRange=TROPHY_1000_PLUS&patchDate=2026-11-11",
       "/v1/ranking/players?country=global",
       "/v1/ranking/clubs?country=KR",
       "/v1/ranking/brawlers/16000001?country=global",

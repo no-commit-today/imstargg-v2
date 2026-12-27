@@ -7,6 +7,7 @@ import { toBrawlerRanking } from "@/domains/ranking/model";
 import {
   toBrawlerResultStats,
   toEnemyResultStatsItem,
+  toEventResultStatsItem,
   toItemOwnership,
   toPairResultStatsItem,
   toTrioResultStatsItem,
@@ -18,13 +19,13 @@ import rankedEvents from "../../../../tests/fixtures/api/events/ranked.json";
 import rotationEvents from "../../../../tests/fixtures/api/events/rotation.json";
 import rankingFixture from "../../../../tests/fixtures/api/rankings/brawlers.json";
 import enemyColt from "../../../../tests/fixtures/api/statistics/enemy/16000001.json";
+import eventColt from "../../../../tests/fixtures/api/statistics/event/16000001.json";
 import ownershipColt from "../../../../tests/fixtures/api/statistics/item-ownership/16000001.json";
 import pairColt from "../../../../tests/fixtures/api/statistics/pair/16000001.json";
 import resultAll from "../../../../tests/fixtures/api/statistics/result-all.json";
 import trioColt from "../../../../tests/fixtures/api/statistics/trio/16000001.json";
 import { server } from "../../../../tests/setup/msw";
 import { renderWithProviders } from "../../../../tests/setup/renderWithProviders";
-import { selectableEvents } from "../_lib/eventOptions";
 import type { BrawlerPageData } from "../_lib/loadBrawlerPage";
 import { BrawlerScreen } from "./BrawlerScreen";
 
@@ -63,10 +64,9 @@ function pageData(over: Partial<BrawlerPageData> = {}): BrawlerPageData {
     trio: trioColt.content.map((d) => toTrioResultStatsItem(d as any)),
     ownership: toItemOwnership(ownershipColt as any),
     ranking: rankingFixture.content.map((r) => toBrawlerRanking(r as any)),
-    events: selectableEvents(
-      rotationEvents.content.map((r) => toRotationEvent(r as any)),
-      rankedEvents.content.map((e) => toBattleEvent(e as any)),
-    ),
+    eventStats: eventColt.content.map(toEventResultStatsItem),
+    rotation: rotationEvents.content.map((r) => toRotationEvent(r as any)),
+    rankedEvents: rankedEvents.content.map((e) => toBattleEvent(e as any)),
     renderedAt: Date.now(),
     ...over,
   };
