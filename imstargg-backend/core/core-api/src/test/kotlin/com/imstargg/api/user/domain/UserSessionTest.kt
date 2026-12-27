@@ -8,7 +8,7 @@ import java.time.Instant
 
 class UserSessionTest {
     private val now = Instant.parse("2026-12-27T00:00:00Z")
-    private val validPeriod = Duration.ofDays(180)
+    private val validPeriod = Duration.ofDays(90)
 
     @Test
     fun `마지막으로 기간을 센 지 하루가 되면 연장할 수 있다`() {
@@ -61,7 +61,7 @@ class UserSessionTest {
     @Test
     fun `연장하면 지금부터 기간을 다시 센다`() {
         // given
-        val sut = sessionCountedFrom(now.minus(Duration.ofDays(100)))
+        val sut = sessionCountedFrom(now.minus(Duration.ofDays(60)))
 
         // when
         val result = sut.extend(now = now, validPeriod = validPeriod)

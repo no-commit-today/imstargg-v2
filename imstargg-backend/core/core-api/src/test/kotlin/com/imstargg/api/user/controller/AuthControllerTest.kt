@@ -49,7 +49,7 @@ class AuthControllerTest(
         assertThat(response.contentAsString).isEmpty()
         assertThat(response.getHeaders(HttpHeaders.SET_COOKIE).single())
             .startsWith("__Host-session=")
-            .contains("; Path=/;", "; Max-Age=15552000;", "; Secure", "; HttpOnly", "; SameSite=Lax")
+            .contains("; Path=/;", "; Max-Age=7776000;", "; Secure", "; HttpOnly", "; SameSite=Lax")
             .doesNotContain("Domain")
 
         val cookieValue = response.getCookie("__Host-session")!!.value

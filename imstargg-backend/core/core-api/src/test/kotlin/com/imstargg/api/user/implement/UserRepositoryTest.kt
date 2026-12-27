@@ -55,7 +55,7 @@ class UserRepositoryTest(
         // given
         val sut = userRepository()
         sut.login(providerUserId = providerUserId, ageConfirmed = true, token = token, now = now)
-        val expiresAt = now.plus(Duration.ofDays(180))
+        val expiresAt = now.plus(Duration.ofDays(90))
 
         // when
         val beforeExpiry = sut.findUserId(token, expiresAt.minusSeconds(1))
@@ -71,14 +71,14 @@ class UserRepositoryTest(
         // given
         val sut = userRepository()
         sut.login(providerUserId = providerUserId, ageConfirmed = true, token = token, now = now)
-        val extendedAt = now.plus(Duration.ofDays(100))
-        val expiresAt = extendedAt.plus(Duration.ofDays(180))
+        val extendedAt = now.plus(Duration.ofDays(60))
+        val expiresAt = extendedAt.plus(Duration.ofDays(90))
 
         // when
         val result = extendSession(sut, extendedAt)
 
         // then
-        assertThat(result).isEqualTo(UserLogin(token = token, validPeriod = Duration.ofDays(180)))
+        assertThat(result).isEqualTo(UserLogin(token = token, validPeriod = Duration.ofDays(90)))
         assertThat(sut.findUserId(token, expiresAt.minusSeconds(1))).isNotNull()
         assertThat(sut.findUserId(token, expiresAt)).isNull()
     }
@@ -94,7 +94,7 @@ class UserRepositoryTest(
 
         // then
         assertThat(result).isNull()
-        assertThat(userSessionJpaRepository.findAll().single().expiresAt).isEqualTo(now.plus(Duration.ofDays(180)))
+        assertThat(userSessionJpaRepository.findAll().single().expiresAt).isEqualTo(now.plus(Duration.ofDays(90)))
     }
 
     @Test
@@ -105,7 +105,7 @@ class UserRepositoryTest(
 
         // when
         val unknown = sut.extendSession(UserSessionToken("unknown-token"), now.plus(Duration.ofDays(1)))
-        val expired = extendSession(sut, now.plus(Duration.ofDays(180)))
+        val expired = extendSession(sut, now.plus(Duration.ofDays(90)))
 
         // then
         assertThat(unknown).isNull()

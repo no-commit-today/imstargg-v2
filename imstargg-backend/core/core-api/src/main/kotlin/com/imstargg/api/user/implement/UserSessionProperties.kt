@@ -10,7 +10,7 @@ import java.time.Duration
  */
 @ConfigurationProperties("app.user.session")
 data class UserSessionProperties(
-    val validPeriod: Duration = Duration.ofDays(180),
+    val validPeriod: Duration = Duration.ofDays(90),
     val cap: Int = 10,
 ) {
     init {

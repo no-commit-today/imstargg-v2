@@ -53,7 +53,7 @@ class UserServiceTest(
         assertThat(user.providerUserId).isEqualTo("google-user-1")
         assertThat(result.token.value).matches("[A-Za-z0-9_-]{43}")
         assertThat(userSessionJpaRepository.findAll().single().tokenHash).isEqualTo(result.token.hash())
-        assertThat(result.validPeriod).isEqualTo(Duration.ofDays(180))
+        assertThat(result.validPeriod).isEqualTo(Duration.ofDays(90))
         assertThat(sut.findUserId(result.token)).isEqualTo(user.id)
     }
 

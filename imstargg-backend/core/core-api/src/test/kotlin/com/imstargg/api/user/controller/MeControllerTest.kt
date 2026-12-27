@@ -77,9 +77,9 @@ class MeControllerTest(
         // then
         assertThat(response.getHeaders(HttpHeaders.SET_COOKIE).single())
             .startsWith("__Host-session=old-token;")
-            .contains("; Path=/;", "; Max-Age=15552000;", "; Secure", "; HttpOnly", "; SameSite=Lax")
+            .contains("; Path=/;", "; Max-Age=7776000;", "; Secure", "; HttpOnly", "; SameSite=Lax")
             .doesNotContain("Domain")
-        assertThat(userSessionJpaRepository.findAll().single().expiresAt).isAfter(expiresAt.plus(Duration.ofDays(169)))
+        assertThat(userSessionJpaRepository.findAll().single().expiresAt).isAfter(expiresAt.plus(Duration.ofDays(79)))
         getMe(token.value).andExpect { header { doesNotExist(HttpHeaders.SET_COOKIE) } }
     }
 
