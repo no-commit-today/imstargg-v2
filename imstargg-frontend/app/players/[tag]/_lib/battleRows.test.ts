@@ -8,6 +8,7 @@ const ME = "#2LYV0CGPJ";
 interface PlayerOptions {
   power?: number;
   trophies?: number | null;
+  trophyChange?: number;
   rank?: RankedRank | null;
   /** 처치 · 사망 · 피해량 */
   stats?: [number, number, number];
@@ -27,7 +28,7 @@ function p(tag: string, name: string, brawler: [number, string], o: PlayerOption
       brawler: toBrawler(brawler),
       power: o.power ?? 11,
       trophies: o.trophies === undefined ? 800 : o.trophies,
-      trophyChange: null,
+      trophyChange: o.trophyChange ?? null,
     },
     stats: o.stats ? toStats(o.stats) : null,
     bannedBrawler: o.ban ? toBrawler(o.ban) : null,
@@ -96,6 +97,29 @@ describe("toBattleRow — 결과형", () => {
         { name: "엠즈", imageUrl: "pin/16000030" },
       ],
     });
+  });
+
+  it("듀얼(한 사람이 같은 태그로 셋)은 내 첫 브롤러가 내 브롤러 칸, 나머지 둘이 우리 팀 칸이고, 트로피 변동은 셋의 합이다", () => {
+    const duel = battle({
+      mode: "DUELS",
+      result: "victory",
+      starPlayerTag: null,
+      trophyChange: null,
+      teams: [
+        [p("#CCC", "Kairos", [16000020, "프랭크"]), p("#CCC", "Kairos", [16000042, "바이런"]), p("#CCC", "Kairos", [16000030, "엠즈"])],
+        [
+          p("#2LYV0CGPJ", "방랑하는고래", [16000016, "팸"], { trophyChange: 8 }),
+          p("#2LYV0CGPJ", "방랑하는고래", [16000035, "게일"], { trophyChange: 8 }),
+          p("#2LYV0CGPJ", "방랑하는고래", [16000040, "샌디"], { trophyChange: 6 }),
+        ],
+      ],
+    });
+    const duelRow = toBattleRow(duel, ME);
+    expect(duelRow.me?.name).toBe("팸");
+    if (duelRow.lineup?.type !== "versus") throw new Error("versus");
+    expect(duelRow.lineup.mates.map((m) => m.name)).toEqual(["게일", "샌디"]);
+    expect(duelRow.lineup.opponents.map((o) => o.name)).toEqual(["프랭크", "바이런", "엠즈"]);
+    expect(duelRow.trophyChange).toBe(22);
   });
 
   it("내가 스타플레이어인 전투만 내 브롤러에 표시한다(태그는 대소문자 · # 정규화, 없으면 표시 없음)", () => {
