@@ -94,7 +94,7 @@ imstargg-backend/
 - **계층의 참조 방향**: 진입 계층 → Service → implement → 외부 요소의 한 방향이고, 어느 계층이든 `domain` 을 쓸 수 있다. 진입 계층(`controller`·`consumer`·`schedule`)은 `implement` 를 쓰지 않는다(배치는 Service 가 없어 `job` 이 `implement` 를 직접 쓴다). `implement` 는 같은 도메인의 Service 를 쓰지 않는다(`implement` 끼리는 된다). `application` 과 `implement` 는 진입 계층을 참조하지 않는다. Service 끼리는 아래 "Service ↛ Service" 항목을 따른다.
 - **`support` 와 `config`**: `{앱}.support` 는 그 앱의 여러 도메인이 함께 쓰는 코드, `{앱}.config` 는 앱을 구성하는 코드다. `support` 는 도메인을 import 하지 않는다. 도메인과 `support` 는 `config` 를 import 하지 않는다(`config` 는 도메인과 `support` 를 import 할 수 있다).
 - **요청·응답 타입**: `controller` 의 하위 패키지에 두고, `application` 과 `implement` 는 요청·응답 타입을 쓰지 않는다.
-- **로그인 요구**: 컨트롤러 파라미터에 `ApiUser`(`api.support`)를 두면 로그인을 요구한다. 로그인하지 않은 요청은 401 이다. 다른 도메인은 세션 · 쿠키 · 구글을 모른다. `GET` 으로 상태를 바꾸는 API 를 만들지 않는다(CSRF 토큰이 없다).
+- **로그인 요구**: 컨트롤러 파라미터에 `ApiUser`(`api.support`)를 두면 로그인을 요구한다. 로그인하지 않은 요청은 401 이다. 다른 도메인은 세션 · 쿠키 · 구글을 모른다. `GET` 으로 상태를 바꾸는 API 를 만들지 않는다(CSRF 토큰이 없다). `GET /v1/me` 의 세션 연장만 예외다(남이 일으켜도 로그인 기간이 늘 뿐이다).
 - **공식 API 클라이언트**: brawlstars 도메인의 코드만 쓴다. 워커와 배치에서는 brawlstars 의 `implement` 만 쓴다.
 - **테스트 베이스 클래스**: `CoreApiContextTest`, `BrawlStarsClientDevelopTest` 등 상속하여 사용
 - **JPA Entity**: allOpen 플러그인 적용 (`@Entity`, `@MappedSuperclass`, `@Embeddable`)

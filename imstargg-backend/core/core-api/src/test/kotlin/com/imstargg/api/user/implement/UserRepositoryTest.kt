@@ -2,6 +2,7 @@ package com.imstargg.api.user.implement
 
 import com.imstargg.CoreApiContextTest
 import com.imstargg.api.user.domain.ProviderUserId
+import com.imstargg.api.user.domain.UserLogin
 import com.imstargg.api.user.domain.UserSessionToken
 import com.imstargg.core.enums.user.UserProvider
 import com.imstargg.infrastructure.db.core.test.CleanUp
@@ -66,6 +67,70 @@ class UserRepositoryTest(
     }
 
     @Test
+    fun `연장하면 같은 토큰으로 그때부터 정한 기간을 더 쓴다`() {
+        // given
+        val sut = userRepository()
+        sut.login(providerUserId = providerUserId, ageConfirmed = true, token = token, now = now)
+        val extendedAt = now.plus(Duration.ofDays(100))
+        val expiresAt = extendedAt.plus(Duration.ofDays(180))
+
+        // when
+        val result = extendSession(sut, extendedAt)
+
+        // then
+        assertThat(result).isEqualTo(UserLogin(token = token, validPeriod = Duration.ofDays(180)))
+        assertThat(sut.findUserId(token, expiresAt.minusSeconds(1))).isNotNull()
+        assertThat(sut.findUserId(token, expiresAt)).isNull()
+    }
+
+    @Test
+    fun `하루 안에 다시 연장하면 아무것도 하지 않는다`() {
+        // given
+        val sut = userRepository()
+        sut.login(providerUserId = providerUserId, ageConfirmed = true, token = token, now = now)
+
+        // when
+        val result = extendSession(sut, now.plus(Duration.ofHours(23)))
+
+        // then
+        assertThat(result).isNull()
+        assertThat(userSessionJpaRepository.findAll().single().expiresAt).isEqualTo(now.plus(Duration.ofDays(180)))
+    }
+
+    @Test
+    fun `모르는 토큰이나 끝난 세션은 연장하지 않는다`() {
+        // given
+        val sut = userRepository()
+        sut.login(providerUserId = providerUserId, ageConfirmed = true, token = token, now = now)
+
+        // when
+        val unknown = sut.extendSession(UserSessionToken("unknown-token"), now.plus(Duration.ofDays(1)))
+        val expired = extendSession(sut, now.plus(Duration.ofDays(180)))
+
+        // then
+        assertThat(unknown).isNull()
+        assertThat(expired).isNull()
+    }
+
+    @Test
+    fun `연장과 로그아웃이 겹쳐 세션이 먼저 지워지면 되살리지 않고 예외 없이 끝난다`() {
+        // given
+        val sut =
+            userRepository(
+                userSessionJpaRepository =
+                    RacingUserSessionJpaRepository(userSessionJpaRepository, ::deleteSessionInOtherTransaction),
+            )
+        sut.login(providerUserId = providerUserId, ageConfirmed = true, token = token, now = now)
+
+        // when
+        val result = extendSession(sut, now.plus(Duration.ofDays(1)))
+
+        // then
+        assertThat(result).isNull()
+        assertThat(userSessionJpaRepository.count()).isZero()
+    }
+
+    @Test
     fun `로그아웃이 겹쳐 세션이 먼저 지워져도 예외 없이 끝난다`() {
         // given
         val sut =
@@ -82,6 +147,12 @@ class UserRepositoryTest(
         // then
         assertThat(userSessionJpaRepository.count()).isZero()
     }
+
+    /** 직접 만든 sut 에는 @Transactional 이 걸리지 않아, 찾기와 고치기를 한 트랜잭션으로 묶어 준다 */
+    private fun extendSession(
+        sut: UserRepository,
+        now: Instant,
+    ): UserLogin? = TransactionTemplate(transactionManager).execute { sut.extendSession(token, now) }
 
     private fun userRepository(
         userJpaRepository: UserJpaRepository = this.userJpaRepository,

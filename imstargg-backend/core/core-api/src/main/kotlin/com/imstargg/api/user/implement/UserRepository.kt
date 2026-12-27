@@ -73,6 +73,23 @@ class UserRepository(
         return if (toUserSession(entity).isExpired(now)) null else entity.user.id
     }
 
+    /**
+     * 연장할 때가 된 세션의 만료를 늦춘다. 아직 때가 아니거나, 모르는 토큰이거나, 끝난 세션이면 null.
+     *
+     * 때가 됐을 때만 세션 행을 잠근다. 그 사이 로그아웃이나 탈퇴가 먼저 지웠으면 되살리지 않는다.
+     */
+    @Transactional
+    fun extendSession(
+        token: UserSessionToken,
+        now: Instant,
+    ): UserLogin? {
+        val session = userSessionJpaRepository.findByTokenHash(token.hash())?.let(::toUserSession) ?: return null
+        if (!session.canExtend(now = now, validPeriod = properties.validPeriod)) return null
+        val entity = userSessionJpaRepository.findWithLockById(session.id) ?: return null
+        entity.extend(session.extend(now = now, validPeriod = properties.validPeriod).expiresAt)
+        return UserLogin(token = token, validPeriod = properties.validPeriod)
+    }
+
     @Transactional
     fun deleteSession(token: UserSessionToken) {
         val entity = userSessionJpaRepository.findByTokenHash(token.hash()) ?: return

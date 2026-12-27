@@ -33,6 +33,21 @@ class UserSessionsTest {
     }
 
     @Test
+    fun `먼저 로그인했어도 최근에 연장한 세션은 남기고, 오래 쓰지 않은 것을 지운다`() {
+        // given
+        val extended = UserSession(id = 1, expiresAt = now.plusSeconds(30))
+        val unused = UserSession(id = 2, expiresAt = now.plusSeconds(10))
+        val recent = UserSession(id = 3, expiresAt = now.plusSeconds(20))
+        val sut = UserSessions(listOf(extended, unused, recent))
+
+        // when
+        val result = sut.findAllDeletable(now = now, cap = 3)
+
+        // then
+        assertThat(result).containsExactly(unused)
+    }
+
+    @Test
     fun `상한을 줄이면 넘는 것을 한 번에 지운다`() {
         // given
         val sut = UserSessions((1L..10L).map { aliveSession(it) })

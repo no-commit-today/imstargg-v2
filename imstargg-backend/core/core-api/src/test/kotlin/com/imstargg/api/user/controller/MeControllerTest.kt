@@ -21,6 +21,7 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.delete
 import org.springframework.test.web.servlet.get
+import java.time.Duration
 import java.time.Instant
 
 @AutoConfigureMockMvc
@@ -49,6 +50,37 @@ class MeControllerTest(
             header { string(HttpHeaders.CACHE_CONTROL, "no-store") }
             header { doesNotExist(HttpHeaders.SET_COOKIE) }
         }
+    }
+
+    @Test
+    fun `연장할 때가 된 세션이면 만료를 늦추고 같은 토큰의 쿠키를 다시 준다`() {
+        // given
+        val token = UserSessionToken("old-token")
+        val user = userJpaRepository.save(aUserEntity().build())
+        val expiresAt = Instant.now().plus(Duration.ofDays(10))
+        userSessionJpaRepository.save(
+            aUserSessionEntity(user)
+                .withTokenHash(token.hash())
+                .withExpiresAt(expiresAt)
+                .build(),
+        )
+
+        // when
+        val response =
+            getMe(token.value)
+                .andExpect {
+                    status { isNoContent() }
+                    header { string(HttpHeaders.CACHE_CONTROL, "no-store") }
+                }.andReturn()
+                .response
+
+        // then
+        assertThat(response.getHeaders(HttpHeaders.SET_COOKIE).single())
+            .startsWith("__Host-session=old-token;")
+            .contains("; Path=/;", "; Max-Age=15552000;", "; Secure", "; HttpOnly", "; SameSite=Lax")
+            .doesNotContain("Domain")
+        assertThat(userSessionJpaRepository.findAll().single().expiresAt).isAfter(expiresAt.plus(Duration.ofDays(169)))
+        getMe(token.value).andExpect { header { doesNotExist(HttpHeaders.SET_COOKIE) } }
     }
 
     @Test

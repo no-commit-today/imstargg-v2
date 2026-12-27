@@ -38,6 +38,9 @@ class UserService(
     /** 로그인한 사용자의 ID. 로그인으로 볼 수 없으면 까닭을 가리지 않고 null */
     fun findUserId(token: UserSessionToken): Long? = userRepository.findUserId(token, clock.instant())
 
+    /** 쓰고 있는 세션의 만료를 늦춘다. 늦췄으면 다시 줄 세션을, 아직 때가 아니면 null */
+    fun extendSession(token: UserSessionToken): UserLogin? = userRepository.extendSession(token, clock.instant())
+
     fun withdraw(userId: Long) {
         userRepository.withdraw(userId)
     }

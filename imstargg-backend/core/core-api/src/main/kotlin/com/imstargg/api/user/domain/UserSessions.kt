@@ -7,15 +7,15 @@ class UserSessions(
     private val values: List<UserSession>,
 ) {
     /**
-     * 새 세션을 만들기 전에 지울 것: 끝난 것 전부와, 새 세션을 더하면 [cap] 을 넘기게 되는 오래된 것.
+     * 새 세션을 만들기 전에 지울 것: 끝난 것 전부와, 새 세션을 더하면 [cap] 을 넘기게 되는, 오래 쓰지 않은 것.
      *
-     * 끝난 세션은 [cap] 에 세지 않는다. ID 는 만든 차례로 커지므로 작은 것이 오래된 것이다.
+     * 끝난 세션은 [cap] 에 세지 않는다. 쓰는 세션은 만료가 늦춰지므로 만료가 이른 것이 오래 쓰지 않은 것이다.
      */
     fun findAllDeletable(
         now: Instant,
         cap: Int,
     ): List<UserSession> {
         val (expired, alive) = values.partition { it.isExpired(now) }
-        return expired + alive.sortedBy { it.id }.dropLast(cap - 1)
+        return expired + alive.sortedWith(compareBy({ it.expiresAt }, { it.id })).dropLast(cap - 1)
     }
 }

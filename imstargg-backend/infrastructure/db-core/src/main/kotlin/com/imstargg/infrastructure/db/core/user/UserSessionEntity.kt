@@ -29,11 +29,18 @@ class UserSessionEntity(
     val user: UserEntity,
     @Column(name = "token_hash", updatable = false, nullable = false, length = 64)
     val tokenHash: String,
-    @Column(name = "expires_at", updatable = false, nullable = false)
-    val expiresAt: Instant,
+    expiresAt: Instant,
 ) : BaseTimeEntity() {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "user_session_id")
     val id: Long? = null
+
+    @Column(name = "expires_at", nullable = false)
+    var expiresAt: Instant = expiresAt
+        protected set
+
+    fun extend(expiresAt: Instant) {
+        this.expiresAt = expiresAt
+    }
 }
