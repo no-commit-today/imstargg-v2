@@ -3,6 +3,8 @@ package com.imstargg.api.config
 import com.imstargg.api.brawlstars.domain.BrawlStarsId
 import com.imstargg.api.statistics.domain.BrawlerEnemyResultStats
 import com.imstargg.api.statistics.domain.BrawlerEnemyResultStatsItem
+import com.imstargg.api.statistics.domain.BrawlerEventResultStats
+import com.imstargg.api.statistics.domain.BrawlerEventResultStatsItem
 import com.imstargg.api.statistics.domain.BrawlerPairResultStats
 import com.imstargg.api.statistics.domain.BrawlerPairResultStatsItem
 import com.imstargg.api.statistics.domain.BrawlerRankCount
@@ -160,6 +162,29 @@ class CacheConfigSerializerTest {
                             battleCount = 120L,
                             pickRate = 0.03,
                             winRate = 0.56,
+                        ),
+                    ),
+            )
+
+        // when
+        val bytes = sut.serialize(original)
+        val deserialized = sut.deserialize(bytes)
+
+        // then
+        assertThat(deserialized).isEqualTo(original)
+    }
+
+    @Test
+    fun `BrawlerEventResultStats 직렬화 라운드트립`() {
+        // given
+        val original =
+            BrawlerEventResultStats(
+                items =
+                    listOf(
+                        BrawlerEventResultStatsItem(
+                            eventId = BrawlStarsId(15_001_222L),
+                            battleCount = 49_411L,
+                            winRate = 0.497,
                         ),
                     ),
             )
