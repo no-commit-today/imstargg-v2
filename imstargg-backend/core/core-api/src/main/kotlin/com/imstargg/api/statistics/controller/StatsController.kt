@@ -3,6 +3,7 @@ package com.imstargg.api.statistics.controller
 import com.imstargg.api.brawlstars.domain.BrawlStarsId
 import com.imstargg.api.statistics.controller.query.StatsQueryComposer
 import com.imstargg.api.statistics.controller.response.BrawlerEnemyResultStatsItemResponse
+import com.imstargg.api.statistics.controller.response.BrawlerEventResultStatsItemResponse
 import com.imstargg.api.statistics.controller.response.BrawlerItemOwnershipStatsResponse
 import com.imstargg.api.statistics.controller.response.BrawlerPairResultStatsItemResponse
 import com.imstargg.api.statistics.controller.response.BrawlerRankStatsResponse
@@ -41,6 +42,21 @@ class StatsController(
                 patchDate = patchDate,
             )
         return ResponseEntity.ok(response)
+    }
+
+    @GetMapping("/v1/statistics/brawler/event/result")
+    fun getBrawlerEventResultStats(
+        @RequestParam brawlerId: Long,
+        @RequestParam tierRange: StatsTierRange,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) patchDate: LocalDate,
+    ): ResponseEntity<ListResponse<BrawlerEventResultStatsItemResponse>> {
+        val responses =
+            statsQueryComposer.getBrawlerEventResultStats(
+                brawlerId = BrawlStarsId(brawlerId),
+                tierRange = tierRange,
+                patchDate = patchDate,
+            )
+        return ResponseEntity.ok(ListResponse(responses))
     }
 
     @GetMapping("/v1/statistics/brawler/pair/result")

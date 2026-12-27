@@ -3,8 +3,10 @@ package com.imstargg.api.statistics.controller
 import com.imstargg.CoreApiContextTest
 import com.imstargg.api.brawlstars.controller.response.BrawlerResponse
 import com.imstargg.api.brawlstars.controller.response.MessagesResponse
+import com.imstargg.api.brawlstars.domain.BrawlStarsId
 import com.imstargg.api.statistics.controller.query.StatsQueryComposer
 import com.imstargg.api.statistics.controller.response.BrawlerEnemyResultStatsItemResponse
+import com.imstargg.api.statistics.controller.response.BrawlerEventResultStatsItemResponse
 import com.imstargg.api.statistics.controller.response.BrawlerPairResultStatsItemResponse
 import com.imstargg.api.statistics.controller.response.BrawlerResultStatsResponse
 import com.imstargg.api.statistics.controller.response.BrawlerTrioResultStatsItemResponse
@@ -12,6 +14,7 @@ import com.imstargg.api.statistics.controller.response.StatsPatchResponse
 import com.imstargg.api.support.ListResponse
 import com.imstargg.core.enums.BrawlerRarity
 import com.imstargg.core.enums.BrawlerRole
+import com.imstargg.core.enums.StatsTierRange
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.every
 import io.mockk.verify
@@ -179,6 +182,7 @@ class StatsControllerTest(
         verify {
             statsQueryComposer.getBrawlerResultStats(eventId = null, tierRange = any(), patchDate = patchDate)
             statsQueryComposer.getBrawlerRankStats(eventId = any(), tierRange = any(), patchDate = patchDate)
+            statsQueryComposer.getBrawlerEventResultStats(brawlerId = any(), tierRange = any(), patchDate = patchDate)
             statsQueryComposer.getEnemyResultStats(brawlerId = any(), tierRange = any(), patchDate = patchDate)
             statsQueryComposer.getBrawlerPairResultStats(brawlerId = any(), tierRange = any(), patchDate = patchDate)
             statsQueryComposer.getBrawlerTrioResultStats(brawlerId = any(), tierRange = any(), patchDate = patchDate)
@@ -258,6 +262,43 @@ class StatsControllerTest(
     }
 
     @Test
+    fun `event result 응답 형태`() {
+        every { statsQueryComposer.getBrawlerEventResultStats(brawlerId = any(), tierRange = any(), patchDate = any()) } returns
+            listOf(BrawlerEventResultStatsItemResponse(eventId = 15000007L, battleCount = 49411L, winRate = 0.497))
+
+        mockMvc
+            .get("/v1/statistics/brawler/event/result") {
+                param("brawlerId", "16000000")
+                param("tierRange", "TROPHY_1000_PLUS")
+                param("patchDate", "2026-11-11")
+            }.andExpect {
+                status { isOk() }
+                jsonPath("$.content[0].eventId") { value(15000007) }
+                jsonPath("$.content[0].battleCount") { value(49411) }
+                jsonPath("$.content[0].winRate") { value(0.497) }
+            }
+
+        verify {
+            statsQueryComposer.getBrawlerEventResultStats(
+                brawlerId = BrawlStarsId(16000000L),
+                tierRange = StatsTierRange.TROPHY_1000_PLUS,
+                patchDate = LocalDate.of(2026, 11, 11),
+            )
+        }
+    }
+
+    @Test
+    fun `event result 에 brawlerId 가 없으면 400`() {
+        mockMvc
+            .get("/v1/statistics/brawler/event/result") {
+                param("tierRange", "TROPHY_1000_PLUS")
+                param("patchDate", "2026-11-11")
+            }.andExpect {
+                status { isBadRequest() }
+            }
+    }
+
+    @Test
     fun `brawler trio result 응답 형태`() {
         every { statsQueryComposer.getBrawlerTrioResultStats(brawlerId = any(), tierRange = any(), patchDate = any()) } returns
             listOf(
@@ -326,11 +367,12 @@ class StatsControllerTest(
             }
     }
 
-    /** 패치일을 받는 통계 다섯과 패치일 말고 필요한 파라미터. */
+    /** 패치일을 받는 통계 여섯과 패치일 말고 필요한 파라미터. */
     private val patchStatsRequests =
         listOf(
             "/v1/statistics/brawler/result" to mapOf("tierRange" to "TROPHY_1000_PLUS"),
             "/v1/statistics/brawler/rank" to mapOf("eventId" to "60000001", "tierRange" to "TROPHY_1000_PLUS"),
+            "/v1/statistics/brawler/event/result" to mapOf("brawlerId" to "16000000", "tierRange" to "TROPHY_1000_PLUS"),
             "/v1/statistics/brawler/enemy/result" to mapOf("brawlerId" to "16000000", "tierRange" to "TROPHY_1000_PLUS"),
             "/v1/statistics/brawler/pair/result" to mapOf("brawlerId" to "16000000", "tierRange" to "TROPHY_1000_PLUS"),
             "/v1/statistics/brawler/trio/result" to mapOf("brawlerId" to "16000000", "tierRange" to "TROPHY_1000_PLUS"),

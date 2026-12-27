@@ -2,6 +2,7 @@ package com.imstargg.api.statistics.implement
 
 import com.imstargg.api.brawlstars.domain.BrawlStarsId
 import com.imstargg.api.statistics.domain.BrawlerEnemyResultStats
+import com.imstargg.api.statistics.domain.BrawlerEventResultStats
 import com.imstargg.api.statistics.domain.BrawlerPairResultStats
 import com.imstargg.api.statistics.domain.BrawlerResultStats
 import com.imstargg.api.statistics.domain.BrawlerTrioResultStats
@@ -26,6 +27,22 @@ class BattleResultStatsRepositoryWithCache(
     ): BrawlerResultStats =
         battleResultStatsRepository.findBrawlerResultStats(
             eventId = eventId,
+            tierRange = tierRange,
+            patchId = patchId,
+        )
+
+    @Cacheable(
+        cacheNames = [CacheNames.STATISTICS],
+        key = "'v1:brawlerEventResultStats:' + #brawlerId + ':' + #tierRange + ':' + #patchId",
+        sync = true,
+    )
+    fun findBrawlerEventResultStats(
+        brawlerId: BrawlStarsId,
+        tierRange: StatsTierRange,
+        patchId: Long,
+    ): BrawlerEventResultStats =
+        battleResultStatsRepository.findBrawlerEventResultStats(
+            brawlerId = brawlerId,
             tierRange = tierRange,
             patchId = patchId,
         )
