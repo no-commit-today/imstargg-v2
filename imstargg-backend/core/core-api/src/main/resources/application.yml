@@ -41,6 +41,11 @@ app:
   statistics:
     player-percentile:
       latest-generation-read-interval: 60s
+  # 구글 로그인. 개발용 클라이언트 ID 이고 prod 에서 운영용으로 덮는다.
+  # 구글 콘솔에서 만든 값으로 바꾸기 전의 임시 값이다. 이대로는 아무도 로그인할 수 없다
+  user:
+    google:
+      client-id: imstargg-local.apps.googleusercontent.com
 ---
 spring:
   config.activate.on-profile: local
@@ -79,3 +84,7 @@ app:
   cors:
     allowed-origins:
       - https://imstargg.com
+  # 구글 콘솔에서 만든 운영용 값으로 바꾸기 전의 임시 값이다. 이대로는 아무도 로그인할 수 없다
+  user:
+    google:
+      client-id: imstargg-prod.apps.googleusercontent.com
