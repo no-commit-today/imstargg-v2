@@ -50,3 +50,21 @@ describe("플레이어 백분위", () => {
     expect(res).toEqual({ trophy: "64.20", ranked: null, brawlers: [{ brawlerId: 16000000, trophy: "10.00" }] });
   });
 });
+
+describe("한 브롤러의 이벤트별 승률", () => {
+  it("brawler/event/result 를 브롤러 · 티어 구간 · 패치로 부른다", async () => {
+    const urls: URL[] = [];
+    const body = { content: [{ eventId: 15000007, battleCount: 49411, winRate: 0.497 }] };
+    server.use(
+      http.get("*/v1/statistics/brawler/event/result", ({ request }) => {
+        urls.push(new URL(request.url));
+        return HttpResponse.json(body);
+      }),
+    );
+    const res = await statsApi.eventResult({ brawlerId: 16000001, tierRange: "RANKED_MYTHIC_PLUS", patchDate: "2026-11-11" });
+    expect(res).toEqual(body);
+    expect(urls.map((u) => Object.fromEntries(u.searchParams))).toEqual([
+      { brawlerId: "16000001", tierRange: "RANKED_MYTHIC_PLUS", patchDate: "2026-11-11" },
+    ]);
+  });
+});

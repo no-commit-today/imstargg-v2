@@ -11,6 +11,7 @@ import {
   toBrawlerRankStats,
   toBrawlerResultStats,
   toEnemyResultStatsItem,
+  toEventResultStatsItem,
   toItemOwnership,
   toPairResultStatsItem,
   toTrioResultStatsItem,
@@ -83,6 +84,15 @@ export const statsQueries = {
         params === null
           ? skipToken
           : ({ signal }) => statsApi.brawlerRank(params, { signal }).then((r) => r.content.map(toBrawlerRankStats)),
+    });
+  },
+  /** 한 브롤러의 이벤트별 승률(패치 범위의 이벤트 전부). */
+  eventResult: (brawlerId: number, filter: StatsFilter) => {
+    const params: BrawlerCombinationParams = { brawlerId, tierRange: filter.tierRange, patchDate: filter.patchDate };
+    return queryOptions({
+      queryKey: queryKeys.statistics.eventResult(params),
+      queryFn: ({ signal }) =>
+        statsApi.eventResult(params, { signal }).then((r) => r.content.map(toEventResultStatsItem)),
     });
   },
   pairResult: (brawlerId: number, filter: StatsFilter) => {

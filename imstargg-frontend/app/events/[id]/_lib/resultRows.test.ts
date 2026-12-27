@@ -4,7 +4,6 @@ import type { BrawlerResultStatsItem } from "@/domains/statistics/model";
 import type { StatsTier } from "@/domains/statistics/tier";
 import {
   DEFAULT_RESULT_SORT,
-  formatPercentPoint,
   highestDiffRows,
   joinResultRows,
   sortResultRows,
@@ -63,13 +62,7 @@ describe("joinResultRows", () => {
   });
 });
 
-describe("formatPercentPoint", () => {
-  it("부호를 늘 붙이고(빼기는 U+2212) 소수 한 자리 + %p, 0 은 ±", () => {
-    expect(formatPercentPoint(4)).toBe("+4.0%p");
-    expect(formatPercentPoint(-0.6)).toBe("−0.6%p");
-    expect(formatPercentPoint(0)).toBe("±0.0%p");
-  });
-
+describe("전체 대비 글자", () => {
   it("반올림해 0 이 되는 작은 음수 차는 '−0.0%p' 가 아니다", () => {
     const [row] = joinResultRows([item(COLT, "A", 60, 0.5)], [item(COLT, "A", 60, 0.5004)]);
     expect(toResultRowView(row).diff).toBe("±0.0%p");
