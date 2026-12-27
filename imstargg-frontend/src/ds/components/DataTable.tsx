@@ -118,6 +118,7 @@ export function RowLink({
   label,
   prefetch,
   onClick,
+  onNavigate,
   linkRef,
 }: {
   href: string;
@@ -125,11 +126,13 @@ export function RowLink({
   prefetch?: RowLinkPrefetch;
   /** 행 링크를 누를 때(예: 통합 검색 결과를 최근 검색에 더하기). 이동은 링크가 한다. */
   onClick?: MouseEventHandler<HTMLAnchorElement>;
+  /** 같은 탭에서 이 행으로 옮길 때. 새 탭 · 새 창으로 여는 클릭에는 불리지 않는다. */
+  onNavigate?: () => void;
   /** 링크 a(새로 보인 행으로 포커스를 옮길 때). */
   linkRef?: Ref<HTMLAnchorElement>;
 }) {
   return (
-    <Link ref={linkRef} className="isg-table__link" href={href} aria-label={label} prefetch={prefetch} onClick={onClick}>
+    <Link ref={linkRef} className="isg-table__link" href={href} aria-label={label} prefetch={prefetch} onClick={onClick} onNavigate={onNavigate}>
       <LinkPending />
     </Link>
   );
@@ -152,12 +155,14 @@ export type NameCellProps = Omit<ComponentPropsWithoutRef<"td">, "children" | "t
   prefetch?: RowLinkPrefetch;
   /** 행 링크를 누를 때(RowLink onClick). td 의 onClick 과 가르려고 이름이 다르다. */
   onLinkClick?: MouseEventHandler<HTMLAnchorElement>;
+  /** 같은 탭에서 행 링크로 옮길 때(RowLink onNavigate). */
+  onLinkNavigate?: () => void;
   /** 행 링크 a(RowLink linkRef). */
   linkRef?: Ref<HTMLAnchorElement>;
 };
 
 /** 이름 칸: `.isg-table__who`(얼굴 · `.isg-table__name` 의 이름 · 작은 줄) 뒤에 행 링크. */
-export function NameCell({ href, name, avatar, title, sub, subMobileOnly, prefetch, onLinkClick, linkRef, ...rest }: NameCellProps) {
+export function NameCell({ href, name, avatar, title, sub, subMobileOnly, prefetch, onLinkClick, onLinkNavigate, linkRef, ...rest }: NameCellProps) {
   return (
     <td {...rest}>
       <div className="isg-table__who">
@@ -169,7 +174,7 @@ export function NameCell({ href, name, avatar, title, sub, subMobileOnly, prefet
           ) : null}
         </div>
       </div>
-      <RowLink href={href} label={name} prefetch={prefetch} onClick={onLinkClick} linkRef={linkRef} />
+      <RowLink href={href} label={name} prefetch={prefetch} onClick={onLinkClick} onNavigate={onLinkNavigate} linkRef={linkRef} />
     </td>
   );
 }

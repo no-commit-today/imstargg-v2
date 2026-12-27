@@ -36,6 +36,7 @@ export interface StatsView {
 
 export interface PanelPlayer {
   key: string;
+  tag: string;
   name: string;
   href: string;
   me: boolean;
@@ -121,6 +122,7 @@ function panelPlayer(p: BattlePlayer, battle: Battle, tag: string, index: number
   return {
     key: `${p.tag}-${index}`,
     name: p.name,
+    tag: p.tag,
     href: routes.player(p.tag),
     me: isSameTag(p.tag, tag),
     star: battle.starPlayerTag !== null && isSameTag(p.tag, battle.starPlayerTag),

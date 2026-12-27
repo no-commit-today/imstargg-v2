@@ -15,6 +15,7 @@ import {
   type TableSort,
 } from "@/ds/components";
 import type { ClubMember } from "@/domains/club/model";
+import { markListOpen } from "@/features/renewal/listOpen";
 import { useRevealFocus } from "@/web/useRevealFocus";
 import { useRowMove } from "@/web/useRowMove";
 import { DEFAULT_MEMBER_SORT, MEMBERS_FIRST_PAGE, sortMemberRows, toMemberRow, type MemberSortKey } from "../_lib/clubView";
@@ -89,6 +90,7 @@ export function ClubMembers({ members, className }: { members: readonly ClubMemb
                         href={v.href}
                         name={v.name}
                         prefetch={false}
+                        onLinkNavigate={() => markListOpen("player", v.tag)}
                         avatar={<BrawlerAvatar type="player" name={v.name} imageUrl={v.iconUrl} decorative />}
                         sub={v.tag}
                       />

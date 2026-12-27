@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrawlerAvatar, GameImage, ResultBadge, StarPlayerMark } from "@/ds/components";
+import { markListOpen } from "@/features/renewal/listOpen";
 import type { BattlePanel as Panel, PanelPlayer, PanelTeam } from "../_lib/battleRows";
 
 /*
@@ -23,6 +24,7 @@ function PlayerLink({ p }: { p: PanelPlayer }) {
     <Link
       href={p.href}
       prefetch={false}
+      onNavigate={() => markListOpen("player", p.tag)}
       className={`${p.me ? "data-strong" : "data"} truncate text-ink no-underline after:absolute after:inset-0 after:rounded-8 after:content-['']`}
     >
       {p.name}

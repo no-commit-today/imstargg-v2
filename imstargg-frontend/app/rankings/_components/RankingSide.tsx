@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { BrawlerAvatar, ButtonLink, Card, TopList, TopListRow } from "@/ds/components";
 import type { Country } from "@/domains/ranking/country";
+import { markListOpen } from "@/features/renewal/listOpen";
 import type { SideRankings, TopRanking } from "../_lib/sideRankings";
 
 /** 옆 칸 카드 하나. 줄이 없으면(받지 못했거나 0건) 카드를 두지 않는다. */
@@ -31,6 +32,7 @@ function TopRankingCard({ title, href, rows }: TopRanking) {
             value={r.trophies}
             // 표의 행처럼 요청 때 그리는 상세라 미리 받지 않는다.
             prefetch={false}
+            onNavigate={() => markListOpen(r.type, r.key)}
           />
         ))}
       </TopList>

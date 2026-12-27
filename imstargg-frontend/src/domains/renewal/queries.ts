@@ -136,6 +136,8 @@ export function useRenewal(type: RenewalType, tag: string, opts: UseRenewalOptio
       setRequest(null);
       mutation.mutate(undefined, { onSuccess: (data) => setRequest({ scope, requestedAt: data.requestedAt }) });
     },
+    /** 이 훅에서 요청을 낸 적이 있다. triggering · triggerFailed 는 캐시에서 읽어 앞 화면이 낸 요청도 보인다. */
+    triggered: !mutation.isIdle,
     triggering,
     triggerFailed,
     /** 이 훅에서 누른 갱신이 완료됐다(처음부터 완료 · 서버 렌더 때 진행 중이던 갱신의 완료는 아니다). */

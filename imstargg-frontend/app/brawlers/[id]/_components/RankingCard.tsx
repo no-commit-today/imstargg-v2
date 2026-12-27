@@ -20,6 +20,7 @@ import type { Brawler } from "@/domains/brawler/model";
 import { parseCountry, type Country } from "@/domains/ranking/country";
 import type { BrawlerRanking } from "@/domains/ranking/model";
 import { rankingQueries } from "@/domains/ranking/queries";
+import { markListOpen } from "@/features/renewal/listOpen";
 import { COUNTRY_OPTIONS, DEFAULT_COUNTRY, fullRankingHref, topRankings } from "../_lib/rankingRows";
 import { serverSnapshot } from "@/web/serverSnapshot";
 import { useRetry } from "@/web/queryFailed";
@@ -94,6 +95,7 @@ export function RankingCard({ brawler, initial, renderedAt }: RankingCardProps) 
                 name={r.name}
                 // 목록 행처럼 미리 받지 않는다(조정자 결정 2026-12-08).
                 prefetch={false}
+                onLinkNavigate={() => markListOpen("player", r.key)}
                 avatar={<BrawlerAvatar type="player" name={r.name} imageUrl={r.iconUrl} decorative />}
                 sub={r.club}
               />

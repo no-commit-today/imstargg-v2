@@ -44,10 +44,12 @@ export type TopListRowProps = {
   /** 오르내린 값의 색. */
   direction?: "up" | "down";
   prefetch?: ComponentPropsWithoutRef<typeof Link>["prefetch"];
+  /** 같은 탭에서 이 줄로 옮길 때. 새 탭 · 새 창으로 여는 클릭에는 불리지 않는다. */
+  onNavigate?: () => void;
 };
 
 /** 줄 하나. 줄 전체를 덮는 빈 링크가 상세로 간다. */
-export function TopListRow({ href, label, rank, avatar, name, sub, value, direction, prefetch }: TopListRowProps) {
+export function TopListRow({ href, label, rank, avatar, name, sub, value, direction, prefetch, onNavigate }: TopListRowProps) {
   return (
     <li className="isg-toplist__row">
       {rank !== undefined ? <span className="isg-toplist__rank">{rank}</span> : null}
@@ -57,7 +59,7 @@ export function TopListRow({ href, label, rank, avatar, name, sub, value, direct
         {sub ? <span className="isg-toplist__sub">{sub}</span> : null}
       </span>
       <span className={clsx("isg-toplist__value", direction && `isg-toplist__value--${direction}`)}>{value}</span>
-      <Link className="isg-toplist__link" href={href} aria-label={label} prefetch={prefetch}>
+      <Link className="isg-toplist__link" href={href} aria-label={label} prefetch={prefetch} onNavigate={onNavigate}>
         <LinkPending />
       </Link>
     </li>

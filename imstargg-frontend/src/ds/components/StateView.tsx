@@ -27,7 +27,7 @@ const GENERIC = {
 
 const INLINE = {
   "battles-error": { dataType: "error", message: "전투 기록을 불러오지 못했어요" },
-  "battles-empty": { dataType: "empty", message: "최근 전투 기록이 없어요" },
+  "battles-empty": { dataType: "empty", message: "전투 기록이 없어요. 전적 갱신을 눌러 주세요" },
   "battles-type-empty": { dataType: "no-result", message: "이 유형의 전투가 없어요" },
   "stats-empty": { dataType: "no-result", message: "해당 조건에 통계 데이터가 없어요" },
   "brawler-name-empty": {
