@@ -2,6 +2,7 @@ import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 import type { BattleType } from "@/domains/battle/dto";
 import type { Battle, BattlePlayer, BattlePlayerStats, BattleResult } from "@/domains/battle/model";
 import { modeLabel } from "@/domains/battle/modeLabels";
+import { playerTrophyChange } from "@/domains/battle/summary";
 import type { EventModeKey } from "@/domains/event/modeKey";
 import { rankedRankImagePath, rankedRankLabel } from "@/domains/enums/rankedRank";
 import type { Rarity } from "@/ds/components";
@@ -174,7 +175,8 @@ export function toBattleRow(battle: Battle, tag: string): BattleRowView {
       const others = teams.filter((_, i) => i !== myTeamIndex).flat();
       lineup = {
         type: "versus",
-        mates: mine.filter((p) => !isSameTag(p.tag, tag)).map(pin),
+        // 태그로 거르지 않는다: 듀얼은 한 사람이 같은 태그로 브롤러 셋을 내, 내 브롤러 칸에 없는 둘까지 빠진다.
+        mates: mine.filter((p) => p !== mePlayer).map(pin),
         opponents: others.map(pin),
       };
       panel = {
@@ -213,7 +215,7 @@ export function toBattleRow(battle: Battle, tag: string): BattleRowView {
         : null,
     stats: mePlayer?.stats ? toStatsView(mePlayer.stats) : null,
     lineup,
-    trophyChange: battle.trophyChange,
+    trophyChange: playerTrophyChange(battle, tag),
     panel,
   };
 }

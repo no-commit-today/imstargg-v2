@@ -4,7 +4,7 @@ import type { Brawler } from "@/domains/brawler/model";
 import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
 import type { Battle, BattleResult } from "@/domains/battle/model";
 import { modeLabel } from "@/domains/battle/modeLabels";
-import { countedBattleResult, findPlayerInBattle, summarizeBattles, SUMMARY_BATTLE_LIMIT } from "@/domains/battle/summary";
+import { countedBattleResult, findPlayerInBattle, playerTrophyChange, summarizeBattles, SUMMARY_BATTLE_LIMIT } from "@/domains/battle/summary";
 import type { EventModeKey } from "@/domains/event/modeKey";
 import type { Rarity } from "@/ds/components";
 import { routes } from "@/lib/routes";
@@ -112,7 +112,7 @@ export function toRecentSummary(battles: readonly Battle[], tag: string): Recent
       };
     });
 
-  const changes = counted.map((c) => c.battle.trophyChange).filter((n): n is number => n !== null);
+  const changes = counted.map((c) => playerTrophyChange(c.battle, tag)).filter((n): n is number => n !== null);
   const max = Math.max(0, ...roles.values());
   return {
     counted: summary.counted,
