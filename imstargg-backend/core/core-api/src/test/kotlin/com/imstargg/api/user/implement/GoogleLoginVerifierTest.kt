@@ -6,6 +6,7 @@ import com.imstargg.api.user.GoogleIdTokenFixture
 import com.imstargg.api.user.GoogleIdTokenFixture.Companion.aGoogleIdToken
 import com.imstargg.api.user.domain.ProviderUserId
 import com.imstargg.core.enums.user.UserProvider
+import com.nimbusds.jose.JWSAlgorithm
 import com.nimbusds.jose.KeySourceException
 import com.nimbusds.jose.jwk.JWKSet
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator
@@ -43,8 +44,10 @@ class GoogleLoginVerifierTest {
         name: String,
         idToken: String,
     ) {
+        // when
         val result = sut.verify(idToken)
 
+        // then
         assertThat(result).isEqualTo(ProviderUserId(UserProvider.GOOGLE, "google-user-1"))
     }
 
@@ -54,14 +57,17 @@ class GoogleLoginVerifierTest {
         name: String,
         idToken: String,
     ) {
+        // when
         val ex = catchThrowableOfType(CoreException::class.java) { sut.verify(idToken) }
 
+        // then
         assertThat(ex.errorType).isEqualTo(ErrorType.INVALID_GOOGLE_ID_TOKEN)
         assertThat(ex.message).doesNotContain(idToken)
     }
 
     @Test
     fun `모르는 키 번호를 되풀이해 라이브러리가 공개키 요청을 멈춰도 INVALID_GOOGLE_ID_TOKEN 이다`() {
+        // given
         val sut =
             GoogleLoginVerifier(
                 jwkSource = { _, _ -> throw RateLimitReachedException() },
@@ -69,13 +75,16 @@ class GoogleLoginVerifierTest {
                 clock = clock,
             )
 
+        // when
         val ex = catchThrowableOfType(CoreException::class.java) { sut.verify(aTokenAtNow().build()) }
 
+        // then
         assertThat(ex.errorType).isEqualTo(ErrorType.INVALID_GOOGLE_ID_TOKEN)
     }
 
     @Test
     fun `공개키를 받지 못하면 그 예외를 그대로 올린다`() {
+        // given
         val sut =
             GoogleLoginVerifier(
                 jwkSource = { _, _ -> throw JWKSetRetrievalException("down", null) },
@@ -83,6 +92,7 @@ class GoogleLoginVerifierTest {
                 clock = clock,
             )
 
+        // when & then
         assertThatThrownBy { sut.verify(aTokenAtNow().build()) }.isInstanceOf(KeySourceException::class.java)
     }
 
@@ -118,6 +128,7 @@ class GoogleLoginVerifierTest {
                 arguments("sub 가 없음", aTokenAtNow().withSub(null).build()),
                 arguments("sub 가 빈 글자", aTokenAtNow().withSub("").build()),
                 arguments("헤더의 alg 를 ES256 으로 바꿈", "$es256Header.$payload.$signature"),
+                arguments("같은 키로 서명한 RS512", aTokenAtNow().withAlgorithm(JWSAlgorithm.RS512).build()),
                 arguments("alg 가 none 이고 서명이 없음", "$noneHeader.$payload."),
                 arguments("점이 없는 글자", "abc"),
                 arguments("읽을 수 없는 세 조각", "a.b.c"),

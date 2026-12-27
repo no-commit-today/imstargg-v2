@@ -20,6 +20,7 @@ class GoogleIdTokenFixture {
     private var issuedAt: Instant? = Instant.now()
     private var expiresAt: Instant? = Instant.now().plus(Duration.ofHours(1))
     private var key: RSAKey = KEY
+    private var algorithm: JWSAlgorithm = JWSAlgorithm.RS256
 
     companion object {
         const val CLIENT_ID = "test-client-id.apps.googleusercontent.com"
@@ -42,10 +43,12 @@ class GoogleIdTokenFixture {
 
     fun withKey(value: RSAKey) = apply { key = value }
 
+    fun withAlgorithm(value: JWSAlgorithm) = apply { algorithm = value }
+
     fun build(): String {
         val header =
             JWSHeader
-                .Builder(JWSAlgorithm.RS256)
+                .Builder(algorithm)
                 .type(JOSEObjectType.JWT)
                 .keyID(key.keyID)
                 .build()

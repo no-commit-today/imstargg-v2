@@ -7,6 +7,7 @@ import com.imstargg.core.enums.user.UserProvider
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.UserEntityFixture.Companion.aUserEntity
 import com.imstargg.infrastructure.db.core.user.UserEntity
+import com.imstargg.infrastructure.db.core.user.UserSessionEntity
 import com.imstargg.infrastructure.db.core.user.repository.UserJpaRepository
 import com.imstargg.infrastructure.db.core.user.repository.UserSessionJpaRepository
 import org.assertj.core.api.Assertions.assertThat
@@ -36,7 +37,8 @@ class UserRepositoryTest(
     @Test
     fun `첫 로그인이 겹쳐 유니크 인덱스에 걸리면 이미 있는 사용자로 로그인된다`() {
         // given
-        val sut = userRepository(RacingUserJpaRepository(userJpaRepository, ::signUpInOtherTransaction))
+        val sut =
+            userRepository(userJpaRepository = RacingUserJpaRepository(userJpaRepository, ::signUpInOtherTransaction))
 
         // when
         val result = sut.login(providerUserId = providerUserId, ageConfirmed = true, token = token, now = now)
@@ -44,12 +46,13 @@ class UserRepositoryTest(
         // then
         assertThat(userJpaRepository.count()).isEqualTo(1)
         assertThat(userSessionJpaRepository.findAll().single().tokenHash).isEqualTo(result.token.hash())
+        assertThat(sut.findUserId(token, now)).isEqualTo(userJpaRepository.findAll().single().id)
     }
 
     @Test
     fun `세션은 로그인하고 정한 기간이 지난 시각부터 끝난 것이다`() {
         // given
-        val sut = userRepository(userJpaRepository)
+        val sut = userRepository()
         sut.login(providerUserId = providerUserId, ageConfirmed = true, token = token, now = now)
         val expiresAt = now.plus(Duration.ofDays(180))
 
@@ -62,20 +65,46 @@ class UserRepositoryTest(
         assertThat(atExpiry).isNull()
     }
 
-    private fun userRepository(userJpaRepository: UserJpaRepository) =
-        UserRepository(
-            userJpaRepository = userJpaRepository,
-            userSessionJpaRepository = userSessionJpaRepository,
-            properties = UserSessionProperties(),
-            transactionManager = transactionManager,
-        )
+    @Test
+    fun `로그아웃이 겹쳐 세션이 먼저 지워져도 예외 없이 끝난다`() {
+        // given
+        val sut =
+            userRepository(
+                userSessionJpaRepository =
+                    RacingUserSessionJpaRepository(userSessionJpaRepository, ::deleteSessionInOtherTransaction),
+            )
+        sut.login(providerUserId = providerUserId, ageConfirmed = true, token = token, now = now)
+
+        // when
+        // 직접 만든 sut 에는 @Transactional 이 걸리지 않아, 찾기와 지우기를 한 트랜잭션으로 묶어 준다
+        TransactionTemplate(transactionManager).executeWithoutResult { sut.deleteSession(token) }
+
+        // then
+        assertThat(userSessionJpaRepository.count()).isZero()
+    }
+
+    private fun userRepository(
+        userJpaRepository: UserJpaRepository = this.userJpaRepository,
+        userSessionJpaRepository: UserSessionJpaRepository = this.userSessionJpaRepository,
+    ) = UserRepository(
+        userJpaRepository = userJpaRepository,
+        userSessionJpaRepository = userSessionJpaRepository,
+        properties = UserSessionProperties(),
+        transactionManager = transactionManager,
+    )
 
     private fun signUpInOtherTransaction() {
+        inOtherTransaction { userJpaRepository.save(aUserEntity().withProviderUserId(providerUserId.value).build()) }
+    }
+
+    private fun deleteSessionInOtherTransaction() {
+        inOtherTransaction { userSessionJpaRepository.deleteAllInBatch() }
+    }
+
+    private fun inOtherTransaction(action: () -> Unit) {
         TransactionTemplate(transactionManager)
             .apply { propagationBehavior = TransactionDefinition.PROPAGATION_REQUIRES_NEW }
-            .executeWithoutResult {
-                userJpaRepository.save(aUserEntity().withProviderUserId(providerUserId.value).build())
-            }
+            .executeWithoutResult { action() }
     }
 
     /** 첫 조회 때만 다른 트랜잭션이 먼저 가입을 끝내게 해, 경합을 늘 같은 순서로 만든다 */
@@ -94,5 +123,13 @@ class UserRepositoryTest(
             beforeFirstFind()
             return null
         }
+    }
+
+    /** 세션을 찾은 직후에 다른 트랜잭션이 그 행을 지우게 해, 겹친 로그아웃을 늘 같은 순서로 만든다 */
+    private class RacingUserSessionJpaRepository(
+        private val delegate: UserSessionJpaRepository,
+        private val afterFind: () -> Unit,
+    ) : UserSessionJpaRepository by delegate {
+        override fun findByTokenHash(tokenHash: String): UserSessionEntity? = delegate.findByTokenHash(tokenHash).also { afterFind() }
     }
 }
