@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diffPercentPoint, withTier } from "@/domains/statistics/compare";
+import { diffPercentPoint, formatPercentPoint, withTier } from "@/domains/statistics/compare";
 import type { StatsTier } from "@/domains/statistics/tier";
 
 describe("diffPercentPoint", () => {
@@ -30,5 +30,13 @@ describe("withTier", () => {
       { id: 3, tier: "D" },
     ];
     expect(withTier(rows).map((r) => r.id)).toEqual([1, 3]);
+  });
+});
+
+describe("formatPercentPoint", () => {
+  it("부호를 늘 붙이고(빼기는 U+2212) 소수 한 자리 + %p, 0 은 ±", () => {
+    expect(formatPercentPoint(4)).toBe("+4.0%p");
+    expect(formatPercentPoint(-0.6)).toBe("−0.6%p");
+    expect(formatPercentPoint(0)).toBe("±0.0%p");
   });
 });

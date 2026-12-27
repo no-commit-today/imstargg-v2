@@ -1,6 +1,6 @@
 import type { Brawler } from "@/domains/brawler/model";
 import { compareBanRate } from "@/domains/statistics/banRate";
-import { diffPercentPoint } from "@/domains/statistics/compare";
+import { diffPercentPoint, formatPercentPoint } from "@/domains/statistics/compare";
 import type { BrawlerResultStatsItem } from "@/domains/statistics/model";
 import { compareBrawlerTier } from "@/domains/statistics/sort";
 import type { StatsTier } from "@/domains/statistics/tier";
@@ -94,14 +94,6 @@ export function highestDiffRows(rows: readonly ResultStatRow[]): ResultStatRow[]
   return sortResultRows(rows, { key: "diff", order: "descending" })
     .filter((row) => row.diff !== null && row.diff > 0)
     .slice(0, HIGHEST_COUNT);
-}
-
-const MINUS = "−";
-
-/** 전체 대비 글자: 부호를 늘 붙인다(빼기는 U+2212, Delta 와 같다). 0 은 "±0.0%p". */
-export function formatPercentPoint(diff: number): string {
-  const sign = diff > 0 ? "+" : diff < 0 ? MINUS : "±";
-  return `${sign}${Math.abs(diff).toFixed(1)}%p`;
 }
 
 /** 표 한 줄에 쓰는 값. 백엔드에 없는 이벤트별 짝(함께하면 좋은 브롤러)은 두지 않는다. */

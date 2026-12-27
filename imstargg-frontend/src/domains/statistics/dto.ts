@@ -39,6 +39,13 @@ export interface BrawlerRankStatsResponse {
   averageRank: number;
 }
 
+/** 한 브롤러의 이벤트별 결과형 통계 한 줄. 전투가 모자란 이벤트는 서버가 뺀다. 이름 · 모드는 없다(이벤트 목록에 번호로 잇는다). */
+export interface BrawlerEventResultStatsItemResponse {
+  eventId: number;
+  battleCount: number;
+  winRate: number;
+}
+
 export interface BrawlerPairResultStatsItemResponse {
   brawler: BrawlerResponse | null;
   pairBrawler: BrawlerResponse | null;

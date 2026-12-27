@@ -1,11 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { StrictMode, useState } from "react";
+import { afterEach, describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { server } from "../../../tests/setup/msw";
 import { renderWithRouter } from "../../../tests/setup/nextRouter";
 import type { RenewalResponse } from "@/domains/renewal/dto";
 import { EntityNotFound } from "./EntityNotFound";
+import { isListOpen, markListOpen, takeListOpen } from "./listOpen";
 
 const TAG = "#88J8Q9RPV";
 const URL_ = "*/v1/players/%2388J8Q9RPV/renewal";
@@ -238,5 +240,142 @@ describe("EntityNotFound", () => {
     expect(screen.getByRole("button", { name: "태그 찾는 법" })).toBeInTheDocument();
     await new Promise((r) => setTimeout(r, 50));
     expect(calls).toEqual([]);
+  });
+});
+
+describe("EntityNotFound — 목록에서 눌러 온 때", () => {
+  afterEach(() => {
+    takeListOpen("player", TAG);
+    takeListOpen("club", TAG);
+  });
+
+  /** 부르면 진행 중이 되고 두 번 읽으면 `end` 로 끝나는 서버. 받은 요청의 수를 센다. `before` 는 부르기 전의 상태(null 은 404). */
+  function useRenewalApi(url: string, before: RenewalResponse | null, end: RenewalResponse = dto()) {
+    const counts = { posts: 0 };
+    let current = before;
+    let gets = 0;
+    server.use(
+      http.get(url, () => {
+        if (current?.progressing && ++gets >= 2) current = end;
+        return current ? HttpResponse.json(current) : new HttpResponse(null, { status: 404 });
+      }),
+      http.post(url, () => {
+        counts.posts += 1;
+        current = RUNNING;
+        return HttpResponse.json(RUNNING);
+      }),
+    );
+    return counts;
+  }
+
+  it("처음부터 불러오는 중이고, 한 번 요청해 완료에 refresh 한 번", async () => {
+    markListOpen("player", TAG);
+    const counts = useRenewalApi(URL_, null);
+    const { router } = renderWithRouter(
+      <StrictMode>
+        <EntityNotFound type="player" tag={TAG} initial={null} />
+      </StrictMode>,
+    );
+    expect(screen.getByRole("button", { name: "불러오는 중…" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: `${TAG} 플레이어 불러오기` })).toBeNull();
+    await waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1), { timeout: 5000 });
+    expect(counts.posts).toBe(1);
+    expect(isListOpen("player", TAG)).toBe(false);
+  });
+
+  it("표시가 없으면 요청하지 않는다", async () => {
+    const counts = useRenewalApi(URL_, null);
+    renderWithRouter(<EntityNotFound type="player" tag={TAG} initial={null} />);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(counts.posts).toBe(0);
+    expect(screen.getByRole("button", { name: `${TAG} 플레이어 불러오기` })).toBeEnabled();
+  });
+
+  it("클럽도 같다", async () => {
+    markListOpen("club", TAG);
+    const counts = useRenewalApi(CLUB_URL, null);
+    const { router } = renderWithRouter(<EntityNotFound type="club" tag={TAG} initial={null} />);
+    await waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1), { timeout: 5000 });
+    expect(counts.posts).toBe(1);
+  });
+
+  it("이미 진행 중이면 다시 요청하지 않고 그 완료를 기다린다", async () => {
+    markListOpen("player", TAG);
+    const counts = useRenewalApi(URL_, RUNNING);
+    const { router } = renderWithRouter(<EntityNotFound type="player" tag={TAG} initial={RUNNING} />);
+    expect(screen.getByRole("button", { name: "불러오는 중…" })).toBeInTheDocument();
+    await waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1), { timeout: 5000 });
+    expect(counts.posts).toBe(0);
+    expect(isListOpen("player", TAG)).toBe(false);
+  });
+
+  it("저절로 낸 요청이 실패하면 불러오지 못했어요 + 다시 시도에 머문다", async () => {
+    markListOpen("player", TAG);
+    server.use(
+      http.get(URL_, () => new HttpResponse(null, { status: 404 })),
+      http.post(URL_, () => new HttpResponse(null, { status: 503 })),
+    );
+    renderWithRouter(<EntityNotFound type="player" tag={TAG} initial={null} />);
+    expect(await screen.findByText("불러오지 못했어요")).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.getByRole("button", { name: "다시 시도" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "불러오는 중…" })).toBeNull();
+  });
+
+  // 요청의 실패는 화면을 떠난 뒤에도 뮤테이션 캐시에 남는다. 다시 들어온 화면이 그것을 이번 요청의 실패로 그리지 않는다.
+  it("앞의 요청이 실패한 태그를 목록에서 다시 눌러도 실패 화면을 거치지 않고 불러온다", async () => {
+    let fail = true;
+    const counts = useRenewalApi(URL_, null);
+    server.use(
+      http.post(URL_, () => (fail ? new HttpResponse(null, { status: 503 }) : undefined)),
+    );
+    function Reopen() {
+      const [visit, setVisit] = useState(0);
+      return (
+        <>
+          <button type="button" onClick={() => setVisit((v) => v + 1)}>
+            다시 열기
+          </button>
+          <EntityNotFound key={visit} type="player" tag={TAG} initial={null} />
+        </>
+      );
+    }
+    markListOpen("player", TAG);
+    const { router, container } = renderWithRouter(<Reopen />);
+    expect(await screen.findByText("불러오지 못했어요")).toBeInTheDocument();
+
+    fail = false;
+    markListOpen("player", TAG);
+    const seen: string[] = [];
+    const observer = new MutationObserver(() => seen.push(container.textContent ?? ""));
+    observer.observe(container, { childList: true, subtree: true, characterData: true });
+    fireEvent.click(screen.getByRole("button", { name: "다시 열기" }));
+    expect(screen.getByRole("button", { name: "불러오는 중…" })).toBeInTheDocument();
+    await waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1), { timeout: 5000 });
+    observer.disconnect();
+    expect(seen.filter((text) => /다시 시도|불러오지 못했어요|불러오기/.test(text))).toEqual([]);
+    expect(counts.posts).toBe(1);
+  });
+
+  it("저절로 불러와 NOT_FOUND 면 게임에 없는 태그", async () => {
+    markListOpen("player", TAG);
+    useNotFoundApi(URL_);
+    renderWithRouter(<EntityNotFound type="player" tag={TAG} initial={null} />);
+    expect(await screen.findByRole("heading", { name: "게임에 없는 플레이어 태그예요" }, { timeout: 5000 })).toBeInTheDocument();
+  });
+
+  // 앞의 결과가 무엇이었든 첫 그림부터 불러오는 중이다: 옛 결과의 버튼이 번쩍이지 않는다.
+  it.each([
+    ["COMPLETED", dto()],
+    ["FAILED", dto({ status: "FAILED", renewedAt: null })],
+    ["멈춘 갱신", DELAYED],
+  ] as const)("전에 %s 이던 태그도 저절로 다시 불러온다", async (_status, before) => {
+    markListOpen("player", TAG);
+    const counts = useRenewalApi(URL_, before);
+    const { router } = renderWithRouter(<EntityNotFound type="player" tag={TAG} initial={before} />);
+    expect(screen.getByRole("button", { name: "불러오는 중…" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "다시 시도" })).toBeNull();
+    await waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1), { timeout: 5000 });
+    expect(counts.posts).toBe(1);
   });
 });

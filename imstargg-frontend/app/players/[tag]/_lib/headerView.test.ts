@@ -40,7 +40,7 @@ describe("toProfileView", () => {
       victoriesSolo: "1,843",
       victoriesDuo: "841",
       victoriesShowdown: "2,684",
-      club: { name: "푸른 하늘 모임", href: "/clubs/%23CQRRY22LV" },
+      club: { tag: "#CQRRY22LV", name: "푸른 하늘 모임", href: "/clubs/%23CQRRY22LV" },
     });
   });
 

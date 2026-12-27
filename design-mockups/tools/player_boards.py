@@ -108,8 +108,19 @@ def num(n):
 
 
 def kilo(n):
-    """모바일 피해량: 1,000 단위 K, 소수 한 자리(요약 1.4)."""
-    return "%.1fK" % (n / 1000)
+    """모바일 피해량(결정 기록 87장): 1,000 미만은 그대로, 100K 부터 소수를 떼고 백만에 가까우면 M. 프런트 formatCompactNumber 와 같다."""
+    if n < 1000:
+        return str(n)
+    if n < 99950:
+        return "%.1fK" % ((n + 50) // 100 / 10)
+    if n < 999500:
+        return "%dK" % ((n + 500) // 1000)
+    return "%.1fM" % ((n + 50000) // 100000 / 10)
+
+
+def spoken(st):
+    """화면 낭독기가 읽는 전투 수치(결정 기록 87장). 줄이지 않은 값이다. 보이는 숫자와 막대는 aria-hidden 이다."""
+    return '<span class="isg-sr">처치 %d, 사망 %d, 피해량 %s</span>' % (st[0], st[1], num(st[2]))
 
 
 def pin(name):
@@ -178,7 +189,18 @@ def rank_img(key, size):
 
 # ── 펼친 패널 ──
 
-def team_card(label, res, players, bans, shape):
+def stats_cells(st, shape, max_damage):
+    """K/D 칸과 피해량 칸(숫자 + 막대, 결정 기록 87장). 막대는 두 팀을 합친 최댓값이 가득 찬 길이다."""
+    if not st:
+        return ('<span class="l-num data" style="color: var(--ink-3)"><span aria-hidden="true">–</span><span class="isg-sr">처치 · 사망 · 피해량 기록 없음</span></span>'
+                '<span class="l-num data" style="color: var(--ink-3)" aria-hidden="true">–</span>')
+    bar = '<span class="l-damage__bar"><span style="width: %.1f%%"></span></span>' % (st[2] * 100 / max_damage) if max_damage else ''
+    return ('<span class="l-num data"><span aria-hidden="true">%d/%d</span>%s</span><span class="l-damage data" aria-hidden="true">%s%s</span>'
+            % (st[0], st[1], spoken(st), num(st[2]) if shape == "desktop" else kilo(st[2]), bar))
+
+
+def team_card(label, res, players, bans, shape, max_damage):
+    """max_damage: 그 전투 두 팀의 가장 큰 피해량(막대의 가득 찬 길이). 값이 하나도 없는 전투는 None 이고 K/D · 피해량 열을 뺀다(결정 기록 87장)."""
     ranked = players[0]["stat"] in RANK_LABEL
     stat_head = "랭크" if ranked else "트로피"
     ban_line = ''
@@ -187,19 +209,20 @@ def team_card(label, res, players, bans, shape):
         faces = ''.join(pin(n) for n in bans)
         ban_line = '<div class="l-row-4 l-team__bans"><span class="label" style="color: var(--ink-3)">밴</span>%s</div>' % faces
     if shape == "desktop":
+        stats_head = '<span class="l-num">K/D</span><span class="l-num">피해량</span>' if max_damage is not None else ''
         head = ('<div class="l-team__cols label" aria-hidden="true"><span>플레이어 · 브롤러</span><span class="l-num">파워</span>'
-                '<span class="l-num">처치/사망</span><span class="l-num">피해량</span><span class="l-num">%s</span></div>' % stat_head)
+                '%s<span class="l-num">%s</span></div>' % (stats_head, stat_head))
     else:
         # 머리는 아이콘 대신 글자(점검 F19). 1024 미만은 파워 열을 브롤러 보조 줄로 합쳐 4열이다(점검 F8, agy 제안)
+        stats_head = '<span class="l-num">K/D</span><span class="l-num">피해</span>' if max_damage is not None else ''
         head = ('<div class="l-team__cols label" aria-hidden="true"><span>플레이어</span>'
-                '<span class="l-num">처치</span><span class="l-num">피해</span><span class="l-num">%s</span></div>' % stat_head)
+                '%s<span class="l-num">%s</span></div>' % (stats_head, stat_head))
     # 행의 주 정보는 두 모양 모두 data · data-strong(13/18)이다(디자인 시스템 1796610436-a93f 글자 규칙, 요청 14). 데스크탑 small · small-strong 과 값이 같다
     plain, strong = ("data", "data-strong")
     S = "Desktop" if shape == "desktop" else "Mobile"
     rows = []
     for p in players:
-        kd = "%d/%d" % (p["st"][0], p["st"][1]) if p["st"] else "–"
-        dmg = (num(p["st"][2]) if shape == "desktop" else kilo(p["st"][2])) if p["st"] else "–"
+        stats = stats_cells(p["st"], shape, max_damage) if max_damage is not None else ''
         stat = rank_img(p["stat"], 28 if shape == "desktop" else 26) if ranked else p["stat"]
         # 브롤러 이름은 한 줄 말줄임: 360 에서 스타 칩 옆 이름이 한 글자씩 꺾였다(결정 기록 56장)
         star = STAR if p["star"] else ''
@@ -213,13 +236,12 @@ def team_card(label, res, players, bans, shape):
         rows.append(
             '<li class="l-player"%s><div class="l-player__who">%s<div class="l-player__name"><a class="l-player__link %s" href="Player%s.dc.html">%s</a>'
             '<span class="l-row-4" style="flex-wrap: nowrap; min-width: 0"><span class="caption l-ellipsis" style="color: var(--ink-2)">%s</span>%s</span></div></div>'
-            '%s<span class="l-num %s"><span class="isg-sr">처치/사망 </span>%s</span>'
-            '<span class="l-num %s"><span class="isg-sr">피해량 </span>%s</span><span class="l-num %s">%s</span></li>'
+            '%s%s<span class="l-num %s">%s</span></li>'
             % (' data-me' if p["me"] else '', pin(p["brawler"]), strong if p["me"] else plain, S, p["name"], sub, star, power_cell,
-               plain, kd, plain, dmg, plain, stat_cell))
-    return ('<section class="l-team" aria-label="%s %s"><div class="l-team__head"><h3 class="data-strong l-reset">%s</h3>%s</div>%s%s'
+               stats, plain, stat_cell))
+    return ('<section class="l-team"%s aria-label="%s %s"><div class="l-team__head"><h3 class="data-strong l-reset">%s</h3>%s</div>%s%s'
             '<ul class="l-reset l-team__list">%s</ul></section>'
-            % (label, RESULT[res], label, '<span class="isg-result isg-result--%s">%s</span>' % (res, RESULT[res]), ban_line, head, "".join(rows)))
+            % (' data-stats' if max_damage is not None else '', label, RESULT[res], label, '<span class="isg-result isg-result--%s">%s</span>' % (res, RESULT[res]), ban_line, head, "".join(rows)))
 
 
 def rank_cards(players, shape):
@@ -240,7 +262,9 @@ def rank_cards(players, shape):
 
 def panel(b, idx, shape):
     if b.get("teams"):
-        inner = '<div class="l-teams">%s</div>' % "".join(team_card(l, r, ps, bans, shape) for l, r, ps, bans in b["teams"])
+        damages = [p["st"][2] for _, _, ps, _ in b["teams"] for p in ps if p["st"]]
+        max_damage = max(damages) if damages else None
+        inner = '<div class="l-teams"%s>%s</div>' % (' data-stats' if damages else '', "".join(team_card(l, r, ps, bans, shape, max_damage) for l, r, ps, bans in b["teams"]))
     elif b.get("ranks"):
         inner = rank_cards(b["ranks"], shape)
     else:
@@ -253,11 +277,10 @@ def panel(b, idx, shape):
 
 def battle_desktop(b, idx):
     if b.get("st"):
-        kd = ('<span class="data-strong">%d / %d</span><span class="data" style="color: var(--ink-2)">%s</span>'
+        kd = (spoken(b["st"]) + '<span class="data-strong" aria-hidden="true">%d / %d</span><span class="data" style="color: var(--ink-2)" aria-hidden="true">%s</span>'
               % (b["st"][0], b["st"][1], num(b["st"][2])))
-        kd = '<span class="isg-sr">처치/사망, 피해량 </span>' + kd
     else:
-        kd = '<span style="color: var(--ink-3)"><span aria-hidden="true">–</span><span class="isg-sr">기록 없음</span></span>'
+        kd = '<span style="color: var(--ink-3)"><span aria-hidden="true">–</span><span class="isg-sr">처치 · 사망 · 피해량 기록 없음</span></span>'
     if b.get("ranks"):
         teams = '<span class="caption" style="color: var(--ink-2)">솔로 · 10명</span>'
     else:
@@ -282,12 +305,12 @@ def battle_desktop(b, idx):
 def battle_mobile(b, idx):
     chip = tag_chip(b["type"]) if b.get("type") else ''
     if b.get("st"):
-        stats = ('<span class="l-stat"><span class="isg-sr">처치/사망 </span>%s%d/%d</span><span class="l-stat"><span class="isg-sr">피해량 </span>%s%s</span>'
+        stats = (spoken(b["st"]) + '<span class="l-stat" aria-hidden="true">%s%d/%d</span><span class="l-stat" aria-hidden="true">%s%s</span>'
                  % (icon(SWORDS, "isg-icon l-ico"), b["st"][0], b["st"][1], icon(FLAME, "isg-icon l-ico"), kilo(b["st"][2])))
     elif b.get("ranks"):
         stats = '<span class="l-stat" style="color: var(--ink-2)">솔로 · 10명</span>'
     else:
-        stats = '<span class="l-stat" style="color: var(--ink-3)"><span aria-hidden="true">–</span><span class="isg-sr">기록 없음</span></span>'
+        stats = ''  # 값이 없는 전투는 아이콘과 숫자를 뺀다(결정 기록 87장)
     row = ('<div class="l-battle__row" data-shape="mobile">'
            '<div class="l-battle__body">'
            '<div class="l-battle__line">%s<span class="body-compact-strong" style="flex: none">%s</span><span class="caption l-ellipsis" style="color: var(--ink-2)">%s</span>%s'
@@ -305,14 +328,14 @@ def battle_list(shape):
     head = ''
     if shape == "desktop":
         head = ('<div class="l-battle__row l-battle__head label" data-shape="desktop" aria-hidden="true"><span>결과</span><span>모드 · 맵</span>'
-                '<span>내 브롤러</span><span class="l-num">처치 · 피해</span><span>우리 팀 vs 상대</span><span class="l-num">트로피</span>'
+                '<span>내 브롤러</span><span class="l-num">K/D · 피해</span><span>우리 팀 vs 상대</span><span class="l-num">트로피</span>'
                 '<span></span></div>')
     more = '<div class="l-more"><button class="isg-btn isg-btn--secondary" type="button">더 보기</button></div>'
     end = '<p class="caption l-more l-reset" style="color: var(--ink-3)">더 이상 기록이 없어요</p>'
     states = (
         '<div class="isg-state l-when" data-when="error" data-type="error">%s<p class="isg-state__msg" role="status">전투 기록을 불러오지 못했어요</p>'
         '<button class="isg-btn isg-btn--secondary" type="button">다시 시도</button></div>' % state_pins.pin("error")
-        + '<div class="isg-state l-when" data-when="empty" data-type="empty">%s<p class="isg-state__msg" role="status">최근 전투 기록이 없어요</p></div>' % state_pins.pin("empty")
+        + '<div class="isg-state l-when" data-when="empty" data-type="empty">%s<p class="isg-state__msg" role="status">전투 기록이 없어요. 전적 갱신을 눌러 주세요</p></div>' % state_pins.pin("empty")
         + '<div class="isg-state l-when" data-when="no-result" data-type="no-result">%s<p class="isg-state__msg" role="status">이 유형의 전투가 없어요</p>'
         '<button class="isg-btn isg-btn--secondary" type="button">전체 보기</button></div>' % state_pins.pin("no-result"))
     # 모드 셀렉트는 카드 머리 오른쪽(그 카드 목록만 좁힌다, 디자인 시스템 Card · 요청 15). 요약은 유형 칩만 따른다
@@ -564,12 +587,12 @@ CSS_BATTLE = '''/* 두 단(데스크탑): 전투 + 사이드. 1024 에서는 사
 .l-col-main { flex: 999 1 720px; min-width: 0; }
 .l-col-side { flex: 1 1 300px; min-width: 0; }
 /* 전투 행 */
-/* 전투 행 격자의 최소 폭 = 열 698 + 간격 6×12 + 좌우 32 = 802. 그보다 좁아지면 사이드가 아래로 내려간다(외부 검토 2026-12-06, 결정 기록 55장) */
-.l-col-battle { flex-basis: 802px; }
+/* 전투 칼럼의 최소 폭 = 행 격자 802(열 698 + 간격 6×12 + 좌우 32) + 목록 좌우 16 = 818. 그보다 좁아지면 사이드가 아래로 내려간다(결정 기록 55 · 88장) */
+.l-col-battle { flex-basis: 818px; }
 /* 승패는 행 전체의 옅은 결과 색 면으로 읽는다(결정 기록 54 · 55 · 56장, op.gg). 행 사이 4 · 목록 좌우 8 */
 .l-battles { display: grid; gap: var(--space-4); list-style: none; padding: 0 var(--space-8) var(--space-4); }
 .l-battle__row { display: grid; align-items: center; column-gap: var(--space-12); padding: var(--space-8) var(--space-16); }
-.l-battle__row[data-shape="desktop"] { grid-template-columns: 72px minmax(150px, 1.3fr) 128px 76px minmax(176px, 1fr) 52px 44px; min-height: 68px; }
+.l-battle__row[data-shape="desktop"] { grid-template-columns: 72px minmax(150px, 1fr) 128px 76px minmax(176px, 1.3fr) 52px 44px; min-height: 68px; }
 .l-battle__meta { display: grid; justify-items: start; gap: var(--space-2); min-width: 0; }
 .l-battle__head { min-height: 0; padding: 0 var(--space-24) var(--space-4); color: var(--ink-3); }
 .l-battle__mode { display: grid; gap: var(--space-2); min-width: 0; }
@@ -588,13 +611,23 @@ CSS_BATTLE = '''/* 두 단(데스크탑): 전투 + 사이드. 1024 에서는 사
 /* 1024 미만은 겹친 여백을 줄인다: 패널 20 → 8, 팀 카드 8 → 4, 선수 줄 8 → 4(한쪽 36 → 16, 점검 F8) */
 [data-board="mobile"] .l-panel { margin: 0 var(--space-8) var(--space-8); padding: 0; }
 .l-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-12); }
+/* K/D · 피해량 열이 있는 카드는 400 보다 좁아지면 위아래로 쌓는다(결정 기록 87장) */
+.l-teams[data-stats] { grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); }
 [data-board="mobile"] .l-teams { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
 /* 팀 카드(surface)는 행 면 위에 놓인다. 행 면 안의 --control-bg(surface)를 카드 안에서는 fill 로 되돌린다(스타 칩) */
 .l-team { --control-bg: var(--fill); display: grid; gap: var(--space-4); padding: var(--space-12); border-radius: var(--radius-12); background: var(--surface); }
 .l-team__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); }
 .l-team__bans { min-height: 28px; }
-.l-team__cols, .l-player { display: grid; grid-template-columns: minmax(0, 1fr) 40px 52px 60px 52px; align-items: center; column-gap: var(--space-8); }
-[data-board="mobile"] .l-team__cols, [data-board="mobile"] .l-player { grid-template-columns: minmax(0, 1fr) 36px 40px 40px; column-gap: var(--space-4); }
+/* 값이 없는 전투의 열은 이름 · 파워 · 트로피(모바일은 이름 · 트로피)뿐이다(결정 기록 87장) */
+.l-team__cols, .l-player { display: grid; grid-template-columns: minmax(0, 1fr) 40px 52px; align-items: center; column-gap: var(--space-8); }
+.l-team[data-stats] :is(.l-team__cols, .l-player) { grid-template-columns: minmax(0, 1fr) 40px 52px 60px 52px; }
+[data-board="mobile"] :is(.l-team__cols, .l-player) { grid-template-columns: minmax(0, 1fr) 40px; column-gap: var(--space-4); }
+[data-board="mobile"] .l-team[data-stats] :is(.l-team__cols, .l-player) { grid-template-columns: minmax(0, 1fr) 38px 40px 40px; }
+/* 피해량: 숫자 아래 막대. 색은 역할 막대와 같은 회색이고, 내 줄은 줄의 면이 fill 이라 바탕을 한 단계 진하게 한다 */
+.l-damage { display: grid; gap: calc(var(--space-4) - 1px); text-align: right; font-variant-numeric: tabular-nums; }
+.l-damage__bar { height: 4px; overflow: hidden; border-radius: var(--radius-pill); background: var(--fill); }
+.l-damage__bar > span { display: block; height: 4px; border-radius: var(--radius-pill); background: var(--ink-3); }
+.l-player[data-me] .l-damage__bar { background: var(--fill-hover); }
 .l-team__cols { color: var(--ink-3); padding: var(--space-4) var(--space-8) 0; }
 .l-team__cols .l-ico { justify-self: end; }
 .l-team__list { list-style: none; padding: 0; display: grid; }

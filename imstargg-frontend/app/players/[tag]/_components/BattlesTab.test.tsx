@@ -236,10 +236,10 @@ describe("BattlesTab", () => {
     expect(cards[1]).toHaveTextContent("#2");
   });
 
-  it("전투가 없으면 '최근 전투 기록이 없어요', 요약 · 모드별 승률 카드가 없다", () => {
+  it("전투가 없으면 '전투 기록이 없어요. 전적 갱신을 눌러 주세요', 요약 · 모드별 승률 카드가 없다", () => {
     useMore([]);
     renderWithProviders(<BattlesTab tag={TAG} firstPage={page([], false)} />);
-    expect(screen.getByText("최근 전투 기록이 없어요")).toBeInTheDocument();
+    expect(screen.getByText("전투 기록이 없어요. 전적 갱신을 눌러 주세요")).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "최근 25전투 요약" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "모드별 승률" })).toBeNull();
     expect(screen.queryByText("더 이상 기록이 없어요")).toBeNull();
@@ -393,7 +393,7 @@ describe("BattlesTab", () => {
     expect(list.querySelector('.isg-state[data-type="error"]')).not.toBeNull();
     expect(screen.queryByRole("region", { name: "최근 25전투 요약" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "모드별 승률" })).toBeNull();
-    expect(screen.queryByText("최근 전투 기록이 없어요")).toBeNull();
+    expect(screen.queryByText("전투 기록이 없어요. 전적 갱신을 눌러 주세요")).toBeNull();
     await new Promise((r) => setTimeout(r, 50));
     expect(calls).toHaveLength(0);
 

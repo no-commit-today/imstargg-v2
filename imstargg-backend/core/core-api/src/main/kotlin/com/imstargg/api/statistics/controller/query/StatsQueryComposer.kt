@@ -10,6 +10,7 @@ import com.imstargg.api.statistics.application.BrawlerItemOwnershipStatsService
 import com.imstargg.api.statistics.application.StatsPatchService
 import com.imstargg.api.statistics.controller.response.BrawlerBuffyOwnershipStatsItemResponse
 import com.imstargg.api.statistics.controller.response.BrawlerEnemyResultStatsItemResponse
+import com.imstargg.api.statistics.controller.response.BrawlerEventResultStatsItemResponse
 import com.imstargg.api.statistics.controller.response.BrawlerItemOwnershipStatsItemResponse
 import com.imstargg.api.statistics.controller.response.BrawlerItemOwnershipStatsResponse
 import com.imstargg.api.statistics.controller.response.BrawlerPairResultStatsItemResponse
@@ -53,6 +54,22 @@ class StatsQueryComposer(
             ),
             brawlers,
         )
+    }
+
+    /** 이벤트는 번호로만 준다. 화면이 로테이션 · 경쟁전 맵 목록을 따로 받아 잇는다. */
+    fun getBrawlerEventResultStats(
+        brawlerId: BrawlStarsId,
+        tierRange: StatsTierRange,
+        patchDate: LocalDate,
+    ): List<BrawlerEventResultStatsItemResponse> {
+        val patch = getPatch(patchDate)
+        return battleResultStatsService
+            .getBrawlerEventResultStats(
+                brawlerId = brawlerId,
+                tierRange = tierRange,
+                patchId = patch.id,
+            ).items
+            .map { BrawlerEventResultStatsItemResponse.of(it) }
     }
 
     fun getBrawlerPairResultStats(

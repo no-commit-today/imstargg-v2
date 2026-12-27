@@ -64,3 +64,12 @@ export function formatRemaining(endIso: string, now: number = Date.now()): strin
   if (day < 1) return `${hr}시간`;
   return `${day}일`;
 }
+
+/**
+ * 이벤트의 남은 시간 글자: 큰 단위 하나 + '남음'(목록 카드 · 상세 머리 · 브롤러 상세가 같다). 끝났으면 null 이라 자리를 두지 않는다
+ * — 지난 이벤트가 CDN 에 잠깐 남아도 '종료 남음' 이 나오지 않게.
+ */
+export function remainingLabel(endTime: string, now: number): string | null {
+  if (Date.parse(endTime) <= now) return null;
+  return `${formatRemaining(endTime, now)} 남음`;
+}

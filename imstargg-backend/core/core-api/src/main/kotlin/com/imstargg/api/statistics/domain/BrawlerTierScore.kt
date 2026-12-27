@@ -50,7 +50,7 @@ data class BrawlerTierScore(
         private const val PICK_RATE_BONUS_CAP = 4.0
         private const val PICK_RATE_BONUS_SATURATION = 3.0
 
-        /** 순위형 통계([BrawlerRankStats])의 하한도 이 값이다. */
+        /** 순위형 통계([BrawlerRankStats])와 이벤트별 통계([BrawlerEventResultStats])의 하한도 이 값이다. */
         const val TIER_MIN_BATTLE_COUNT = 200L
 
         fun create(counts: Map<BrawlStarsId, ResultCount>): Map<BrawlStarsId, BrawlerTierScore> {

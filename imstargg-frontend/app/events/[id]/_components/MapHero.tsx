@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { BrawlerAvatar, GameImage, LinkPending, modeAttr } from "@/ds/components";
-import { formatRelativeTime } from "@/lib/time";
+import { formatRelativeTime, remainingLabel } from "@/lib/time";
 import { routes } from "@/lib/routes";
 import { CRUMB_LINK } from "@/shell/pageContent";
 import { useNow } from "@/web/useNow";
-import { remainingLabel, toEventCard } from "../../_lib/eventCards";
+import { toEventCard } from "../../_lib/eventCards";
 import type { EventPageData } from "../_lib/loadEventPage";
 import type { ResultRowView } from "../_lib/resultRows";
 

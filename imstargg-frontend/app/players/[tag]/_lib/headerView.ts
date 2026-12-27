@@ -20,7 +20,7 @@ export interface ProfileView {
   victoriesDuo: string;
   victoriesShowdown: string;
   /** 클럽 배지는 응답에 없어 화면이 고정 그림을 쓴다(설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 7절). */
-  club: { name: string; href: string } | null;
+  club: { tag: string; name: string; href: string } | null;
 }
 
 export function toProfileView(p: Player): ProfileView {
@@ -45,7 +45,7 @@ export function toProfileView(p: Player): ProfileView {
     victoriesSolo: formatNumber(p.victoriesSolo),
     victoriesDuo: formatNumber(p.victoriesDuo),
     victoriesShowdown: formatNumber(p.victoriesSolo + p.victoriesDuo),
-    club: p.club ? { name: p.club.name, href: routes.club(p.club.tag) } : null,
+    club: p.club ? { tag: p.club.tag, name: p.club.name, href: routes.club(p.club.tag) } : null,
   };
 }
 

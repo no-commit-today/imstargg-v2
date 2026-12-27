@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { computeCountdown, formatAbsoluteTime, formatCountdown, formatRelativeTime, formatRemaining } from "./time";
+import { computeCountdown, formatAbsoluteTime, formatCountdown, formatRelativeTime, formatRemaining, remainingLabel } from "./time";
 
 
 
@@ -99,5 +99,21 @@ describe("formatRemaining", () => {
   it("지나면 종료", () => {
     expect(formatRemaining("2026-12-07T23:59:00Z", REMAIN_NOW)).toBe("종료");
     expect(formatRemaining("2026-12-08T00:00:00Z", REMAIN_NOW)).toBe("종료");
+  });
+});
+
+describe("remainingLabel", () => {
+  const NOW = Date.parse("2026-12-05T23:12:00Z");
+
+  it("큰 단위 하나 + '남음'(EventCard 규칙)", () => {
+    expect(remainingLabel("2026-12-06T08:00:00Z", NOW)).toBe("8시간 남음");
+    expect(remainingLabel("2026-12-06T00:00:00Z", NOW)).toBe("48분 남음");
+    expect(remainingLabel("2026-12-08T00:00:00Z", NOW)).toBe("2일 남음");
+    expect(remainingLabel(new Date(NOW + 30_000).toISOString(), NOW)).toBe("1분 미만 남음");
+  });
+
+  it("끝났으면 칩을 두지 않는다(null) — '종료 남음' 이 나오지 않게", () => {
+    expect(remainingLabel("2026-12-05T23:12:00Z", NOW)).toBeNull();
+    expect(remainingLabel("2026-12-05T20:00:00Z", NOW)).toBeNull();
   });
 });

@@ -8,7 +8,8 @@
   - 2인: /v1/statistics/brawler/pair/result. 전투 2,000 이상에서 승률 높은 5.
   - 3인: /v1/statistics/brawler/trio/result. 전투 300 이상에서 승률 높은 5(이 세션의 기준).
   - 잘 맞는 이벤트: 로테이션 · 경쟁전 맵 이벤트마다 /v1/statistics/brawler/result?eventId= 를 불러 콜트 줄을 모았다(사본 colt/events/).
-    전투 2,000 이상에서 승률 높은 5. 전체 대비 = 그 이벤트 승률 − 콜트 전체 승률(보이는 값끼리).
+    트로피 구간은 로테이션, 경쟁전 구간은 경쟁전 맵 가운데 전투 200 이상이고 콜트 전체 승률보다 높은 것을 차이가 큰 순으로 5까지(결정 기록 92장).
+    전체 대비 = 그 이벤트 승률 − 콜트 전체 승률(보이는 값끼리). 조절 '구간' 이 ranked 여도 값은 같은 사본(트로피 1,000+)이다: 머리 지표도 그렇다.
   - 빌드: /v1/brawlers/16000001(아이템 이름 · 그림) + /v1/statistics/brawler/item/ownership?trophyRange=TROPHY_1000_PLUS.
   - 랭킹은 실제 플레이어 이름을 쓰지 않으려고 와이어프레임 예시 값(브롤러킹 …)이다. 아이콘은 서비스 CDN 의 기본 아이콘 넷.
 """
@@ -63,25 +64,25 @@ def matchups():
 HARD, EASY, PAIR, TRIO = matchups()
 
 
-def events():
+def events(name):
+    """name 은 rotation(지금 열린 맵, 남은 시간이 있다) · ranked(경쟁전 맵)."""
     meta = {}
-    for name in ("rotation.json", "ranked.json"):
-        d = load(API / name)
-        for x in (d if isinstance(d, list) else d.get("content") or d.get("items") or []):
-            e = x.get("event", x)
-            prev = meta.get(e["id"], {})
-            meta[e["id"]] = {"mode": e["mode"]["id"], "map": e["mapName"]["ko"], "end": x.get("endTime") or prev.get("end")}
+    d = load(API / ("%s.json" % name))
+    for x in (d if isinstance(d, list) else d.get("content") or d.get("items") or []):
+        e = x.get("event", x)
+        meta[e["id"]] = {"mode": e["mode"]["id"], "map": e["mapName"]["ko"], "end": x.get("endTime")}
     rows = []
     for f in sorted((COLT_DIR / "events").glob("*.json")):
         eid = int(f.stem)
         c = [x for x in load(f)["items"] if x["brawler"]["id"] == COLT]
-        if c and c[0]["battleCount"] >= 2000 and eid in meta:
+        if c and c[0]["battleCount"] >= 200 and eid in meta:
             win = float(pct(c[0]["winRate"]))
-            rows.append({"id": eid, **meta[eid], "win": "%.1f%%" % win, "delta": win - COLT_WIN, "battles": num(c[0]["battleCount"]), "w": win})
-    return sorted(rows, key=lambda r: -r["w"])[:5]
+            if round(win - COLT_WIN, 1) > 0:
+                rows.append({"id": eid, **meta[eid], "win": "%.1f%%" % win, "delta": win - COLT_WIN, "battles": num(c[0]["battleCount"]), "w": win, "n": c[0]["battleCount"]})
+    return sorted(rows, key=lambda r: (-r["w"], -r["n"]))[:5]
 
 
-EVENTS = events()
+EVENTS = {"trophy": events("rotation"), "ranked": events("ranked")}
 
 
 def build():
@@ -160,20 +161,13 @@ def hero(shape):
     return ('<section id="overview" class="isg-hero" data-rarity="%s" data-shape="%s" aria-label="%s">' % (HERO["rarity"], shape, HERO["name"])
             + '<div class="isg-hero__card"><div class="isg-hero__plane"><span class="isg-hero__art"><img src="%s" alt=""></span>' % ASSETS["portrait"][str(COLT)]
             + '<div class="isg-hero__id">%s<p class="isg-hero__meta">%s</p></div></div>%s</div>%s</section>'
-            % (title, HERO["meta"], tier, event_filter("desktop", " isg-hero__event") + keys("desktop") if shape == "desktop" else ''))
-
-
-def event_filter(shape, cls=""):
-    # 이벤트 셀렉트는 머리 지표에만 걸려, 그것이 바꾸는 숫자 바로 옆에 둔다(결정 기록 78장): 1024 이상은 머리 카드 안 티어 왼쪽,
-    # 미만은 지표 카드의 첫 줄이다. 쪽 필터(티어 구간 · 패치)와 한 줄에 두지 않는다: 상대 · 조합 표까지 거르는 것처럼 읽힌다(29 · 61장).
-    return ('<div class="isg-filterbar%s" data-shape="%s" role="group" aria-label="지표 거르기">%s</div>'
-            % (cls, shape, select("이벤트", "모든 이벤트")))
+            % (title, HERO["meta"], tier, keys("desktop") if shape == "desktop" else ''))
 
 
 def key_card():
-    """1024 미만의 지표 카드(디자인 시스템 KeyMetric 의 isg-keycard): 이벤트 셀렉트 · 전투 수와 갱신 시각 · 지표(결정 기록 78장)."""
-    return ('<section class="isg-keycard" data-shape="mobile" aria-label="지표"><div class="isg-keycard__top">%s<p class="isg-keycard__meta"><span>%s전투</span><span>최근 업데이트: 2시간 전</span></p></div>%s</section>'
-            % (event_filter("mobile"), HERO["battles"], keys("mobile")))
+    """1024 미만의 지표 카드(디자인 시스템 KeyMetric 의 isg-keycard): 전투 수와 갱신 시각 한 줄 · 지표(결정 기록 78 · 92장)."""
+    return ('<section class="isg-keycard" data-shape="mobile" aria-label="지표"><p class="isg-keycard__meta">%s전투 · 최근 업데이트: 2시간 전</p>%s</section>'
+            % (HERO["battles"], keys("mobile")))
 
 
 def filters(shape):
@@ -267,8 +261,17 @@ def signed(d):
 
 
 def events_card(shape):
+    """고른 구간이 트로피면 지금 열린 맵, 경쟁전이면 경쟁전 맵이다(조절 '구간', 결정 기록 92장)."""
+    return ('<sc-if value="{{trophy}}" hint-placeholder-val="{{true}}">%s</sc-if><sc-if value="{{ranked}}" hint-placeholder-val="{{false}}">%s</sc-if>'
+            % (events_kind(shape, "trophy"), events_kind(shape, "ranked")))
+
+
+def events_kind(shape, kind):
+    tag = parts.tag(*{"trophy": (ASSETS["front"]["icon_trophy"], "현재 진행 중"), "ranked": (ASSETS["front"]["icon_ranked_front"], "경쟁전 맵")}[kind])
+    tag = tag.removeprefix("<li>").removesuffix("</li>")
+    every = EVENTS[kind]
     href = "MapDesktop.dc.html" if shape == "desktop" else "MapMobile.dc.html"
-    rows = EVENTS if shape == "desktop" else EVENTS[:3]
+    rows = every if shape == "desktop" else every[:3]
     body = []
     for r in rows:
         mode_name, data_mode = maps.MODE[r["mode"]]
@@ -281,23 +284,23 @@ def events_card(shape):
         if shape == "desktop":
             cells = '<td class="isg-num"><span class="isg-table__strong">%s</span></td>' % r["win"]
         else:
-            # 모바일: 승률 아래 작은 줄에 전체 대비(와이어프레임 모바일). 이 열은 isg-col-count(96) 로 넓힌다
+            # 모바일: 승률 아래 작은 줄에 전체 대비(와이어프레임 모바일). 이 열은 122px 다(결정 기록 92장)
             cells = ('<td class="isg-num"><div class="isg-table__name" style="justify-items: end"><span class="isg-table__strong">%s</span>'
                      '<span class="isg-table__sub" style="color: var(--ink-2)">전체 대비 %s</span></div></td>' % (r["win"], signed(r["delta"])))
         if shape == "desktop":
             cells += '<td class="isg-num" style="color: var(--ink-2)">%s</td><td class="isg-num">%s</td>' % (signed(r["delta"]), r["battles"])
         body.append('<tr class="isg-table__row"><td><div class="isg-table__who">%s%s%s</div><a class="isg-table__link" href="%s" aria-label="%s %s"></a></td>%s</tr>'
                     % (tile, name, '', href, mode_name, r["map"], cells))
-    head = '<th scope="col">이벤트</th><th class="%s isg-num" scope="col">승률</th>' % ("isg-col-num" if shape == "desktop" else "isg-col-count")
+    head = '<th scope="col">이벤트</th><th class="isg-col-num isg-num%s" scope="col">승률</th>' % ("" if shape == "desktop" else " l-ratecol")
     if shape == "desktop":
         head += '<th class="isg-col-wide isg-num" scope="col">%s</th><th class="isg-col-count isg-num" scope="col">전투</th>' % tips.word("전체 대비", tips.DIFF)
     # 목록을 늘리는 '더 보기' 는 카드 안 가운데 보조 버튼 한 모양(점검 F31). 빌드 한 묶음만 펴는 '기어 n개 더 보기' 는 왼쪽 글자 버튼 그대로
-    more = ('<div class="l-more"><button class="isg-btn isg-btn--secondary" type="button" aria-expanded="false">이벤트 %d개 더 보기</button></div>' % (len(EVENTS) - 3)
-            if shape == "mobile" else '')
+    more = ('<div class="l-more"><button class="isg-btn isg-btn--secondary" type="button" aria-expanded="false">이벤트 %d개 더 보기</button></div>' % (len(every) - 3)
+            if shape == "mobile" and len(every) > 3 else '')
     link = '<a class="isg-btn isg-btn--text" href="%s">모든 이벤트</a>' % ("MapsDesktop.dc.html" if shape == "desktop" else "MapsMobile.dc.html")
-    return ('<section id="maps" class="isg-card" data-shape="%s" aria-labelledby="%s-maps"><header class="isg-card__head"><h2 id="%s-maps" class="isg-card__title">잘 맞는 이벤트</h2>%s</header>'
+    return ('<section id="maps" class="isg-card" data-shape="%s" aria-labelledby="%s-maps"><header class="isg-card__head"><h2 id="%s-maps" class="isg-card__title l-title">잘 맞는 이벤트 %s</h2>%s</header>'
             '<div class="isg-table-wrap"><table class="isg-table" data-shape="%s" aria-labelledby="%s-maps"><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>%s</section>'
-            % (shape, shape[0], shape[0], link if shape == "desktop" else '', shape, shape[0], head, "".join(body), more))
+            % (shape, shape[0], shape[0], tag, link if shape == "desktop" else '', shape, shape[0], head, "".join(body), more))
 
 
 # ── 빌드 ──
@@ -363,7 +366,7 @@ def desktop():
     return ('<div class="l-page" data-theme="{{theme}}" data-range="{{range}}">\n'
             '  <dc-import name="HeaderDesktop" current="brawlers" detail="{{true}}" hint-size="100%,64px"></dc-import>\n'
             '  <main class="l-main-desktop l-stack-24" style="flex: 1; padding-top: var(--space-24); padding-bottom: var(--space-48)">\n'
-            # 머리(이벤트 셀렉트가 지표 옆) → 쪽 필터 줄(티어 구간 · 패치, 오른쪽 끝에 전투 수 · 최근 업데이트) → 목차
+            # 머리(지표는 오른쪽) → 쪽 필터 줄(티어 구간 · 패치, 오른쪽 끝에 전투 수 · 최근 업데이트) → 목차
             '    <div class="l-stack-16">' + crumbs() + hero("desktop")
             + '<div class="l-row-12" style="justify-content: space-between">' + filters("desktop") + meta_line("small") + '</div>'
             + toc("desktop") + '</div>\n'
@@ -380,7 +383,7 @@ def mobile():
     return ('<div class="l-page" data-theme="{{theme}}" data-range="{{range}}" data-combo="{{combo}}" data-board="mobile">\n'
             '  <dc-import name="TopBarMobile" current="brawlers" detail="{{true}}" hint-size="100%,48px"></dc-import>\n'
             '  <main class="l-main-mobile l-stack-24" style="flex: 1; padding-top: var(--space-16); padding-bottom: var(--space-32)">\n'
-            # 머리 카드 → 지표 카드(이벤트 셀렉트 · 전투 수 · 지표) → 쪽 필터 줄(티어 구간 · 패치) → 목차
+            # 머리 카드 → 지표 카드(전투 수 · 지표) → 쪽 필터 줄(티어 구간 · 패치) → 목차
             '    <div class="l-stack-12">' + hero("mobile") + key_card()
             + filters("mobile") + toc("mobile") + '</div>\n'
             '    ' + matchups_section("mobile") + '\n'
@@ -427,6 +430,8 @@ body{margin:0}
 /* 잘 맞는 이벤트: 남은 시간 칩(디자인 시스템 EventCard 칩, 어두운 반투명)을 줄 안에 */
 /* 남은 시간 칩은 이름 바로 뒤(오른쪽 끝에 두면 승률 열에 붙어 보였다, 외부 검토 2026-12-06) */
 .l-chip { position: static; flex: none; gap: var(--space-4); }
+.l-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-8); }
+.l-ratecol.l-ratecol { width: 122px; }
 .l-more { display: flex; justify-content: center; padding: var(--space-4) var(--space-16) var(--space-12); }
 /* 잘 맞는 이벤트: 카드는 다른 카드와 같은 폭, 표(행)는 720 까지. 1440 에서 이름과 승률이 830px 떨어졌다(사람 결정 2026-12-07 '균등 %%', 긴 행 폭 상한 560~720) */
 #maps > .isg-table-wrap { max-width: 720px; }
@@ -464,7 +469,7 @@ class Component extends DCLogic {
 
 if __name__ == "__main__":
     RANGE = ',"range":{"editor":"enum","options":["trophy","ranked"],"default":"trophy"}'
-    RV = "range: this.props.range ?? 'trophy', ranked: this.props.range === 'ranked', rangeLabel: (this.props.range ?? 'trophy') === 'ranked' ? '마스터+' : '트로피 1,000+', rangeIcon: (this.props.range ?? 'trophy') === 'ranked' ? '/_blob/2447d5d9ec258c9bfe1b3a101058aeb7' : '/_blob/f50c798cd61b03670820b1e49add0b3c'"
+    RV = "range: this.props.range ?? 'trophy', ranked: this.props.range === 'ranked', trophy: this.props.range !== 'ranked', rangeLabel: (this.props.range ?? 'trophy') === 'ranked' ? '마스터+' : '트로피 1,000+', rangeIcon: (this.props.range ?? 'trophy') === 'ranked' ? '/_blob/2447d5d9ec258c9bfe1b3a101058aeb7' : '/_blob/f50c798cd61b03670820b1e49add0b3c'"
     plain = ("", "return { theme: this.props.theme ?? 'light' };")
     # range: trophy 트로피 1,000+(기본, 밴률 칸 없음) · ranked 마스터+(밴률 칸, 모바일 띠 2×2, 결정 기록 70장)
     ranged = (RANGE, "return { theme: this.props.theme ?? 'light', %s };" % RV)
@@ -478,4 +483,4 @@ if __name__ == "__main__":
         print("%s.dc.html" % name)
     print("hard", [(BRAWLER[i[0]][0], w, b) for i, w, b in HARD[:5]])
     print("trio", [(", ".join(BRAWLER[x][0] for x in i), w, b) for i, w, b in TRIO])
-    print("events", [(r["map"], r["win"], signed(r["delta"]), r["battles"], r["end"]) for r in EVENTS])
+    print("events", [(r["map"], r["win"], signed(r["delta"]), r["battles"], r["end"]) for r in EVENTS["trophy"] + EVENTS["ranked"]])

@@ -1,7 +1,7 @@
 import type { BattleEvent, RotationEvent } from "@/domains/event/model";
 import type { EventModeKey } from "@/domains/event/modeKey";
 import { routes } from "@/lib/routes";
-import { formatRemaining } from "@/lib/time";
+import { remainingLabel } from "@/lib/time";
 
 /** 이벤트 카드(README EventCard) 한 장에 쓰는 값. */
 export interface EventCardView {
@@ -19,15 +19,6 @@ export interface EventCardView {
 
 /** 모드가 없는 이벤트의 띠 글자. */
 const NO_MODE = "이벤트";
-
-/**
- * 남은 시간 칩 글자: 큰 단위 하나 + '남음'(EventCard 규칙, 상세 머리도 같다). 끝났으면 null 이라 칩을 두지 않는다
- * — 지난 이벤트가 CDN 에 잠깐 남아도 '종료 남음' 이 나오지 않게.
- */
-export function remainingLabel(endTime: string, now: number): string | null {
-  if (Date.parse(endTime) <= now) return null;
-  return `${formatRemaining(endTime, now)} 남음`;
-}
 
 export function toEventCard(event: BattleEvent, remaining: string | null = null): EventCardView {
   return {

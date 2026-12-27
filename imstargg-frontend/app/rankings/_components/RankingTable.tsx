@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { BrawlerAvatar, DataTable, NameCell, RankCell, TableRow } from "@/ds/components";
+import { markListOpen } from "@/features/renewal/listOpen";
 import type { RankingRowView } from "../_lib/rankingRows";
 
 export type RankingTableProps = {
@@ -79,6 +80,7 @@ export function RankingTable({ label, type, rows, busy, focusRef, focusHandoffRe
               href={r.href}
               name={r.name}
               prefetch={false}
+              onLinkNavigate={() => markListOpen(r.type, r.key)}
               avatar={<BrawlerAvatar type={r.type} name={r.name} imageUrl={r.imageUrl} decorative />}
               subMobileOnly={type === "player"}
               sub={

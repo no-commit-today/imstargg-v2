@@ -1,0 +1,74 @@
+{
+  "content": [
+    {
+      "eventId": 15001330,
+      "battleCount": 107055,
+      "winRate": 0.4741
+    },
+    {
+      "eventId": 15001222,
+      "battleCount": 49411,
+      "winRate": 0.4972
+    },
+    {
+      "eventId": 15001383,
+      "battleCount": 31200,
+      "winRate": 0.4398
+    },
+    {
+      "eventId": 15000548,
+      "battleCount": 27425,
+      "winRate": 0.4667
+    },
+    {
+      "eventId": 15000118,
+      "battleCount": 24310,
+      "winRate": 0.5021
+    },
+    {
+      "eventId": 15000019,
+      "battleCount": 21904,
+      "winRate": 0.5128
+    },
+    {
+      "eventId": 15000022,
+      "battleCount": 20144,
+      "winRate": 0.4841
+    },
+    {
+      "eventId": 15000115,
+      "battleCount": 18230,
+      "winRate": 0.4903
+    },
+    {
+      "eventId": 15000082,
+      "battleCount": 12077,
+      "winRate": 0.4838
+    },
+    {
+      "eventId": 15000007,
+      "battleCount": 9876,
+      "winRate": 0.4622
+    },
+    {
+      "eventId": 15001064,
+      "battleCount": 8210,
+      "winRate": 0.4631
+    },
+    {
+      "eventId": 15000387,
+      "battleCount": 6420,
+      "winRate": 0.4512
+    },
+    {
+      "eventId": 15000053,
+      "battleCount": 5110,
+      "winRate": 0.4433
+    },
+    {
+      "eventId": 15000001,
+      "battleCount": 3080,
+      "winRate": 0.6012
+    }
+  ]
+}

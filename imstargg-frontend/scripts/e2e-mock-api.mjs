@@ -194,7 +194,7 @@ const routes = [
     },
   ],
   ["GET", /^\/v1\/statistics\/brawler\/rank$/, () => load("statistics/rank.json")],
-  ...["pair", "trio", "enemy"].map((type) => [
+  ...["pair", "trio", "enemy", "event"].map((type) => [
     "GET",
     new RegExp(`^/v1/statistics/brawler/${type}/result$`),
     (_m, sp) => load(`statistics/${type}/${sp.get("brawlerId")}.json`) ?? load(`statistics/${type}/${DEFAULT_BRAWLER}.json`),

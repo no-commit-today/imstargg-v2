@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, RefreshCw } from "lucide-react";
 import { Button, ButtonLink, SearchField, StateView } from "@/ds/components";
@@ -9,6 +9,7 @@ import { isRenewalActive, type RenewalType } from "@/domains/renewal/model";
 import { useRenewal } from "@/domains/renewal/queries";
 import { routes } from "@/lib/routes";
 import { isValidTag } from "@/lib/tag";
+import { isListOpen, takeListOpen } from "./listOpen";
 
 export interface EntityNotFoundProps {
   type: RenewalType;
@@ -30,6 +31,7 @@ const homeLink = (
 /**
  * 플레이어 · 클럽이 아직 우리 DB 에 없을 때의 쪽 전체 상태(보드 PlayerNotFound*).
  * 불러오기 → 진행 중 → 완료되면 서버 화면을 다시 그려 상세가 된다. 게임에 없음(NOT_FOUND)으로 끝나면 '게임에 없는 태그'다.
+ * 목록에서 눌러 왔으면(listOpen) [불러오기] 를 누른 상태로 시작한다.
  * 태그가 게임 태그 꼴이 아니면(주소로 들어온 `abc!` · `#PO0L`) 처음부터 '게임에 없는 태그'다: 갱신 상태를 부르지 않고
  * [불러오기] 도 두지 않는다(갱신 훅을 쓰지 않는 자리로 먼저 가른다).
  */
@@ -46,7 +48,7 @@ export function EntityNotFound(props: EntityNotFoundProps) {
 
 function RenewableNotFound({ type, tag, initial, footer }: EntityNotFoundProps) {
   const router = useRouter();
-  const { state, trigger, triggering, triggerFailed } = useRenewal(type, tag, {
+  const { state, trigger, triggered, triggering, triggerFailed } = useRenewal(type, tag, {
     initial,
     onCompleted: () => router.refresh(),
   });
@@ -55,6 +57,13 @@ function RenewableNotFound({ type, tag, initial, footer }: EntityNotFoundProps) 
   // 옛 기록이라 다시 불러올 수 있게 ready 로 둔다. 누른 것만으로는 세지 않는다: 요청이 실패했을 때 옛 결과를 새 결과로 읽게 된다.
   const [sawActive, setSawActive] = useState(false);
   if (!sawActive && isRenewalActive(state)) setSawActive(true);
+  // 목록에서 눌러 왔으면 뜨자마자 한 번 요청한다. 이미 진행 중이면 요청하지 않고 그 갱신을 기다린다.
+  // 요청이 나가기 전의 첫 그림도 '불러오는 중' 이다: [불러오기] 나 전에 실패한 요청의 화면이 번쩍이지 않게 한다.
+  const [autoStart] = useState(() => isListOpen(type, tag) && state.type !== "running");
+  useEffect(() => {
+    if (takeListOpen(type, tag) && autoStart) trigger();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 뜰 때 한 번만 본다. 표시는 읽으면 지워진다
+  }, []);
   const name = NAME[type];
   const home = homeLink;
 
@@ -66,7 +75,7 @@ function RenewableNotFound({ type, tag, initial, footer }: EntityNotFoundProps) 
     );
   }
 
-  const busy = triggering || state.type === "running" || (state.type === "completed" && sawActive);
+  const busy = (autoStart && !triggered) || triggering || state.type === "running" || (state.type === "completed" && sawActive);
   if (!busy && (triggerFailed || state.type === "failed")) {
     return (
       <StateView

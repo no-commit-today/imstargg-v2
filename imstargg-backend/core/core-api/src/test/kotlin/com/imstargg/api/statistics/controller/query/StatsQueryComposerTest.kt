@@ -2,6 +2,7 @@ package com.imstargg.api.statistics.controller.query
 
 import com.imstargg.CoreApiContextTest
 import com.imstargg.api.brawlstars.domain.BrawlStarsId
+import com.imstargg.api.statistics.controller.response.BrawlerEventResultStatsItemResponse
 import com.imstargg.api.statistics.domain.StatsPatches
 import com.imstargg.api.support.CacheNames
 import com.imstargg.api.support.CoreException
@@ -62,6 +63,9 @@ class StatsQueryComposerTest(
                 "1인 순위" to {
                     sut.getBrawlerRankStats(eventId = BrawlStarsId(60000001L), tierRange = tierRange, patchDate = patchDate)
                 },
+                "이벤트별" to {
+                    sut.getBrawlerEventResultStats(brawlerId = brawlerId, tierRange = tierRange, patchDate = patchDate)
+                },
                 "상대" to { sut.getEnemyResultStats(brawlerId = brawlerId, tierRange = tierRange, patchDate = patchDate) },
                 "2인" to { sut.getBrawlerPairResultStats(brawlerId = brawlerId, tierRange = tierRange, patchDate = patchDate) },
                 "3인" to { sut.getBrawlerTrioResultStats(brawlerId = brawlerId, tierRange = tierRange, patchDate = patchDate) },
@@ -95,6 +99,29 @@ class StatsQueryComposerTest(
         assertThat(response.items.map { it.brawler?.id }).containsExactly(16000000L)
     }
 
+    @Test
+    fun `이벤트별 승률은 고른 패치의 그 브롤러 줄만 이벤트 번호로 준다`() {
+        // given
+        val patch = saveSelectablePatch(patchDate)
+        val otherPatch = saveSelectablePatch(LocalDate.of(2026, 10, 1))
+        saveResult(patchId = patch.id!!, brawlerId = 16000000L, victoryCount = 150, defeatCount = 50)
+        saveResult(patchId = patch.id!!, brawlerId = 16000001L, victoryCount = 300, defeatCount = 300)
+        saveResult(patchId = otherPatch.id!!, brawlerId = 16000000L, victoryCount = 300, defeatCount = 300)
+
+        // when
+        val responses =
+            sut.getBrawlerEventResultStats(
+                brawlerId = BrawlStarsId(16000000L),
+                tierRange = tierRange,
+                patchDate = patchDate,
+            )
+
+        // then
+        assertThat(responses).containsExactly(
+            BrawlerEventResultStatsItemResponse(eventId = 15000000L, battleCount = 200L, winRate = 0.75),
+        )
+    }
+
     private fun saveSelectablePatch(patchDate: LocalDate): BrawlStarsPatchEntity {
         val patch = brawlStarsPatchJpaRepository.save(BrawlStarsPatchEntity(patchDate, ""))
         statsCheckpointJpaRepository.saveAll(
@@ -116,6 +143,8 @@ class StatsQueryComposerTest(
     private fun saveResult(
         patchId: Long,
         brawlerId: Long,
+        victoryCount: Long = 3,
+        defeatCount: Long = 3,
     ) {
         resultStatsJpaRepository.save(
             BrawlerBattleResultStatsEntity(
@@ -123,7 +152,8 @@ class StatsQueryComposerTest(
                 tierRange = tierRange,
                 eventBrawlStarsId = 15000000L,
                 brawlerBrawlStarsId = brawlerId,
-                resultCount = ResultCountEmbeddable.create(victoryCount = 3, defeatCount = 3, drawCount = 0),
+                resultCount =
+                    ResultCountEmbeddable.create(victoryCount = victoryCount, defeatCount = defeatCount, drawCount = 0),
                 starPlayerCount = 1,
             ),
         )

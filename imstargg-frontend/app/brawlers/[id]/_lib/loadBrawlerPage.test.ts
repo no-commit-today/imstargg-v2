@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { http, HttpResponse, type JsonBodyType } from "msw";
 import { server } from "../../../../tests/setup/msw";
 import { loadBrawlerPage } from "./loadBrawlerPage";
@@ -36,6 +36,7 @@ const STATS = {
 const ENEMY = { content: [{ brawler: COLT, enemyBrawler: BULL, battleCount: 3000, pickRate: 0.01, winRate: 0.4 }] };
 const PAIR = { content: [{ brawler: COLT, pairBrawler: BULL, battleCount: 3000, pickRate: 0.01, winRate: 0.6 }] };
 const TRIO = { content: [{ brawler: COLT, pairBrawlers: [BULL, BULL], battleCount: 400, pickRate: 0.01, winRate: 0.7 }] };
+const EVENT_STATS = { content: [{ eventId: 15000007, battleCount: 1200, winRate: 0.5 }] };
 const OWNERSHIP = { gears: [], gadgets: [{ itemId: 23000273, ownershipRate: 1, ownerCount: 46, totalCount: 46 }], starPowers: [], hyperCharges: [], buffies: [] };
 const RANKING = {
   content: [
@@ -55,7 +56,7 @@ const GEM = mode(1, "젬그랩", "RESULT");
 const ROTATION = { content: [{ event: event(15000007, "암석 광산", GEM), startTime: "2026-12-08T00:00:00Z", endTime: "2026-12-09T00:00:00Z" }] };
 const RANKED = { content: [event(15000115, "이중 곡선", GEM)] };
 
-type Opts = { detailStatus?: number; infoStatus?: number; patches?: unknown[]; statsStatus?: number; rankingStatus?: number };
+type Opts = { detailStatus?: number; infoStatus?: number; patches?: unknown[]; statsStatus?: number; eventStatsStatus?: number; rankingStatus?: number };
 
 function useApi(opts: Opts = {}) {
   const urls: URL[] = [];
@@ -69,6 +70,7 @@ function useApi(opts: Opts = {}) {
     http.get("*/v1/statistics/brawler/enemy/result", ({ request }) => (log(request), HttpResponse.json(ENEMY))),
     http.get("*/v1/statistics/brawler/pair/result", ({ request }) => (log(request), HttpResponse.json(PAIR))),
     http.get("*/v1/statistics/brawler/trio/result", ({ request }) => (log(request), HttpResponse.json(TRIO))),
+    http.get("*/v1/statistics/brawler/event/result", ({ request }) => (log(request), reply(opts.eventStatsStatus, EVENT_STATS))),
     http.get("*/v1/statistics/brawler/item/ownership", ({ request }) => (log(request), HttpResponse.json(OWNERSHIP))),
     http.get("*/v1/ranking/brawlers/:id", ({ request }) => (log(request), reply(opts.rankingStatus, RANKING))),
     http.get("*/v1/events/rotation", ({ request }) => (log(request), HttpResponse.json(ROTATION))),
@@ -99,13 +101,16 @@ describe("loadBrawlerPage", () => {
     expect(data!.trio?.map((i) => i.pairBrawlers.map((b) => b.name))).toEqual([["불", "불"]]);
     expect(data!.ownership.gadgets).toEqual(OWNERSHIP.gadgets);
     expect(data!.ranking.map((r) => [r.rank, r.player.name])).toEqual([[1, "가나"]]);
-    expect(data!.events.map((e) => e.id)).toEqual([15000007, 15000115]);
+    expect(data!.rotation.map((r) => [r.event.id, r.endTime])).toEqual([[15000007, "2026-12-09T00:00:00Z"]]);
+    expect(data!.rankedEvents.map((e) => e.id)).toEqual([15000115]);
+    expect(data!.eventStats).toEqual([{ eventId: 15000007, battleCount: 1200, winRate: 0.5 }]);
 
     // 머리 1인 통계는 모든 이벤트(eventId 없음) · 트로피 1,000+ · 최신 패치
     expect(query(find("/brawler/result")[0])).toEqual({ tierRange: "TROPHY_1000_PLUS", patchDate: "2026-11-11" });
     const combo = { brawlerId: "16000001", tierRange: "TROPHY_1000_PLUS", patchDate: "2026-11-11" };
     expect(query(find("/enemy/result")[0])).toEqual(combo);
     expect(query(find("/pair/result")[0])).toEqual(combo);
+    expect(query(find("/event/result")[0])).toEqual(combo);
     expect(query(find("/trio/result")[0])).toEqual(combo);
     expect(query(find("/item/ownership")[0])).toEqual({ brawlerId: "16000001", trophyRange: "TROPHY_1000_PLUS" });
     expect(query(find("/ranking/brawlers/16000001")[0])).toEqual({ country: "global" });
@@ -131,11 +136,11 @@ describe("loadBrawlerPage", () => {
     expect(data?.stats).not.toBeNull();
   });
 
-  it("패치가 없으면 통계 넷을 부르지 않고 null(통계 준비 중)", async () => {
+  it("패치가 없으면 통계 다섯을 부르지 않고 null(통계 준비 중)", async () => {
     const { find } = useApi({ patches: [] });
     const data = await loadBrawlerPage("16000001");
     expect(data?.patches).toEqual([]);
-    expect([data?.stats, data?.enemy, data?.pair, data?.trio]).toEqual([null, null, null, null]);
+    expect([data?.stats, data?.enemy, data?.pair, data?.trio, data?.eventStats]).toEqual([null, null, null, null, null]);
     expect(find("/result")).toHaveLength(0);
     // 아이템 보유율 · 랭킹은 패치와 상관없다
     expect(data?.ownership.gadgets).toHaveLength(1);
@@ -146,6 +151,18 @@ describe("loadBrawlerPage", () => {
   it("브롤러가 5xx 면 던진다", async () => {
     useApi({ detailStatus: 500 });
     await expect(loadBrawlerPage("16000001")).rejects.toThrow();
+  });
+
+  // 프런트가 core-api 보다 먼저 나가면 새 경로는 404 다. 한 칸 때문에 쪽 전체가 오류가 되지 않는다.
+  it.each([404, 503])("이벤트별 승률만 %i 면 그 값만 null 이고 나머지는 그대로다", async (status) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    useApi({ eventStatsStatus: status });
+    const data = await loadBrawlerPage("16000001");
+    expect(data?.eventStats).toBeNull();
+    expect(data?.stats).not.toBeNull();
+    expect(data?.rotation).toHaveLength(1);
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
   });
 
   it("통계 · 랭킹 · 정보가 실패하면 던진다", async () => {

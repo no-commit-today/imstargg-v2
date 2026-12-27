@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
  * `/players/[tag]` · `/players/[tag]/brawlers` · 없음 화면 픽스처 빌드 확인(화면 태스크 틀 7). 요청 때 그리는 쪽이라 첫 요청의 HTML 을 본다.
  * 픽스처 API(127.0.0.1:4010) 밖의 요청(CDN 그림 · 분석)은 막는다.
  * - 첫 HTML: playerOk 머리 이름 · '최근 N전투 · W승 L패' · 첫 전투 행, 브롤러 탭 표 행, 두 탭의 OG 그림. playerNew 는 [불러오기].
- * - 갱신 전이(픽스처 서버 시나리오, 갱신 상태를 처음으로 돌리고 차례로): 없음 → 불러오기 → 상세(두 탭), 게임에 없는 태그 → [다시 검색],
+ * - 갱신 전이(픽스처 서버 시나리오, 갱신 상태를 처음으로 돌리고 차례로): 없음 → 불러오기 → 상세(두 탭), 랭킹에서 누르면 저절로, 게임에 없는 태그 → [다시 검색],
  *   실패 → [다시 시도], 머리의 갱신 지연 → [다시 시도]. 다른 스펙 파일에 두지 않는다: 같은 목 서버의 플레이어 갱신을 지우는 초기화가
  *   다른 일꾼에서 겹치면 서로의 전이를 지운다(직렬은 한 파일 안에서만 지켜진다).
  * - 360 · 390 · 743 · 744 · 1023 · 1024 · 1190 · 1440 가로 넘침 0(펼친 전투 포함. 전투 줄은 카드 안에서도 잰다), 없음 화면 360 · 390 · 743 · 744 · 1024 · 1440, 744 미만 누르는 대상 44px 이상.
@@ -151,6 +151,34 @@ test.describe("없음 화면과 갱신 전이", () => {
     await page.getByRole("button", { name: `${TAGS.playerNew} 플레이어 불러오기` }).click();
     await expect(page.getByRole("navigation", { name: "플레이어 보기" })).toBeVisible({ timeout: 15_000 });
     await expect(page.locator("h1#player-name")).not.toBeEmpty();
+  });
+
+  // 픽스처의 목록에는 저장되지 않은 플레이어가 없어, 한국 랭킹 응답의 첫 줄을 playerNew 로 바꿔 낸다.
+  test("랭킹에서 누른 저장되지 않은 플레이어(playerNew)는 [불러오기] 없이 상세가 된다", async ({ page }) => {
+    await page.route(/\/v1\/ranking\/players\?country=kr$/, async (route) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as { content: { player: { tag: string; name: string } }[] };
+      Object.assign(body.content[0].player, { tag: TAGS.playerNew, name: "목록에서 누른 플레이어" });
+      await route.fulfill({ response, json: body });
+    });
+    await open(page, "/rankings", 1440);
+    await page.getByRole("combobox", { name: /국가/ }).click();
+    await page.getByRole("option", { name: "한국" }).click();
+    await page.getByRole("link", { name: "목록에서 누른 플레이어", exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${url(TAGS.playerNew)}$`));
+    await expect(page.locator("h1#player-name")).not.toBeEmpty({ timeout: 15_000 });
+  });
+
+  test("주소로 바로 연 playerNew 는 저절로 불러오지 않는다", async ({ page }) => {
+    const posts: string[] = [];
+    page.on("request", (req) => {
+      if (req.method() === "POST" && new URL(req.url()).pathname.endsWith("/renewal")) posts.push(req.url());
+    });
+    await open(page, url(TAGS.playerNew), 1440);
+    await page.waitForTimeout(1_000);
+    expect(posts).toEqual([]);
+    await expect(page.getByRole("button", { name: `${TAGS.playerNew} 플레이어 불러오기` })).toBeEnabled();
+    await expect(page.locator("h1#player-name")).toHaveCount(0);
   });
 
   test("playerNew 브롤러 탭: 불러오기 → 보유 브롤러 표로 바뀐다", async ({ page }) => {
