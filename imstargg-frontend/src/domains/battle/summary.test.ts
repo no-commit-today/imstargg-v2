@@ -3,15 +3,16 @@ import type { Battle, BattlePlayer } from "@/domains/battle/model";
 import {
   countedBattleResult,
   findPlayerInBattle,
+  playerTrophyChange,
   summarizeBattles,
 } from "@/domains/battle/summary";
 
-function player(tag: string): BattlePlayer {
+function player(tag: string, trophyChange: number | null = null): BattlePlayer {
   return {
     tag,
     name: tag,
     rankedRank: null,
-    brawler: { brawler: null, power: 11, trophies: null, trophyChange: null },
+    brawler: { brawler: null, power: 11, trophies: null, trophyChange },
     stats: null,
     bannedBrawler: null,
   };
@@ -117,5 +118,30 @@ describe("findPlayerInBattle", () => {
 
   it("없으면 null", () => {
     expect(findPlayerInBattle(resultBattle("victory"), "#ZZZ")).toBeNull();
+  });
+});
+
+describe("playerTrophyChange", () => {
+  const duel = (mine: number[]): Battle => ({
+    ...resultBattle("victory"),
+    mode: "DUELS",
+    teams: [[player("#B", -4), player("#B", -4), player("#B", -4)], mine.map((change) => player("#A", change))],
+  });
+
+  it("전투에 변동이 있으면 그 값이다", () => {
+    expect(playerTrophyChange({ ...duel([8, 8, 6]), trophyChange: 7 }, "#A")).toBe(7);
+  });
+
+  it("듀얼은 전투에 변동이 없고 브롤러마다 있어, 그 플레이어 브롤러들의 합이다", () => {
+    expect(playerTrophyChange(duel([8, 8, 6]), "a")).toBe(22);
+    expect(playerTrophyChange(duel([8, 8, 6]), "#B")).toBe(-12);
+  });
+
+  it("합이 0 이면(친선 듀얼) 트로피가 걸리지 않은 전투처럼 null", () => {
+    expect(playerTrophyChange(duel([0, 0, 0]), "#A")).toBeNull();
+  });
+
+  it("전투에도 브롤러에도 변동이 없으면(경쟁전) null", () => {
+    expect(playerTrophyChange(resultBattle("victory"), "#A")).toBeNull();
   });
 });

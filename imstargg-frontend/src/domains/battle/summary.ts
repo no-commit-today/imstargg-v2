@@ -49,3 +49,13 @@ export function findPlayerInBattle(b: Battle, tag: string): BattlePlayer | null 
   }
   return null;
 }
+
+/**
+ * 그 플레이어의 트로피 변동. 듀얼은 전투에 값이 없고 브롤러마다 있어(한 사람이 같은 태그로 셋) 그 합이다.
+ * 합이 0 이면 null: 친선 듀얼은 브롤러마다 0 으로 온다.
+ */
+export function playerTrophyChange(b: Battle, tag: string): number | null {
+  if (b.trophyChange !== null) return b.trophyChange;
+  const mine = b.teams.flat().filter((p) => isSameTag(p.tag, tag));
+  return mine.reduce((sum, p) => sum + (p.brawler.trophyChange ?? 0), 0) || null;
+}
