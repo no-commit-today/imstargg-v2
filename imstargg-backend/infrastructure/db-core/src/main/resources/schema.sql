@@ -1088,6 +1088,31 @@ create table if not exists feedback
 create index if not exists ix_feedback__checked__submittedat
     on feedback (checked, submitted_at desc);
 
+-- users table
+create table if not exists users
+(
+    user_id          bigint generated always as identity primary key,
+    provider         varchar(32)  not null,
+    provider_user_id varchar(255) not null,
+    created_at       timestamptz  not null default now(),
+    updated_at       timestamptz  not null default now()
+);
+create unique index if not exists uk_users__provider__provider_user_id
+    on users (provider, provider_user_id);
+
+-- user_session table
+create table if not exists user_session
+(
+    user_session_id bigint generated always as identity primary key,
+    user_id         bigint      not null,
+    token_hash      varchar(64) not null,
+    expires_at      timestamptz not null,
+    created_at      timestamptz not null default now(),
+    updated_at      timestamptz not null default now()
+);
+create unique index if not exists uk_user_session__token_hash on user_session (token_hash);
+create index if not exists ix_user_session__user_id on user_session (user_id);
+
 -- player_percentile_value table
 -- 백분위에 쓰는 값. 수집 대상 플레이어마다 한 줄이고 키는 stats_player 의 ID 다. 지우지 않는다.
 create table if not exists player_percentile_value

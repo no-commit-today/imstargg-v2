@@ -12,8 +12,8 @@ import java.util.stream.Stream
 
 val APPS = listOf("api", "admin", "worker", "batch")
 
-/** 도메인 넷. 앱 바로 아래 패키지 가운데 이 이름만 도메인이다([ALLOWED_RELATIONS] 의 키와 같은 집합) */
-val DOMAINS: List<String> = listOf("brawlstars", "renewal", "statistics", "operation")
+/** 도메인 다섯. 앱 바로 아래 패키지 가운데 이 이름만 도메인이다([ALLOWED_RELATIONS] 의 키와 같은 집합) */
+val DOMAINS: List<String> = listOf("brawlstars", "renewal", "statistics", "operation", "user")
 
 /** 앱 바로 아래 패키지 가운데 도메인이 아닌 것 */
 val NON_DOMAIN_PACKAGES = setOf("support", "config")

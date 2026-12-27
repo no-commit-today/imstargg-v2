@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test
 
 class RelationsTest {
     @Test
-    fun `허용 관계 선언의 도메인은 넷이다`() {
+    fun `허용 관계 선언의 도메인은 다섯이다`() {
         assertThat(ALLOWED_RELATIONS.keys).containsExactlyInAnyOrderElementsOf(DOMAINS)
         assertThat(ALLOWED_RELATIONS.values.flatMap { it.keys }).isSubsetOf(DOMAINS)
     }
