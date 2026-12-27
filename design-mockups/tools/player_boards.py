@@ -335,7 +335,7 @@ def battle_list(shape):
     states = (
         '<div class="isg-state l-when" data-when="error" data-type="error">%s<p class="isg-state__msg" role="status">전투 기록을 불러오지 못했어요</p>'
         '<button class="isg-btn isg-btn--secondary" type="button">다시 시도</button></div>' % state_pins.pin("error")
-        + '<div class="isg-state l-when" data-when="empty" data-type="empty">%s<p class="isg-state__msg" role="status">최근 전투 기록이 없어요</p></div>' % state_pins.pin("empty")
+        + '<div class="isg-state l-when" data-when="empty" data-type="empty">%s<p class="isg-state__msg" role="status">전투 기록이 없어요. 전적 갱신을 눌러 주세요</p></div>' % state_pins.pin("empty")
         + '<div class="isg-state l-when" data-when="no-result" data-type="no-result">%s<p class="isg-state__msg" role="status">이 유형의 전투가 없어요</p>'
         '<button class="isg-btn isg-btn--secondary" type="button">전체 보기</button></div>' % state_pins.pin("no-result"))
     # 모드 셀렉트는 카드 머리 오른쪽(그 카드 목록만 좁힌다, 디자인 시스템 Card · 요청 15). 요약은 유형 칩만 따른다

@@ -6,7 +6,7 @@ import { Skeleton, StateView } from "./StateView";
 describe("StateView — 목록 · 표 자리(isg-state)", () => {
   it.each([
     ["battles-error", "error", "leon_phew_pin", "전투 기록을 불러오지 못했어요"],
-    ["battles-empty", "empty", "poco_sad_pin", "최근 전투 기록이 없어요"],
+    ["battles-empty", "empty", "poco_sad_pin", "전투 기록이 없어요. 전적 갱신을 눌러 주세요"],
     ["battles-type-empty", "no-result", "shelly_phew_pin", "이 유형의 전투가 없어요"],
     ["stats-empty", "no-result", "shelly_phew_pin", "해당 조건에 통계 데이터가 없어요"],
     ["season-stats-empty", "empty", "poco_sad_pin", "이 시즌 통계 데이터가 없어요"],
@@ -59,7 +59,7 @@ describe("StateView — 목록 · 표 자리(isg-state)", () => {
   it("message 로 기본 문구를 덮는다", () => {
     render(<StateView type="battles-empty" message="오늘 전투가 없어요" />);
     expect(screen.getByText("오늘 전투가 없어요")).toHaveClass("isg-state__msg");
-    expect(screen.queryByText("최근 전투 기록이 없어요")).toBeNull();
+    expect(screen.queryByText("전투 기록이 없어요. 전적 갱신을 눌러 주세요")).toBeNull();
   });
 
   it("일반 종류(failed · empty · no-result)는 핀 · data-type 만 정하고 문구는 받는다", () => {
