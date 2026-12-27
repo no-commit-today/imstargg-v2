@@ -10,6 +10,7 @@ class BrawlStarsJobNamesTest {
         assertThat(BrawlStarsApiListSyncJobConfig.JOB_NAME).isEqualTo("brawlStarsApiListSyncJob")
         assertThat(BattleEventRotationSyncJobConfig.JOB_NAME).isEqualTo("battleEventRotationSyncJob")
         assertThat(BrawlStarsApiSpecTrackJobConfig.JOB_NAME).isEqualTo("brawlStarsApiSpecTrackJob")
+        assertThat(RankingProfileCollectJobConfig.JOB_NAME).isEqualTo("rankingProfileCollectJob")
     }
 
     @Test
@@ -20,5 +21,7 @@ class BrawlStarsJobNamesTest {
         assertThat(BrawlStarsJobNames.CLUB_RANKING_COLLECT_STEP).isEqualTo("clubRankingCollectStep")
         assertThat(BrawlStarsJobNames.PLAYER_RANKING_COLLECT_STEP).isEqualTo("playerRankingCollectStep")
         assertThat(BrawlStarsJobNames.BRAWLER_RANKING_COLLECT_STEP).isEqualTo("brawlerRankingCollectStep")
+        assertThat(BrawlStarsJobNames.CLUB_PROFILE_COLLECT_STEP).isEqualTo("clubProfileCollectStep")
+        assertThat(BrawlStarsJobNames.PLAYER_PROFILE_COLLECT_STEP).isEqualTo("playerProfileCollectStep")
     }
 }

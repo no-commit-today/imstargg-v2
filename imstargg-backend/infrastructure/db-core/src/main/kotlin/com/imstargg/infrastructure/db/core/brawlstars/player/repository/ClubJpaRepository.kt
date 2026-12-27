@@ -11,6 +11,8 @@ import org.springframework.data.jpa.repository.Query
 interface ClubJpaRepository : JpaRepository<ClubEntity, Long> {
     fun findByBrawlStarsTag(brawlStarsTag: String): ClubEntity?
 
+    fun findAllByBrawlStarsTagIn(brawlStarsTags: Collection<String>): List<ClubEntity>
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     fun findWithLockByBrawlStarsTag(brawlStarsTag: String): ClubEntity?
 

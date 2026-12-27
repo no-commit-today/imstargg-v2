@@ -11,4 +11,6 @@ object BrawlStarsJobNames {
     const val CLUB_RANKING_COLLECT_STEP = "clubRankingCollectStep"
     const val PLAYER_RANKING_COLLECT_STEP = "playerRankingCollectStep"
     const val BRAWLER_RANKING_COLLECT_STEP = "brawlerRankingCollectStep"
+    const val CLUB_PROFILE_COLLECT_STEP = "clubProfileCollectStep"
+    const val PLAYER_PROFILE_COLLECT_STEP = "playerProfileCollectStep"
 }
