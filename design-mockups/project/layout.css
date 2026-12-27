@@ -67,3 +67,9 @@ th > .l-desc { top: 100%; left: auto; right: calc(-1 * var(--space-64)); transfo
 .isg-keys[data-shape="mobile"]:has(> :nth-child(4)) > :nth-child(3) .l-desc { left: 0; right: auto; }
 /* 스쳐 지나갈 때는 뜨지 않게 조금 기다린다. 사라질 때는 바로다 */
 :is(th, .l-help):has(.isg-metric-btn:is(:hover, :focus)) > .l-desc { visibility: visible; opacity: 1; transition: opacity 0s var(--delay-busy), visibility 0s var(--delay-busy); }
+
+/* 이벤트 셀렉트가 있던 지표 카드의 첫 줄. 디자인 시스템에서는 2026-12-27 에 뺐고(결정 기록 92장), 아직 셀렉트를 그린 앱 보드(AppBrawler)만 쓴다 */
+.isg-keycard__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); min-width: 0; }
+.isg-keycard__top > .isg-filterbar { flex: 0 1 auto; margin: 0; padding: 0; overflow: visible; }
+.isg-keycard__top > .isg-keycard__meta { flex: none; text-align: right; }
+.isg-keycard__top > .isg-keycard__meta > span { display: block; }
