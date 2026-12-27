@@ -231,6 +231,7 @@
 | 역대 | all time |  |  | 기간 제한 없는 전체 기록(highest_all_time). 시즌 최고와 구분한다 |
 | 역할 | role |  |  | 브롤러 역할과 클럽 직책 |
 | 연승 | win streak |  |  | 연속 승리(maxWinStreak) |
+| 연장 | extend |  |  | 세션의 만료를 늦추는 일. 데이터를 다시 받는 갱신(renewal)과 구분한다 |
 | 열 | column |  |  | 표의 열. 게임 데이터의 열 이름을 그대로 쓴다 |
 | 영어 | english | en |  | 언어 값 ENGLISH |
 | 영웅 | epic |  |  | 희귀도 값 EPIC(hero 아님) |
