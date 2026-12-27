@@ -77,6 +77,12 @@ jobs:
     schedule: "*/30 * * * *" # 매 30분
     args:
       - "java -jar /app/application.jar --job.name=rankingCollectJob window=$(($(date +%s)/1800))"
+  - name: ranking-profile-collect
+    # 노드 자동 업데이트(06:20 ~ 06:55 UTC)가 끝난 뒤. 저장되지 않은 대상만 받아 첫 실행만 몇 시간 걸린다.
+    # 자원과 힙은 공통값 그대로다.
+    schedule: "10 7 * * *" # 16:10 KST
+    args:
+      - "java -jar /app/application.jar --job.name=rankingProfileCollectJob date=$(date -u -d '9 hours' +%Y-%m-%d)"
   - name: brawler-item-ownership-stats
     schedule: "0 23 * * *" # 08:00 KST
     args:
