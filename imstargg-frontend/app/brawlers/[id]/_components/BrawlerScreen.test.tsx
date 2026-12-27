@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { focusManager } from "@tanstack/react-query";
 import Link from "next/link";
 import { RouterContext } from "next/dist/shared/lib/router-context.shared-runtime";
 import type { NextRouter } from "next/router";
@@ -704,6 +705,41 @@ describe("BrawlerScreen", () => {
       ]);
     });
 
+    // 두 통계는 따로 온다: 다른 구간끼리 뺀 '전체 대비' 를 한순간도 보이지 않는다. 구간마다 값이 달라야 섞인 것이 드러난다.
+    it.each([
+      ["모든 이벤트 통계", 150, 0],
+      ["이벤트별 통계", 0, 150],
+    ])("%s 가 늦게 와도 두 값은 늘 같은 구간끼리 뺀다", async (_late, overallWait, eventWait) => {
+      const user = userEvent.setup();
+      const rankedOverall = { ...resultAll, items: resultAll.items.map((i) => (i.brawler?.id === 16000001 ? { ...i, winRate: 0.4 } : i)) };
+      const rankedStats = {
+        content: [
+          { eventId: 15001222, battleCount: 5000, winRate: 0.9 },
+          { eventId: 15000019, battleCount: 1000, winRate: 0.55 },
+        ],
+      };
+      const api = useApi({
+        ...matchupApi,
+        "/v1/statistics/brawler/result": () => ({ body: rankedOverall, wait: overallWait }),
+        "/v1/statistics/brawler/event/result": () => ({ body: rankedStats, wait: eventWait }),
+      });
+      renderWithProviders(<BrawlerScreen {...pageData()} />);
+      const seen = new Set<string>();
+      const record = () => void seen.add(JSON.stringify(within(eventsCard()).queryByRole("table") ? eventRows() : null));
+      const observer = new MutationObserver(record);
+      observer.observe(eventsCard(), { subtree: true, childList: true, characterData: true, attributes: true });
+
+      await pickTier(user, "신화+");
+      await waitFor(() => expect(within(eventsCard()).getByRole("table")).toHaveAttribute("aria-busy", "true"));
+      // 받는 동안 보이는 것은 앞 구간의 숫자다: 행도 앞 구간의 이벤트 상세로 간다
+      expect(within(eventsCard()).getByRole("link", { name: "캐빈 피버" })).toHaveAttribute("href", "/events/15001222");
+      await waitFor(() => expect(eventRows()).toEqual([["안전지대", "55.0%", "+15.0%p"]]));
+      observer.disconnect();
+      expect([...seen]).toEqual([JSON.stringify(ROTATION_ROWS), JSON.stringify([["안전지대", "55.0%", "+15.0%p"]])]);
+      expect(api.count("/v1/statistics/brawler/result")).toBe(1);
+      expect(api.count("/v1/statistics/brawler/event/result")).toBe(1);
+    });
+
     it("744 미만은 셋과 '이벤트 2개 더 보기' 이고, 승률 아래에 전체 대비를 적는다", async () => {
       const user = userEvent.setup();
       useApi();
@@ -758,6 +794,71 @@ describe("BrawlerScreen", () => {
       expect(within(eventsCard()).getByRole("button", { name: "다시 시도" })).toBeInTheDocument();
       expect(within(eventsCard()).getByText("경쟁전 맵")).toBeInTheDocument();
       expect(within(eventsCard()).queryByRole("table")).toBeNull();
+    });
+
+    it("모든 이벤트 통계만 못 받아도 오류이고, 이 칸의 [다시 시도] 가 그것을 다시 받는다", async () => {
+      window.history.replaceState(null, "", "/brawlers/16000001?tier=TROPHY_2000_PLUS");
+      const user = userEvent.setup();
+      let fail = true;
+      const api = useApi({ ...okApi, "/v1/statistics/brawler/result": () => (fail ? { status: 500 } : { body: resultAll }) });
+      renderWithProviders(<BrawlerScreen {...pageData()} />);
+      const retry = await within(eventsCard()).findByRole("button", { name: "다시 시도" });
+      fail = false;
+      await user.click(retry);
+      await waitFor(() => expect(eventRows()).toEqual(ROTATION_ROWS));
+      // 받아 둔 이벤트별 통계는 다시 부르지 않는다
+      expect(api.count("/v1/statistics/brawler/event/result")).toBe(1);
+    });
+
+    describe("쪽을 열어 둔 동안 이벤트가 끝나면", () => {
+      const MINUTE = 60_000;
+      /** 캐빈 피버만 10분 뒤에 끝나고 나머지는 다섯 시간 뒤다. */
+      const open = {
+        content: rotationEvents.content.map((r) => ({
+          ...r,
+          endTime: new Date(NOW + (r.event.id === 15001222 ? 10 : 300) * MINUTE).toISOString(),
+        })),
+      };
+      const next = { content: open.content.filter((r) => r.event.id !== 15001222) };
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- 픽스처 JSON 을 응답 모양으로 넘긴다
+      const data = () => pageData({ rotation: open.content.map((r) => toRotationEvent(r as any)), renderedAt: NOW });
+      const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+      // 요청 · waitFor 의 시한은 진짜 시계를 쓴다.
+      beforeEach(() => void vi.useFakeTimers({ now: NOW, toFake: ["Date", "setInterval", "clearInterval"] }));
+      afterEach(() => {
+        focusManager.setFocused(undefined);
+        vi.useRealTimers();
+      });
+
+      it("종료 시각 바로 뒤에 목록을 다시 받고, 아직 옛 목록이면 1분 뒤 또 받는다", async () => {
+        let body: JsonBodyType = open;
+        const api = useApi({ "/v1/events/rotation": () => ({ body }) });
+        renderWithProviders(<BrawlerScreen {...data()} />);
+        await advance(10 * MINUTE);
+        expect(api.count("/v1/events/rotation")).toBe(0);
+        await advance(2_000);
+        await waitFor(() => expect(api.count("/v1/events/rotation")).toBe(1));
+        expect(eventRows()[0][0]).toBe("캐빈 피버");
+        body = next;
+        await advance(MINUTE);
+        await waitFor(() => expect(eventRows()[0][0]).toBe("레이어 케이크"));
+        expect(api.count("/v1/events/rotation")).toBe(2);
+        // 다음 종료 시각까지는 부르지 않는다
+        await advance(30 * MINUTE);
+        expect(api.count("/v1/events/rotation")).toBe(2);
+      });
+
+      it("다른 탭을 보는 동안 끝났으면 돌아왔을 때 받는다", async () => {
+        const api = useApi({ "/v1/events/rotation": () => ({ body: next }) });
+        renderWithProviders(<BrawlerScreen {...data()} />);
+        act(() => focusManager.setFocused(false));
+        await advance(30 * MINUTE);
+        expect(api.count("/v1/events/rotation")).toBe(0);
+        act(() => focusManager.setFocused(true));
+        await waitFor(() => expect(eventRows()[0][0]).toBe("레이어 케이크"));
+        expect(api.count("/v1/events/rotation")).toBe(1);
+      });
     });
 
     // ISR 쪽은 오래 남는다: 끝난 로테이션을 '현재 진행 중' 으로 두지 않는다.

@@ -5,8 +5,9 @@ import { expect, test, type Page } from "@playwright/test";
  * - 첫 HTML: 상세는 빌드 때 그리지 않고 첫 요청 때 만든다. 첫 요청이 쪽을 만들고, 그 뒤 요청의 HTML 에
  *   머리 승률 · 상성 표 첫 행 · 2인 표 첫 행이 있다(콜트 16000001 픽스처).
  * - 360 · 390 · 743 · 744 · 1023 · 1024 · 1440 에서 가로 넘침 0, 744 미만에서 누르는 대상 높이 44px 이상.
- * - 이벤트 · 티어를 바꿔도 이 쪽의 RSC 요청(`_rsc`)이 없다(통계만 다시 받는다).
- * - 이벤트 셀렉트 · 지표는 1024 이상은 머리 안, 미만은 지표 카드에 있다. 두 폭의 DOM 이 따로고 하나만 보인다.
+ * - 티어를 바꿔도 이 쪽의 RSC 요청(`_rsc`)이 없다(통계만 다시 받는다).
+ * - 지표는 1024 이상은 머리 안, 미만은 지표 카드에 있다. 두 폭의 DOM 이 따로고 하나만 보인다.
+ * - 잘 맞는 이벤트: 트로피 구간은 지금 열린 맵, 경쟁전 구간은 경쟁전 맵이고 어느 폭에서도 카드 안에 든다.
  */
 
 const PATH = "/brawlers/16000001";
@@ -74,8 +75,13 @@ test("첫 요청 뒤 HTML 에 머리 승률 · 상성 표 첫 행 · 2인 표 �
   expect(pair).toContain('aria-label="선더 프로그"');
   expect(pair).toContain(">64.2%<");
 
-  expect(html).not.toContain("잘 맞는 이벤트");
-  expect(html).not.toContain('href="#maps"');
+  // 잘 맞는 이벤트: 지금 열린 맵 가운데 평소(46.2%)보다 높은 것이 차이가 큰 순으로
+  expect(html).toContain('href="#maps"');
+  const event = firstRowAfter(html, "잘 맞는 이벤트");
+  expect(event).toContain('aria-label="캐빈 피버"');
+  expect(event).toContain(">49.7%<");
+  expect(event).toContain("+3.5%p");
+  expect(event).toMatch(/브롤 하키 · (\d+시간|\d+분) 남음/);
 });
 
 test("없는 브롤러는 404 와 브롤러 없음 화면", async ({ request }) => {
@@ -107,7 +113,8 @@ for (const width of WIDTHS.filter((w) => w < 744)) {
         const r = el.getBoundingClientRect();
         // 보이지 않는 것(숨긴 자리 · isg-sr 1px)은 뺀다.
         if (r.width <= 1 || r.height <= 1 || getComputedStyle(el).visibility === "hidden") continue;
-        if (r.height < 44) out.push(`${el.tagName.toLowerCase()}.${el.className} "${(el.textContent ?? "").trim().slice(0, 20)}" ${Math.round(r.height)}px`);
+        // 상단 바가 미끄러지는 동안 44px 단추가 43.9999px 로 재지기도 한다: 소수 둘째 자리까지만 본다.
+        if (Math.round(r.height * 100) / 100 < 44) out.push(`${el.tagName.toLowerCase()}.${el.className} "${(el.textContent ?? "").trim().slice(0, 20)}" ${Math.round(r.height)}px`);
       }
       return out;
     });
@@ -130,9 +137,8 @@ for (const width of [390, 1440]) {
   });
 }
 
-test("743 → 744: 세그먼트가 사라지고 상대 카드 둘이 나란히 선다. 1023 → 1024: 이벤트 셀렉트 · 지표가 머리 안으로 들어간다", async ({ page }) => {
+test("743 → 744: 세그먼트가 사라지고 상대 카드 둘이 나란히 선다. 1023 → 1024: 지표가 머리 안으로 들어간다", async ({ page }) => {
   await open(page, 743);
-  const heroEvent = page.locator("#overview").getByRole("combobox", { name: /^이벤트/ });
   const card = page.getByRole("region", { name: "지표" });
   const hard = page.getByRole("region", { name: "콜트에게 어려운 상대" });
   const easy = page.getByRole("region", { name: "콜트에게 쉬운 상대" });
@@ -146,12 +152,9 @@ test("743 → 744: 세그먼트가 사라지고 상대 카드 둘이 나란히 �
 
   await page.setViewportSize({ width: 1023, height: 900 });
   await expect(page.locator("#overview dl.isg-keys")).toBeHidden();
-  await expect(heroEvent).toBeHidden();
   await expect(card).toBeVisible();
-  await expect(card.getByRole("combobox", { name: /^이벤트/ })).toBeVisible();
   await page.setViewportSize({ width: 1024, height: 900 });
   await expect(page.locator("#overview dl.isg-keys")).toBeVisible();
-  await expect(heroEvent).toBeVisible();
   await expect(card).toBeHidden();
 });
 
@@ -161,6 +164,7 @@ test("390px: 목차로 옮기면 절의 제목이 붙는 상단 바에 가리지
   await hydrated(page);
   for (const [link, id] of [
     ["이기는 법", "matchups"],
+    ["이벤트", "maps"],
     ["빌드", "build"],
   ]) {
     await page.getByRole("navigation", { name: "목차" }).getByRole("link", { name: link }).click();
@@ -173,19 +177,13 @@ test("390px: 목차로 옮기면 절의 제목이 붙는 상단 바에 가리지
   }
 });
 
-test("이벤트 · 티어를 바꿔도 이 쪽의 RSC 요청이 없고 통계만 다시 받는다", async ({ page }) => {
+test("티어를 바꿔도 이 쪽의 RSC 요청이 없고 통계만 다시 받는다", async ({ page }) => {
   const rsc: string[] = [];
   page.on("request", (req) => {
     const url = new URL(req.url());
     if (url.pathname === PATH && (url.searchParams.has("_rsc") || req.headers()["rsc"] === "1")) rsc.push(req.url());
   });
   await open(page, 1440);
-
-  const headStats = page.waitForRequest((req) => /\/v1\/statistics\/brawler\/result\?.*eventId=/.test(req.url()));
-  await page.getByRole("combobox", { name: /^이벤트/ }).click();
-  await page.getByRole("option").nth(1).click();
-  await headStats;
-  await expect(page).toHaveURL(/\?event=\d+$/);
 
   const enemy = page.waitForRequest((req) => /\/v1\/statistics\/brawler\/enemy\/result\?.*TROPHY_2000_PLUS/.test(req.url()));
   await page.getByRole("combobox", { name: /^티어 구간/ }).click();
@@ -221,7 +219,7 @@ async function headHeights(page: Page) {
 }
 
 for (const width of [1440, 390]) {
-  test(`${width}px: 값을 본 뒤 이벤트를 바꾸면 받는 동안 · 받은 뒤에도 머리 높이가 그대로다`, async ({ page }) => {
+  test(`${width}px: 값을 본 뒤 티어 구간을 바꾸면 받는 동안 · 받은 뒤에도 머리 높이가 그대로다`, async ({ page }) => {
     await open(page, width);
     await hydrated(page);
     // 전투 수 · 최근 업데이트는 두 자리에 있고 하나만 보인다.
@@ -232,10 +230,9 @@ for (const width of [1440, 390]) {
     expect(before.keys, "지표 띠").not.toBeNull();
     expect(before.keyCells.length, "지표 칸").toBeGreaterThan(0);
 
-    const head = await hold(page, (url) => url.pathname === "/v1/statistics/brawler/result" && url.searchParams.has("eventId"));
-    await page.getByRole("combobox", { name: /^이벤트/ }).click();
-    // 픽스처 로테이션의 첫 결과형 이벤트
-    await page.getByRole("option", { name: "브롤볼 · 인기 급증" }).click();
+    const head = await hold(page, (url) => url.pathname === "/v1/statistics/brawler/result" && url.searchParams.get("tierRange") === "TROPHY_2000_PLUS");
+    await page.getByRole("combobox", { name: /^티어 구간/ }).click();
+    await page.getByRole("option", { name: "트로피 2,000+" }).click();
     await head.requested;
     // 값을 보이던 머리라 덩어리가 지연 없이(--now) 선다. 두 띠(1024 이상 머리 안 · 미만 지표 카드) 모두 받는 중이다.
     await expect(page.locator('dl.isg-keys[aria-busy="true"]')).toHaveCount(2);
@@ -310,3 +307,78 @@ test("390px: 마스터+ 면 지표 띠가 칸 넷의 두 줄(2×2)이라 기본 
   const tops = await strip.locator(".isg-keys__cell").evaluateAll((cells) => cells.map((c) => Math.round(c.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(2);
 });
+
+/** '잘 맞는 이벤트' 카드와 행 링크 이름(차례대로). */
+const eventsCard = (page: Page) => page.getByRole("region", { name: /^잘 맞는 이벤트/ });
+const eventNames = (page: Page) => eventsCard(page).locator("a.isg-table__link").evaluateAll((as) => as.map((a) => a.getAttribute("aria-label")));
+
+test("1440px: 트로피 구간은 지금 열린 맵, 신화+ 로 바꾸면 경쟁전 맵이고, 행은 고른 구간의 이벤트 상세로 간다", async ({ page }) => {
+  await open(page, 1440);
+  await hydrated(page);
+  await expect(eventsCard(page).getByText("현재 진행 중")).toBeVisible();
+  expect(await eventNames(page)).toEqual(["캐빈 피버", "레이어 케이크", "인기 급증", "오픈 필드", "녹아웃 그라운드"]);
+
+  const stats = await hold(page, (url) => url.pathname === "/v1/statistics/brawler/event/result");
+  await page.getByRole("combobox", { name: /^티어 구간/ }).click();
+  await page.getByRole("option", { name: "신화+" }).click();
+  await stats.requested;
+  // 받는 동안은 앞 표와 앞 말이 함께 남는다
+  await expect(eventsCard(page).getByRole("table")).toHaveAttribute("aria-busy", "true");
+  await expect(eventsCard(page).getByText("현재 진행 중")).toBeVisible();
+  stats.release();
+  await expect(eventsCard(page).getByText("경쟁전 맵")).toBeVisible();
+  expect(await eventNames(page)).toEqual(["안전지대", "핀볼 드림", "이중 곡선", "은신처", "레이어 케이크"]);
+
+  await eventsCard(page).getByRole("link", { name: "안전지대" }).click();
+  await expect(page).toHaveURL(/\/events\/15000019\?tier=RANKED_MYTHIC_PLUS$/);
+  await expect(page.getByRole("combobox", { name: /^티어 구간/ })).toHaveText(/신화\+/);
+});
+
+for (const width of WIDTHS) {
+  test(`${width}px: 잘 맞는 이벤트의 글자와 숫자가 칸과 카드 안에 든다`, async ({ page }) => {
+    await open(page, width);
+    await hydrated(page);
+    const more = eventsCard(page).getByRole("button", { name: "이벤트 2개 더 보기" });
+    if (width < 744) {
+      expect(await eventsCard(page).locator("tbody tr").evaluateAll((rows) => rows.filter((r) => r.getClientRects().length > 0).length)).toBe(3);
+      await more.click();
+    } else {
+      await expect(more).toBeHidden();
+    }
+    // 있을 법한 가장 긴 값으로 바꿔 잰다. 숫자는 오른쪽 맞춤이지만 칸보다 길면 오른쪽으로 번지기도 해서 양쪽을 다 본다.
+    const out = await eventsCard(page).evaluate((card) => {
+      const shown = (el: Element) => el.getClientRects().length > 0;
+      const right = card.getBoundingClientRect().right;
+      const found: string[] = [];
+      let measured = 0;
+      for (const tr of Array.from(card.querySelectorAll<HTMLElement>("tbody tr"))) {
+        const [, rate, diff, battles] = Array.from(tr.children) as HTMLElement[];
+        rate.querySelector(".isg-table__strong")!.textContent = "88.8%";
+        rate.querySelector(".isg-table__sub")!.textContent = "전체 대비 +18.8%p";
+        diff.textContent = "+18.8%p";
+        battles.textContent = "1,234,567";
+      }
+      for (const cell of Array.from(card.querySelectorAll<HTMLElement>("th, td")).filter(shown)) {
+        const label = (cell.textContent ?? "").slice(0, 20);
+        const box = cell.getBoundingClientRect();
+        if (box.right > right + 0.5) found.push(`카드 밖 ${label}`);
+        if (!cell.classList.contains("isg-num")) continue;
+        const style = getComputedStyle(cell);
+        const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (!shown(node.parentElement!) || !node.textContent!.trim()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const text = range.getBoundingClientRect();
+          measured++;
+          if (text.left < box.left + parseFloat(style.paddingLeft) - 0.5) found.push(`왼쪽 넘침 ${node.textContent}`);
+          if (text.right > box.right - parseFloat(style.paddingRight) + 0.5) found.push(`오른쪽 넘침 ${node.textContent}`);
+        }
+      }
+      return { found, measured };
+    });
+    // 744 미만은 머리 1 + 행마다 2, 이상은 머리 3 + 행마다 3
+    expect(out.measured).toBe(width < 744 ? 11 : 18);
+    expect(out.found).toEqual([]);
+  });
+}

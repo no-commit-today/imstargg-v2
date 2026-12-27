@@ -55,7 +55,7 @@ function EventTable({ titleId, rows, filter, patches, busy, open, renderedAt }: 
       <thead>
         <tr>
           <th scope="col">이벤트</th>
-          <th className="isg-col-num isg-num max-md:w-116 max-md:pr-12" scope="col">
+          <th className="isg-col-num isg-num max-md:w-122 max-md:pr-12" scope="col">
             승률
           </th>
           <th className="isg-col-wide isg-num" scope="col" aria-label="전체 대비">
