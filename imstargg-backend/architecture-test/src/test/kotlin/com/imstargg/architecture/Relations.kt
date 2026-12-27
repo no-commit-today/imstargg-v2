@@ -17,6 +17,7 @@ val ALLOWED_RELATIONS: Map<String, Map<String, Set<Access>>> =
             ),
         "statistics" to mapOf("brawlstars" to setOf(Access.SYNC_CALL, Access.DATA_READ)),
         "operation" to mapOf("brawlstars" to setOf(Access.DATA_READ)),
+        "user" to emptyMap(),
     )
 
 /**

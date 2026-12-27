@@ -27,7 +27,7 @@
 3. 도메인 사이 규칙 다섯(`CrossDomainRule` 의 차례): Modulith 둘, Konsist 셋. 예제의 위반 열두 건을 정확히 낸다.
    - Modulith 가 클래스 파일의 의존을 `(출발 클래스, 대상 클래스)` 로 준다(`getDirectDependencies`). `DIRECTION`(관계 표에 없는 방향), `NON_PUBLIC`(공개가 아닌 타입 사용). 제네릭 타입 인자로만 쓴 의존도 ArchUnit 1.4.2 에서 설정 없이 잡힌다.
    - Konsist 가 파일의 package·import 를 읽어 `SERVICE_SYNC_CALL`(동기 호출 방식이 없는 방향에서 다른 도메인 `application` 사용), `SERVICE_CALLER`(`implement`·`controller.query` 가 아닌 곳에서 다른 도메인 `application` 사용), `RESPONSE_USER`(`controller` 가 아닌 곳에서 다른 도메인의 응답 사용).
-   - 허용 관계는 `Relations.kt` 에 한 번만 적는다(`DATA_READ` 는 이동 단계의 `DATA_OWNER` 검사가 쓴다): `renewal → brawlstars`(동기 호출·데이터 읽기), `renewal → statistics`(동기 호출), `statistics → brawlstars`(동기 호출·데이터 읽기), `operation → brawlstars`(데이터 읽기).
+   - 허용 관계는 `Relations.kt` 에 한 번만 적는다(`DATA_READ` 는 이동 단계의 `DATA_OWNER` 검사가 쓴다): `renewal → brawlstars`(동기 호출·데이터 읽기), `renewal → statistics`(동기 호출), `statistics → brawlstars`(동기 호출·데이터 읽기), `operation → brawlstars`(데이터 읽기). `user` 는 어느 도메인에도 의존하지 않는다.
    - 출발 파일: 클래스 파일에서는 `패키지 경로/SourceFile 속성`, 파일에서는 `package 지시문 경로/파일 이름`. 중첩·람다·최상위 함수 클래스도 SourceFile 속성 덕에 바깥 파일로 모인다. 속성이 없으면 추측하지 않고 실패한다.
    - 대상: 타입의 전체 이름. Modulith 쪽 `Outer$Inner` 는 import 와 맞추려 `Outer.Inner` 로 바꾼다.
    - **한 (출발 파일, 대상 타입)에는 규칙 하나만 적는다.** 두 도구에서 모은 뒤 `CrossDomainRule` 선언 차례가 가장 앞선 하나만 남긴다(`DIRECTION` → `NON_PUBLIC` → `SERVICE_SYNC_CALL` → `SERVICE_CALLER` → `RESPONSE_USER`). 차례는 이 한 곳에서만 정한다.

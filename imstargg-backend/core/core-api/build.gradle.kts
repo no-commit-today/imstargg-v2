@@ -22,6 +22,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-cache")
 
     implementation("com.github.ben-manes.caffeine:caffeine")
+    implementation("com.nimbusds:nimbus-jose-jwt:${property("nimbusJoseJwtVersion")}")
 
     // Test
     testImplementation(testFixtures(project(":infrastructure:db-core")))
