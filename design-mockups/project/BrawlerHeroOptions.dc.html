@@ -12,6 +12,15 @@
 <x-dc>
 <helmet>
 <style>
+/* 이벤트 셀렉트는 2026-12-27 에 디자인 시스템에서 뺐다(결정 기록 92장). 이 보드는 그 전의 비교라 옛 규칙을 여기 남긴다 */
+.isg-hero:not([data-shape="desktop"]) > .isg-hero__event { display: none; }
+.isg-hero[data-shape="desktop"] > .isg-hero__event { display: flex; flex: 0 1 auto; --control-bg: var(--fill); }
+.isg-hero[data-shape="desktop"] .isg-hero__tier { order: 1; }
+.isg-hero[data-shape="desktop"] > .isg-keys { order: 2; }
+.isg-keycard__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); min-width: 0; }
+.isg-keycard__top > .isg-filterbar { flex: 0 1 auto; margin: 0; padding: 0; overflow: visible; }
+.isg-keycard__top > .isg-keycard__meta { flex: none; text-align: right; }
+.isg-keycard__meta > span { display: block; }
 body{margin:0}
 /* 모바일 머리의 색 면(초상 창과 비스듬한 끝만, 사람 댓글 "희귀도 색 배경이 너무 넒게")은 디자인 시스템 1796535177-27a3 BrawlerHero 의 1024 미만 모양이다(결정 기록 27 · 38 · 40장) */
 </style>

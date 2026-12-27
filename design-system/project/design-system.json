@@ -900,8 +900,8 @@
  },
  "lastChange": {
   "by": "Claude",
-  "at": "2026-12-27T08:38:32Z",
+  "at": "2026-12-27T13:39:24Z",
   "via": "Claude Code",
-  "note": "StateView: 전투 기록 없음의 문구를 '전투 기록이 없어요. 전적 갱신을 눌러 주세요' 로 바꿨다(시안 결정 91장). RecentSummary 의 글도 맞췄고 CSS 는 그대로다. 앞 변경: RenewalButton 의 실패 문구를 견본처럼 두 줄로 적음."
+  "note": "BrawlerHero · KeyMetric: 이벤트 셀렉트를 뺐다(사람 결정, 시안 결정 92장). 지표 카드의 첫 줄은 전투 수 · 최근 업데이트 한 줄이다. DataTable 에 '잘 맞는 이벤트' 표, StateView 에 '평소보다 승률이 높은 이벤트가 없어요', Card 에 제목 안의 작은 표시를 적었다. 앞 변경: StateView 의 전투 기록 없음 문구."
  }
 }
