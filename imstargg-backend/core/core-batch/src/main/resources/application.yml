@@ -54,6 +54,8 @@ app:
     type: NO_OPS
   core-api:
     url: ${CORE_API_URL:http://localhost:8080}
+  battle-event-rotation-sync:
+    request-interval-millis: ${BATTLE_EVENT_ROTATION_SYNC_REQUEST_INTERVAL_MILLIS:30000}
   player-ranking-renewal:
     request-interval-millis: ${PLAYER_RANKING_RENEWAL_REQUEST_INTERVAL_MILLIS:1000}
   brawlstars-news:

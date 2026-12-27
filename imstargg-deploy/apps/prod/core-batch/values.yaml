@@ -38,7 +38,12 @@ jobs:
     args:
       - "java -jar /app/application.jar --job.name=battleEventModeSyncJob"
   - name: battle-event-rotation-sync
+    # 공식 API 가 바뀌기 전 목록을 주면 새 목록이 올 때까지 15분 남짓 쉬면서 다시 받는다. 노드의 CPU 요청은 200m 짜리
+    # 배치 파드 셋이면 차므로, 쉬는 동안 다른 잡의 자리를 쥐지 않게 이 잡의 CPU 요청만 낮춘다.
     schedule: "0 * * * *" # 매시 정각
+    resources:
+      requests:
+        cpu: 10m
     args:
       - "java -jar /app/application.jar --job.name=battleEventRotationSyncJob"
   - name: battle-event-sync
