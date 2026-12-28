@@ -18,7 +18,8 @@
     "test:e2e": "playwright test",
     "bundle": "expo export --platform android --platform web --output-dir dist",
     "prebuild:android": "expo prebuild --platform android --clean",
-    "icons": "node scripts/render-icons.mjs"
+    "icons": "node scripts/render-icons.mjs",
+    "ds:sync": "node scripts/sync-ds.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.100.5",

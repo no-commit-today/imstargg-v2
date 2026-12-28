@@ -46,6 +46,7 @@ jobs:
               - 'imstargg-frontend/src/features/**'
               - 'imstargg-frontend/tests/fixtures/api/**'
               - 'imstargg-frontend/eslint/boundaries.mjs'
+              - 'design-system/**'
               - '.github/workflows/pr-test.yml'
             tools:
               - 'imstargg-tools/**'
@@ -180,6 +181,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Design values
+        run: pnpm ds:sync --check
 
       - name: Typecheck
         run: pnpm typecheck
