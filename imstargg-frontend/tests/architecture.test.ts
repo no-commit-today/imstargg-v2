@@ -403,6 +403,7 @@ export function analyze(root: string, roots: string[], shared: readonly string[]
 
 const REPO_ROOT = path.resolve(__dirname, "..");
 const FIXTURE_ROOT = path.resolve(__dirname, "architecture.fixtures");
+const RELEASE_CONFIG = path.resolve(REPO_ROOT, "../.claude/skills/release-management/scripts/_config.py");
 const real = analyze(REPO_ROOT, SCOPED_ROOTS, SHARED_FEATURE_FILES);
 
 describe("검사기 자체 (tests/architecture.fixtures)", () => {
@@ -510,4 +511,11 @@ describe("경계 규칙 (src · app 전체)", () => {
     expect(real.libNext).toEqual([]));
   it("모바일 앱이 함께 읽는 src/features 파일(SHARED_FEATURE_FILES)은 lib · domains 와 서로만 import 한다", () =>
     expect(real.sharedFeatures).toEqual([]));
+  it("릴리즈 도구의 src/features 목록은 SHARED_FEATURE_FILES 와 같다", () => {
+    const lines = readFileSync(RELEASE_CONFIG, "utf8").matchAll(/^\s*\("imstargg-frontend\/(src\/features\/[^"]*)"/gm);
+    expect(
+      [...lines].map(([, file]) => file).sort(),
+      `${SHARED_FEATURE_FIX} 와 .claude/skills/release-management/scripts/_config.py 의 DIRECT_PATH_MAP`,
+    ).toEqual([...SHARED_FEATURE_FILES].sort());
+  });
 });

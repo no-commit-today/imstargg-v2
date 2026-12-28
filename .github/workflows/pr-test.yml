@@ -34,6 +34,7 @@ jobs:
               - 'imstargg-frontend/**'
               - 'imstargg-backend/core/core-enum/**'
               - 'design-system/**'
+              - '.claude/skills/release-management/scripts/_config.py'
               - '.github/workflows/pr-test.yml'
             admin-frontend:
               - 'imstargg-admin-frontend/**'
@@ -44,6 +45,7 @@ jobs:
               - 'imstargg-frontend/src/domains/**'
               - 'imstargg-frontend/src/features/**'
               - 'imstargg-frontend/tests/fixtures/api/**'
+              - 'imstargg-frontend/eslint/boundaries.mjs'
               - '.github/workflows/pr-test.yml'
             tools:
               - 'imstargg-tools/**'

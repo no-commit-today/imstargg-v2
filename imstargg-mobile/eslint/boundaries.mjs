@@ -3,7 +3,10 @@
 // 자기 층은 `./` 로만 부른다(화면끼리 · 기능끼리 부르지 않게). ds 안에서만 `~/ds` 로도 부른다.
 // 테스트를 뺀 모든 층에서 `../` 를 막아 상대 경로로 층을 건너지 못하게 한다. 동적 import 는 eslint.config.mjs 가 막는다.
 // 층이 아닌 폴더는 그 자체로 오류다. 새 폴더가 조용히 규칙 밖에 놓이지 않게 한다.
-// 웹의 `@/features` 파일은 tsconfig.json 의 paths 에 이름을 적은 것만 풀린다. 여기서는 부를 수 있는 층만 정한다.
+// 웹의 `@/features` 는 웹의 SHARED_FEATURE_FILES 에 적은 파일만 부른다. 웹의 검사가 그 파일만 브라우저에 기대지 않게 지킨다.
+// src/app 에는 테스트도 두지 않는다. Expo Router 가 경로로 읽어 번들에 넣는다.
+
+import { SHARED_FEATURE_FILES } from "../../imstargg-frontend/eslint/boundaries.mjs";
 
 const ALIAS = {
   app: ["~/app", "~/app/**"],
@@ -43,16 +46,27 @@ const PACKAGES = {
 
 const group = (patterns, message) => ({ group: patterns, message });
 
+/** 앱에서 부르는 이름으로 바꾼 목록: `@/features/search/runSearch` */
+const LISTED = SHARED_FEATURE_FILES.map((file) => file.replace(/^src/, "@").replace(/\.ts$/, ""));
+
+const unlistedSharedFeatures = {
+  regex: `^(?!(${LISTED.join("|")})$)@/features(/|$)`,
+  caseSensitive: true,
+  message: "웹의 SHARED_FEATURE_FILES 에 적은 파일만 부릅니다 (imstargg-frontend/eslint/boundaries.mjs)",
+};
+
 /** @param {keyof typeof ALLOWED} layer */
 function restrict(layer) {
   const forbidden = Object.entries(ALIAS)
     .filter(([name]) => !ALLOWED[layer].includes(name))
     .flatMap(([, patterns]) => patterns);
+  const allowed = ALLOWED[layer].map((name) => ALIAS[name][0]).join(" · ");
   const patterns = [
-    group(forbidden, `${layer} 층에서 쓸 수 없는 층입니다 (모바일 앱 설계 4절)`),
+    group(forbidden, `${layer} 층이 import 할 수 있는 층은 ${allowed} 뿐입니다 (imstargg-mobile/AGENTS.md 의 "층")`),
+    ...(ALLOWED[layer].includes("sharedFeatures") ? [unlistedSharedFeatures] : []),
     group(["../*"], "상위 폴더는 ~/ 로 부르세요 (층 규칙이 상대 경로를 보지 못합니다)"),
     group(["@fixtures/*"], "픽스처는 테스트에서만 부릅니다"),
-    ...(PACKAGES[layer].length ? [group(PACKAGES[layer], `${layer} 층에서 쓸 수 없는 패키지입니다 (모바일 앱 설계 4절)`)] : []),
+    ...(PACKAGES[layer].length ? [group(PACKAGES[layer], `${layer} 층에서 쓸 수 없는 패키지입니다 (imstargg-mobile/AGENTS.md 의 "층")`)] : []),
   ];
   return {
     files: [`src/${layer}/**/*.{ts,tsx}`],
@@ -69,9 +83,19 @@ const outsideLayers = {
   rules: {
     "no-restricted-syntax": [
       "error",
-      { selector: "Program", message: `src 아래에는 층만 둡니다: ${LAYERS.join(" · ")} (모바일 앱 설계 4절)` },
+      { selector: "Program", message: `src 아래에는 층만 둡니다: ${LAYERS.join(" · ")} (imstargg-mobile/AGENTS.md 의 "층")` },
     ],
   },
 };
 
-export const boundaryBlocks = [...LAYERS.map(restrict), outsideLayers];
+const routeTests = {
+  files: ["src/app/**/*.test.{ts,tsx}"],
+  rules: {
+    "no-restricted-syntax": [
+      "error",
+      { selector: "Program", message: "src/app 의 테스트는 tests/ 에 둡니다. Expo Router 가 src/app 의 파일을 모두 경로로 읽습니다" },
+    ],
+  },
+};
+
+export const boundaryBlocks = [...LAYERS.map(restrict), outsideLayers, routeTests];
