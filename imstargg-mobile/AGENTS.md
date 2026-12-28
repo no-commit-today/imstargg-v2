@@ -17,7 +17,7 @@ pnpm bundle           # 안드로이드와 웹 번들. EXPO_PUBLIC_API_BASE_URL 
 pnpm icons            # 앱 아이콘과 시작 화면 그림을 SVG 에서 다시 뽑는다
 ```
 
-- API 주소는 `EXPO_PUBLIC_API_BASE_URL` 로 준다. 없으면 번들을 만들 때 멈춘다. 운영은 `https://api.imstargg.com`, 검사는 `https://core-api.test` 다.
+- API 주소는 `EXPO_PUBLIC_API_BASE_URL` 로 준다. `http://` 나 `https://` 로 시작하지 않으면(빈 값 포함) 번들을 만들 때 멈춘다. 운영은 `https://api.imstargg.com`, 검사는 `https://core-api.test` 다.
 - 포트: 미리보기 8090(API 4020), E2E 3200(API 4021). 웹의 3100 · 4010 과 겹치지 않는다.
 - 미리보기를 스크립트에서 끌 때는 pnpm 이 아니라 `node scripts/with-mock-api.mjs` 의 PID 에 TERM 을 보낸다.
 - 라이브러리는 `pnpm exec expo install <이름>` 으로 더한다. SDK 58 에 맞는 판을 고른다. 부르는 곳이 없는 reanimated · worklets · gesture-handler · system-ui 를 지우지 않는다(맞지 않는 판이 깔리거나 밝은 테마 고정이 풀린다).
@@ -47,11 +47,13 @@ pnpm icons            # 앱 아이콘과 시작 화면 그림을 SVG 에서 다�
 - `@/lib/*` 와 `@/domains/*` 는 `../imstargg-frontend/src` 의 파일이다. 고치면 웹도 바뀐다. 웹의 검사도 함께 돌린다.
 - 별칭은 `tsconfig.json` 의 `paths` 한 곳에만 적는다. Metro 와 Jest 가 그것을 읽는다. `react` 의 두 줄은 순서와 `/index` 를 바꾸지 않는다(앞은 타입 검사, 뒤는 Metro · Jest 가 쓴다).
 - 갈아 끼우는 파일은 둘이다: `@/lib/env` → `src/platform/env.ts`, `@/lib/http/rethrow` → `src/platform/rethrow.ts`.
-- 웹의 `src/features` 는 쓸 파일마다 `paths` 에 한 줄을 더한다. React 나 브라우저에 기대는 파일은 쓸 수 없다.
+- 웹의 `src/features` 에서는 웹의 `eslint/boundaries.mjs` 의 `SHARED_FEATURE_FILES` 에 적힌 파일만 쓴다. React 나 브라우저에 기대는 파일은 쓸 수 없다.
+- 새 파일은 그 목록과 릴리즈 도구의 `.claude/skills/release-management/scripts/_config.py`(`DIRECT_PATH_MAP`)에 먼저 적고, `tsconfig.json` 의 `paths` 에 한 줄을 더한다. 목록 밖의 파일을 부르면 앱의 린트가, 두 목록이 다르면 웹의 구조 테스트가 실패한다.
 
 ## 테스트
 
-- 단위 · 화면 테스트는 대상 옆 `*.test.ts(x)`. `tests/` 에는 준비 파일과 E2E 만 둔다.
+- 단위 · 화면 테스트는 대상 옆 `*.test.ts(x)`. `src/app` 의 테스트만 `tests/` 에 둔다. Expo Router 가 `src/app` 의 파일을 모두 경로로 읽어 번들에 넣기 때문이고, 린트가 막는다.
+- `tests/` 에는 준비 파일, `src/app` 의 테스트, E2E 를 둔다.
 - 네트워크 경계(`fetch`)만 `tests/setup/api.ts` 의 `mockApi` 로 막는다. 화면은 `tests/setup/render.tsx` 의 `renderScreen` 으로 그린다(`await` 한다).
 - 픽스처는 웹의 것을 `@fixtures/*` 로 읽는다.
 

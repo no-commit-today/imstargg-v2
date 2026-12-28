@@ -230,7 +230,7 @@
 |---|---|
 | 변경된 앱 없음 (docs 만 수정 등) | bump: "변경 없음" 알림, 종료 |
 | 웹의 공유 코드(`src/lib` 등) 변경 | frontend 와 mobile 둘 다. 테스트 파일만 바뀌었으면 frontend 만 |
-| Play 에 올리지 않는 릴리즈 | mobile 은 SNAPSHOT 유지. 노트의 버전 표에 `출시 전` 또는 `스토어에 올리지 않음` 으로 적는다 |
+| Play 에 올리지 않는 릴리즈 | mobile 은 SNAPSHOT 유지. 노트의 버전 표에 `1.0.0-SNAPSHOT (출시 전)` 또는 `1.1.0-SNAPSHOT (스토어에 올리지 않음)` 으로 적는다 |
 | 라이브러리 모듈 변경만 | 의존하는 모든 bootable (core-api/core-batch/core-worker) 에 같은 종류 bump |
 | 모든 앱 finalized 상태 (이전 prepare 직후) | bump: 변경 앱만 판단 / prepare: 이슈와 미반영 변경 검토 후 버전·노트 생성 없이 종료 |
 | 이미 격상된 SNAPSHOT 에 더 작은 변경 | 변경 없음 (현 버전 유지) |
