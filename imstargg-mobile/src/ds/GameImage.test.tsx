@@ -1,0 +1,46 @@
+import { render, screen } from "@testing-library/react-native";
+import { GameImage } from "./GameImage";
+
+const COLT = "https://cdn.test/colt.webp";
+const pictures = () => screen.container.queryAll((node) => String(node.type).includes("ExpoImage"));
+const picture = () => pictures()[0]!.props;
+
+test("`src` 가 null 이면 그리지 않는다", async () => {
+  await render(<GameImage src={null} />);
+  expect(pictures()).toHaveLength(0);
+});
+
+test("`/assets/` 는 앱에 넣은 그림이고, 넣지 않은 경로는 그리지 않는다", async () => {
+  await render(<GameImage src="/assets/icon_trophy.webp" />);
+  expect(pictures()).toHaveLength(1);
+  await screen.rerender(<GameImage src="/assets/none.webp" />);
+  expect(pictures()).toHaveLength(0);
+});
+
+test("주소가 바뀌면 `recyclingKey` 가 바뀐다", async () => {
+  await render(<GameImage src={COLT} />);
+  const before = picture().recyclingKey;
+  await screen.rerender(<GameImage src="https://cdn.test/shelly.webp" />);
+  expect(before).toBeTruthy();
+  expect(picture().recyclingKey).not.toBe(before);
+});
+
+test("같은 주의 `cacheKey` 는 같고 다음 주는 다르다", async () => {
+  const clock = jest.spyOn(Date, "now");
+  const cacheKeyOn = async (day: string) => {
+    clock.mockReturnValue(Date.parse(day));
+    await render(<GameImage src={COLT} />);
+    return picture().source[0].cacheKey;
+  };
+  const monday = await cacheKeyOn("2026-12-28");
+  expect(monday).toContain(COLT);
+  expect(await cacheKeyOn("2026-12-30")).toBe(monday);
+  expect(await cacheKeyOn("2027-01-04")).not.toBe(monday);
+});
+
+test("alt 가 있으면 그 이름으로 읽고, 없으면 읽지 않는다", async () => {
+  await render(<GameImage src={COLT} alt="콜트" />);
+  expect(screen.getByRole("img", { name: "콜트" })).toBeOnTheScreen();
+  await screen.rerender(<GameImage src={COLT} />);
+  expect(screen.queryByRole("img")).toBeNull();
+});

@@ -47,7 +47,9 @@ jobs:
               - 'imstargg-frontend/tests/fixtures/api/**'
               - 'imstargg-frontend/eslint/boundaries.mjs'
               - 'imstargg-frontend/app/fonts/**'
+              - 'imstargg-frontend/public/assets/**'
               - 'design-system/**'
+              - 'design-mockups/project/img/**'
               - '.github/workflows/pr-test.yml'
             tools:
               - 'imstargg-tools/**'
@@ -188,6 +190,9 @@ jobs:
 
       - name: Font sources
         run: node scripts/check-fonts.mjs
+
+      - name: Game art
+        run: pnpm art:sync --check
 
       - name: Typecheck
         run: pnpm typecheck

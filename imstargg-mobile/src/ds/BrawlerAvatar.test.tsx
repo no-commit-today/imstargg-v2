@@ -1,0 +1,76 @@
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { AccessibilityInfo } from "react-native";
+import { BrawlerAvatar } from "./BrawlerAvatar";
+
+const COLT = "https://cdn.test/colt.webp";
+const pictures = () => screen.container.queryAll((node) => String(node.type).includes("ExpoImage"));
+const fail = () => fireEvent(pictures()[0]!, "error", { nativeEvent: { error: "404" } });
+const load = () => fireEvent(pictures()[0]!, "load", { nativeEvent: {} });
+
+test("그림이 없거나 실패하면 첫 글자", async () => {
+  await render(<BrawlerAvatar name="콜트" imageUrl={null} rarity="rare" />);
+  expect(screen.getByText("콜")).toBeOnTheScreen();
+  await screen.rerender(<BrawlerAvatar name="콜트" imageUrl={COLT} rarity="rare" />);
+  expect(screen.queryByText("콜")).toBeNull();
+  await fail();
+  expect(screen.getByText("콜")).toBeOnTheScreen();
+});
+
+test("다시 받으면 첫 글자가 사라진다", async () => {
+  await render(<BrawlerAvatar name="콜트" imageUrl={COLT} rarity="rare" />);
+  await fail();
+  await load();
+  expect(screen.queryByText("콜")).toBeNull();
+});
+
+test("주소가 바뀌면 실패를 잊는다", async () => {
+  await render(<BrawlerAvatar name="콜트" imageUrl={COLT} rarity="rare" />);
+  await fail();
+  await screen.rerender(<BrawlerAvatar name="콜트" imageUrl="https://cdn.test/colt-2.webp" rarity="rare" />);
+  expect(screen.queryByText("콜")).toBeNull();
+});
+
+test("`decorative` 면 읽지 않고, 아니면 이름으로 읽는다", async () => {
+  await render(<BrawlerAvatar name="콜트" imageUrl={null} rarity="rare" />);
+  expect(screen.getByRole("img", { name: "콜트" })).toBeOnTheScreen();
+  await screen.rerender(<BrawlerAvatar name="콜트" imageUrl={null} rarity="rare" decorative />);
+  expect(screen.queryByRole("img")).toBeNull();
+  expect(screen.queryByText("콜")).toBeNull();
+  expect(screen.getByText("콜", { includeHiddenElements: true })).toBeOnTheScreen();
+});
+
+test("클럽은 배지가 없으면 첫 글자가 아니라 정한 클럽 그림", async () => {
+  await render(<BrawlerAvatar type="club" name="별빛" imageUrl={null} />);
+  expect(pictures()).toHaveLength(1);
+  expect(screen.queryByText("별")).toBeNull();
+});
+
+test("초상의 폭은 높이마다 39 · 52 · 104 이고 나머지는 정사각이다", async () => {
+  await render(<BrawlerAvatar name="콜트" imageUrl={COLT} rarity="rare" size={24} />);
+  expect(screen.getByRole("img")).toHaveStyle({ width: 39, height: 24 });
+  await screen.rerender(<BrawlerAvatar name="콜트" imageUrl={COLT} rarity="rare" />);
+  expect(screen.getByRole("img")).toHaveStyle({ width: 52, height: 32 });
+  await screen.rerender(<BrawlerAvatar name="콜트" imageUrl={COLT} rarity="rare" size={64} />);
+  expect(screen.getByRole("img")).toHaveStyle({ width: 104, height: 64 });
+  await screen.rerender(<BrawlerAvatar type="player" name="콜트" imageUrl={COLT} />);
+  expect(screen.getByRole("img")).toHaveStyle({ width: 32, height: 32 });
+});
+
+test("울트라는 물결을 깐다", async () => {
+  await render(<BrawlerAvatar name="카제" imageUrl={null} rarity="legendary" />);
+  expect(pictures()).toHaveLength(0);
+  await screen.rerender(<BrawlerAvatar name="카제" imageUrl={null} rarity="ultra" />);
+  expect(pictures()).toHaveLength(1);
+  expect(pictures()[0]!.props.autoplay).toBe(true);
+});
+
+test("움직임 줄이기면 물결이 멈추고, 켜 둔 채 바꿔도 따른다", async () => {
+  // Jest 의 AccessibilityInfo 는 처음부터 mock 이라 앞 시험의 호출이 남는다
+  jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValueOnce(true);
+  await render(<BrawlerAvatar name="카제" imageUrl={null} rarity="ultra" />);
+  expect(pictures()[0]!.props.autoplay).toBe(false);
+  const [event, listener] = jest.mocked(AccessibilityInfo.addEventListener).mock.lastCall!;
+  expect(event).toBe("reduceMotionChanged");
+  await act(async () => (listener as (reduced: boolean) => void)(false));
+  expect(pictures()[0]!.props.autoplay).toBe(true);
+});
