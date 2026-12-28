@@ -18,7 +18,6 @@ import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMainten
 import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
-import org.springframework.web.client.HttpServerErrorException
 import java.time.Clock
 import java.util.Locale
 import java.util.concurrent.Callable
@@ -103,7 +102,7 @@ class CollectionBattleAccumulationService(
                     continue
                 }
                 val outcome =
-                    when (val failure = classify(ex)) {
+                    when (val failure = brawlStarsApiFailureClassifier.classify(ex)) {
                         // battlelog 404 는 쉬는 계정에도 오고 다시 보일 수 있다 — 세기만 하고 수집 대상에 그대로 둔다
                         is BrawlStarsApiFailure.NotFound -> {
                             log.debug { "[배틀 통계 축적] battlelog 없음(404) tag=$tag" }
@@ -205,19 +204,6 @@ class CollectionBattleAccumulationService(
             CollectionBattleFilterReason.MISSING_MODE -> "MissingMode"
             CollectionBattleFilterReason.TEAM_MISMATCH -> "TeamMismatch"
             CollectionBattleFilterReason.MISSING_RESULT -> "MissingResult"
-        }
-
-    /**
-     * 분류기는 503 이면 점검을 등록(DB 쓰기)한 뒤 돌려준다. 그 등록이 던져도 503 은 점검으로 돌려준다 — 그래야 실패가 아니라
-     * 점검 응답으로 센다. 등록은 다음 503 이 다시 한다.
-     */
-    private fun classify(ex: Throwable): BrawlStarsApiFailure? =
-        try {
-            brawlStarsApiFailureClassifier.classify(ex)
-        } catch (registerEx: Exception) {
-            if (ex !is HttpServerErrorException.ServiceUnavailable) throw registerEx
-            log.warn(registerEx) { "[배틀 통계 축적] 점검 등록 실패 — 점검 응답으로 센다" }
-            BrawlStarsApiFailure.UnderMaintenance(ex)
         }
 
     /**
