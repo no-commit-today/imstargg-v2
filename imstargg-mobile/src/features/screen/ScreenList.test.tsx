@@ -1,5 +1,7 @@
+import { onlineManager, useQuery } from "@tanstack/react-query";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { AccessibilityInfo, FlatList, StyleSheet } from "react-native";
+import { queryKeys } from "@/domains/queryKeys";
 import { Button } from "~/ds/Button";
 import { Text } from "~/ds/Text";
 import { motion } from "~/ds/tokens";
@@ -31,9 +33,11 @@ async function scrollTo(y: number, after: number = motion.bar) {
 const shiftOf = (one: { props: { jestAnimatedStyle?: { value: { transform: [{ translateY: number }] } } } }) => one.props.jestAnimatedStyle!.value.transform[0].translateY;
 const headerShift = () => shiftOf(screen.getByTestId("header").parent!);
 const copy = () => screen.getByTestId("sticky", { includeHiddenElements: true });
+const pull = () => screen.getByTestId("scroll").props.refreshControl.props;
 
 beforeEach(() => jest.useFakeTimers());
 afterEach(async () => {
+  onlineManager.setOnline(true);
   await reduceMotion(false);
   jest.useRealTimers();
 });
@@ -95,7 +99,6 @@ test("당기면 다시 조회하고, 실패해도 끝나면 멈춘다", async ()
   let end!: { resolve: () => void; reject: () => void };
   const onRefresh = jest.fn(() => new Promise<void>((resolve, reject) => (end = { resolve, reject })));
   await renderScreen(<ScreenList menu="rankings" {...rows} onRefresh={onRefresh} />);
-  const pull = () => screen.getByTestId("scroll").props.refreshControl.props;
   // 동그라미는 헤더 아래에서 나온다
   expect(pull()).toMatchObject({ refreshing: false, progressViewOffset: 48 });
   for (const settle of ["resolve", "reject"] as const) {
@@ -105,6 +108,29 @@ test("당기면 다시 조회하고, 실패해도 끝나면 멈춘다", async ()
     expect(pull().refreshing).toBe(false);
   }
   expect(onRefresh).toHaveBeenCalledTimes(2);
+});
+
+// 연결이 없으면 조회는 시작하지 않은 채 멈추고, 연결이 돌아오면 이어진다
+test("연결이 없으면 당겨도 동그라미가 멈추고, 돌아오면 받는 동안 돈다", async () => {
+  let respond!: (name: string) => void;
+  const queryFn = jest.fn(() => new Promise<string>((resolve) => (respond = resolve)));
+  function Ranking() {
+    const { refetch } = useQuery({ queryKey: queryKeys.ranking.all, queryFn, initialData: "어제", staleTime: Infinity });
+    return <ScreenList menu="rankings" {...rows} onRefresh={refetch} />;
+  }
+  await renderScreen(<Ranking />);
+  await act(async () => onlineManager.setOnline(false));
+  for (let i = 0; i < 2; i += 1) {
+    await act(async () => pull().onRefresh());
+    expect(pull().refreshing).toBe(false);
+  }
+  expect(queryFn).not.toHaveBeenCalled();
+
+  await act(async () => onlineManager.setOnline(true));
+  expect(queryFn).toHaveBeenCalledTimes(1);
+  expect(pull().refreshing).toBe(true);
+  await act(async () => respond("오늘"));
+  expect(pull().refreshing).toBe(false);
 });
 
 test("당겨서 다시 받을 것이 없으면 당겨지지 않는다", async () => {

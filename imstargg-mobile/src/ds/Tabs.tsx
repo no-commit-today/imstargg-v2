@@ -1,9 +1,14 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { Text } from "./Text";
 import { sizes, space } from "./tokens";
-import { touchSlop } from "./touch";
+import { TOUCH_MIN, touchSlop } from "./touch";
 
 const HEIGHT = sizes["control-h"];
+/**
+ * 헤더 밑에 붙으면 위로 넓힌 것을 헤더가 덮으므로 모자란 높이를 아래에 모두 더한다.
+ * 위는 더 넓히지 않는다. 탭이 뒤에 그려져 바로 위의 링크를 덮는다.
+ */
+const SLOP = { ...touchSlop({ width: HEIGHT, height: HEIGHT }), bottom: TOUCH_MIN - HEIGHT };
 
 type Props<K extends string> = {
   /** 탭 묶음의 이름. 화면에는 쓰지 않고 읽어 준다. */
@@ -32,7 +37,7 @@ export function Tabs<K extends string>({ label, items, current, onPress, layout 
             aria-label={count ? `${name} ${count}` : name}
             aria-selected={selected}
             onPress={() => onPress(key)}
-            hitSlop={touchSlop({ width: HEIGHT, height: HEIGHT })}
+            hitSlop={SLOP}
             style={[styles.tab, layout === "even" ? styles.even : styles.start, counted && styles.counted]}
           >
             {({ pressed }) => (

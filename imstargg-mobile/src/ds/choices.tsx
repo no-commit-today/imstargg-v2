@@ -29,7 +29,13 @@ export function SegmentedControl<V extends string>({
 }) {
   const colors = useColors();
   return (
-    <View role="radiogroup" aria-label={label} style={[styles.track, fill && styles.fill, { backgroundColor: colors["control-bg"] }]}>
+    // 안드로이드는 바탕색만 있는 View 를 만들되 고르는 칸을 그 안이 아니라 옆에 붙인다
+    <View
+      role="radiogroup"
+      aria-label={label}
+      collapsable={false}
+      style={[styles.track, fill && styles.fill, { backgroundColor: colors["control-bg"] }]}
+    >
       {options.map((option) => (
         <Choice
           key={option.value}

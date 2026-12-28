@@ -4,7 +4,7 @@ import { routes } from "@/lib/routes";
 import { siteConfig } from "@/lib/site";
 import { Text } from "~/ds/Text";
 import { colors, space } from "~/ds/tokens";
-import { touchSlop } from "~/ds/touch";
+import { TOUCH_MIN, touchSlop } from "~/ds/touch";
 import { openLink, WEB_ORIGIN } from "~/platform/openLink";
 import { Gutter } from "./Gutter";
 
@@ -15,7 +15,7 @@ const POLICY_URL = "https://www.supercell.com/fan-content-policy";
 export function Footer() {
   const { bottom } = useSafeAreaInsets();
   return (
-    <View testID="footer" style={[styles.footer, { paddingBottom: bottom }]}>
+    <View testID="footer" style={[styles.footer, { paddingBottom: Math.max(bottom, LINK_ROOM) }]}>
       <Gutter style={styles.content}>
         <View style={styles.links}>
           <FooterLink spaced url={`${WEB_ORIGIN}${routes.terms()}`}>이용약관</FooterLink>
@@ -44,6 +44,8 @@ function FooterLink({ url, spaced, children }: { url: string; spaced?: boolean; 
 
 const LINK_HEIGHT = 44;
 const LINK_SLOP = touchSlop({ height: LINK_HEIGHT });
+/** 마지막 링크를 아래로 넓힌 만큼. 하단의 끝에서 스크롤이 자르므로 비워 둔다. */
+const LINK_ROOM = (TOUCH_MIN - LINK_HEIGHT) / 2;
 
 const styles = StyleSheet.create({
   footer: { paddingTop: space[4], backgroundColor: colors.surface },

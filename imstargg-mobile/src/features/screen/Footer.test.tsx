@@ -1,5 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import { Linking } from "react-native";
+import type { ReactElement } from "react";
+import { Linking, StyleSheet, type ViewProps } from "react-native";
 import { colors } from "~/ds/tokens";
 import { renderScreen } from "../../../tests/setup/render";
 import { Footer } from "./Footer";
@@ -35,4 +36,16 @@ test("링크는 밑줄이 있고 누르는 동안 진해진다", async () => {
 test("바탕을 제스처 막대의 자리까지 칠한다", async () => {
   await renderScreen(<Footer />);
   expect(screen.getByTestId("footer")).toHaveStyle({ backgroundColor: colors.surface, paddingBottom: 24 });
+});
+
+// 스크롤이 하단의 끝에서 자르므로 마지막 링크가 아래로 넓힌 만큼은 비어 있어야 한다. 최소 크기는 파일을 읽을 때 정해져 다시 읽는다
+test.each([["android", 24, 24], ["android", 0, 2], ["ios", 0, 0]] as const)("%s 에서 아래 안전 영역이 %i 이면 %i 를 비운다", (os, bottom, space) => {
+  jest.resetModules();
+  jest.doMock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, right: 0, bottom, left: 0 }) }));
+  /* eslint-disable @typescript-eslint/no-require-imports */
+  jest.replaceProperty((require("react-native") as typeof import("react-native")).Platform, "OS", os);
+  const { Footer: Bottom } = require("./Footer") as typeof import("./Footer");
+  /* eslint-enable @typescript-eslint/no-require-imports */
+  const { props } = Bottom() as ReactElement<ViewProps>;
+  expect(StyleSheet.flatten(props.style)).toMatchObject({ paddingBottom: space });
 });

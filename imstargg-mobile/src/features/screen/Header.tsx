@@ -69,7 +69,7 @@ export function Header({ menu, parent = false, variant, onPressCurrent }: Header
               );
             })}
           </View>
-          {variant ? null : <IconButton icon="search" label="통합 검색" role="link" onPress={() => router.push(routes.search())} />}
+          {variant ? null : <IconButton icon="search" label="통합 검색" role="link" onPress={() => router.navigate(routes.search())} />}
         </View>
       </View>
     </Surface>

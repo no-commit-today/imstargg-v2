@@ -21,6 +21,12 @@ describe.each([
     expect(screen.getByText("경쟁전")).toHaveStyle({ color: colors["ink-2"] });
   });
 
+  // 안드로이드는 이것이 없으면 묶음의 View 를 만들지 않거나, 만들어도 고르는 칸을 그 안에 넣지 않는다
+  test("묶음은 늘 만들어진다", async () => {
+    await render(<Choices label="전투 유형" value="trophy" options={OPTIONS} onValueChange={jest.fn()} />);
+    expect(screen.getByLabelText("전투 유형")).toHaveProp("collapsable", false);
+  });
+
   test("다른 칸을 누르면 그 값을 부르고, 고른 칸을 다시 누르면 부르지 않는다", async () => {
     const onValueChange = jest.fn();
     await render(<Choices label="전투 유형" value="trophy" options={OPTIONS} onValueChange={onValueChange} />);
@@ -48,12 +54,6 @@ describe.each([
     expect(screen.getByText("경쟁전").parent!.props.jestAnimatedStyle.value.transform).toEqual([{ scale: 0.97 }]);
     jest.useRealTimers();
   });
-});
-
-// 안드로이드는 바탕이 없는 View 를 만들지 않아 역할과 이름이 사라진다
-test("칩의 묶음은 늘 만들어진다", async () => {
-  await render(<FilterChips label="전투 유형" value="trophy" options={OPTIONS} onValueChange={jest.fn()} />);
-  expect(screen.getByLabelText("전투 유형")).toHaveProp("collapsable", false);
 });
 
 test("칩은 아무것도 고르지 않은 채로 둘 수 있다", async () => {

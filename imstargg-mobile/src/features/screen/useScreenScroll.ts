@@ -3,6 +3,7 @@ import type { LayoutChangeEvent } from "react-native";
 import { Easing, ReduceMotion, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useStill } from "~/ds/motion";
 import { motion } from "~/ds/tokens";
+import { useIsOnline } from "~/platform/useIsOnline";
 import { HEADER_HEIGHT, INITIAL_HEADER, nextHeaderState } from "./headerState";
 
 const MOVE = { duration: motion.bar, easing: Easing.bezier(...motion.ease), reduceMotion: ReduceMotion.Never };
@@ -35,14 +36,18 @@ export function useScreenScroll() {
   return { onScroll, onHeadLayout, headerStyle, stickyStyle };
 }
 
-/** 당겨서 다시 받기. 받는 일이 끝날 때까지 돈다. */
+/**
+ * 당겨서 다시 받기. 받는 일이 끝날 때까지 돈다.
+ * 연결이 없으면 조회가 멈춘 채 끝나지 않으므로 돌지 않고, 연결이 돌아와 이어서 받는 동안 다시 돈다.
+ */
 export function useRefresh(refresh: (() => Promise<unknown>) | undefined) {
   const [refreshing, setRefreshing] = useState(false);
+  const isOnline = useIsOnline();
   const onRefresh = useCallback(() => {
     if (!refresh) return;
     const stop = () => setRefreshing(false);
     setRefreshing(true);
     refresh().then(stop, stop);
   }, [refresh]);
-  return { refreshing, onRefresh };
+  return { refreshing: refreshing && isOnline, onRefresh };
 }

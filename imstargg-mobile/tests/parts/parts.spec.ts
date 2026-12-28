@@ -79,6 +79,14 @@ async function scrollTo(page: Page, y: number) {
   await moveTo(page, y);
   await expect(page.getByTestId("sticky")).toBeInViewport({ ratio: 1 });
 }
+/** 붙은 머리줄까지 넣어 잰 누르는 범위. 사본은 읽히지 않게 가려 두어 재지 않으므로 재는 동안만 푼다. */
+async function targetsWithSticky(page: Page) {
+  const sticky = page.getByTestId("sticky");
+  await sticky.evaluate((el) => el.removeAttribute("aria-hidden"));
+  const targets = await page.evaluate(touchTargets);
+  await sticky.evaluate((el) => el.setAttribute("aria-hidden", "true"));
+  return targets;
+}
 /** 화면의 이 높이를 누르면 본문이 받는가. */
 const reachesBody = (page: Page, y: number) => page.evaluate((top) => !!document.elementFromPoint(206, top)?.closest('[data-testid="scroll"]'), y);
 
@@ -256,7 +264,7 @@ test("내리면 헤더가 상태 줄 뒤로 숨고, 올리면 나온다. 붙은 
   expect(await reachesBody(page, 60)).toBe(true);
 });
 
-test("붙은 머리줄은 내용의 머리줄과 옆으로 같은 자리에 서고, 헤더와 서로 누르는 자리를 뺏지 않는다", async ({ page }) => {
+test("붙은 머리줄은 내용의 머리줄과 옆으로 같은 자리에 서고, 헤더의 누르는 자리를 뺏지 않는다", async ({ page }) => {
   await openSpecimen(page, "screen/club");
   const sticky = page.getByTestId("sticky");
   const title = (testID: string) => page.getByTestId(testID).getByText("트로피", { exact: true });
@@ -264,15 +272,31 @@ test("붙은 머리줄은 내용의 머리줄과 옆으로 같은 자리에 서�
     await scrollTo(page, y);
     await expect.poll(async () => (await sticky.boundingBox())!.y).toBe(top);
     expect((await title("sticky").boundingBox())!.x).toBe((await title("scroll").boundingBox())!.x);
+  }
+  // 헤더가 나와 있는 자리다
+  const targets = await targetsWithSticky(page);
+  for (const name of ["ImStarGG", "브롤러", "이벤트", "랭킹", "통합 검색"]) expect(targets.find((one) => one.name === name)!.height, name).toBe(48);
+});
 
-    // 사본은 읽히지 않게 가려 두어 재지 않으므로 재는 동안만 푼다
-    await sticky.evaluate((el) => el.removeAttribute("aria-hidden"));
-    const targets = await page.evaluate(touchTargets);
-    await sticky.evaluate((el) => el.setAttribute("aria-hidden", "true"));
-    const target = (name: string) => targets.find((one) => one.name === name)!;
-    // 머리줄의 위는 헤더나 상태 줄의 띠가 덮는다
-    for (const name of ["역할 정렬", "트로피 정렬, 내림차순"]) expect(target(name).bottom - top, `${y} · ${name}`).toBeGreaterThanOrEqual(48);
-    if (top === 88) for (const name of ["ImStarGG", "브롤러", "이벤트", "랭킹", "통합 검색"]) expect(target(name).height, name).toBe(48);
+test("헤더 아래에 붙은 줄의 누르는 범위가 48 이상이다", async ({ page }) => {
+  for (const [id, down, names] of [
+    ["screen/brawler", 612, ["개요", "이기는 법", "이벤트", "빌드"]],
+    ["screen/club", 300, ["역할 정렬", "트로피 정렬, 내림차순"]],
+  ] as const) {
+    await openSpecimen(page, id);
+    // 내리면 상태 줄의 띠 아래에, 올리면 나온 헤더 아래에 붙는다
+    for (const [y, top] of [[down, 40], [down - 10, 88]] as const) {
+      await scrollTo(page, y);
+      await expect.poll(async () => (await page.getByTestId("sticky").boundingBox())!.y).toBe(top);
+      // 헤더의 메뉴에도 같은 이름이 있어 붙은 줄의 위쪽 끝보다 아래에 닿는 것만 본다
+      const stuck = (await targetsWithSticky(page)).filter(({ name, bottom }) => names.some((one) => one === name) && bottom > top);
+      expect(stuck.map(({ name }) => name), `${id} · ${y}`).toEqual(names);
+      for (const { name, width, bottom, ...area } of stuck) {
+        expect.soft(width, `${id} · ${y} · ${name}: 폭`).toBeGreaterThanOrEqual(48);
+        // 위로 넓힌 것은 띠나 헤더가 덮는다
+        expect.soft(bottom - Math.max(area.top, top), `${id} · ${y} · ${name}: 높이`).toBeGreaterThanOrEqual(48);
+      }
+    }
   }
 });
 
@@ -316,6 +340,17 @@ test("하단의 첫 링크는 내용의 시작선에 서고 링크 사이는 24 
     expect(terms!.x, `${screen}`).toBe(start);
     expect(privacy!.x - (terms!.x + terms!.width), `${screen}`).toBeCloseTo(24);
     expect(await page.getByTestId("footer").boundingBox(), `${screen}`).toMatchObject({ x: 0, width: screen });
+  }
+});
+
+test("하단의 링크는 아래 안전 영역이 0 인 기기에서도 누르는 범위가 48 이상이다", async ({ page }) => {
+  const device = await page.context().newCDPSession(page);
+  await device.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 40, bottom: 0 } });
+  await openSpecimen(page, "screen/home");
+  const targets = await page.evaluate(touchTargets);
+  for (const name of ["이용약관", "개인정보처리방침", "Supercell's Fan Content Policy"]) {
+    const { width, height } = targets.find((one) => one.name === name)!;
+    expect.soft(Math.min(width, height), name).toBeGreaterThanOrEqual(48);
   }
 });
 

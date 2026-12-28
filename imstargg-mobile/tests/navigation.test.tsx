@@ -128,3 +128,18 @@ test("검색은 지금 화면 위에 쌓이고, iOS 의 뒤로 버튼은 앞 화
   await press("button", "뒤로");
   expect(router.getPathname()).toBe("/rankings");
 });
+
+test("검색을 두 번 이어 눌러도 한 장이고, 뒤로 한 번이면 앞 화면이다", async () => {
+  jest.replaceProperty(Platform, "OS", "android");
+  await openAt("/");
+  await press("link", "랭킹");
+  // 새 화면이 뜨기 전에 두 번째 손가락이 닿는다
+  const search = screen.getByRole("link", { name: "통합 검색" });
+  await act(async () => {
+    await fireEvent.press(search);
+    await fireEvent.press(search);
+  });
+  expect(router.getPathname()).toBe("/search");
+  expect(await goBack()).toBe(true);
+  expect(router.getPathname()).toBe("/rankings");
+});
