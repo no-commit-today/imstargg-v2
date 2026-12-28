@@ -36,6 +36,29 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160
         }
+      ],
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              "./src/ds/fonts/KoBrawlGothic40.otf",
+              {
+                "fontFamily": "ImstarggSans",
+                "fontDefinitions": [
+                  { "path": "./src/ds/fonts/ImstarggSans-400.ttf", "weight": 400 },
+                  { "path": "./src/ds/fonts/ImstarggSans-500.ttf", "weight": 500 },
+                  { "path": "./src/ds/fonts/ImstarggSans-600.ttf", "weight": 600 },
+                  { "path": "./src/ds/fonts/ImstarggSans-700.ttf", "weight": 700 },
+                  { "path": "./src/ds/fonts/ImstarggSans-800.ttf", "weight": 800 }
+                ]
+              }
+            ]
+          },
+          "ios": {
+            "fonts": ["./src/ds/fonts"]
+          }
+        }
       ]
     ]
   }

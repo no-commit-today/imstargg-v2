@@ -46,6 +46,7 @@ jobs:
               - 'imstargg-frontend/src/features/**'
               - 'imstargg-frontend/tests/fixtures/api/**'
               - 'imstargg-frontend/eslint/boundaries.mjs'
+              - 'imstargg-frontend/app/fonts/**'
               - 'design-system/**'
               - '.github/workflows/pr-test.yml'
             tools:
@@ -185,6 +186,9 @@ jobs:
       - name: Design values
         run: pnpm ds:sync --check
 
+      - name: Font sources
+        run: node scripts/check-fonts.mjs
+
       - name: Typecheck
         run: pnpm typecheck
 
@@ -202,6 +206,12 @@ jobs:
         run: pnpm bundle
         env:
           EXPO_PUBLIC_API_BASE_URL: https://core-api.test
+          EXPO_NO_TELEMETRY: '1'
+
+      # app.json 의 글꼴 경로가 틀려도 번들은 통과한다. 안드로이드 SDK 없이 된다
+      - name: Prebuild Android
+        run: pnpm prebuild:android
+        env:
           EXPO_NO_TELEMETRY: '1'
 
   tools-test:

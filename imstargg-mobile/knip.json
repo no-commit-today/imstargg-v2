@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["scripts/*.mjs", "src/ds/tokens.ts"],
+  "entry": ["scripts/*.mjs", "src/ds/tokens.ts", "src/**/*.web.ts"],
   "metro": { "config": [], "entry": ["metro.config.js"] },
   "ignore": ["src/platform/rethrow.ts"],
   "ignoreExportsUsedInFile": true
