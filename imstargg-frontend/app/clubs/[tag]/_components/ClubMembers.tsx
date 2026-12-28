@@ -12,10 +12,10 @@ import {
   StateView,
   TableNoValue,
   TableRow,
-  type TableSort,
 } from "@/ds/components";
 import type { ClubMember } from "@/domains/club/model";
 import { markListOpen } from "@/features/renewal/listOpen";
+import type { TableSort } from "@/lib/sort";
 import { useRevealFocus } from "@/web/useRevealFocus";
 import { useRowMove } from "@/web/useRowMove";
 import { DEFAULT_MEMBER_SORT, MEMBERS_FIRST_PAGE, sortMemberRows, toMemberRow, type MemberSortKey } from "../_lib/clubView";

@@ -1,9 +1,9 @@
-import type { TableSort } from "@/ds/components";
 import type { ClubMemberRole, ClubType } from "@/domains/club/dto";
 import { CLUB_MAX_MEMBERS, clubStats, sortMembers, trophyDistribution } from "@/domains/club/members";
 import type { Club, ClubMember } from "@/domains/club/model";
 import { formatNumber } from "@/lib/format";
 import { routes } from "@/lib/routes";
+import type { TableSort } from "@/lib/sort";
 
 /** 유형 칩 글자. 모르는 유형은 칩을 두지 않는다. */
 const TYPE_LABEL: Record<ClubType, string | null> = {

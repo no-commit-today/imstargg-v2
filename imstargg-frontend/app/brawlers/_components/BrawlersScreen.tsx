@@ -12,7 +12,6 @@ import {
   Skeleton,
   StateView,
   type PageHeadArt,
-  type TableSort,
 } from "@/ds/components";
 import { hasBanRate } from "@/domains/statistics/banRate";
 import type { BrawlerResultStats } from "@/domains/statistics/model";
@@ -22,6 +21,7 @@ import { previousPatchDate, toPatchWinRates, winRateChanges, type PatchWinRates 
 import { StatsFilterBar } from "@/features/stats-filter/StatsFilterBar";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
 import { formatNumber } from "@/lib/format";
+import type { TableSort } from "@/lib/sort";
 import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
 import { useShallowSearchParams } from "@/web/shallowSearch";

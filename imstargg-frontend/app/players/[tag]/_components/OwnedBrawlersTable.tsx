@@ -18,13 +18,13 @@ import {
   TableNoValue,
   TableRole,
   ToggleHeader,
-  type TableSort,
 } from "@/ds/components";
 import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
 import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
 import { BrawlerInfoTrigger } from "@/features/brawler-info/BrawlerInfoTrigger";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { routes } from "@/lib/routes";
+import type { TableSort } from "@/lib/sort";
 import type { OwnedRow, OwnedSortKey } from "../_lib/joinOwnedWithSeason";
 import { buildItems, buildSlots, trophyBadge } from "../_lib/ownedBuild";
 

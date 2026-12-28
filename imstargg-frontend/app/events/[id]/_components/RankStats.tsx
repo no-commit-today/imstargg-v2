@@ -2,13 +2,14 @@
 
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Button, StateView, type TableSort } from "@/ds/components";
+import { Button, StateView } from "@/ds/components";
 import type { BrawlerRankStats } from "@/domains/statistics/model";
 import type { StatsPatch } from "@/domains/statistics/patch";
 import { isDefaultStatsFilter, sameStatsFilter, statsQueries, toStatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { StatsFilterBar } from "@/features/stats-filter/StatsFilterBar";
 import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
+import type { TableSort } from "@/lib/sort";
 import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
 import { DEFAULT_RANK_SORT, sortRankRows, toRankRows, type RankSortKey } from "../_lib/rankRows";

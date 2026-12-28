@@ -1,7 +1,7 @@
 import type { Brawler } from "@/domains/brawler/model";
 import type { BrawlerRankStats } from "@/domains/statistics/model";
-import type { TableSort } from "@/ds/components";
 import { formatNumber } from "@/lib/format";
+import type { TableSort } from "@/lib/sort";
 import { brawlerCell, type BrawlerCellView } from "./brawlerCell";
 
 /** 순위형 표 한 줄. 전투 하한(200)은 서버가 맡는다(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 4절 2). */

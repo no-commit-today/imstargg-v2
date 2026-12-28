@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { TableSort } from "@/lib/sort";
 import { BrawlerAvatar } from "./BrawlerAvatar";
 import {
   DataTable,
@@ -16,8 +17,6 @@ import {
   TableRoleName,
   TableRow,
   ToggleHeader,
-  nextSortOrder,
-  type TableSort,
 } from "./DataTable";
 import { ItemSlots, ItemSlotsButton } from "./ItemSlots";
 
@@ -72,14 +71,6 @@ describe("DataTable — 감싸개", () => {
     expect(table).toHaveClass("isg-table", "isg-table--fixed");
     expect(table).toHaveAttribute("aria-busy", "true");
     expect(table).toHaveAttribute("aria-labelledby", "t");
-  });
-});
-
-describe("nextSortOrder — README 순서", () => {
-  it("쉬는 열은 내림차순부터, 그 뒤로 오름차순 · 내림차순을 오간다", () => {
-    expect(nextSortOrder(null)).toBe("descending");
-    expect(nextSortOrder("descending")).toBe("ascending");
-    expect(nextSortOrder("ascending")).toBe("descending");
   });
 });
 

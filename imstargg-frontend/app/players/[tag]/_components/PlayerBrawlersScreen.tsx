@@ -13,12 +13,12 @@ import {
   Select,
   Skeleton,
   StateView,
-  type TableSort,
 } from "@/ds/components";
 import type { BrawlerRole } from "@/domains/brawler/dto";
 import type { PlayerBrawler } from "@/domains/player/model";
 import type { PlayerSeasonType } from "@/domains/statistics/api";
 import { statsQueries } from "@/domains/statistics/queries";
+import type { TableSort } from "@/lib/sort";
 import { useShallowSearchParams } from "@/web/shallowSearch";
 import { useRowMove } from "@/web/useRowMove";
 import {

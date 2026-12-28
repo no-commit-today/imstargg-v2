@@ -4,8 +4,8 @@ import { diffPercentPoint, formatPercentPoint } from "@/domains/statistics/compa
 import type { BrawlerResultStatsItem } from "@/domains/statistics/model";
 import { compareBrawlerTier } from "@/domains/statistics/sort";
 import type { StatsTier } from "@/domains/statistics/tier";
-import type { TableSort } from "@/ds/components";
 import { formatNumber, formatPercent } from "@/lib/format";
+import type { TableSort } from "@/lib/sort";
 import { brawlerCell, type BrawlerCellView } from "./brawlerCell";
 
 /** 결과형 표 한 줄: 티어 있는 이벤트 1인 통계 × 같은 조건 모든 이벤트의 승률. */

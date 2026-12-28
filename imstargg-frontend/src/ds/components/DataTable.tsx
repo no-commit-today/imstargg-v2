@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef, MouseEventHandler, ReactNode, Ref } from
 import Link from "next/link";
 import clsx from "clsx";
 import { ChevronDown, ChevronsUpDown, CircleDashed } from "lucide-react";
+import { nextSortOrder, type TableSort } from "@/lib/sort";
 import { BrawlerAvatar } from "./BrawlerAvatar";
 import { Delta } from "./Delta";
 import { GameImage } from "./GameImage";
@@ -13,14 +14,6 @@ import { MetricDescription } from "./MetricDescription";
  * 여기 부품으로 README 의 마크업 · 클래스 · ARIA 를 낸다. 열 폭은 README 의 열 클래스(isg-col-*)를 className 으로 준다.
  * 정렬할 수 없는 머리는 `<th scope="col">` 글자만 둔다. 펼치는 행은 ExpandableRow(상태가 있어 따로 둔 파일)다.
  */
-
-export type SortOrder = "descending" | "ascending";
-export type TableSort<K extends string = string> = { key: K; order: SortOrder };
-
-/** README 정렬 순서: 쉬는 열은 내림차순부터, 정렬 중인 열은 오름차순 · 내림차순을 오간다. */
-export function nextSortOrder(current: SortOrder | null): SortOrder {
-  return current === "descending" ? "ascending" : "descending";
-}
 
 export type DataTableProps = Omit<ComponentPropsWithoutRef<"table">, "aria-busy"> & {
   /**

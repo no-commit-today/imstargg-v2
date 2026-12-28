@@ -29,7 +29,6 @@ export {
   TableRow,
   ToggleHeader,
   type TablePinItem,
-  type TableSort,
 } from "./DataTable";
 export { ExpandableRow } from "./ExpandableRow";
 export { FilterBar, FilterSort, Filters } from "./FilterBar";

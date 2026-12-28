@@ -7,9 +7,10 @@ import { compareBanRate } from "@/domains/statistics/banRate";
 import type { BrawlerResultStatsItem, EnemyResultStatsItem } from "@/domains/statistics/model";
 import { compareBrawlerTier } from "@/domains/statistics/sort";
 import type { StatsTier } from "@/domains/statistics/tier";
-import type { Rarity, SelectOption, TableSort, TablePinItem } from "@/ds/components";
+import type { Rarity, SelectOption, TablePinItem } from "@/ds/components";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { routes } from "@/lib/routes";
+import type { TableSort } from "@/lib/sort";
 
 /** 표 한 줄: 티어 있는 1인 통계 × 브롤러 기준정보. 정렬 · 거르기는 이 값으로 한다. */
 export interface BrawlerStatRow {
