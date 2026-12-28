@@ -69,7 +69,7 @@ type Fiber = { tag: number; return: Fiber | null; memoizedProps: { hitSlop?: num
  * 위에 그린 것은 zIndex 가 크거나, 같으면 뒤에 오는 것이다. 덮이고 남은 자리에서는 짧은 변이 가장 긴 네모를 낸다.
  * 더 밀어야 다 보이는 것과 창이 덮은 뒤 화면(aria-hidden)은 내지 않는다. 밀 수 없는데 잘린 것은 잘린 크기로 낸다.
  */
-export function touchTargets(): { name: string; left: number; right: number; width: number; height: number }[] {
+export function touchTargets(): { name: string; left: number; top: number; right: number; bottom: number; width: number; height: number }[] {
   const HOST = 5; // React 가 화면 요소에 붙이는 번호(HostComponent)
   const found = [...document.body.querySelectorAll<HTMLElement>('[tabindex="0"], a[href], button, input')].filter((el) =>
     el.checkVisibility({ visibilityProperty: true }),
@@ -131,6 +131,6 @@ export function touchTargets(): { name: string; left: number; right: number; wid
       box = rest.reduce((best, one) => (shorter(one) > shorter(best) ? one : best));
     });
     const name = el.getAttribute("aria-label") ?? el.textContent ?? "";
-    return [{ name, left: box.left, right: box.right, width: box.right - box.left, height: box.bottom - box.top }];
+    return [{ name, ...box, width: box.right - box.left, height: box.bottom - box.top }];
   });
 }

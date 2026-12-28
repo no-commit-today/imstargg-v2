@@ -9,6 +9,8 @@ type Shown = {
   press?: string;
   /** 견본 대신 잴 것의 testID. 뿌리에 그리는 떠 있는 창은 견본 안에 없다. */
   find?: string;
+  /** 화면을 이만큼 내린 채로 한다. */
+  scroll?: number;
 };
 
 export type Place = Shown &
@@ -217,6 +219,13 @@ export const PLACES: Record<string, Place> = {
   // 창의 자리와 면은 parts.spec.ts 가 따로 잰다. 태그 찾는 법은 내용이 달라 머리만 견준다
   "dialog/tag-guide": { board: "AppTagGuide", at: ".isg-dialog__head", press: "태그 찾는 법", find: "dialog-head" },
   "dialog/table": { board: "AppMatchups", at: ".isg-dialog", press: "전체 보기", find: "dialog", skip: { fills: ROW_FILLS } },
+
+  "screen/home": { board: "AppHome", at: ".isg-header", find: "header" },
+  "screen/search": { board: "AppSearchRecent", at: ".isg-header", find: "header" },
+  "screen/ranking": { board: "AppRanking", at: ".isg-header", find: "header" },
+  "screen/club": { board: "AppClub", at: ".isg-header", find: "header" },
+  // 숨은 헤더의 자리는 parts.spec.ts 가 따로 잰다. 여기서는 그 아래에 붙은 목차를 견준다
+  "screen/brawler": { board: "AppScrolled", at: ".l-toc", find: "sticky", scroll: 612 },
 
   "anchored-overlay/start": { none: ANCHORED, press: "트로피 1,000+", find: "float" },
   "anchored-overlay/end": { none: ANCHORED, press: "승률", find: "float" },

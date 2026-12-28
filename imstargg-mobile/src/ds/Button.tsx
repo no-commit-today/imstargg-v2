@@ -60,19 +60,22 @@ type IconButtonProps = {
   label: string;
   onPress: () => void;
   iconSize?: 16 | 20;
+  color?: "ink" | "ink-2";
+  /** 다른 화면으로 이동하면 link. */
+  role?: "button" | "link";
   /** 창을 여는 버튼이면 그 창의 opener 로 넘긴다. */
   ref?: Ref<HostInstance>;
 };
 
 /** 그림뿐인 버튼. */
-export function IconButton({ icon, label, onPress, iconSize = 20, ref }: IconButtonProps) {
+export function IconButton({ icon, label, onPress, iconSize = 20, color = LOOKS.text.ink, role = "button", ref }: IconButtonProps) {
   const colors = useColors();
-  const { ink, pressedBg, pressedInk } = LOOKS.text;
+  const { pressedBg, pressedInk } = LOOKS.text;
   return (
-    <Pressable ref={ref} role="button" aria-label={label} onPress={onPress} hitSlop={touchSlop({ width: SIZE, height: SIZE })}>
+    <Pressable ref={ref} role={role} aria-label={label} onPress={onPress} hitSlop={touchSlop({ width: SIZE, height: SIZE })}>
       {({ pressed }) => (
         <PressScale pressed={pressed} style={[styles.icon, pressed && { backgroundColor: colors[pressedBg] }]}>
-          <Icon name={icon} size={iconSize} color={colors[pressed ? pressedInk : ink]} />
+          <Icon name={icon} size={iconSize} color={colors[pressed ? pressedInk : color]} />
         </PressScale>
       )}
     </Pressable>

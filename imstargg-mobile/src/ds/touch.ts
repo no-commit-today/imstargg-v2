@@ -12,8 +12,12 @@ export function touchSlop({ width = TOUCH_MIN, height }: Size): Insets | undefin
   return aside || down ? { top: down, right: aside, bottom: down, left: aside } : undefined;
 }
 
-/** 표의 머리칸에 둔 것의 hitSlop. 아래로 넓힌 것은 첫 줄이 덮으므로 모자란 높이를 위로만 넓힌다. */
+/**
+ * 표의 머리칸에 둔 것의 hitSlop. 아래로 넓힌 것은 첫 줄이, 헤더 밑에 붙었을 때 위로 넓힌 것은 헤더가 덮으므로
+ * 모자란 높이를 위와 아래에 모두 더한다.
+ */
 export function headSlop(size: Size): Insets | undefined {
   const slop = touchSlop(size);
-  return slop && { ...slop, top: Math.max(0, TOUCH_MIN - size.height), bottom: 0 };
+  const down = Math.max(0, TOUCH_MIN - size.height);
+  return slop && { ...slop, top: down, bottom: down };
 }

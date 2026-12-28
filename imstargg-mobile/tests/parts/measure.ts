@@ -26,10 +26,10 @@ export function measure(root: Element): Measured {
     !el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || getComputedStyle(el).clipPath === "inset(50%)";
   const place = (box: DOMRect | Box) => ({ x: box.x - origin.x, y: box.y - origin.y, width: box.width, height: box.height });
 
-  /** 네 변이 같으면 하나로, 다르면 있는 변만. 시안은 안쪽 그림자로도 테두리를 그린다. */
+  /** 네 변이 같으면 하나로, 다르면 있는 변만. 시안은 안쪽 그림자로도 테두리를 그린다. 위로 민 그림자는 아래 변이다. */
   const borderOf = (style: CSSStyleDeclaration) => {
-    const inset = /^(rgba?\(.+?\)) 0px 0px 0px (\S+) inset$/.exec(style.boxShadow);
-    if (inset) return `${inset[2]} solid ${inset[1]}`;
+    const inset = /^(rgba?\(.+?\)) 0px (?:-(\S+)|0px) 0px (\S+) inset$/.exec(style.boxShadow);
+    if (inset && !clear(inset[1]!)) return inset[2] ? `bottom ${inset[2]} solid ${inset[1]}` : `${inset[3]} solid ${inset[1]}`;
     const sides = ["top", "right", "bottom", "left"].map((side) => {
       const [width, line, color] = ["width", "style", "color"].map((name) => style.getPropertyValue(`border-${side}-${name}`)) as [string, string, string];
       return parseFloat(width) && line !== "none" && !clear(color) ? { side, line: `${width} ${line} ${color}` } : null;

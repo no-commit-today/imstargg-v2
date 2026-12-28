@@ -1,0 +1,133 @@
+import { act, fireEvent, screen } from "@testing-library/react-native";
+import { AccessibilityInfo, FlatList, StyleSheet } from "react-native";
+import { Button } from "~/ds/Button";
+import { Text } from "~/ds/Text";
+import { motion } from "~/ds/tokens";
+import { renderScreen } from "../../../tests/setup/render";
+import { ScreenList } from "./ScreenList";
+import { ScreenScroll } from "./ScreenScroll";
+
+// ds/motion 은 읽힐 때 한 번만 듣기 시작한다. 시험 사이에 mock 의 기록이 비워져도 되게 여기서 받아 둔다
+const [, listener] = jest.mocked(AccessibilityInfo.addEventListener).mock.calls.find(([event]) => event === "reduceMotionChanged")!;
+const reduceMotion = (on: boolean) => act(async () => (listener as (on: boolean) => void)(on));
+
+const head = <Text type="title-2" role="heading">트로피 랭킹</Text>;
+const renderSticky = (stuck: boolean) => <Button variant="text" onPress={jest.fn()}>{stuck ? "붙은 정렬" : "정렬"}</Button>;
+const rows = { data: [1, 2, 3], keyExtractor: String, renderItem: ({ item }: { item: number }) => <Text type="body-compact">{`${item}위`}</Text> };
+
+const SCREENS = {
+  ScreenList: <ScreenList menu="rankings" head={head} renderSticky={renderSticky} {...rows} />,
+  ScreenScroll: <ScreenScroll menu="rankings" head={head} renderSticky={renderSticky} />,
+};
+
+/** 스크롤을 이 자리로 옮기고, 움직임이 이만큼(ms) 지난 뒤를 본다. */
+async function scrollTo(y: number, after: number = motion.bar) {
+  await fireEvent.scroll(screen.getByTestId("scroll"), {
+    nativeEvent: { contentOffset: { x: 0, y }, contentSize: { width: 412, height: 2000 }, layoutMeasurement: { width: 412, height: 800 } },
+  });
+  await act(async () => jest.advanceTimersByTime(after));
+}
+/** 움직이는 값은 style 에 처음 값만 남는다. */
+const shiftOf = (one: { props: { jestAnimatedStyle?: { value: { transform: [{ translateY: number }] } } } }) => one.props.jestAnimatedStyle!.value.transform[0].translateY;
+const headerShift = () => shiftOf(screen.getByTestId("header").parent!);
+const copy = () => screen.getByTestId("sticky", { includeHiddenElements: true });
+
+beforeEach(() => jest.useFakeTimers());
+afterEach(async () => {
+  await reduceMotion(false);
+  jest.useRealTimers();
+});
+
+describe.each(Object.entries(SCREENS))("%s", (_name, ui) => {
+  test("머리줄이 붙는 자리를 지나면 사본이 보이고 읽히지 않는다", async () => {
+    await renderScreen(ui);
+    await fireEvent(screen.getByTestId("screen-head"), "layout", { nativeEvent: { layout: { height: 128 } } });
+    // 머리줄은 내용의 176(헤더 자리 48 + 128)에 있다. 내리면 헤더가 숨어 상태 줄 아래에, 올리면 나온 헤더 아래에 붙는다
+    for (const [y, stuck] of [[0, false], [176, false], [177, true], [400, true], [392, true], [129, true], [128, false]] as const) {
+      await scrollTo(y);
+      expect([y, shiftOf(copy()) === 0]).toEqual([y, stuck]);
+    }
+    expect(copy()).toHaveProp("aria-hidden", true);
+    expect(copy()).toHaveProp("collapsable", false);
+    expect(screen.getByRole("button", { name: "정렬" })).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "붙은 정렬" })).toBeNull();
+  });
+
+  test("붙지 않은 사본은 누를 수 없게 화면 밖에 있다", async () => {
+    await renderScreen(ui);
+    expect(shiftOf(copy())).toBeLessThan(-1000);
+  });
+
+  test("헤더는 200ms 에 걸쳐 숨고 나온다", async () => {
+    await renderScreen(ui);
+    expect(headerShift()).toBe(0);
+    await scrollTo(300, motion.bar / 2);
+    expect(headerShift()).toBeLessThan(0);
+    expect(headerShift()).toBeGreaterThan(-48);
+    await scrollTo(301);
+    expect(headerShift()).toBe(-48);
+    await scrollTo(290);
+    expect(headerShift()).toBe(0);
+  });
+
+  test("움직임 줄이기면 바로 숨는다. 켜 둔 채 바꿔도 따른다", async () => {
+    await renderScreen(ui);
+    await reduceMotion(true);
+    await scrollTo(300, 1);
+    expect(headerShift()).toBe(-48);
+  });
+
+  test("키보드가 떠 있어도 첫 누름이 먹고, 밀기 시작하면 키보드를 내린다", async () => {
+    await renderScreen(ui);
+    expect(screen.getByTestId("scroll")).toHaveProp("keyboardShouldPersistTaps", "handled");
+    expect(screen.getByTestId("scroll")).toHaveProp("keyboardDismissMode", "on-drag");
+  });
+});
+
+test("켜진 메뉴를 다시 누르면 맨 위로", async () => {
+  const toOffset = jest.spyOn(FlatList.prototype, "scrollToOffset");
+  await renderScreen(SCREENS.ScreenList);
+  await fireEvent.press(screen.getByRole("link", { name: "랭킹" }));
+  expect(toOffset).toHaveBeenCalledWith({ offset: 0, animated: true });
+});
+
+test("당기면 다시 조회하고, 실패해도 끝나면 멈춘다", async () => {
+  let end!: { resolve: () => void; reject: () => void };
+  const onRefresh = jest.fn(() => new Promise<void>((resolve, reject) => (end = { resolve, reject })));
+  await renderScreen(<ScreenList menu="rankings" {...rows} onRefresh={onRefresh} />);
+  const pull = () => screen.getByTestId("scroll").props.refreshControl.props;
+  // 동그라미는 헤더 아래에서 나온다
+  expect(pull()).toMatchObject({ refreshing: false, progressViewOffset: 48 });
+  for (const settle of ["resolve", "reject"] as const) {
+    await act(async () => pull().onRefresh());
+    expect(pull().refreshing).toBe(true);
+    await act(async () => end[settle]());
+    expect(pull().refreshing).toBe(false);
+  }
+  expect(onRefresh).toHaveBeenCalledTimes(2);
+});
+
+test("당겨서 다시 받을 것이 없으면 당겨지지 않는다", async () => {
+  await renderScreen(SCREENS.ScreenList);
+  expect(screen.getByTestId("scroll").props.refreshControl).toBeUndefined();
+});
+
+test("줄 높이를 주면 그리지 않은 줄의 자리도 안다", async () => {
+  await renderScreen(<ScreenList menu="rankings" {...rows} rowHeight={52} />);
+  expect(screen.getByTestId("scroll").props.getItemLayout(rows.data, 2)).toEqual({ index: 2, length: 52, offset: 104 });
+  await renderScreen(SCREENS.ScreenList);
+  expect(screen.getByTestId("scroll").props.getItemLayout).toBeUndefined();
+});
+
+test("끝에 둔 것은 줄 뒤에 오고, 그 아래에 32 와 제스처 막대 자리를 비운다", async () => {
+  await renderScreen(<ScreenList menu="rankings" {...rows} foot={<Text type="body-compact">더 보기</Text>} />);
+  const texts = screen.getAllByText(/위$|더 보기/).map(({ children }) => children.join(""));
+  expect(texts).toEqual(["1위", "2위", "3위", "더 보기"]);
+  expect(StyleSheet.flatten(screen.getByTestId("scroll").props.contentContainerStyle).paddingBottom).toBe(32 + 24);
+});
+
+test("data 밖의 값을 목록에 넘긴다", async () => {
+  const opened = new Set(["콜트"]);
+  await renderScreen(<ScreenList menu="rankings" {...rows} extraData={opened} />);
+  expect(screen.getByTestId("scroll").props.extraData).toBe(opened);
+});

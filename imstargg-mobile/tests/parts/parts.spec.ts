@@ -67,12 +67,28 @@ async function openGallery(page: Page, url: string) {
   await page.evaluate(() => document.fonts.ready);
 }
 
+/** 화면을 이 자리로 내리거나 올린다. 이어서 옮겨도 하나로 합쳐지지 않게 스크롤이 전해진 뒤에 돌아온다. */
+const moveTo = (page: Page, y: number) =>
+  page.getByTestId("scroll").evaluate((el, top) => {
+    // react-native-web 은 이 요소의 scrollTo 를 기기의 것으로 바꿔 둔다
+    el.scrollTop = top;
+    return new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  }, y);
+/** 옮기고, 붙은 머리줄이 제자리에 온 뒤에 돌아온다. */
+async function scrollTo(page: Page, y: number) {
+  await moveTo(page, y);
+  await expect(page.getByTestId("sticky")).toBeInViewport({ ratio: 1 });
+}
+/** 화면의 이 높이를 누르면 본문이 받는가. */
+const reachesBody = (page: Page, y: number) => page.evaluate((top) => !!document.elementFromPoint(206, top)?.closest('[data-testid="scroll"]'), y);
+
 /** 견본을 열고 잴 것을 돌려준다. */
 async function openSpecimen(page: Page, id: string, query = "") {
   await open(page, `/${partOf(id) === "screen" ? id : partOf(id)}${query}`);
   const specimen = page.getByTestId(id);
-  const { press, find } = PLACES[id]!;
+  const { press, find, scroll } = PLACES[id]!;
   await expect(specimen).toBeVisible();
+  if (scroll) await scrollTo(page, scroll);
   // 버튼의 진행 아이콘(150ms)과 덩어리(300ms)는 늦게 나타난다
   if (await specimen.locator('[aria-busy="true"]').count()) await page.waitForTimeout(600);
   if (press) await specimen.getByLabel(press).or(specimen.getByText(press)).first().click();
@@ -196,12 +212,108 @@ test("보유 브롤러의 100.0% 가 앞의 전투 수에 붙지 않는다", asy
   }
 });
 
+test("머리는 헤더 바로 아래에서 화면 폭을 다 쓰고, 표는 시안처럼 좌우 16 을 비운다", async ({ page, context }) => {
+  const across = async (one: Locator) => {
+    const { x, width } = (await one.boundingBox())!;
+    return { x, width };
+  };
+  const board = await context.newPage();
+  await openBoard(board, { board: "AppRanking", at: "thead" });
+  await openSpecimen(page, "screen/ranking");
+  expect(await across(page.getByTestId("sticky").locator("> * > *"))).toEqual(await across(board.locator("thead > tr")));
+  expect(await across(page.getByRole("link", { name: /^1위/ }))).toEqual(await across(board.locator("tbody > tr").first()));
+  for (const id of ["screen/ranking", "screen/home"]) {
+    await openSpecimen(page, id);
+    expect(await page.getByTestId("screen-head").boundingBox(), id).toMatchObject({ x: 0, y: 88, width: 412 });
+    expect(await reachesBody(page, 100), `${id}: 헤더 바로 아래`).toBe(true);
+  }
+});
+
+test("내리면 헤더가 상태 줄 뒤로 숨고, 올리면 나온다. 붙은 줄은 그 바로 아래에 선다", async ({ page, context }) => {
+  const span = async (one: Locator) => {
+    const { x, y, width, height } = (await one.boundingBox())!;
+    return { x, y, width, height };
+  };
+  const board = await context.newPage();
+  await openBoard(board, { board: "AppScrolled", at: ".l-toc" });
+  await openSpecimen(page, "screen/brawler");
+  const [header, sticky] = [page.getByTestId("header"), page.getByTestId("sticky")];
+  expect(await span(header)).toEqual(await span(board.locator(".isg-header")));
+  expect(await span(sticky)).toEqual(await span(board.locator(".l-toc")));
+  // 상태 줄의 띠가 숨은 헤더를 덮는다
+  await expect(page.getByTestId("status-band")).toHaveCSS("background-color", "rgb(22, 24, 29)");
+  expect(await page.evaluate(() => document.elementFromPoint(85, 30)?.getAttribute("data-testid"))).toBe("status-band");
+
+  await scrollTo(page, 604);
+  await expect.poll(() => span(header)).toEqual({ x: 0, y: 40, width: 412, height: 48 });
+  expect(await span(sticky)).toEqual({ x: 0, y: 88, width: 412, height: 44 });
+
+  // 머리줄이 붙기 전에 헤더만 숨은 자리
+  await moveTo(page, 150);
+  await moveTo(page, 250);
+  await expect.poll(() => span(header)).toMatchObject({ y: -8 });
+  await expect(sticky).not.toBeInViewport();
+  expect(await reachesBody(page, 60)).toBe(true);
+});
+
+test("붙은 머리줄은 내용의 머리줄과 옆으로 같은 자리에 서고, 헤더와 서로 누르는 자리를 뺏지 않는다", async ({ page }) => {
+  await openSpecimen(page, "screen/club");
+  const sticky = page.getByTestId("sticky");
+  const title = (testID: string) => page.getByTestId(testID).getByText("트로피", { exact: true });
+  for (const [y, top] of [[300, 40], [290, 88]] as const) {
+    await scrollTo(page, y);
+    await expect.poll(async () => (await sticky.boundingBox())!.y).toBe(top);
+    expect((await title("sticky").boundingBox())!.x).toBe((await title("scroll").boundingBox())!.x);
+
+    // 사본은 읽히지 않게 가려 두어 재지 않으므로 재는 동안만 푼다
+    await sticky.evaluate((el) => el.removeAttribute("aria-hidden"));
+    const targets = await page.evaluate(touchTargets);
+    await sticky.evaluate((el) => el.setAttribute("aria-hidden", "true"));
+    const target = (name: string) => targets.find((one) => one.name === name)!;
+    // 머리줄의 위는 헤더나 상태 줄의 띠가 덮는다
+    for (const name of ["역할 정렬", "트로피 정렬, 내림차순"]) expect(target(name).bottom - top, `${y} · ${name}`).toBeGreaterThanOrEqual(48);
+    if (top === 88) for (const name of ["ImStarGG", "브롤러", "이벤트", "랭킹", "통합 검색"]) expect(target(name).height, name).toBe(48);
+  }
+});
+
+test("넓은 화면에서 띠는 끝까지 닿고 안의 것은 600 안의 가운데에 선다", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 915 });
+  await openSpecimen(page, "screen/ranking");
+  await scrollTo(page, 300);
+  await scrollTo(page, 290);
+  const across = async (one: Locator) => {
+    const { x, width } = (await one.boundingBox())!;
+    return [x, x + width];
+  };
+  for (const band of ["header", "status-band", "sticky"]) expect(await across(page.getByTestId(band)), band).toEqual([0, 800]);
+  expect(await across(page.getByRole("link", { name: "ImStarGG" }))).toEqual([108, 152]);
+  expect(await across(page.getByRole("link", { name: "통합 검색" }))).toEqual([652, 696]);
+  expect(await across(page.getByTestId("sticky").locator("> * > *"))).toEqual([116, 684]);
+  expect(await across(page.getByRole("link", { name: /^12위/ }))).toEqual([116, 684]);
+});
+
+test("하단은 내용이 짧아도 화면 끝까지 닿는다", async ({ page }) => {
+  await openSpecimen(page, "screen/home");
+  expect(await page.getByTestId("footer").boundingBox()).toEqual({ x: 0, y: 915 - 88, width: 412, height: 88 });
+});
+
+test("켜진 메뉴를 다시 누르면 맨 위로 올라가고 헤더가 보인다", async ({ page }) => {
+  await openSpecimen(page, "screen/ranking");
+  await scrollTo(page, 3000);
+  await scrollTo(page, 2990);
+  await page.getByRole("link", { name: "랭킹" }).click();
+  await expect.poll(() => page.getByTestId("scroll").evaluate((el) => el.scrollTop)).toBe(0);
+  await expect(page.getByTestId("sticky")).not.toBeInViewport();
+  await expect(page.getByTestId("header")).toBeInViewport({ ratio: 1 });
+});
+
 // 눈으로 보는 그림. 부품마다 한 장: 이름 · 시안 · 앱
 for (const part of parts) {
   test(`${part} 를 나란히 찍는다`, async ({ page, context }) => {
     const board = await context.newPage();
+    // 화면의 견본은 헤더나 붙은 줄만 재지만 그림은 화면째로 본다
     const shot = async (one: Locator) =>
-      `<img style="max-width:100%;outline:1px dotted" src="data:image/png;base64,${(await one.screenshot({ animations: "disabled" })).toString("base64")}">`;
+      `<img style="max-width:100%;outline:1px dotted" src="data:image/png;base64,${(await (part === "screen" ? one.page() : one).screenshot({ animations: "disabled" })).toString("base64")}">`;
     let rows = "";
     for (const id of ids.filter((other) => partOf(other) === part)) {
       const place = PLACES[id]!;
@@ -250,7 +362,8 @@ for (const part of parts) {
       await page.setViewportSize({ width: 412, height: height + 915 });
       await collect();
     }
-    for (const id of separate.filter((other) => partOf(other) === part)) {
+    // 내린 화면의 헤더는 상태 줄의 띠 뒤에 있어 여기서 재지 않는다
+    for (const id of separate.filter((other) => partOf(other) === part && !PLACES[other]!.scroll)) {
       await openSpecimen(page, id);
       await collect();
     }

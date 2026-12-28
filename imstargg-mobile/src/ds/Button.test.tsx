@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import { createRef } from "react";
-import type { HostInstance } from "react-native";
+import { processColor, type HostInstance } from "react-native";
 import { Button, IconButton } from "./Button";
 import { Surface } from "./Surface";
 import { colors, motion, surfaceColors } from "./tokens";
@@ -95,6 +95,12 @@ test("그림뿐인 버튼은 누르는 동안 바탕이 깔리고 그림이 진�
   await hold("닫기");
   expect(iconBox()).toHaveStyle({ backgroundColor: colors["surface-hover"] });
   expect(strokes()).not.toEqual(before);
+});
+
+test("그림뿐인 버튼도 이동하면 링크로 읽히고, 색을 정할 수 있다", async () => {
+  await render(<IconButton icon="search" label="통합 검색" role="link" color="ink" onPress={jest.fn()} />);
+  expect(screen.getByRole("link", { name: "통합 검색" })).toBeOnTheScreen();
+  expect(screen.container.queryAll((node) => node.type === "RNSVGPath")[0]!.props.stroke.payload).toBe(processColor(colors.ink));
 });
 
 // 창을 닫으면 이 ref 로 읽기 초점이 돌아온다

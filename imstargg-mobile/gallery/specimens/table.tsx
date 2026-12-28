@@ -122,7 +122,7 @@ const OwnedBrawler = ({ id, name, role, power, trophies, battles, winRate }: Own
   />
 );
 
-const RANKING_COLUMNS = [
+export const RANKING_COLUMNS = [
   { key: "rank", title: "순위", width: 56, align: "center" },
   { key: "name", title: "플레이어", width: "fill" },
   { key: "trophies", title: "트로피", width: 92 },
@@ -133,7 +133,7 @@ const CLUB_RANKING_COLUMNS = [
   { key: "trophies", title: "트로피", width: TROPHY_WIDTH },
 ] as const satisfies readonly TableColumn[];
 
-const MEMBER_COLUMNS = [
+export const MEMBER_COLUMNS = [
   { key: "name", title: "멤버", width: "fill" },
   { key: "role", title: "역할", width: 64, align: "start", sortable: true },
   { key: "trophies", title: "트로피", width: 88, sortable: true },

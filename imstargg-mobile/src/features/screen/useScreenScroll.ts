@@ -1,0 +1,48 @@
+import { useCallback, useState } from "react";
+import type { LayoutChangeEvent } from "react-native";
+import { Easing, ReduceMotion, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { useStill } from "~/ds/motion";
+import { motion } from "~/ds/tokens";
+import { HEADER_HEIGHT, INITIAL_HEADER, nextHeaderState } from "./headerState";
+
+const MOVE = { duration: motion.bar, easing: Easing.bezier(...motion.ease), reduceMotion: ReduceMotion.Never };
+/** 붙지 않은 사본을 치워 두는 자리. 투명하게만 하면 그 자리의 누름을 가로챈다. */
+const AWAY = -10000;
+
+/** 스크롤에 따라 헤더를 숨기고 머리줄의 사본을 보인다. 화면을 다시 그리지 않고 UI 스레드에서 자리만 바꾼다. */
+export function useScreenScroll() {
+  const still = useStill();
+  const header = useSharedValue(INITIAL_HEADER);
+  const headerY = useSharedValue(0);
+  const scrollY = useSharedValue(0);
+  /** 머리줄이 내용 안에서 놓인 자리. */
+  const stickyY = useSharedValue(Number.MAX_SAFE_INTEGER);
+
+  const onScroll = useAnimatedScrollHandler((event) => {
+    const before = header.get();
+    const next = nextHeaderState(before, event);
+    header.set(next);
+    scrollY.set(event.contentOffset.y);
+    if (next.hidden === before.hidden) return;
+    const to = next.hidden ? -HEADER_HEIGHT : 0;
+    headerY.set(still ? to : withTiming(to, MOVE));
+  });
+  const headerStyle = useAnimatedStyle(() => ({ transform: [{ translateY: headerY.get() }] }));
+  const stickyStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: scrollY.get() + HEADER_HEIGHT + headerY.get() > stickyY.get() ? 0 : AWAY }],
+  }));
+  const onHeadLayout = useCallback(({ nativeEvent }: LayoutChangeEvent) => stickyY.set(HEADER_HEIGHT + nativeEvent.layout.height), [stickyY]);
+  return { onScroll, onHeadLayout, headerStyle, stickyStyle };
+}
+
+/** 당겨서 다시 받기. 받는 일이 끝날 때까지 돈다. */
+export function useRefresh(refresh: (() => Promise<unknown>) | undefined) {
+  const [refreshing, setRefreshing] = useState(false);
+  const onRefresh = useCallback(() => {
+    if (!refresh) return;
+    const stop = () => setRefreshing(false);
+    setRefreshing(true);
+    refresh().then(stop, stop);
+  }, [refresh]);
+  return { refreshing, onRefresh };
+}
