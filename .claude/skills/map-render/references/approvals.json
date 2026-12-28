@@ -1317,6 +1317,42 @@
       "approvedOn": "2026-12-05"
     },
     {
+      "cause": "goal_pos_ambiguous",
+      "group": "15000851",
+      "fingerprint": "8d76b2a6274011b6",
+      "decision": {
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2026-12-28"
+    },
+    {
+      "cause": "goal_pos_ambiguous",
+      "group": "15000854",
+      "fingerprint": "02f159316e809a5e",
+      "decision": {
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2026-12-28"
+    },
+    {
       "cause": "cooking_wok",
       "group": "Cooking",
       "fingerprint": "b0620e6a82bfdffc",
