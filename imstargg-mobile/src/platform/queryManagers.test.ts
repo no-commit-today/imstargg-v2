@@ -62,3 +62,16 @@ test("처음 상태를 읽지 못하면 연결된 것으로 둔다", async () =>
   await initial.catch(() => undefined);
   expect(onlineManager.isOnline()).toBe(true);
 });
+
+// 안드로이드는 연결의 종류를 가르지 못하거나 읽다 실패하면 거절하지 않고 UNKNOWN · isConnected false 로 답한다.
+test("기기가 연결의 종류를 모르면 연결된 것으로 둔다", async () => {
+  const unknown: NetworkState = { type: NetworkStateType.UNKNOWN, isConnected: false };
+  const initial = Promise.resolve(unknown);
+  const { changeNetwork } = setUp(initial);
+  await initial;
+  expect(onlineManager.isOnline()).toBe(true);
+  changeNetwork(DISCONNECTED);
+  expect(onlineManager.isOnline()).toBe(false);
+  changeNetwork(unknown);
+  expect(onlineManager.isOnline()).toBe(true);
+});

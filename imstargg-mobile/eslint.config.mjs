@@ -16,6 +16,10 @@ export default defineConfig([
             "CallExpression[callee.name=/^use(Query|InfiniteQuery)$/] Property[key.name='queryKey'] > ArrayExpression",
           message: "queryKey 는 queryKeys.* 로만 만드세요 (웹의 src/domains/queryKeys.ts).",
         },
+        {
+          selector: "ImportExpression",
+          message: "동적 import 를 쓰지 않습니다 (층 규칙이 보지 못하고, 번들도 나누지 않습니다)",
+        },
       ],
     },
   },

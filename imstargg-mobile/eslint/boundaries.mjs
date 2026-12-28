@@ -1,7 +1,8 @@
 // 층별 `no-restricted-imports` 설정을 만든다(설계 4절). app → screens → features → ds, 그 아래가 queries · platform · 공유 코드다.
 // 같은 규칙이 뒤 블록에 덮여 사라지지 않도록 층마다 한 블록에 금지 패턴을 모두 합친다.
 // 자기 층은 `./` 로만 부른다(화면끼리 · 기능끼리 부르지 않게). ds 안에서만 `~/ds` 로도 부른다.
-// `../` 는 어디서나 막아 상대 경로로 층을 건너지 못하게 한다.
+// 테스트를 뺀 모든 층에서 `../` 를 막아 상대 경로로 층을 건너지 못하게 한다. 동적 import 는 eslint.config.mjs 가 막는다.
+// 층이 아닌 폴더는 그 자체로 오류다. 새 폴더가 조용히 규칙 밖에 놓이지 않게 한다.
 // 웹의 `@/features` 파일은 tsconfig.json 의 paths 에 이름을 적은 것만 풀린다. 여기서는 부를 수 있는 층만 정한다.
 
 const ALIAS = {
@@ -50,6 +51,7 @@ function restrict(layer) {
   const patterns = [
     group(forbidden, `${layer} 층에서 쓸 수 없는 층입니다 (모바일 앱 설계 4절)`),
     group(["../*"], "상위 폴더는 ~/ 로 부르세요 (층 규칙이 상대 경로를 보지 못합니다)"),
+    group(["@fixtures/*"], "픽스처는 테스트에서만 부릅니다"),
     ...(PACKAGES[layer].length ? [group(PACKAGES[layer], `${layer} 층에서 쓸 수 없는 패키지입니다 (모바일 앱 설계 4절)`)] : []),
   ];
   return {
@@ -59,4 +61,17 @@ function restrict(layer) {
   };
 }
 
-export const boundaryBlocks = Object.keys(ALLOWED).map(restrict);
+const LAYERS = Object.keys(ALLOWED);
+
+const outsideLayers = {
+  files: ["src/**/*.{ts,tsx}"],
+  ignores: LAYERS.map((layer) => `src/${layer}/**`),
+  rules: {
+    "no-restricted-syntax": [
+      "error",
+      { selector: "Program", message: `src 아래에는 층만 둡니다: ${LAYERS.join(" · ")} (모바일 앱 설계 4절)` },
+    ],
+  },
+};
+
+export const boundaryBlocks = [...LAYERS.map(restrict), outsideLayers];
