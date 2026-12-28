@@ -28,7 +28,7 @@ pnpm test:e2e         # 픽스처로 빌드해 127.0.0.1:3100 에 띄우고 Play
 | `src/web` | 도메인 없는 웹 기반(프로바이더 · SEO · OG · 광고 · 분석 · 주소 상태 · 최근 검색) | React · Next · react-query, `lib` · `web` |
 | `src/ds` | 디자인 시스템: 동기화한 CSS + props 만으로 그리는 부품 | React · radix-ui · lucide-react · clsx · `next/link`, `lib` · `ds` |
 | `src/domains/<d>` | 도메인 데이터: dto · api · model · 순수 계산 · queries | `lib` · `src/domains` 의 쿼리 키 · `domains/enums` · 허용된 다른 도메인. react-query 는 `queries.ts` 만, `.tsx` 없음 |
-| `src/features/<f>` | 도메인을 알고 둘 이상의 주소(또는 셸)가 쓰는 UI | React · Next · react-query, `lib` · `web` · `ds` · `domains` · 같은 기능 |
+| `src/features/<f>` | 도메인을 알고 둘 이상의 주소(또는 셸)가 쓰는 UI | React · Next · react-query, `lib` · `web` · `ds` · `domains` · 같은 기능. 모바일 앱이 함께 읽는 규칙 파일(`SHARED_FEATURE_FILES`)은 `lib` · `domains` 와 서로만 |
 | `src/shell` | 헤더 · 푸터 | React · Next, `lib` · `web` · `ds` · `features`, `domains` 의 타입만 |
 | `app/<경로>` | 주소(Next 규약 파일) + 그 주소만 쓰는 `_components` · `_lib` | `src` 전체, 같은 최상위 경로의 `_components` · `_lib` |
 
@@ -45,7 +45,7 @@ pnpm test:e2e         # 픽스처로 빌드해 127.0.0.1:3100 에 띄우고 Play
 위에서부터 물어 처음 "예"인 곳에 둔다.
 
 1. Next 규약 파일인가 → `app/<경로>/`
-2. React 가 아닌 코드인가 → 한 도메인의 것이면 `src/domains/<d>/`(여러 도메인이 함께 읽는 값은 `src/domains/enums/`), 도메인 · React · Next · DOM 을 모르면 `src/lib/`, 도메인은 모르지만 React · Next · 브라우저에 기대면 `src/web/`. 두 도메인을 잇는 계산은 허용 방향 안이면 의존하는 쪽 도메인, 밖이면 쓰는 곳
+2. React 가 아닌 코드인가 → 한 도메인의 것이면 `src/domains/<d>/`(여러 도메인이 함께 읽는 값은 `src/domains/enums/`), 도메인 · React · Next · DOM 을 모르면 `src/lib/`, 도메인은 모르지만 React · Next · 브라우저에 기대면 `src/web/`. 두 도메인을 잇는 계산은 허용 방향 안이면 의존하는 쪽 도메인, 밖이면 쓰는 곳. 허용 방향 밖의 두 도메인을 잇는 계산을 모바일 앱도 쓰면 `src/features/<f>` 의 규칙 파일
 3. 도메인 · 쿼리 · 라우터를 모르고 props · 슬롯만으로 그리는, 여러 곳이 쓰는 디자인 시스템 부품인가 → `src/ds/components/`
 4. 셸인가 → `src/shell/`
 5. 도메인을 알고 둘 이상의 주소(또는 셸)가 쓰는가 → `src/features/<f>/`

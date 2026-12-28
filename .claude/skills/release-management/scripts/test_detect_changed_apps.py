@@ -1,4 +1,5 @@
 """python3 -B -m unittest 로 이 폴더에서 돌린다."""
+import re
 import unittest
 
 from _config import APPS, DIRECT_PATH_MAP, repo_root
@@ -45,6 +46,14 @@ class MapToAppsTest(unittest.TestCase):
         self.assertTrue(files)
         for path in files:
             self.assertTrue((repo_root() / path).is_file(), path)
+
+    def test_shared_feature_files_match_frontend(self):
+        source = (repo_root() / "imstargg-frontend/eslint/boundaries.mjs").read_text(encoding="utf-8")
+        block = re.search(r"export const SHARED_FEATURE_FILES = \[(.*?)\];", source, re.DOTALL)
+        self.assertIsNotNone(block, "eslint/boundaries.mjs 에 SHARED_FEATURE_FILES 가 없다")
+        frontend = [f"imstargg-frontend/{path}" for path in re.findall(r'"([^"]+)"', block.group(1))]
+        release = [prefix for prefix, _ in DIRECT_PATH_MAP if prefix.startswith(SHARED_FEATURES)]
+        self.assertEqual(sorted(frontend), sorted(release))
 
 
 if __name__ == "__main__":

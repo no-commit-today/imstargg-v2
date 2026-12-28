@@ -59,6 +59,8 @@ export async function apiFetch<T>(path: string, opts: FetchOpts = {}): Promise<T
     next: opts.next,
   };
   const retry = Math.min(
+    // 서버에서만 다시 시도한다. React Native 에는 window 가 있어 모바일 앱은 브라우저처럼 0 이다.
+    // eslint-disable-next-line no-restricted-globals
     opts.retry ?? (method === "GET" && typeof window === "undefined" ? RETRY_DELAYS_MS.length : 0),
     RETRY_DELAYS_MS.length,
   );
