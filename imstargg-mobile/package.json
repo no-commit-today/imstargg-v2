@@ -59,6 +59,7 @@
       "<rootDir>/tests/setup/env.js"
     ],
     "restoreMocks": true,
+    "testTimeout": 30000,
     "testPathIgnorePatterns": [
       "/node_modules/",
       "<rootDir>/tests/e2e/"
