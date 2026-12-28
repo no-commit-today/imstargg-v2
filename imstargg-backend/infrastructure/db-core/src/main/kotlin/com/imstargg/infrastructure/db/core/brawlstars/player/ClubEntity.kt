@@ -12,6 +12,7 @@ import jakarta.persistence.Id
 import jakarta.persistence.Index
 import jakarta.persistence.Table
 
+/** 생성자 인자에 기본값을 두지 않는다. 이유는 [PlayerEntity] 와 같다. */
 @Entity
 @Table(
     name = "club",
@@ -32,7 +33,7 @@ class ClubEntity(
     type: String,
     requiredTrophies: Int,
     trophies: Int,
-    familyFriendly: Boolean = false,
+    familyFriendly: Boolean,
 ) : BaseTimeEntity() {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

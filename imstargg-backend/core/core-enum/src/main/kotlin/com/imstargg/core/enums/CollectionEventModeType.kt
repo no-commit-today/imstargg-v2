@@ -62,6 +62,12 @@ enum class CollectionEventModeType(
         const val RESULT_SLOTS_PER_GAME = 6
 
         /**
+         * 수집이 받는 전투의 최대 나이(일). 정확히 이만큼 지난 전투도 받지 않는다. 수집 전투와 전체 수집 전투가 같은 값을 쓴다(core-worker).
+         * 전투가 며칠 늦게 저장될 수 있는지도 이 값이 정하므로, core-batch 의 등록 잡이 다시 읽는 날짜와 패치 집계가 상한 id 를 찾는 날짜의 폭이 여기서 나온다.
+         */
+        const val MAX_BATTLE_AGE_DAYS = 7L
+
+        /**
          * 수집 전투의 최소 트로피(포함). 경쟁전이 아닌 전투는 모든 플레이어의 브롤러 트로피가 이 값 이상이어야 수집한다.
          * 통계 티어 구간의 가장 낮은 트로피 구간(`StatsTierRange.TROPHY_1000_PLUS`)이 이 값에서 시작한다.
          */
