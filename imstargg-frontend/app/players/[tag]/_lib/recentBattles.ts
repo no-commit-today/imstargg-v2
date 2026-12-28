@@ -1,14 +1,15 @@
 import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 import type { BrawlerRole } from "@/domains/brawler/dto";
 import type { Brawler } from "@/domains/brawler/model";
-import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
+import { BRAWLER_ROLE_ORDER, roleIconUrl, roleLabel } from "@/domains/brawler/labels";
 import type { Battle, BattleResult } from "@/domains/battle/model";
 import { modeLabel } from "@/domains/battle/modeLabels";
 import { countedBattleResult, findPlayerInBattle, playerTrophyChange, summarizeBattles, SUMMARY_BATTLE_LIMIT } from "@/domains/battle/summary";
 import type { EventModeKey } from "@/domains/event/modeKey";
 import type { Rarity } from "@/ds/components";
+import { formatPercentInt } from "@/lib/format";
 import { routes } from "@/lib/routes";
-import { decidedRate, percentText, ROLE_ORDER } from "./labels";
+import { decidedRate } from "./labels";
 
 /*
  * 최근 25전투 요약 카드(README RecentSummary)와 모드별 승률 카드의 값. 모두 전투 첫 쪽에서 계산한다(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 2절).
@@ -107,7 +108,7 @@ export function toRecentSummary(battles: readonly Battle[], tag: string): Recent
         portraitUrl: b.portraitImageUrl,
         rarity: brawlerRarityKey(b.rarity),
         battles: t.battles,
-        winRate: percentText(decidedRate(t.victories, t.defeats)),
+        winRate: formatPercentInt(decidedRate(t.victories, t.defeats)),
         record: recordText(t),
       };
     });
@@ -120,7 +121,7 @@ export function toRecentSummary(battles: readonly Battle[], tag: string): Recent
     winRate: summary.winRate,
     trophyChange: changes.length === 0 ? null : changes.reduce((sum, n) => sum + n, 0),
     tops,
-    roles: ROLE_ORDER.map((role) => {
+    roles: BRAWLER_ROLE_ORDER.map((role) => {
       const count = roles.get(role) ?? 0;
       return {
         role,
@@ -178,7 +179,7 @@ export function toModeWinRates(battles: readonly Battle[]): ModeWinRatesView | n
       modeKey: m.modeKey,
       iconUrl: m.iconUrl,
       battles: m.battles,
-      winRate: percentText(decidedRate(m.victories, m.defeats)),
+      winRate: formatPercentInt(decidedRate(m.victories, m.defeats)),
     })),
     rest: rest.length === 0 ? null : { modes: rest.length, battles: rest.reduce((sum, [, m]) => sum + m.battles, 0) },
   };

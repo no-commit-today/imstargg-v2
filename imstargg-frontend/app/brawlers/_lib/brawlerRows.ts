@@ -1,7 +1,7 @@
 import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 import type { BrawlerRole } from "@/domains/brawler/dto";
 import { filterBrawlers } from "@/domains/brawler/filters";
-import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
+import { BRAWLER_ROLE_ORDER, roleIconUrl, roleLabel } from "@/domains/brawler/labels";
 import type { Brawler } from "@/domains/brawler/model";
 import { compareBanRate } from "@/domains/statistics/banRate";
 import type { BrawlerResultStatsItem, EnemyResultStatsItem } from "@/domains/statistics/model";
@@ -160,25 +160,14 @@ export function hardestEnemies(items: readonly EnemyResultStatsItem[], count = 3
   return pins;
 }
 
-/** 역할 셀렉트 순서(RoleFilter README 와 같은 한 가지 순서). */
-const ROLE_ORDER: readonly BrawlerRole[] = [
-  "TANK",
-  "DAMAGE_DEALER",
-  "ASSASSIN",
-  "MARKSMAN",
-  "ARTILLERY",
-  "CONTROLLER",
-  "SUPPORT",
-];
-
 /** 역할 셀렉트 옵션. 값 "" 이 전체(주소에서 뺀다). */
 export const ROLE_OPTIONS: readonly SelectOption[] = [
   { value: "", label: "전체 역할" },
-  ...ROLE_ORDER.map((role) => ({ value: role, label: roleLabel(role) })),
+  ...BRAWLER_ROLE_ORDER.map((role) => ({ value: role, label: roleLabel(role) })),
 ];
 
 /** 주소의 `role` 값. 모르는 값 · 빈 값은 전체(null). */
 export function parseRole(value: string): BrawlerRole | null {
   const normalized = value.trim().toUpperCase();
-  return (ROLE_ORDER as readonly string[]).includes(normalized) ? (normalized as BrawlerRole) : null;
+  return (BRAWLER_ROLE_ORDER as readonly string[]).includes(normalized) ? (normalized as BrawlerRole) : null;
 }

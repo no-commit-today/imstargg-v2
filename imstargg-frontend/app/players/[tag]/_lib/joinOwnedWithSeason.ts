@@ -1,12 +1,11 @@
 import type { BrawlerRarity, BrawlerRole } from "@/domains/brawler/dto";
-import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
+import { BRAWLER_ROLE_ORDER, roleIconUrl, roleLabel } from "@/domains/brawler/labels";
 import type { Brawler } from "@/domains/brawler/model";
 import type { PlayerBrawler } from "@/domains/player/model";
 import type { PlayerBrawlerStatsItem } from "@/domains/statistics/player";
 import type { RoleFilterCell, SelectOption } from "@/ds/components";
 import { formatPercent } from "@/lib/format";
 import type { TableSort } from "@/lib/sort";
-import { ROLE_ORDER } from "./labels";
 
 /*
  * 플레이어의 브롤러 탭: 보유 브롤러 × 그 시즌 통계(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 2절 '보유 × 시즌 통계 조인').
@@ -57,7 +56,7 @@ export function roleCells(rows: readonly OwnedRow[]): RoleFilterCell<RoleValue>[
   };
   return [
     { value: "", name: "전체", lineName: "전체 역할", iconUrl: null, ...sum(rows) },
-    ...ROLE_ORDER.map((role) => ({
+    ...BRAWLER_ROLE_ORDER.map((role) => ({
       value: role,
       name: roleLabel(role),
       iconUrl: roleIconUrl(role),

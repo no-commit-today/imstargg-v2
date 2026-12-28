@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatCompactNumber, formatNumber, formatPercent } from "@/lib/format";
+import { formatCompactNumber, formatNumber, formatPercent, formatPercentInt, percentInt } from "@/lib/format";
 
 describe("formatNumber", () => {
   it("uses ko-KR thousands separators", () => {
@@ -33,5 +33,16 @@ describe("formatPercent", () => {
     expect(formatPercent(0.6763719582074185)).toBe("67.6%");
     expect(formatPercent(1)).toBe("100.0%");
     expect(formatPercent(0)).toBe("0.0%");
+  });
+});
+
+describe("percentInt · formatPercentInt", () => {
+  it.each([
+    [0.604, 60, "60%"],
+    [23 / 40, 57, "57%"], // 57.5 는 이진 소수로 57.49… 라 내려간다
+    [null, null, "–"],
+  ])("정수 퍼센트는 반올림한다: %s → %s · '%s'", (rate, percent, text) => {
+    expect(percentInt(rate)).toBe(percent);
+    expect(formatPercentInt(rate)).toBe(text);
   });
 });

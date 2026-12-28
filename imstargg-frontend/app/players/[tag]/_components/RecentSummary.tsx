@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BrawlerAvatar, Delta, GameImage } from "@/ds/components";
-import { percentInt, percentText } from "../_lib/labels";
+import { formatPercentInt, percentInt } from "@/lib/format";
 import type { RecentSummaryView } from "../_lib/recentBattles";
 
 /**
@@ -44,7 +44,7 @@ export function RecentSummary({ view }: { view: RecentSummaryView }) {
                 )}
               </svg>
               <span className="isg-donut__pct" aria-hidden="true">
-                {percentText(view.winRate)}
+                {formatPercentInt(view.winRate)}
               </span>
             </div>
             {/* 많이 쓴 브롤러는 744 이상에만(README: 744 미만은 첫 화면에 방금 한 판이 들게 두지 않는다). */}

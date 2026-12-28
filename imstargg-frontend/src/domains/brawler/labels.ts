@@ -38,6 +38,17 @@ const ROLE_ICON: Record<BrawlerRole, string> = {
 /** 백엔드 역할 값 전부(검사용). */
 export const BRAWLER_ROLES = Object.keys(ROLE_LABEL_KO) as BrawlerRole[];
 
+/** 역할을 늘어놓는 차례(RoleFilter · RecentSummary README 의 한 가지 차례). */
+export const BRAWLER_ROLE_ORDER: readonly BrawlerRole[] = [
+  "TANK",
+  "DAMAGE_DEALER",
+  "ASSASSIN",
+  "MARKSMAN",
+  "ARTILLERY",
+  "CONTROLLER",
+  "SUPPORT",
+];
+
 export function roleLabel(role: BrawlerRole): string {
   return ROLE_LABEL_KO[role] ?? "";
 }
