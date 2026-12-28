@@ -4,24 +4,31 @@
  */
 export type Skip = Partial<Record<"box" | "color" | "weight" | "fills" | "marks", string>>;
 
-export type Place =
-  | {
-      /** 앱 시안의 보드. 조절은 물음표 뒤에 적는다(`AppSearch?state=tag`). */
-      board: string;
-      /** 보드 안의 선택자. 보이는 것 가운데 처음 맞는 하나를 쓴다. */
-      at: string;
-      /** 견본 안에서 누를 것의 이름. 견주기 · 넘침 · 누르는 범위 · 찍기를 누른 채로 한다. at 이 접는 카드면 시안도 펼친다. */
-      press?: string;
-      /** 견본 대신 잴 것의 testID. 뿌리에 그리는 떠 있는 창은 견본 안에 없다. */
-      find?: string;
-      skip?: Skip;
-    }
-  /** 시안에 없는 견본의 까닭. */
-  | { none: string };
+type Shown = {
+  /** 견본 안에서 누를 것의 이름. 견주기 · 넘침 · 누르는 범위 · 찍기를 누른 채로 한다. at 이 접는 카드면 시안도 펼친다. */
+  press?: string;
+  /** 견본 대신 잴 것의 testID. 뿌리에 그리는 떠 있는 창은 견본 안에 없다. */
+  find?: string;
+};
+
+export type Place = Shown &
+  (
+    | {
+        /** 앱 시안의 보드. 조절은 물음표 뒤에 적는다(`AppSearch?state=tag`). */
+        board: string;
+        /** 보드 안의 선택자. 보이는 것 가운데 처음 맞는 하나를 쓴다. */
+        at: string;
+        skip?: Skip;
+      }
+    /** 시안에 없는 견본의 까닭. */
+    | { none: string }
+  );
 
 const ONE_WEIGHT = "게임 글꼴은 한 굵기다. 시안은 700 을 적고 앱은 가짜로 굵어지지 않게 적지 않는다";
 
 const HEAD_ONLY = "카드의 내용이 화면마다 달라 머리만 견준다. 시안의 면은 내용까지 덮는다";
+
+const ANCHORED = "셀렉트의 목록과 지표 설명이 뜨는 바탕이다. 내용이 든 창은 그 부품의 견본에서 견준다";
 
 /** 견본(gallery/specimens)의 testID → 견줄 시안의 자리. */
 export const PLACES: Record<string, Place> = {
@@ -166,6 +173,13 @@ export const PLACES: Record<string, Place> = {
   "page-state/no-record": { board: "AppPlayerNotFound?state=ready", at: ".isg-state" },
   "page-state/load-failed": { board: "AppPlayerNotFound?state=failed", at: ".isg-state" },
   "page-state/missing": { board: "AppPlayerNotFound?state=missing", at: ".isg-state" },
+
+  // 내용은 창마다 달라 머리를 견주고, 창의 자리와 면은 parts.spec.ts 가 따로 잰다
+  "dialog/tag-guide": { board: "AppTagGuide", at: ".isg-dialog__head", press: "태그 찾는 법", find: "dialog-head" },
+  "dialog/table": { board: "AppMatchups", at: ".isg-dialog__head", press: "전체 보기", find: "dialog-head" },
+
+  "anchored-overlay/start": { none: ANCHORED, press: "트로피 1,000+", find: "float" },
+  "anchored-overlay/end": { none: ANCHORED, press: "승률", find: "float" },
 };
 
 /** 누르는 것이 없는 부품. 적지 않은 부품에서 누르는 것을 하나도 찾지 못하면 실패한다. */

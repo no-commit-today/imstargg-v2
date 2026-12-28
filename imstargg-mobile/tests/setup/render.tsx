@@ -14,15 +14,17 @@ beforeEach(() => Dimensions.set({ window: { ...SIZE, scale: 2.625, fontScale: 1 
 
 const clients: QueryClient[] = [];
 
-/** 실제 앱의 뿌리와 같이 감싸 그린다. 테스트마다 새 클라이언트다. */
-export function renderScreen(ui: ReactElement) {
+/** 실제 앱의 뿌리와 같이 감싸 그린다. 테스트마다 새 클라이언트다. `goTo` 는 화면의 주소를 바꾼다. */
+export async function renderScreen(ui: ReactElement) {
   const client = createQueryClient();
   clients.push(client);
-  return render(
-    <RootProviders client={client} location="/" initialMetrics={PHONE}>
+  const root = (location: string) => (
+    <RootProviders client={client} location={location} initialMetrics={PHONE}>
       {ui}
-    </RootProviders>,
+    </RootProviders>
   );
+  const view = await render(root("/"));
+  return { ...view, goTo: (location: string) => view.rerender(root(location)) };
 }
 
 // 남은 조회의 정리 타이머(5분)가 Jest 를 붙잡지 않게 비운다.

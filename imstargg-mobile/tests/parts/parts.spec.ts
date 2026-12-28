@@ -37,7 +37,7 @@ const placeOf = (id: string) => {
 const partOf = (id: string) => id.split("/")[0]!;
 const parts = [...new Set(ids.map(partOf))];
 /** `/` 를 연 것만으로는 보이지 않는 모습: 화면 하나를 다 쓰는 견본과 눌러야 뜨는 창. */
-const separate = ids.filter((id) => partOf(id) === "screen" || placeOf(id)?.press);
+const separate = ids.filter((id) => partOf(id) === "screen" || PLACES[id]!.press);
 
 async function open(page: Page, url: string) {
   await page.goto(url);
@@ -67,7 +67,7 @@ async function openGallery(page: Page, url: string) {
 async function openSpecimen(page: Page, id: string, query = "") {
   await open(page, `/${partOf(id) === "screen" ? id : partOf(id)}${query}`);
   const specimen = page.getByTestId(id);
-  const { press, find } = placeOf(id) ?? {};
+  const { press, find } = PLACES[id]!;
   await expect(specimen).toBeVisible();
   // 버튼의 진행 아이콘(150ms)과 덩어리(300ms)는 늦게 나타난다
   if (await specimen.locator('[aria-busy="true"]').count()) await page.waitForTimeout(600);
@@ -94,6 +94,39 @@ for (const id of ids) {
     expect(differences(await design.evaluate(measure), await mobile.evaluate(measure), place.skip)).toEqual([]);
   });
 }
+
+test("대화상자의 면이 시안과 같고, 화면 끝에서 멈추고 본문만 밀린다", async ({ page, context }) => {
+  /** 창의 면과 화면 끝까지의 거리. */
+  const frame = (el: Element) => {
+    const { left, top, right, bottom, width } = el.getBoundingClientRect();
+    const { borderRadius, border, backgroundColor, boxShadow } = getComputedStyle(el);
+    return { width, left, right: innerWidth - right, top, bottom: innerHeight - bottom, borderRadius, border, backgroundColor, boxShadow };
+  };
+  const board = await context.newPage();
+  for (const [id, name, widest] of [["dialog/tag-guide", "AppTagGuide", 448], ["dialog/table", "AppMatchups", 640]] as const) {
+    const design = await (await openBoard(board, { board: name, at: ".isg-dialog" })).evaluate(frame);
+    await openSpecimen(page, id);
+    const dialog = page.getByTestId("dialog");
+    const roomy = await dialog.evaluate(frame);
+    expect(roomy, id).toEqual({ ...design, top: roomy.top, bottom: roomy.top });
+    expect(roomy, id).toMatchObject({ width: 380, left: 16, right: 16, borderRadius: "16px" });
+
+    // 낮은 화면: 상태 줄 40 과 16 만큼 위아래를 똑같이 띄우고, 머리는 남고 본문의 끝까지 밀린다
+    await page.setViewportSize({ width: 412, height: 220 });
+    expect(await dialog.evaluate(frame), id).toMatchObject({ top: 56, bottom: 56 });
+    const pushed = await dialog.evaluate((el) => {
+      const scroller = [...el.querySelectorAll("*")].find((inner) => /auto|scroll/.test(getComputedStyle(inner).overflowY) && inner.scrollHeight > inner.clientHeight);
+      if (scroller) scroller.scrollTop = scroller.scrollHeight;
+      return scroller?.scrollTop;
+    });
+    expect(pushed, id).toBeGreaterThan(0);
+    await expect(dialog.getByTestId("dialog-head")).toBeInViewport({ ratio: 1 });
+
+    await page.setViewportSize({ width: 800, height: 915 });
+    expect(await dialog.evaluate(frame), id).toMatchObject({ width: widest, left: (800 - widest) / 2 });
+    await page.setViewportSize({ width: 412, height: 915 });
+  }
+});
 
 // 눈으로 보는 그림. 부품마다 한 장: 이름 · 시안 · 앱
 for (const part of parts) {

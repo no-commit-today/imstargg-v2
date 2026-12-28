@@ -1,14 +1,18 @@
-import { useState, type ReactNode } from "react";
-import { View } from "react-native";
+import { useRef, useState, type ReactNode, type Ref } from "react";
+import { FlatList, Pressable, View, type HostInstance } from "react-native";
 import { BrawlerAvatar } from "~/ds/BrawlerAvatar";
 import { Button, IconButton } from "~/ds/Button";
 import { Card, FoldCard } from "~/ds/Card";
 import { Chip } from "~/ds/Chip";
 import { FilterChips, SegmentedControl } from "~/ds/choices";
 import { Delta } from "~/ds/Delta";
+import { Dialog } from "~/ds/Dialog";
 import { GameText } from "~/ds/GameText";
 import { Icon } from "~/ds/Icon";
 import { ModeTile } from "~/ds/ModeTile";
+import { AnchoredOverlay } from "~/ds/overlay/AnchoredOverlay";
+import { useOverlayRoot } from "~/ds/overlay/OverlayRoot";
+import type { Anchor } from "~/ds/overlay/place";
 import { SearchField } from "~/ds/SearchField";
 import { Skeleton } from "~/ds/Skeleton";
 import { PageState, StateView } from "~/ds/StateView";
@@ -16,7 +20,8 @@ import { Surface, type ColorName } from "~/ds/Surface";
 import { Tabs } from "~/ds/Tabs";
 import { Text, type TextType } from "~/ds/Text";
 import { TierBadge } from "~/ds/TierBadge";
-import { colors, radius, space, surfaceColors, tierColors } from "~/ds/tokens";
+import { colors, radius, sizes, space, surfaceColors, tierColors } from "~/ds/tokens";
+import { TOUCH_MIN } from "~/ds/touch";
 
 /** 글자 묶음마다 시안의 색과 글. 게임 결 글자는 이 부품으로 그리지 않는다. */
 const TEXTS: Record<Exclude<TextType, "game-name" | "game-mode">, readonly [color: ColorName, text: string]> = {
@@ -70,6 +75,60 @@ const Loading = ({ children }: { children: ReactNode }) => <View aria-busy>{chil
 
 /** 카드 안에 놓인 상태. */
 const InCard = ({ children }: { children: ReactNode }) => <Line><Surface name="card">{children}</Surface></Line>;
+
+/** 창을 여는 자리. */
+const Opener = ({ label, onPress, ref }: { label: string; onPress: () => void; ref: Ref<HostInstance> }) => (
+  <Pressable ref={ref} role="button" onPress={onPress} style={{ justifyContent: "center", minWidth: TOUCH_MIN, height: TOUCH_MIN }}>
+    <Text type="body-compact-strong">{label}</Text>
+  </Pressable>
+);
+
+/** 누르면 대화상자가 열린다. */
+function OpeningDialog({ label, title, table, children }: { label: string; title: string; table?: boolean; children: ReactNode }) {
+  const opener = useRef<HostInstance>(null);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Opener ref={opener} label={label} onPress={() => setOpen(true)} />
+      {open ? <Dialog title={title} table={table} opener={opener} onClose={() => setOpen(false)}>{children}</Dialog> : null}
+    </>
+  );
+}
+
+/** 누르면 그 자리에 창이 뜬다. */
+function OpeningAnchored({ label, text }: { label: string; text: string }) {
+  const { measure } = useOverlayRoot();
+  const opener = useRef<HostInstance>(null);
+  const [anchor, setAnchor] = useState<Anchor | null>(null);
+  return (
+    <>
+      <Opener ref={opener} label={label} onPress={() => setAnchor(measure(opener.current!))} />
+      {anchor ? (
+        <AnchoredOverlay anchor={anchor} width={200} height={TOUCH_MIN} opener={opener} onClose={() => setAnchor(null)}>
+          {() => (
+            <View style={{ paddingVertical: space[8], paddingHorizontal: space[12] }}>
+              <Text type="body-compact">{text}</Text>
+            </View>
+          )}
+        </AnchoredOverlay>
+      ) : null}
+    </>
+  );
+}
+
+const TAG_KINDS = (
+  <Choosing start="player">
+    {(value, choose) => (
+      <SegmentedControl
+        label="태그 종류"
+        value={value}
+        options={[{ value: "player", label: "플레이어 태그" }, { value: "club", label: "클럽 태그" }]}
+        onValueChange={choose}
+      />
+    )}
+  </Choosing>
+);
+const OPPONENTS = ["선더 프로그", "빈스", "행크", "루", "올리", "애쉬", "멜로디", "버스터"];
 
 const HOME = <Button variant="secondary" role="link" onPress={ignore}>홈으로</Button>;
 const TAG_GUIDE = <Button variant="text" icon="circle-question-mark" onPress={ignore}>태그 찾는 법</Button>;
@@ -202,16 +261,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     float: (
       <Surface name="float">
         <Line maxWidth={346}>
-          <Choosing start="player">
-            {(value, choose) => (
-              <SegmentedControl
-                label="태그 종류"
-                value={value}
-                options={[{ value: "player", label: "플레이어 태그" }, { value: "club", label: "클럽 태그" }]}
-                onValueChange={choose}
-              />
-            )}
-          </Choosing>
+          {TAG_KINDS}
         </Line>
       </Surface>
     ),
@@ -453,6 +503,30 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
           {TAG_GUIDE}
         </PageState>
       </Line>
+    ),
+  },
+  dialog: {
+    "tag-guide": <OpeningDialog label="태그 찾는 법" title="태그 찾는 법">{TAG_KINDS}</OpeningDialog>,
+    table: (
+      <OpeningDialog label="전체 보기" title="콜트에게 어려운 상대" table>
+        <FlatList
+          data={OPPONENTS}
+          renderItem={({ item }) => (
+            <View style={{ justifyContent: "center", height: sizes["row-h-mobile"], paddingHorizontal: space[16] }}>
+              <Text type="body-compact-strong">{item}</Text>
+            </View>
+          )}
+          style={{ flexGrow: 0 }}
+        />
+      </OpeningDialog>
+    ),
+  },
+  "anchored-overlay": {
+    start: <OpeningAnchored label="트로피 1,000+" text="트로피 1,000+" />,
+    end: (
+      <View style={{ alignSelf: "flex-end" }}>
+        <OpeningAnchored label="승률" text="이 브롤러를 상대한 콜트의 승률이에요." />
+      </View>
     ),
   },
 };
