@@ -16,6 +16,7 @@ import jakarta.persistence.ManyToOne
 import jakarta.persistence.SequenceGenerator
 import jakarta.persistence.Table
 
+/** 생성자 인자에 기본값을 두지 않는다. 이유는 [PlayerEntity] 와 같다. */
 @Entity
 @Table(
     name = "player_brawler",
@@ -34,9 +35,9 @@ class PlayerBrawlerEntity(
     trophies: Int,
     highestTrophies: Int,
     prestigeLevel: Int,
-    currentWinStreak: Int = 0,
-    maxWinStreak: Int = 0,
-    skin: PlayerBrawlerSkinEmbeddable = PlayerBrawlerSkinEmbeddable(),
+    currentWinStreak: Int,
+    maxWinStreak: Int,
+    skin: PlayerBrawlerSkinEmbeddable,
 ) : BaseTimeEntity() {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "playerBrawlerSeq")

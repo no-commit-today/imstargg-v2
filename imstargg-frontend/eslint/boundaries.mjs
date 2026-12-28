@@ -82,8 +82,8 @@ export function restrict(layer, opts = {}) {
     (p) => !(opts.allowPackages ?? []).includes(p),
   );
   const patterns = [
-    group(forbiddenAlias, `${layer} 층에서 쓸 수 없는 층입니다 (설계 4절 의존 규칙)`),
-    ...(packages.length ? [group(packages, `${layer} 층에서 쓸 수 없는 패키지입니다 (설계 4절 의존 규칙)`)] : []),
+    group(forbiddenAlias, `${layer} 층이 import 할 수 있는 층은 ${ALLOWED[layer].join(" · ")} 뿐입니다 (imstargg-frontend/AGENTS.md 의 "층")`),
+    ...(packages.length ? [group(packages, `${layer} 층에서 쓸 수 없는 패키지입니다 (imstargg-frontend/AGENTS.md 의 "층")`)] : []),
     ...(opts.extraPatterns ?? []),
   ];
   return {

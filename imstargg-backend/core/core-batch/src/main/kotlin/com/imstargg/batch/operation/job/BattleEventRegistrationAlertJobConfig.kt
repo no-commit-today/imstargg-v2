@@ -8,8 +8,8 @@ import com.imstargg.batch.support.parameter.DateJobParameter
 import com.imstargg.batch.support.querydsl.KeysetItemReader
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionRankBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionRankBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionRankBattleEntity.Companion.collectionRankBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionResultBattleEntity.Companion.collectionResultBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.event.repository.BattleEventJpaRepository
 import jakarta.persistence.EntityManagerFactory
 import org.springframework.batch.core.configuration.annotation.JobScope
@@ -106,37 +106,33 @@ class BattleEventRegistrationAlertJobConfig(
 
     @Bean
     @StepScope
-    fun battleEventRegistrationAlertRankBattleReader(): KeysetItemReader<CollectionRankBattleEntity> {
-        val rankBattle = QCollectionRankBattleEntity.collectionRankBattleEntity
-        return KeysetItemReader(
+    fun battleEventRegistrationAlertRankBattleReader(): KeysetItemReader<CollectionRankBattleEntity> =
+        KeysetItemReader(
             name = "battleEventRegistrationAlertRankBattleReader",
             entityManagerFactory = entityManagerFactory,
             pageSize = CHUNK_SIZE.toLong(),
-            idPath = rankBattle.id,
+            idPath = collectionRankBattleEntity.id,
             idOf = { it.id!! },
         ) { queryFactory ->
             queryFactory
-                .selectFrom(rankBattle)
-                .where(rankBattle.battleDate.eq(dateJobParameter().date))
+                .selectFrom(collectionRankBattleEntity)
+                .where(collectionRankBattleEntity.battleDate.eq(dateJobParameter().date))
         }
-    }
 
     @Bean
     @StepScope
-    fun battleEventRegistrationAlertResultBattleReader(): KeysetItemReader<CollectionResultBattleEntity> {
-        val resultBattle = QCollectionResultBattleEntity.collectionResultBattleEntity
-        return KeysetItemReader(
+    fun battleEventRegistrationAlertResultBattleReader(): KeysetItemReader<CollectionResultBattleEntity> =
+        KeysetItemReader(
             name = "battleEventRegistrationAlertResultBattleReader",
             entityManagerFactory = entityManagerFactory,
             pageSize = CHUNK_SIZE.toLong(),
-            idPath = resultBattle.id,
+            idPath = collectionResultBattleEntity.id,
             idOf = { it.id!! },
         ) { queryFactory ->
             queryFactory
-                .selectFrom(resultBattle)
-                .where(resultBattle.battleDate.eq(dateJobParameter().date))
+                .selectFrom(collectionResultBattleEntity)
+                .where(collectionResultBattleEntity.battleDate.eq(dateJobParameter().date))
         }
-    }
 
     @Bean
     @StepScope

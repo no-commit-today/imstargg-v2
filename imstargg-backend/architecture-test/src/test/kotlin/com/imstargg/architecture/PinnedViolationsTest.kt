@@ -64,7 +64,9 @@ class PinnedViolationsTest {
             .isInstanceOf(AssertionError::class.java)
             .hasMessage(
                 """
-                고정 목록과 다르다.
+                구조 검사의 고정 목록과 다르다. 새 위반은 목록에 더하지 말고 코드를 고치고, 사라진 항목은 목록에서 지운다.
+                목록에 있던 파일을 옮겨 둘이 짝으로 나왔으면 목록의 경로만 고친다.
+                규칙의 뜻: imstargg-backend/architecture-test/README.md
                 added(목록에 없는 새 위반) 3건:
                   A_RULE a/File.kt -> a.Target
                   A_RULE z/File.kt -> z.Target

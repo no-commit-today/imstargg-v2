@@ -113,7 +113,8 @@ class CollectionBattleAggregateApplier(
         val eventModeType = battle.event?.modeBrawlStarsId?.let { collectionEventModeSnapshot.find(it) }
         val filtered = { reason: CollectionBattleFilterReason -> FilterDecision.Filtered(eventModeType?.resultType, reason) }
 
-        if (!battle.battleAt.isAfter(now.minus(Duration.ofDays(BATTLE_MAX_AGE_DAYS)))) return filtered(CollectionBattleFilterReason.AGE)
+        val oldestBattleAt = now.minus(Duration.ofDays(CollectionEventModeType.MAX_BATTLE_AGE_DAYS))
+        if (!battle.battleAt.isAfter(oldestBattleAt)) return filtered(CollectionBattleFilterReason.AGE)
         if (battle.brawlersExpanded) return filtered(CollectionBattleFilterReason.EXPANDED)
         val event = battle.event ?: return filtered(CollectionBattleFilterReason.MISSING_EVENT)
         val eventBrawlStarsId = event.brawlStarsId ?: return filtered(CollectionBattleFilterReason.MISSING_EVENT)
@@ -270,9 +271,5 @@ class CollectionBattleAggregateApplier(
                 reason: CollectionBattleFilterReason,
             ) : this(CollectionBattleFilterCounts.Filtered(resultType, reason))
         }
-    }
-
-    companion object {
-        private const val BATTLE_MAX_AGE_DAYS = 7L
     }
 }

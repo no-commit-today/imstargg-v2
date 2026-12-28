@@ -1,5 +1,6 @@
 package com.imstargg.worker.brawlstars.implement.collection
 
+import com.imstargg.core.enums.CollectionEventModeType
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerModeStatEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionBattleTeamPlayerStatsEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionFullBattleEntity
@@ -27,7 +28,7 @@ class CollectionFullBattleWriter(
     /** 7일 안의 새 전투만 넣고 넣은 헤더 수를 돌려준다. 한 호출의 헤더와 팀원 줄은 한 트랜잭션이다. */
     @Transactional
     fun write(battles: List<CollectionFullBattle>): Int {
-        val oldestBattleAt = clock.instant().minus(Duration.ofDays(BATTLE_MAX_AGE_DAYS))
+        val oldestBattleAt = clock.instant().minus(Duration.ofDays(CollectionEventModeType.MAX_BATTLE_AGE_DAYS))
         val candidates =
             battles
                 .filter { it.battleAt.isAfter(oldestBattleAt) }
@@ -50,11 +51,6 @@ class CollectionFullBattleWriter(
             newBattles.flatMap { (battle, entity) -> battle.toTeamPlayerRows(entity.battleDate, checkNotNull(entity.id)) },
         )
         return newBattles.size
-    }
-
-    private companion object {
-        /** 지금의 통계 수집과 같은 경계. 정확히 7일 전도 버린다. */
-        const val BATTLE_MAX_AGE_DAYS = 7L
     }
 }
 

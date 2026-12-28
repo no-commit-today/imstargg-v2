@@ -52,7 +52,7 @@ BattleBuilder → Battle (core-worker 도메인 모델)
     ▼
 CollectionBattleAggregateApplier (core-worker)
     │
-    ├── 조건 1: 최근 7일 이내 전투만 (CollectionBattleAggregateApplier.BATTLE_MAX_AGE_DAYS)
+    ├── 조건 1: 최근 7일 이내 전투만 (CollectionEventModeType.MAX_BATTLE_AGE_DAYS)
     ├── 조건 2~8: 수집 대상 조건 (아래 표)
     ├── 조건 9: Unique Index 기반 중복 방지
     │
@@ -71,7 +71,7 @@ CollectionResultBattleEntity               CollectionRankBattleEntity
 
    | 순서 | 조건 | 비고 |
    |------|------|------|
-   | 1 | 7일 이내 | `CollectionBattleAggregateApplier.BATTLE_MAX_AGE_DAYS` |
+   | 1 | 7일 이내 | `CollectionEventModeType.MAX_BATTLE_AGE_DAYS` |
    | 2 | 이벤트·맵·mode·type 이 있어야 한다 | 이벤트 ID, 모드 ID, 맵이 모두 있어야 한다 |
    | 3 | 친선전 제외 | `BattleType.FRIENDLY` |
    | 4 | 브롤러 중복 없음 | 전투 전체에서 같은 브롤러가 두 번 나오면 버린다 |
@@ -431,7 +431,7 @@ SELECT drop_old_partitions('2025-01-24', 45);
 
 ### 설정
 
-- `CollectionBattleAggregateApplier.BATTLE_MAX_AGE_DAYS = 7`: 수집 대상 배틀의 최대 경과 일수
+- `CollectionEventModeType.MAX_BATTLE_AGE_DAYS = 7`: 수집이 받는 전투의 최대 나이(일). 아래 `LOOKBACK_DAYS` 와 `BATTLE_ID_CAP_BATTLE_DAYS` 가 이 값에서 나온다
 - `app.schedule.collection-battle.*`(core-worker): 통계 수집의 `interval`(600ms), `player-count`(5), `concurrency`(3), 요약 주기 `summary-interval`(5m)(섹션 11.2 · 11.3)
 - `CollectionPlayerSyncJobConfig.LOOKBACK_DAYS = 7`: 등록 잡이 인자 날짜에서 거슬러 다시 읽는 일수(섹션 11.5)
 - `stats_event_mode` 테이블: 통계를 수집하는 모드의 허용 목록과 모드별 수집 유형. `CollectionEventModeType`: 유형별 팀 구성

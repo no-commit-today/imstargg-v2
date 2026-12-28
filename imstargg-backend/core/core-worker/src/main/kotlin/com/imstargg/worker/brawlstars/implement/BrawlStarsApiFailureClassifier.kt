@@ -1,11 +1,14 @@
 package com.imstargg.worker.brawlstars.implement
 
 import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceAutoRegistrar
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.stereotype.Component
 import org.springframework.web.client.HttpClientErrorException
 import org.springframework.web.client.HttpServerErrorException
 import org.springframework.web.client.ResourceAccessException
 import org.springframework.web.client.RestClientResponseException
+
+private val log = KotlinLogging.logger {}
 
 /**
  * 공식 API 예외를 [BrawlStarsApiFailure] 로 바꾸는 한 자리. 503 이면 여기서 점검을 등록한다 — 점검 중이면 새로고침과
@@ -26,11 +29,20 @@ class BrawlStarsApiFailureClassifier(
         when (ex) {
             is HttpClientErrorException.NotFound -> BrawlStarsApiFailure.NotFound(ex)
             is HttpServerErrorException.ServiceUnavailable -> {
-                brawlStarsApiMaintenanceAutoRegistrar.register()
+                registerMaintenance()
                 BrawlStarsApiFailure.UnderMaintenance(ex)
             }
             is RestClientResponseException -> BrawlStarsApiFailure.ResponseError(ex)
             is ResourceAccessException -> BrawlStarsApiFailure.CommunicationError(ex)
             else -> null
         }
+
+    /** 등록(DB 쓰기)이 던져도 503 은 점검이다. 부르는 쪽이 실패가 아니라 점검으로 다루게 삼킨다. 등록은 다음 503 이 다시 한다. */
+    private fun registerMaintenance() {
+        try {
+            brawlStarsApiMaintenanceAutoRegistrar.register()
+        } catch (ex: Exception) {
+            log.warn(ex) { "[BrawlStars API 점검] 점검 등록 실패 — 503 은 점검으로 다룬다" }
+        }
+    }
 }

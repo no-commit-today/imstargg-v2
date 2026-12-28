@@ -4,13 +4,14 @@ import com.imstargg.batch.brawlstars.implement.collection.CollectionBattlePlayer
 import com.imstargg.batch.brawlstars.implement.collection.CollectionPlayerSyncJobItemWriter
 import com.imstargg.batch.support.parameter.DateJobParameter
 import com.imstargg.batch.support.querydsl.KeysetItemReader
+import com.imstargg.core.enums.CollectionEventModeType
 import com.imstargg.infrastructure.db.core.brawlstars.collection.BaseCollectionBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionFullBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionRankBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.CollectionResultBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionFullBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionRankBattleEntity
-import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionResultBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionFullBattleEntity.Companion.collectionFullBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionRankBattleEntity.Companion.collectionRankBattleEntity
+import com.imstargg.infrastructure.db.core.brawlstars.collection.QCollectionResultBattleEntity.Companion.collectionResultBattleEntity
 import com.imstargg.infrastructure.db.core.brawlstars.collection.repository.CollectionPlayerJpaRepository
 import com.querydsl.core.types.dsl.DatePath
 import com.querydsl.core.types.dsl.EntityPathBase
@@ -47,13 +48,10 @@ class CollectionPlayerSyncJobConfig(
         const val FULL_BATTLE_STEP_NAME = "collectionPlayerSyncFromFullBattleStep"
         const val FULL_BATTLE_LOOKBACK_STEP_NAME = "collectionPlayerSyncFromFullBattleLookbackStep"
 
-        const val LOOKBACK_DAYS = 7L
+        /** 수집이 받는 가장 오래된 전투의 날짜. 그 날짜의 전투는 이날까지 늦게 저장될 수 있어 한 번 더 읽는다 */
+        const val LOOKBACK_DAYS = CollectionEventModeType.MAX_BATTLE_AGE_DAYS
         private const val CHUNK_SIZE = 1000
     }
-
-    private val rankBattle = QCollectionRankBattleEntity.collectionRankBattleEntity
-    private val resultBattle = QCollectionResultBattleEntity.collectionResultBattleEntity
-    private val fullBattle = QCollectionFullBattleEntity.collectionFullBattleEntity
 
     @Bean(DATE_PARAMETER_NAME)
     @JobScope
@@ -152,9 +150,9 @@ class CollectionPlayerSyncJobConfig(
     fun collectionRankBattleReader(): KeysetItemReader<CollectionRankBattleEntity> =
         battleReader(
             name = "collectionPlayerSyncRankBattleReader",
-            battle = rankBattle,
-            idPath = rankBattle.id,
-            battleDatePath = rankBattle.battleDate,
+            battle = collectionRankBattleEntity,
+            idPath = collectionRankBattleEntity.id,
+            battleDatePath = collectionRankBattleEntity.battleDate,
             idOf = { it.id!! },
             date = date(),
         )
@@ -164,9 +162,9 @@ class CollectionPlayerSyncJobConfig(
     fun collectionResultBattleReader(): KeysetItemReader<CollectionResultBattleEntity> =
         battleReader(
             name = "collectionPlayerSyncResultBattleReader",
-            battle = resultBattle,
-            idPath = resultBattle.id,
-            battleDatePath = resultBattle.battleDate,
+            battle = collectionResultBattleEntity,
+            idPath = collectionResultBattleEntity.id,
+            battleDatePath = collectionResultBattleEntity.battleDate,
             idOf = { it.id!! },
             date = date(),
         )
@@ -176,9 +174,9 @@ class CollectionPlayerSyncJobConfig(
     fun collectionRankBattleLookbackReader(): KeysetItemReader<CollectionRankBattleEntity> =
         battleReader(
             name = "collectionPlayerSyncRankBattleLookbackReader",
-            battle = rankBattle,
-            idPath = rankBattle.id,
-            battleDatePath = rankBattle.battleDate,
+            battle = collectionRankBattleEntity,
+            idPath = collectionRankBattleEntity.id,
+            battleDatePath = collectionRankBattleEntity.battleDate,
             idOf = { it.id!! },
             date = lookbackDate(),
         )
@@ -188,9 +186,9 @@ class CollectionPlayerSyncJobConfig(
     fun collectionResultBattleLookbackReader(): KeysetItemReader<CollectionResultBattleEntity> =
         battleReader(
             name = "collectionPlayerSyncResultBattleLookbackReader",
-            battle = resultBattle,
-            idPath = resultBattle.id,
-            battleDatePath = resultBattle.battleDate,
+            battle = collectionResultBattleEntity,
+            idPath = collectionResultBattleEntity.id,
+            battleDatePath = collectionResultBattleEntity.battleDate,
             idOf = { it.id!! },
             date = lookbackDate(),
         )
@@ -297,11 +295,11 @@ class CollectionPlayerSyncJobConfig(
             name = name,
             entityManagerFactory = entityManagerFactory,
             pageSize = CHUNK_SIZE.toLong(),
-            idPath = fullBattle.id,
+            idPath = collectionFullBattleEntity.id,
             idOf = { it.id!! },
         ) { queryFactory ->
             queryFactory
-                .selectFrom(fullBattle)
-                .where(fullBattle.battleDate.eq(date))
+                .selectFrom(collectionFullBattleEntity)
+                .where(collectionFullBattleEntity.battleDate.eq(date))
         }
 }
