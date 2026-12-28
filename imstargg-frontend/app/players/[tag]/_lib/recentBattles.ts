@@ -1,15 +1,11 @@
-import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
+import { brawlerRarityKey, type BrawlerRarityKey } from "@/domains/brawler/rarityKey";
 import type { BrawlerRole } from "@/domains/brawler/dto";
-import type { Brawler } from "@/domains/brawler/model";
-import { BRAWLER_ROLE_ORDER, roleIconUrl, roleLabel } from "@/domains/brawler/labels";
-import type { Battle, BattleResult } from "@/domains/battle/model";
-import { modeLabel } from "@/domains/battle/modeLabels";
-import { countedBattleResult, findPlayerInBattle, playerTrophyChange, summarizeBattles, SUMMARY_BATTLE_LIMIT } from "@/domains/battle/summary";
+import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
+import type { Battle } from "@/domains/battle/model";
+import { resultCountText, summarizeModes, summarizeRecentBattles } from "@/domains/battle/summary";
 import type { EventModeKey } from "@/domains/event/modeKey";
-import type { Rarity } from "@/ds/components";
 import { formatPercentInt } from "@/lib/format";
 import { routes } from "@/lib/routes";
-import { decidedRate } from "./labels";
 
 /*
  * 최근 25전투 요약 카드(README RecentSummary)와 모드별 승률 카드의 값. 모두 전투 첫 쪽에서 계산한다(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 2절).
@@ -21,7 +17,7 @@ export interface TopBrawler {
   name: string;
   href: string;
   portraitUrl: string | null;
-  rarity: Rarity | null;
+  rarity: BrawlerRarityKey | null;
   battles: number;
   winRate: string;
   record: string;
@@ -48,89 +44,33 @@ export interface RecentSummaryView {
   roles: RoleBar[];
 }
 
-type Counted = { battle: Battle; result: BattleResult };
-
-function countedBattles(battles: readonly Battle[]): Counted[] {
-  const out: Counted[] = [];
-  for (const battle of battles.slice(0, SUMMARY_BATTLE_LIMIT)) {
-    const result = countedBattleResult(battle);
-    if (result !== null) out.push({ battle, result });
-  }
-  return out;
-}
-
-type Tally = { battles: number; victories: number; draws: number; defeats: number };
-
-const EMPTY_TALLY: Tally = { battles: 0, victories: 0, draws: 0, defeats: 0 };
-
-/** 승패 글자. 무승부는 있을 때만 사이에 적는다: 전투 수와 승패의 합이 어긋나 보이지 않게. */
-function recordText({ victories, draws, defeats }: Omit<Tally, "battles">): string {
-  return draws > 0 ? `${victories}승 ${draws}무 ${defeats}패` : `${victories}승 ${defeats}패`;
-}
-
-function bump(t: Tally, result: BattleResult): void {
-  t.battles += 1;
-  if (result === "victory") t.victories += 1;
-  else if (result === "draw") t.draws += 1;
-  else t.defeats += 1;
-}
-
-/** 많은 차례(같으면 먼저 나온 차례 — Map 은 넣은 차례를 지키고 sort 는 안정 정렬이다). */
-function byCount<T>(map: Map<string, T & Tally>): [string, T & Tally][] {
-  return [...map.entries()].sort((a, b) => b[1].battles - a[1].battles);
-}
-
 /** 요약 카드. 센 전투가 없으면 null(카드를 두지 않는다, README RecentSummary). */
 export function toRecentSummary(battles: readonly Battle[], tag: string): RecentSummaryView | null {
-  const counted = countedBattles(battles);
-  if (counted.length === 0) return null;
-  const summary = summarizeBattles(counted.map((c) => c.battle));
-
-  const brawlers = new Map<string, Tally & { brawler: Brawler }>();
-  const roles = new Map<BrawlerRole, number>();
-  for (const { battle, result } of counted) {
-    const b = findPlayerInBattle(battle, tag)?.brawler.brawler;
-    if (!b) continue;
-    const key = String(b.id);
-    if (!brawlers.has(key)) brawlers.set(key, { ...EMPTY_TALLY, brawler: b });
-    bump(brawlers.get(key)!, result);
-    roles.set(b.role, (roles.get(b.role) ?? 0) + 1);
-  }
-
-  const tops = byCount(brawlers)
-    .slice(0, 3)
-    .map(([, t]): TopBrawler => {
-      const b = t.brawler;
-      return {
-        id: b.id,
-        name: b.name,
-        href: routes.brawler(b.id),
-        portraitUrl: b.portraitImageUrl,
-        rarity: brawlerRarityKey(b.rarity),
-        battles: t.battles,
-        winRate: formatPercentInt(decidedRate(t.victories, t.defeats)),
-        record: recordText(t),
-      };
-    });
-
-  const changes = counted.map((c) => playerTrophyChange(c.battle, tag)).filter((n): n is number => n !== null);
-  const max = Math.max(0, ...roles.values());
+  const summary = summarizeRecentBattles(battles, tag);
+  if (summary === null) return null;
+  const max = Math.max(0, ...summary.roles.map((r) => r.counted));
   return {
     counted: summary.counted,
-    record: recordText(summary),
+    record: resultCountText(summary),
     winRate: summary.winRate,
-    trophyChange: changes.length === 0 ? null : changes.reduce((sum, n) => sum + n, 0),
-    tops,
-    roles: BRAWLER_ROLE_ORDER.map((role) => {
-      const count = roles.get(role) ?? 0;
-      return {
-        role,
-        name: roleLabel(role),
-        iconUrl: roleIconUrl(role),
-        count,
-        percent: max === 0 ? 0 : Math.round((count / max) * 100),
-      };
-    }),
+    trophyChange: summary.trophyChange,
+    tops: summary.topBrawlers.map((t) => ({
+      id: t.brawler.id,
+      name: t.brawler.name,
+      href: routes.brawler(t.brawler.id),
+      portraitUrl: t.brawler.portraitImageUrl,
+      rarity: brawlerRarityKey(t.brawler.rarity),
+      battles: t.counted,
+      winRate: formatPercentInt(t.winRate),
+      record: resultCountText(t),
+    })),
+    roles: summary.roles.map(({ role, counted }) => ({
+      role,
+      name: roleLabel(role),
+      iconUrl: roleIconUrl(role),
+      count: counted,
+      percent: max === 0 ? 0 : Math.round((counted / max) * 100),
+    })),
   };
 }
 
@@ -150,37 +90,20 @@ export interface ModeWinRatesView {
   rest: { modes: number; battles: number } | null;
 }
 
-const MODE_ROWS = 5;
-
 /** 모드별 승률(보드 사이드 · 744 미만 접는 카드). 센 전투가 없으면 null. */
 export function toModeWinRates(battles: readonly Battle[]): ModeWinRatesView | null {
-  const counted = countedBattles(battles);
-  if (counted.length === 0) return null;
-  const modes = new Map<string, Tally & { name: string; modeKey: EventModeKey | null; iconUrl: string | null }>();
-  for (const { battle, result } of counted) {
-    const modeId = battle.event?.modeId ?? null;
-    const key = modeId !== null ? String(modeId) : battle.mode;
-    if (!modes.has(key)) {
-      modes.set(key, {
-        ...EMPTY_TALLY,
-        name: battle.event?.modeName ?? modeLabel(battle.mode),
-        modeKey: battle.event?.modeColorKey ?? null,
-        iconUrl: battle.event?.modeIconUrl ?? null,
-      });
-    }
-    bump(modes.get(key)!, result);
-  }
-  const sorted = byCount(modes);
-  const rest = sorted.slice(MODE_ROWS);
+  const summary = summarizeModes(battles);
+  if (summary === null) return null;
+  const { modes, rest } = summary;
   return {
-    rows: sorted.slice(0, MODE_ROWS).map(([key, m]) => ({
-      key,
+    rows: modes.map((m) => ({
+      key: m.key,
       name: m.name,
-      modeKey: m.modeKey,
+      modeKey: m.colorKey,
       iconUrl: m.iconUrl,
-      battles: m.battles,
-      winRate: formatPercentInt(decidedRate(m.victories, m.defeats)),
+      battles: m.counted,
+      winRate: formatPercentInt(m.winRate),
     })),
-    rest: rest.length === 0 ? null : { modes: rest.length, battles: rest.reduce((sum, [, m]) => sum + m.battles, 0) },
+    rest: rest === null ? null : { modes: rest.modes, battles: rest.counted },
   };
 }
