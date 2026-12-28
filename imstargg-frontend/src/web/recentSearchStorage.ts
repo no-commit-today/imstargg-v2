@@ -1,20 +1,7 @@
+import { RECENTS_LIMIT, type RecentEntry, type RecentType } from "@/lib/recentEntry";
 import { normalizeTag } from "@/lib/tag";
 
-export type RecentType = "player" | "club" | "brawler" | "event";
-
-export interface RecentEntry {
-  type: RecentType;
-  /** player · club 은 normalizeTag 결과("#ABC"), brawler · event 는 String(id) */
-  key: string;
-  name: string;
-  imageUrl: string | null;
-  /** 보조 글. player · club 은 태그, brawler 는 역할 이름, event 는 모드 이름 */
-  sub: string | null;
-  addedAt: number;
-}
-
 export const RECENTS_KEY = "imstargg.search.recents.v4";
-export const RECENTS_LIMIT = 10;
 /** v3: v4 와 같은 모양이고 판별자 이름만 `kind` 였다. */
 const LEGACY_V3_KEY = "imstargg.search.recents.v3";
 /** v2: 플레이어 · 클럽만, `kind` · `tag`. */

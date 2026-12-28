@@ -9,7 +9,8 @@ import type { BattleEvent } from "@/domains/event/model";
 import type { Player } from "@/domains/player/model";
 import type { StatsTier } from "@/domains/statistics/tier";
 import type { Rarity } from "@/ds/components";
-import { exactNameFirst, type BrawlerSearchRow, type GroupState, type SearchView } from "@/features/search/runSearch";
+import type { BrawlerSearchRow, SearchView } from "@/features/search/runSearch";
+import { visibleSearchGroups } from "@/features/search/searchView";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { normalizeTag } from "@/lib/tag";
@@ -126,33 +127,10 @@ export function eventSearchRow(e: BattleEvent): EventSearchRowView {
 }
 
 /**
- * 플레이어 · 클럽 더 보기(무한 쿼리 `search(q, 20)`)의 검색어: 서버가 첫 쪽을 부른 글자와 같아야 같은 키 · 같은 목록이다.
- * 이름 검색은 검색어, 태그 검색(`#…` · `#` 없는 태그 꼴)은 정규화한 태그.
- */
-export function pagedQueryOf(view: SearchView): string {
-  return view.mode === "name" ? view.query : (view.tag ?? view.query);
-}
-
-/** 그리는 플레이어 차례: 이름 검색은 이름이 꼭 맞는 플레이어를 맨 앞에(runSearch 와 같다), 태그 검색은 받은 순서. */
-export function orderedPlayers(view: SearchView, players: Player[]): Player[] {
-  return view.mode === "name" ? exactNameFirst(view.query)(players) : players;
-}
-
-
-function shows(state: GroupState<unknown>, loadable = false): boolean {
-  if (state.status === "hidden") return false;
-  if (state.status === "error") return true;
-  return state.items.length > 0 || loadable;
-}
-
-/**
- * 보이는 묶음과 자리(보드 SearchDesktop: 본문 열 브롤러 → 이벤트 → 플레이어, 옆 열 클럽. 744 미만은 이 차례로 쌓인다).
- * 결과가 없는 묶음은 숨기고(조사 1.3), 실패한 묶음은 그 묶음만 오류로 둔다. 태그 검색의 0건 묶음은 '불러오기' 줄이 있으면 둔다.
+ * 보이는 묶음의 자리(보드 SearchDesktop: 본문 열 브롤러 → 이벤트 → 플레이어, 옆 열 클럽). 744 미만은 본문 · 옆 차례로 쌓여
+ * `visibleSearchGroups` 의 차례가 된다.
  */
 export function visibleGroups(view: SearchView): { main: SearchGroupKey[]; side: SearchGroupKey[] } {
-  const main: SearchGroupKey[] = [];
-  if (shows(view.brawlers)) main.push("brawlers");
-  if (shows(view.events)) main.push("events");
-  if (shows(view.players, view.loadable.player)) main.push("players");
-  return { main, side: shows(view.clubs, view.loadable.club) ? ["clubs"] : [] };
+  const keys = visibleSearchGroups(view);
+  return { main: keys.filter((key) => key !== "clubs"), side: keys.filter((key) => key === "clubs") };
 }

@@ -5,7 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../tests/setup/msw";
 import { RouterProvider, fakeRouter } from "../../../tests/setup/nextRouter";
-import { RECENTS_KEY, type RecentEntry } from "@/web/recentSearchStorage";
+import type { RecentEntry } from "@/lib/recentEntry";
+import { RECENTS_KEY } from "@/web/recentSearchStorage";
 import { useRecentSearches } from "./recents";
 
 // 합성 값만 쓴다.

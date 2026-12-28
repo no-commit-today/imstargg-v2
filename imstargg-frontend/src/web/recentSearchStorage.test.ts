@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { RECENTS_LIMIT } from "@/lib/recentEntry";
 import {
   RECENTS_KEY,
-  RECENTS_LIMIT,
   addRecent,
   clearRecents,
   readRecents,

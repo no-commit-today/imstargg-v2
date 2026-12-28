@@ -102,7 +102,9 @@ export const SHARED_FEATURE_FILES = [
   "src/features/owned-brawlers/ownedRows.ts",
   "src/features/renewal/listOpen.ts",
   "src/features/search/groupText.ts",
+  "src/features/search/recentOf.ts",
   "src/features/search/runSearch.ts",
+  "src/features/search/searchView.ts",
 ];
 
 /** 모바일 앱에 없거나 뜻이 다른 전역. */
