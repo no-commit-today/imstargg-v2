@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>불러오는 중 — 브롤러 상세 — iOS</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+/* 조립 부품(디자인 시스템에 없음, 결정 기록 29장). 값은 토큰만 쓴다 */
+.l-ellipsis { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-num { font-variant-numeric: tabular-nums; text-align: right; }
+/* 이기는 법(데스크탑): 카드 넷을 2열로. 표는 카드 body 밖, 카드 끝까지 닿는다(요약 4장 경우 1) */
+.l-mgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: var(--space-16); }
+.l-combo { display: none; }
+[data-combo="two"] .l-combo[data-c="two"], [data-combo="three"] .l-combo[data-c="three"] { display: flex; }
+/* 잘 맞는 이벤트: 남은 시간 칩(디자인 시스템 EventCard 칩, 어두운 반투명)을 줄 안에 */
+/* 남은 시간 칩은 이름 바로 뒤(오른쪽 끝에 두면 승률 열에 붙어 보였다, 외부 검토 2026-12-06) */
+.l-chip { position: static; flex: none; gap: var(--space-4); }
+.l-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-8); }
+.l-ratecol.l-ratecol { width: 122px; }
+.l-more { display: flex; justify-content: center; padding: var(--space-4) var(--space-16) var(--space-12); }
+/* 잘 맞는 이벤트: 카드는 다른 카드와 같은 폭, 표(행)는 720 까지. 1440 에서 이름과 승률이 830px 떨어졌다(사람 결정 2026-12-07 '균등 %', 긴 행 폭 상한 560~720) */
+#maps > .isg-table-wrap { max-width: 720px; }
+/* 빌드: 묶음(가젯 · 스타파워 · 하이퍼차지 · 기어 · 버피), 행은 아이템 그림 + 이름 + 보유율 */
+/* 다섯 묶음: 1024(카드 안쪽 944)에서도 한 줄에 다섯(172 × 5 + 16 × 4 = 924). 210 · 24 는 4 + 1 로 꺾였다(점검 F11) */
+.l-build { display: grid; grid-template-columns: repeat(auto-fit, minmax(172px, 1fr)); gap: var(--space-16); }
+[data-board="mobile"] .l-build { grid-template-columns: minmax(0, 1fr); gap: var(--space-16); }
+.l-bgroup { display: grid; align-content: start; gap: var(--space-4); }
+.l-bgroup__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-8); color: var(--ink-2); }
+.l-blist { list-style: none; padding: 0; display: grid; }
+.l-brow { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: var(--space-8); width: 100%; min-height: var(--touch-min);
+  padding: var(--space-4) var(--space-8); margin: 0 calc(-1 * var(--space-8)); box-sizing: content-box; border: 0; border-radius: var(--radius-8); background: none; color: var(--ink); font: inherit; text-align: left; }
+button.l-brow { cursor: pointer; }
+button.l-brow:hover { background: var(--surface-hover); }
+[data-board="mobile"] .l-brow { grid-template-columns: 28px minmax(0, 1fr) auto; }
+.l-bimg { width: 36px; height: 36px; object-fit: contain; }
+[data-board="mobile"] .l-bimg { width: 28px; height: 28px; }
+.l-bmore { justify-self: start; margin-left: calc(-1 * var(--space-12)); }
+/* 브롤러 머리 모바일의 색 면(초상 창과 비스듬한 끝만)과 카드 면 위 게임 결 글자는 디자인 시스템 1796535177-27a3 BrawlerHero 다(결정 기록 27 · 35 · 40장) */
+</style>
+</helmet>
+<div class="l-page l-screen" data-platform="ios" data-theme="{{theme}}" data-range="{{range}}" data-combo="{{combo}}" data-board="mobile">
+  <div class="l-top"><dc-import name="AppTopBarIos" back="{{true}}" current="brawlers" detail="{{true}}" hidden="{{scrolled}}" hint-size="100%,110px"></dc-import></div>
+  <main class="l-main-mobile l-stack-24" style="flex: 1; padding-top: var(--space-16); padding-bottom: var(--space-32)">
+    <div class="l-stack-12"><section id="overview" class="isg-hero" data-rarity="rare" data-shape="mobile" aria-label="콜트"><div class="isg-hero__card"><div class="isg-hero__plane"><span class="isg-hero__art"><img src="/_blob/bd847ea44a5c4430ff2b78735eba6866" alt=""></span><div class="isg-hero__id"><div class="isg-hero__title"><h1 class="isg-hero__name">콜트</h1><button class="isg-btn isg-btn--icon" type="button" aria-label="콜트 정보" aria-haspopup="dialog"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg></button></div><p class="isg-hero__meta">대미지 딜러 · 희귀</p></div></div></div></section><section class="isg-keycard" data-shape="mobile" aria-label="지표"><p class="isg-keycard__meta" aria-busy="true"><span class="isg-skeleton" style="width: 180px"></span></p><dl class="isg-keys" data-shape="mobile"><div class="isg-keys__cell"><dt class="isg-keys__label l-help">티어</dt><dd class="isg-keys__value"><span class="isg-skeleton" style="width: 70px"></span></dd></div><div class="isg-keys__cell"><dt class="isg-keys__label l-help">승률</dt><dd class="isg-keys__value"><span class="isg-skeleton" style="width: 70px"></span></dd></div><div class="isg-keys__cell"><dt class="isg-keys__label l-help">픽률<button class="isg-metric-btn" type="button" aria-label="픽률 설명" aria-describedby="tip-10"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg></button><span class="isg-metric-desc isg-float l-desc l-desc--end" id="tip-10" role="tooltip">전투 100판에 이 브롤러가 나온 횟수예요.</span></dt><dd class="isg-keys__value"><span class="isg-skeleton" style="width: 70px"></span></dd></div><sc-if value="{{ranked}}" hint-placeholder-val="{{false}}"><div class="isg-keys__cell"><dt class="isg-keys__label l-help">밴률<button class="isg-metric-btn" type="button" aria-label="밴률 설명" aria-describedby="tip-11"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg></button><span class="isg-metric-desc isg-float l-desc l-desc--end" id="tip-11" role="tooltip">경쟁전에서 이 브롤러가 밴된 비율이에요.</span></dt><dd class="isg-keys__value"><span class="isg-skeleton" style="width: 70px"></span></dd></div></sc-if></dl></section><div class="isg-filterbar" data-shape="mobile" role="group" aria-label="통계 거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">티어 구간 </span><img class="isg-select__img" src="{{rangeIcon}}" alt=""><span class="isg-select__value">{{rangeLabel}}</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><span class="isg-skeleton l-wait-select" style="width: 108px; height: 36px"></span></div></div>
+    <nav class="isg-tabs l-toc" data-shape="mobile" aria-label="목차"><a class="isg-tabs__tab" href="#overview" aria-current="{{toc.overview}}"><span class="isg-tabs__name" data-label="개요">개요</span></a><a class="isg-tabs__tab" href="#matchups" aria-current="{{toc.matchups}}"><span class="isg-tabs__name" data-label="이기는 법">이기는 법</span></a><a class="isg-tabs__tab" href="#maps"><span class="isg-tabs__name" data-label="이벤트">이벤트</span></a><a class="isg-tabs__tab" href="#build"><span class="isg-tabs__name" data-label="빌드">빌드</span></a></nav>
+    <section id="matchups" class="l-stack-12" aria-labelledby="m-matchups-title"><h2 id="m-matchups-title" class="title-section l-reset">이기는 법</h2><div class="l-stack-8"><div class="isg-seg" role="radiogroup" aria-label="상대 목록"><button class="isg-seg__opt" type="button" role="radio" aria-checked="true">어려운 상대</button><button class="isg-seg__opt" type="button" role="radio" aria-checked="false">쉬운 상대</button></div><section class="isg-card l-mcard" data-shape="mobile" aria-labelledby="m-hard"><header class="isg-card__head"><h3 id="m-hard" class="isg-card__title">콜트에게 어려운 상대</h3><span style="height: var(--touch-min)"></span></header><div class="isg-table-wrap" aria-busy="true"><table class="isg-table" data-shape="mobile" aria-labelledby="m-hard"><thead><tr><th scope="col">상대</th><th class="isg-col-num isg-num" scope="col">승률<button class="isg-metric-btn" type="button" aria-label="승률 설명" aria-describedby="tip-12"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg></button><span class="isg-metric-desc isg-float l-desc l-desc--end" id="tip-12" role="tooltip">이 브롤러를 상대한 콜트의 승률이에요.</span></th><th class="isg-col-count isg-num" scope="col">전투</th></tr></thead><tbody><tr class="isg-table__row" aria-hidden="true"><td><div class="isg-table__who"><span class="isg-skeleton isg-skeleton--portrait"></span><span class="isg-skeleton" style="width: 72px"></span></div></td><td class="isg-num"><span class="isg-skeleton" style="width: 44px; margin-left: auto"></span></td><td class="isg-num"><span class="isg-skeleton" style="width: 52px; margin-left: auto"></span></td></tr><tr class="isg-table__row" aria-hidden="true"><td><div class="isg-table__who"><span class="isg-skeleton isg-skeleton--portrait"></span><span class="isg-skeleton" style="width: 90px"></span></div></td><td class="isg-num"><span class="isg-skeleton" style="width: 44px; margin-left: auto"></span></td><td class="isg-num"><span class="isg-skeleton" style="width: 52px; margin-left: auto"></span></td></tr><tr class="isg-table__row" aria-hidden="true"><td><div class="isg-table__who"><span class="isg-skeleton isg-skeleton--portrait"></span><span class="isg-skeleton" style="width: 56px"></span></div></td><td class="isg-num"><span class="isg-skeleton" style="width: 44px; margin-left: auto"></span></td><td class="isg-num"><span class="isg-skeleton" style="width: 52px; margin-left: auto"></span></td></tr><tr class="isg-table__row" aria-hidden="true"><td><div class="isg-table__who"><span class="isg-skeleton isg-skeleton--portrait"></span><span class="isg-skeleton" style="width: 84px"></span></div></td><td class="isg-num"><span class="isg-skeleton" style="width: 44px; margin-left: auto"></span></td><td class="isg-num"><span class="isg-skeleton" style="width: 52px; margin-left: auto"></span></td></tr><tr class="isg-table__row" aria-hidden="true"><td><div class="isg-table__who"><span class="isg-skeleton isg-skeleton--portrait"></span><span class="isg-skeleton" style="width: 64px"></span></div></td><td class="isg-num"><span class="isg-skeleton" style="width: 44px; margin-left: auto"></span></td><td class="isg-num"><span class="isg-skeleton" style="width: 52px; margin-left: auto"></span></td></tr></tbody></table></div></section></div></section>
+  </main>
+  <div class="l-gesture"><dc-import name="AppGestureBarIos" hint-size="100%,34px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"scrolled":{"editor":"boolean","default":false},"combo":{"editor":"enum","options":["two","three"],"default":"two"},"range":{"editor":"enum","options":["trophy","ranked"],"default":"trophy"},"$preview":{"width":402,"height":874}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { ...this.screenVals(), ...this.appVals() };
+  }
+  // 앱: 같은 기기의 보드끼리 잇는 링크
+  appVals() {
+    const to = (name) => 'App' + name + 'Ios.dc.html';
+    return {
+      go: {
+        home: to('Home'), search: to('SearchRecent'), player: to('Player'), playerBrawlers: to('PlayerBrawlers'),
+        playerNotFound: to('PlayerNotFound'), club: to('Club'), meta: to('Meta'), brawler: to('Brawler'),
+        maps: to('Maps'), map: to('Map'), ranking: to('Ranking'), about: to('About')
+      }
+    };
+  }
+  screenVals() {
+    // combo: 모바일 조합 세그먼트에서 3인을 고른 상태(계획 Task 13, 360 측정)
+    const scrolled = this.props.scrolled === true;
+    return { scrolled, toc: { overview: scrolled ? undefined : 'location', matchups: scrolled ? 'location' : undefined }, theme: this.props.theme ?? 'light', combo: this.props.combo ?? 'two', range: this.props.range ?? 'trophy', ranked: this.props.range === 'ranked', trophy: this.props.range !== 'ranked', rangeLabel: (this.props.range ?? 'trophy') === 'ranked' ? '마스터+' : '트로피 1,000+', rangeIcon: (this.props.range ?? 'trophy') === 'ranked' ? '/_blob/2447d5d9ec258c9bfe1b3a101058aeb7' : '/_blob/f50c798cd61b03670820b1e49add0b3c' };
+  }
+}
+</script>
+</body>
+</html>

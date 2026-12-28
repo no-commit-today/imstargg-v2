@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시작 화면 — iOS</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="l-screen l-splash" role="img" aria-label="ImStarGG">
+  <dc-import name="AppStatusBarIos" hint-size="100%,62px"></dc-import>
+  <img class="l-splash__mark" src="/_blob/5c86d70323a368bce7965347f5370c7e" alt="">
+  <div class="l-gesture"><dc-import name="AppGestureBarIos" hint-size="100%,34px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":402,"height":874}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

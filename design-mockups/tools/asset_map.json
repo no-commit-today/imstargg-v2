@@ -209,7 +209,12 @@
     "16000078": "/_blob/bd90f405ccdf2e9f67d3f2574fc8122f",
     "16000106": "/_blob/925c646cf2f22cc0e8c312be7f0c9cd6",
     "16000110": "/_blob/a48f8d3f28b60e97257699f3df5d3069",
-    "16000111": "/_blob/fb63690557659040910eb8cabddd6369"
+    "16000111": "/_blob/fb63690557659040910eb8cabddd6369",
+    "16000004": "/_blob/1c38ae86d49e183227fee71bbf8b1aef",
+    "16000006": "/_blob/fa24a103e3884a0cd98af21ee3b7cb9c",
+    "16000007": "/_blob/ee04bd6e4cb66126fb21ec31ea380432",
+    "16000008": "/_blob/1e36b1abc77f008b8847ab75dbeca179",
+    "16000009": "/_blob/e04c79a0c5ec07ef0b6dc82e947ea5c6"
   },
   "player": {
     "28000000": "/_blob/df0caf62285fd8892590ec5fafaca747",
@@ -279,7 +284,8 @@
     "pro": "/_blob/c23155f5c8f8dfdbc50bb5825eff119e",
     "legendary_3": "/_blob/78310a406671d3d3807e00640622b920",
     "mythic_1": "/_blob/a2939c48a9373629fb3c286f5e0832ed",
-    "diamond_2": "/_blob/ee63cef58cb861e16fd86d2a2bd1b4a1"
+    "diamond_2": "/_blob/ee63cef58cb861e16fd86d2a2bd1b4a1",
+    "legendary_1": "/_blob/5785d7d24a2433ea5f0207c12bfdcd71"
   },
   "role": {
     "artillery": "/_blob/add3a66c0caac15d45ad314cf98b7445",
@@ -360,5 +366,11 @@
   "logo": {
     "full": "/_blob/9b49ffa29fcaf6f38711e683283558ea",
     "icon": "/_blob/4246f4bc4c3245cc2a741a6886c26b32"
+  },
+  "app": {
+    "app_icon": "/_blob/e659dba758922046d2efd7ed7a0aac25",
+    "app_mark": "/_blob/5c86d70323a368bce7965347f5370c7e",
+    "app_mark_white": "/_blob/97f37953cf1ce925a51bf9b45f883013",
+    "app_mark_black": "/_blob/20893af57a4f436793dac3aac93a5cd0"
   }
 }

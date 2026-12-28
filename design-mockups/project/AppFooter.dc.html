@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>앱 하단 — 안드로이드</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- 링크는 누르는 높이 · 폭 모두 44 이상(min-inline-size, 점검 F18: '소개' 가 22px 폭이었다) -->
+<footer style="font-family: var(--font-sans); color: var(--ink-2); background: var(--surface); padding-top: var(--space-4); padding-bottom: 0">
+<div class="l-main-mobile l-stack-8">
+  <nav class="l-row-16" aria-label="하단 메뉴" style="row-gap: 0">
+    <a class="caption" href="{{go.about}}" style="display: inline-flex; align-items: center; min-height: var(--touch-min); min-inline-size: var(--touch-min); color: var(--ink-2)">소개</a>
+    <a class="caption" href="#" style="display: inline-flex; align-items: center; min-height: var(--touch-min); min-inline-size: var(--touch-min); color: var(--ink-2)">이용약관</a>
+    <a class="caption" href="#" style="display: inline-flex; align-items: center; min-height: var(--touch-min); min-inline-size: var(--touch-min); color: var(--ink-2)">개인정보처리방침</a>
+    <a class="caption" href="#feedback" style="display: inline-flex; align-items: center; min-height: var(--touch-min); min-inline-size: var(--touch-min); color: var(--ink-2)">의견 보내기</a>
+  </nav>
+  <div class="l-stack-4 caption" style="color: var(--ink-3)">
+    <p class="l-reset">ImStarGG는 Supercell과 무관한 비공식 팬 앱입니다.</p>
+    <p class="l-reset">This content is not affiliated with, endorsed, sponsored, or specifically approved by Supercell and Supercell is not responsible for it. For more information see Supercell's Fan Content Policy.</p>
+    <a href="#fan-content-policy" style="display: inline-flex; align-items: center; align-self: flex-start; min-height: var(--touch-min); color: var(--ink-2)">Supercell's Fan Content Policy</a>
+  </div>
+</div>
+<!-- 하단의 바탕을 기기의 제스처 막대 자리까지 칠한다. -->
+<dc-import name="AppGestureBar" hint-size="100%,24px"></dc-import>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":412,"height":260}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { ...this.screenVals(), ...this.appVals() };
+  }
+  // 앱: 같은 기기의 보드끼리 잇는 링크
+  appVals() {
+    const to = (name) => 'App' + name + '.dc.html';
+    return {
+      go: {
+        home: to('Home'), search: to('SearchRecent'), player: to('Player'), playerBrawlers: to('PlayerBrawlers'),
+        playerNotFound: to('PlayerNotFound'), club: to('Club'), meta: to('Meta'), brawler: to('Brawler'),
+        maps: to('Maps'), map: to('Map'), ranking: to('Ranking'), about: to('About')
+      }
+    };
+  }
+  screenVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
