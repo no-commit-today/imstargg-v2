@@ -1,9 +1,14 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { BrawlerAvatar } from "~/ds/BrawlerAvatar";
+import { Chip } from "~/ds/Chip";
+import { Delta } from "~/ds/Delta";
+import { GameText } from "~/ds/GameText";
 import { Icon } from "~/ds/Icon";
+import { ModeTile } from "~/ds/ModeTile";
 import { Surface, type ColorName } from "~/ds/Surface";
 import { Text, type TextType } from "~/ds/Text";
+import { TierBadge } from "~/ds/TierBadge";
 import { colors, space, surfaceColors, tierColors } from "~/ds/tokens";
 
 /** 글자 묶음마다 시안의 색과 글. 게임 결 글자는 이 부품으로 그리지 않는다. */
@@ -40,6 +45,7 @@ const TEXTS: Record<Exclude<TextType, "game-name" | "game-mode">, readonly [colo
 /** 그림 주소의 뒷부분은 시안의 그림 폴더(design-mockups/project/img)에 있는 파일이다. */
 const PORTRAIT = "https://cdn.imstargg.com/brawler/portrait";
 const COLT = `${PORTRAIT}/16000001.webp`;
+const MODE_ICON = "https://cdn.imstargg.com/event/mode/icon";
 
 /** 부품 → 상태 → 견본. 화면에서는 `<부품>/<상태>` 가 testID 다. 글과 값은 시안과 같게 둔다. */
 export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
@@ -79,5 +85,36 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     "player-64": <Surface name="profile"><BrawlerAvatar name="HelloWorld" type="player" size={64} imageUrl="https://cdn.imstargg.com/player/icon/28000000.png" /></Surface>,
     "club-64": <Surface name="profile"><BrawlerAvatar name="브롤 연구소" type="club" size={64} imageUrl="https://cdn.imstargg.com/club/badge/8000021.png" /></Surface>,
     "club-empty": <BrawlerAvatar name="브롤 연구소" type="club" imageUrl={null} />,
+  },
+  "tier-badge": {
+    S: <TierBadge tier="S" />,
+    A: <TierBadge tier="A" />,
+    B: <TierBadge tier="B" />,
+    C: <TierBadge tier="C" />,
+    D: <TierBadge tier="D" />,
+    "20": <TierBadge tier="S" size={20} />,
+    "rank-1": <TierBadge rank={1} />,
+    "rank-2": <TierBadge rank={2} />,
+    "rank-3": <TierBadge rank={3} />,
+  },
+  delta: {
+    up: <Delta value={8} />,
+    down: <Delta value={-6} />,
+    flat: <Delta value={0} />,
+  },
+  chip: {
+    text: <Chip>챌린지</Chip>,
+    image: <Surface name="card"><Chip image="/assets/icon_trophy.webp">현재 진행 중</Chip></Surface>,
+  },
+  "mode-tile": {
+    icon: <ModeTile mode="brawl-hockey" iconUrl={`${MODE_ICON}/45.png`} />,
+    name: <ModeTile mode="heist" iconUrl={`${MODE_ICON}/2.webp`} name="하이스트" />,
+    other: <ModeTile mode={null} iconUrl={`${MODE_ICON}/22.webp`} name="바스켓 브롤" />,
+  },
+  "game-text": {
+    name: <GameText size="name">콜트</GameText>,
+    band: <GameText size="band">젬그랩</GameText>,
+    // 폭 360 인 화면의 이벤트 카드(104)에서 그림과 여백을 뺀 자리
+    "band-long": <View style={{ width: 70 }}><GameText size="band">5대5 클린 아웃</GameText></View>,
   },
 };

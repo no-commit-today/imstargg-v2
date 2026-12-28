@@ -8,7 +8,13 @@ import { measure } from "./measure";
 type Placed = Exclude<Place, { none: string }>;
 
 /** 운영의 그림 주소 → 저장소의 그림(design-mockups/project/img). */
-const IMAGES: Record<string, string> = { "brawler/portrait": "brawler/portrait", "brawler/pin": "brawler/pin", "player/icon": "player", "club/badge": "club" };
+const IMAGES: Record<string, string> = {
+  "brawler/portrait": "brawler/portrait",
+  "brawler/pin": "brawler/pin",
+  "player/icon": "player",
+  "club/badge": "club",
+  "event/mode/icon": "event/mode",
+};
 
 const test = base.extend({
   page: async ({ page }, run) => {
@@ -69,6 +75,8 @@ async function openSpecimen(page: Page, id: string, query = "") {
 async function openBoard(page: Page, { board, at }: Placed) {
   const [name, controls] = board.split("?");
   await open(page, `${process.env.BOARDS_URL}/${name}.dc.html?${controls ?? ""}`);
+  // 접힌 카드 안의 것은 펼쳐야 보인다
+  await page.locator("details", { has: page.locator(at) }).evaluateAll((folded) => folded.forEach((card) => card.setAttribute("open", "")));
   return drawn(page.locator(at).filter({ visible: true }).first());
 }
 

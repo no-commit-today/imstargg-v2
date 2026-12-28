@@ -19,6 +19,9 @@ export type Place =
   /** 시안에 없는 견본의 까닭. */
   | { none: string };
 
+const LAYERED = "시안은 글자 하나에 외곽선과 그림자를 입히고 앱은 SVG 글자 셋을 겹친다";
+const GAME_TEXT: Skip = { box: LAYERED, color: LAYERED, weight: LAYERED, fills: LAYERED, marks: LAYERED };
+
 /** 견본(gallery/specimens)의 testID → 견줄 시안의 자리. */
 export const PLACES: Record<string, Place> = {
   "text/title-2": { board: "AppError", at: ".isg-state__title" },
@@ -77,10 +80,37 @@ export const PLACES: Record<string, Place> = {
   "brawler-avatar/player-64": { board: "AppPlayer", at: ".isg-avatar--64" },
   "brawler-avatar/club-64": { board: "AppClub", at: ".isg-avatar--64" },
   "brawler-avatar/club-empty": { none: "시안의 클럽에는 모두 배지가 있다" },
+
+  "tier-badge/S": { board: "AppMeta", at: ".isg-tier--s" },
+  "tier-badge/A": { board: "AppMeta", at: ".isg-tier--a" },
+  "tier-badge/B": { board: "AppMeta", at: ".isg-tier--b" },
+  "tier-badge/C": { board: "AppMeta", at: ".isg-tier--c" },
+  "tier-badge/D": { board: "AppMeta", at: ".isg-tier--d" },
+  "tier-badge/20": { board: "AppHome", at: ".isg-tier--sm.isg-tier--s" },
+  "tier-badge/rank-1": { board: "AppRanking", at: ".isg-rank > .isg-tier--s" },
+  "tier-badge/rank-2": { board: "AppRanking", at: ".isg-rank > .isg-tier--a" },
+  "tier-badge/rank-3": { board: "AppRanking", at: ".isg-rank > .isg-tier--b" },
+
+  "delta/up": { board: "AppPlayer", at: '.isg-delta--up:text-is("+8")' },
+  "delta/down": { board: "AppPlayer", at: '.isg-delta--down:text-is("−6")' },
+  "delta/flat": { none: "시안의 전투는 모두 트로피가 오르거나 내린다" },
+
+  "chip/text": { board: "AppPlayer", at: '.l-tag:text-is("챌린지")' },
+  "chip/image": { board: "AppBrawler", at: ".isg-tag" },
+
+  "mode-tile/icon": { board: "AppBrawler", at: '.isg-mode--tile[data-mode="brawl-hockey"]' },
+  "mode-tile/name": { board: "AppPlayer", at: '.isg-mode--tile[data-mode="heist"]', skip: { box: "시안의 칸은 줄에 남는 폭을 다 쓴다" } },
+  "mode-tile/other": { none: "시안의 작은 칸은 모두 색을 정한 모드다" },
+
+  "game-text/name": { board: "AppBrawler", at: ".isg-hero__name", skip: GAME_TEXT },
+  "game-text/band": { board: "AppMaps", at: '.isg-mode--band > .label:text-is("젬그랩")', skip: GAME_TEXT },
+  "game-text/band-long": { none: "시안의 폭 412 에서는 다 들어간다. 줄어드는 것은 폭 360 의 이벤트 카드다" },
 };
 
 /** 누르는 것이 없는 부품. 적지 않은 부품에서 누르는 것을 하나도 찾지 못하면 실패한다. */
-export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar"]);
+export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar", "tier-badge", "delta", "chip", "mode-tile", "game-text"]);
 
 /** … 로 줄어들어도 되는 글과 까닭. 부품이 아니라 글로 적어 다른 글의 말줄임은 잡는다. 두 글자 이름은 적지 않는다. */
-export const ELLIPSIZED: Record<string, string> = {};
+export const ELLIPSIZED: Record<string, string> = {
+  "5대5 클린 아웃": "폭 360 인 화면의 이벤트 카드보다 길다",
+};

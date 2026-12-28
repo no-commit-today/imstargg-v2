@@ -9,7 +9,7 @@ export type Measured = {
   height: number;
   /** 바탕과 테두리. 그리는 차례대로. 한 요소가 둘 다 칠하면 둘로 나눈다. */
   fills: (Box & { radius: number[]; color: string; opacity: number })[];
-  /** 글자 한 줄씩. 입력 칸은 적은 값이나 안내 글 하나이고, 글을 적을 수 있는 폭(room)도 잰다. */
+  /** 보이는 글자 한 줄씩. 투명한 글자는 세지 않는다. 입력 칸은 적은 값이나 안내 글 하나이고, 글을 적을 수 있는 폭(room)도 잰다. */
   texts: { text: string; x: number; width: number; room?: number; baseline: number; size: number; weight: string; color: string; opacity: number }[];
   /** 아이콘(svg)과 그림(img). */
   marks: (Box & { type: string; color: string; opacity: number })[];
@@ -64,7 +64,7 @@ export function measure(root: Element): Measured {
   const look = (style: CSSStyleDeclaration, opacity: number) => ({ size: parseFloat(style.fontSize), weight: style.fontWeight, color: style.color, opacity });
   const write = (node: Text, style: CSSStyleDeclaration, opacity: number) => {
     const text = node.data.trim();
-    if (!text) return;
+    if (!text || clear(style.color)) return;
     const range = document.createRange();
     range.selectNodeContents(node);
     const ascent = letters(text, style).fontBoundingBoxAscent;
@@ -92,10 +92,19 @@ export function measure(root: Element): Measured {
     out.texts.push({ text, x: box.x + left, width, room: box.width - left - right, baseline: middle + (ascent - descent) / 2, ...look(shown, faded) });
   };
 
+  /** 외곽선 글자는 같은 글을 겹쳐 그린다. 맨 위의 채움이 시안의 글자 하나와 같은 자리다. */
+  const writeSvg = (el: SVGTextElement, opacity: number) => {
+    const { x, y } = el.getStartPositionOfChar(0).matrixTransform(el.getScreenCTM()!);
+    const style = getComputedStyle(el);
+    out.texts.push({ text: el.textContent, x: x - origin.x, width: el.getComputedTextLength(), baseline: y - origin.y, ...look(style, opacity), color: style.fill });
+  };
+
   const visit = (el: Element, above: number) => {
     if (hidden(el)) return;
     const style = getComputedStyle(el);
     const opacity = above * Number(style.opacity);
+    const written = el instanceof SVGElement ? [...el.querySelectorAll("text")].at(-1) : null;
+    if (written) return writeSvg(written, opacity);
     if (el instanceof SVGElement || el instanceof HTMLImageElement) {
       const shape = el.querySelector("path, circle, line, polyline, rect");
       const drawn = shape && getComputedStyle(shape);
