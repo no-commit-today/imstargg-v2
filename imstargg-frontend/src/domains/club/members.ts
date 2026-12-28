@@ -57,8 +57,8 @@ const BUCKETS: ReadonlyArray<Omit<TrophyBucket, "count">> = [
 ];
 
 /**
- * 트로피 구간마다의 멤버 수. 위가 높은 구간이고, 인원이 있는 가장 높은 · 가장 낮은 구간 바깥의 0명 구간은 뺀다(조정자 판정
- * 2026-12-08). 사이의 0명 구간은 축이 끊기지 않게 남긴다. 멤버가 없으면 자를 기준이 없어 모든 구간을 둔다.
+ * 트로피 구간마다의 멤버 수. 위가 높은 구간이고, 인원이 있는 가장 높은 · 가장 낮은 구간 바깥의 0명 구간은 뺀다.
+ * 사이의 0명 구간은 축이 끊기지 않게 남긴다. 멤버가 없으면 자를 기준이 없어 모든 구간을 둔다.
  */
 export function trophyDistribution(members: readonly ClubMember[]): TrophyBucket[] {
   const all = BUCKETS.map((b) => ({

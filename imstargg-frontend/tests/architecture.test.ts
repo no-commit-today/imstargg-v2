@@ -315,7 +315,7 @@ function findCycles(files: Map<string, FileInfo>): string[] {
 
 const SHARED_FEATURE_FIX = "고칠 곳: eslint/boundaries.mjs 의 SHARED_FEATURE_FILES";
 
-/** 모바일 앱이 함께 읽는 src/features 파일(`shared`)은 lib · domains 와 서로만 부른다. 외부 패키지는 없고, 타입만이어도 같다. */
+/** 모바일 앱이 함께 읽는 src/features 파일(`shared`)은 lib · domains 와 서로만 부른다. 외부 패키지는 없고, 타입만이어도 같다. .tsx 도 두지 않는다. */
 function sharedFeatureViolations(files: Map<string, FileInfo>, shared: readonly string[]): string[] {
   const out: string[] = [];
   for (const rel of shared) {
@@ -324,6 +324,8 @@ function sharedFeatureViolations(files: Map<string, FileInfo>, shared: readonly 
       out.push(`${rel} → (파일): 파일이 없다. ${SHARED_FEATURE_FIX}`);
       continue;
     }
+    // src/lib 와 같다: JSX 는 react 를 import 하지 않아도 react 를 쓰므로 확장자로 막는다.
+    if (rel.endsWith(".tsx")) out.push(`${rel} → (파일): 모바일 앱이 함께 읽는 파일에 .tsx 를 두지 않는다. ${SHARED_FEATURE_FIX}`);
     for (const imp of f.imports) {
       if (imp.external) {
         out.push(`${rel} → ${imp.spec}: 모바일 앱이 함께 읽는 파일은 외부 패키지를 쓰지 않는다. ${SHARED_FEATURE_FIX}`);
@@ -408,6 +410,7 @@ describe("검사기 자체 (tests/architecture.fixtures)", () => {
     "src/features/shared/good.ts",
     "src/features/shared/goodToo.ts",
     "src/features/shared/bad.ts",
+    "src/features/shared/Jsx.tsx",
     "src/features/shared/gone.ts",
   ]);
   const has = (list: string[], needle: string) => list.some((v) => v.includes(needle));
@@ -453,11 +456,12 @@ describe("검사기 자체 (tests/architecture.fixtures)", () => {
     expect(has(r.layer, "src/features/y/Radix.tsx → radix-ui")).toBe(true);
   });
 
-  it("모바일 앱이 함께 읽는 파일: web · 목록 밖의 파일 · 외부 패키지는 타입만이어도 막고, 없는 파일도 짚는다", () => {
+  it("모바일 앱이 함께 읽는 파일: web · 목록 밖의 파일 · 외부 패키지는 타입만이어도 막고, .tsx 와 없는 파일도 짚는다", () => {
     expect(r.sharedFeatures.map((v) => v.split(":")[0])).toEqual([
       "src/features/shared/bad.ts → src/web/store.ts",
       "src/features/shared/bad.ts → src/features/shared/notListed.ts",
       "src/features/shared/bad.ts → react",
+      "src/features/shared/Jsx.tsx → (파일)",
       "src/features/shared/gone.ts → (파일)",
     ]);
     expect(r.sharedFeatures.filter((v) => !v.endsWith("eslint/boundaries.mjs 의 SHARED_FEATURE_FILES"))).toEqual([]);

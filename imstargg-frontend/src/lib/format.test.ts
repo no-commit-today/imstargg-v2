@@ -39,6 +39,7 @@ describe("formatPercent", () => {
 describe("percentInt · formatPercentInt", () => {
   it.each([
     [0.604, 60, "60%"],
+    [2 / 3, 67, "67%"],
     [23 / 40, 57, "57%"], // 57.5 는 이진 소수로 57.49… 라 내려간다
     [null, null, "–"],
   ])("정수 퍼센트는 반올림한다: %s → %s · '%s'", (rate, percent, text) => {

@@ -223,6 +223,14 @@ describe("summarizeRecentBattles", () => {
     expect(trophyChange([trophyBattle("victory", null)])).toBeNull();
   });
 
+  it("트로피가 걸린 판의 합이 0 이면 null 이 아니라 0 이다", () => {
+    const list: Battle[] = [
+      { ...resultBattle("victory"), trophyChange: 8 },
+      { ...resultBattle("defeat"), trophyChange: -8 },
+    ];
+    expect(summarizeRecentBattles(list, ME)?.trophyChange).toBe(0);
+  });
+
   it("센 전투가 없으면 null", () => {
     expect(summarizeRecentBattles([], ME)).toBeNull();
     expect(summarizeRecentBattles([resultBattle(null)], ME)).toBeNull();
@@ -239,6 +247,11 @@ describe("summarizeModes", () => {
     expect(s?.modes[0]).toEqual({ key: "2", name: "모드2", colorKey: "heist", iconUrl: "m/2", counted: 3, victories: 2, draws: 0, defeats: 1, winRate: 2 / 3 });
     expect(s?.modes.map((m) => m.key)).toEqual(["2", "5", "17", "20", "45"]);
     expect(s?.rest).toEqual({ modes: 1, counted: 1 });
+  });
+
+  it("다섯 밖의 전투 수는 모드 수가 아니라 그 모드들의 전투를 더한 값이다", () => {
+    const list = [2, 5, 17, 20, 45, 46].flatMap((modeId) => times(2, withMode(resultBattle("victory"), modeId)));
+    expect(summarizeModes(list)?.rest).toEqual({ modes: 1, counted: 2 });
   });
 
   it("전투 수가 같으면 먼저 나온 쪽이 앞이다", () => {

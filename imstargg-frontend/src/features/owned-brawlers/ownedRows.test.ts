@@ -129,6 +129,13 @@ describe("sortOwnedRows", () => {
     expect(names(sortOwnedRows(rows, { key: "latest", order: "descending" }))).toEqual(["엠즈", "팸", "콜트", "프랭크", "불"]);
   });
 
+  it("기준 값과 트로피가 모두 같으면 브롤러 id 를 같은 방향으로 본다", () => {
+    const same = [FRANK, COLT, EMZ];
+    const tied = joinOwnedWithSeason(same.map((b) => owned(b)), same.map((b) => stat(b, 10, 5, 5)));
+    expect(names(sortOwnedRows(tied, { key: "battles", order: "descending" }))).toEqual(["엠즈", "프랭크", "콜트"]);
+    expect(names(sortOwnedRows(tied, { key: "battles", order: "ascending" }))).toEqual(["콜트", "프랭크", "엠즈"]);
+  });
+
   it("새 배열을 돌려준다", () => {
     const copy = [...rows];
     sortOwnedRows(rows, DEFAULT_OWNED_SORT);
