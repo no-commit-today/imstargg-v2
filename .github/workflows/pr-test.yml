@@ -18,6 +18,7 @@ jobs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
       admin-frontend: ${{ steps.filter.outputs.admin-frontend }}
+      mobile: ${{ steps.filter.outputs.mobile }}
       tools: ${{ steps.filter.outputs.tools }}
     steps:
       - uses: actions/checkout@v7
@@ -36,6 +37,13 @@ jobs:
               - '.github/workflows/pr-test.yml'
             admin-frontend:
               - 'imstargg-admin-frontend/**'
+              - '.github/workflows/pr-test.yml'
+            mobile:
+              - 'imstargg-mobile/**'
+              - 'imstargg-frontend/src/lib/**'
+              - 'imstargg-frontend/src/domains/**'
+              - 'imstargg-frontend/src/features/**'
+              - 'imstargg-frontend/tests/fixtures/api/**'
               - '.github/workflows/pr-test.yml'
             tools:
               - 'imstargg-tools/**'
@@ -144,6 +152,51 @@ jobs:
 
       - name: Lint
         run: pnpm lint
+
+  mobile-test:
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: imstargg-mobile
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          # version 을 함께 주면 멈춘다. 판은 packageManager 가 정한다
+          package_json_file: imstargg-mobile/package.json
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: imstargg-mobile/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Knip
+        run: pnpm knip
+
+      - name: Test
+        run: pnpm test:run
+
+      # 웹 번들은 배포하지 않는 브라우저 미리보기다. 조용히 깨지지 않게 함께 만든다
+      - name: Bundle
+        run: pnpm bundle
+        env:
+          EXPO_PUBLIC_API_BASE_URL: https://core-api.test
+          EXPO_NO_TELEMETRY: '1'
 
   tools-test:
     needs: changes
