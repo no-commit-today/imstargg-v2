@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test
 
 class SourceRulesTest {
     @Test
-    fun `예제의 위반은 정확히 스물두 건이다`() {
+    fun `예제의 위반은 정확히 스물네 건이다`() {
         assertThat(violations).containsExactlyInAnyOrderElementsOf(EXPECTED_SOURCE_RULE_VIOLATIONS)
     }
 
@@ -18,7 +18,7 @@ class SourceRulesTest {
                 "ExWebConfig.kt",
                 "ExPureTier.kt",
                 "ExWorkerCacheWriter.kt",
-                "ExWorkerDbUser.kt",
+                "ExWorkerDbService.kt",
                 "ExWorkerApiCaller.kt",
                 "ExCollectTask.kt",
                 "ExPage.kt",
@@ -127,6 +127,23 @@ class SourceRulesTest {
         assertThat(
             importRulesOf(basePackage = BASE, sourcePackage = "$BASE.api.support", rawImportName = "$BASE.api.config", isWildcard = true),
         ).containsExactly(SourceRule.TO_CONFIG)
+    }
+
+    @Test
+    fun `slf4j 는 로거만 막는다`() {
+        listOf("org.slf4j.Logger" to false, "org.slf4j.LoggerFactory" to false, "org.slf4j" to true).forEach { (name, isWildcard) ->
+            assertThat(
+                importRulesOf(
+                    basePackage = BASE,
+                    sourcePackage = "$BASE.batch.support.alert",
+                    rawImportName = name,
+                    isWildcard = isWildcard,
+                ),
+            ).describedAs(name).containsExactly(SourceRule.SLF4J_LOGGER)
+        }
+        assertThat(
+            importRulesOf(basePackage = BASE, sourcePackage = "$BASE.batch.support.alert", rawImportName = "org.slf4j.MDC"),
+        ).isEmpty()
     }
 
     @Test
