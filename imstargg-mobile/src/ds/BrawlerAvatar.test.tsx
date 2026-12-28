@@ -82,7 +82,10 @@ test("울트라는 물결을 깐다", async () => {
 test("움직임 줄이기면 물결이 멈추고, 켜 둔 채 바꿔도 따른다", async () => {
   await reduceMotion(true);
   await render(<BrawlerAvatar name="카제" imageUrl={null} rarity="ultra" />);
-  expect(pictures()[0]!.props.autoplay).toBe(false);
+  const stopped = pictures()[0]!;
+  expect(stopped.props.autoplay).toBe(false);
   await reduceMotion(false);
   expect(pictures()[0]!.props.autoplay).toBe(true);
+  // 휴대폰은 그림을 읽을 때만 autoplay 를 보므로 그림을 새로 만들어야 따른다
+  expect(pictures()[0]).not.toBe(stopped);
 });

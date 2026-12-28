@@ -1,4 +1,6 @@
 import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
+import { createRef } from "react";
+import type { HostInstance } from "react-native";
 import { Button, IconButton } from "./Button";
 import { Surface } from "./Surface";
 import { colors, motion, surfaceColors } from "./tokens";
@@ -93,6 +95,20 @@ test("그림뿐인 버튼은 누르는 동안 바탕이 깔리고 그림이 진�
   await hold("닫기");
   expect(iconBox()).toHaveStyle({ backgroundColor: colors["surface-hover"] });
   expect(strokes()).not.toEqual(before);
+});
+
+// 창을 닫으면 이 ref 로 읽기 초점이 돌아온다
+test("`ref` 는 누르는 칸에 닿는다", async () => {
+  const text = createRef<HostInstance>();
+  const icon = createRef<HostInstance>();
+  await render(
+    <>
+      <Button ref={text} variant="text" onPress={jest.fn()}>전체 보기</Button>
+      <IconButton ref={icon} icon="x" label="닫기" onPress={jest.fn()} />
+    </>,
+  );
+  expect(text.current).toHaveProperty("props.role", "button");
+  expect(icon.current).toHaveProperty("props.accessibilityLabel", "닫기");
 });
 
 describe("움직임", () => {

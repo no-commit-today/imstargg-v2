@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { useRef, useState } from "react";
 import { AccessibilityInfo, BackHandler, Dimensions, Keyboard, Platform, Pressable, StyleSheet, type HostInstance, type ViewProps } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { renderScreen } from "../../tests/setup/render";
 import { Button } from "./Button";
 import { Dialog } from "./Dialog";
@@ -110,4 +111,14 @@ test("화면 끝에서 16 과 상태 줄 · 제스처 막대 가운데 큰 쪽�
   await screen.unmount();
   await open(<Example table />);
   expect(screen.getByTestId("dialog")).toHaveStyle({ maxWidth: 640, maxHeight: "100%" });
+});
+
+test("아래의 버튼 막대가 상태 줄보다 높은 기기에서는 그만큼 위아래를 띄운다", async () => {
+  await open(<SafeAreaInsetsContext value={{ top: 24, bottom: 48, left: 0, right: 0 }}><Example /></SafeAreaInsetsContext>);
+  expect(screen.getByTestId("dialog").parent).toHaveStyle({ paddingVertical: 64 });
+});
+
+test("내용은 창의 둥근 모서리 밖으로 나오지 않는다", async () => {
+  await open();
+  expect(screen.getByTestId("dialog")).toHaveStyle({ overflow: "hidden" });
 });

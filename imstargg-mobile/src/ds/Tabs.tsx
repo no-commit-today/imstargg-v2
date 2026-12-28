@@ -21,7 +21,8 @@ export function Tabs<K extends string>({ label, items, current, onPress, layout 
   // 덧붙임이 있으면 모든 이름을 같은 높이(위쪽)에 둔다
   const counted = items.some(({ count }) => count);
   return (
-    <View role="tablist" aria-label={label} style={[styles.tabs, layout === "start" && styles.fromStart]}>
+    // 안드로이드는 바탕이 없는 View 를 만들지 않아 역할과 이름이 사라진다
+    <View role="tablist" aria-label={label} collapsable={false} style={[styles.tabs, layout === "start" && styles.fromStart]}>
       {items.map(({ key, label: name, count }) => {
         const selected = key === current;
         return (

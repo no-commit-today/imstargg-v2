@@ -50,6 +50,12 @@ describe.each([
   });
 });
 
+// 안드로이드는 바탕이 없는 View 를 만들지 않아 역할과 이름이 사라진다
+test("칩의 묶음은 늘 만들어진다", async () => {
+  await render(<FilterChips label="전투 유형" value="trophy" options={OPTIONS} onValueChange={jest.fn()} />);
+  expect(screen.getByLabelText("전투 유형")).toHaveProp("collapsable", false);
+});
+
 test("칩은 아무것도 고르지 않은 채로 둘 수 있다", async () => {
   await render(<FilterChips label="의견의 종류" value="" options={OPTIONS} onValueChange={jest.fn()} />);
   for (const chip of screen.getAllByRole("radio")) expect(chip).not.toBeChecked();

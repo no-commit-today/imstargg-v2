@@ -100,7 +100,7 @@ for (const id of ids) {
   });
 }
 
-test("대화상자의 면이 시안과 같고, 화면 끝에서 멈추고 본문만 밀린다", async ({ page, context }) => {
+test("대화상자의 면이 시안과 같고, 화면 끝에서 멈추고 본문만 밀리고, 밖을 누르면 닫힌다", async ({ page, context }) => {
   /** 창의 면과 화면 끝까지의 거리. */
   const frame = (el: Element) => {
     const { left, top, right, bottom, width } = el.getBoundingClientRect();
@@ -130,6 +130,9 @@ test("대화상자의 면이 시안과 같고, 화면 끝에서 멈추고 본문
     await page.setViewportSize({ width: 800, height: 915 });
     expect(await dialog.evaluate(frame), id).toMatchObject({ width: widest, left: (800 - widest) / 2 });
     await page.setViewportSize({ width: 412, height: 915 });
+
+    await page.mouse.click(206, roomy.top / 2);
+    await expect(dialog, `${id}: 창 밖을 누르면 닫힌다`).toHaveCount(0);
   }
 });
 

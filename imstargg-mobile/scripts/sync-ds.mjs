@@ -246,7 +246,12 @@ const groups = {
       "tab-strong": [
         sharedText(
           [".isg-tabs__tab", '.isg-tabs__tab:is([aria-current="page"], [aria-current="location"])'],
-          [".isg-header__nav-link", '.isg-header__nav-link:is([aria-current="page"], [aria-current="true"])', ".isg-header__mobile .isg-header__nav-link"],
+          [
+            ".isg-header__nav-link",
+            '.isg-header__nav-link:is([aria-current="page"], [aria-current="true"])',
+            ".isg-header__mobile .isg-header__nav-link",
+            '.isg-header__mobile .isg-header__nav-link:is([aria-current="page"], [aria-current="true"])',
+          ],
         ),
         "켜진 탭과 켜진 메뉴.",
       ],

@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet } from "react-native";
+import type { Ref } from "react";
+import { Pressable, StyleSheet, type HostInstance } from "react-native";
 import { Icon, type IconName } from "./Icon";
 import { PressScale, Spin, useDelayed } from "./motion";
 import { useColors } from "./Surface";
@@ -26,17 +27,19 @@ type ButtonProps = {
   disabled?: boolean;
   /** 다른 화면으로 이동하면 link. */
   role?: "button" | "link";
+  /** 창을 여는 버튼이면 그 창의 opener 로 넘긴다. */
+  ref?: Ref<HostInstance>;
 };
 
 /** 할 일을 거는 버튼. */
-export function Button({ variant, children, onPress, icon, busy = false, disabled = false, role = "button" }: ButtonProps) {
+export function Button({ variant, children, onPress, icon, busy = false, disabled = false, role = "button", ref }: ButtonProps) {
   const colors = useColors();
   // 아이콘이 없던 버튼은 진행 아이콘이 생기며 넓어지므로 금방 끝나는 일에는 넣지 않는다
   const waiting = useDelayed(busy && !icon, motion["delay-busy"]);
   const shownIcon = icon ?? (waiting ? "loader-circle" : null);
   const look = LOOKS[variant];
   return (
-    <Pressable role={role} aria-busy={busy} disabled={disabled || busy} onPress={onPress} hitSlop={touchSlop({ height: SIZE })}>
+    <Pressable ref={ref} role={role} aria-busy={busy} disabled={disabled || busy} onPress={onPress} hitSlop={touchSlop({ height: SIZE })}>
       {({ pressed }) => {
         const { bg, ink } = disabled ? DISABLED : pressed ? { bg: look.pressedBg, ink: look.pressedInk } : look;
         const drawnIcon = shownIcon ? <Icon name={shownIcon} color={colors[ink]} /> : null;
@@ -57,14 +60,16 @@ type IconButtonProps = {
   label: string;
   onPress: () => void;
   iconSize?: 16 | 20;
+  /** 창을 여는 버튼이면 그 창의 opener 로 넘긴다. */
+  ref?: Ref<HostInstance>;
 };
 
 /** 그림뿐인 버튼. */
-export function IconButton({ icon, label, onPress, iconSize = 20 }: IconButtonProps) {
+export function IconButton({ icon, label, onPress, iconSize = 20, ref }: IconButtonProps) {
   const colors = useColors();
   const { ink, pressedBg, pressedInk } = LOOKS.text;
   return (
-    <Pressable role="button" aria-label={label} onPress={onPress} hitSlop={touchSlop({ width: SIZE, height: SIZE })}>
+    <Pressable ref={ref} role="button" aria-label={label} onPress={onPress} hitSlop={touchSlop({ width: SIZE, height: SIZE })}>
       {({ pressed }) => (
         <PressScale pressed={pressed} style={[styles.icon, pressed && { backgroundColor: colors[pressedBg] }]}>
           <Icon name={icon} size={iconSize} color={colors[pressed ? pressedInk : ink]} />

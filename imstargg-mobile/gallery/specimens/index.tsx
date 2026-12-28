@@ -9,7 +9,7 @@ import { Delta } from "~/ds/Delta";
 import { Dialog } from "~/ds/Dialog";
 import { FilterBar } from "~/ds/FilterBar";
 import { GameText } from "~/ds/GameText";
-import { Icon } from "~/ds/Icon";
+import { Icon, type IconName } from "~/ds/Icon";
 import { MetricDescription } from "~/ds/MetricDescription";
 import { ModeTile } from "~/ds/ModeTile";
 import { AnchoredOverlay } from "~/ds/overlay/AnchoredOverlay";
@@ -87,13 +87,15 @@ const Opener = ({ label, onPress, ref }: { label: string; onPress: () => void; r
   </Pressable>
 );
 
+type OpeningDialogProps = { label: string; icon?: IconName; title: string; table?: boolean; children: ReactNode };
+
 /** 누르면 대화상자가 열린다. */
-function OpeningDialog({ label, title, table, children }: { label: string; title: string; table?: boolean; children: ReactNode }) {
+function OpeningDialog({ label, icon, title, table, children }: OpeningDialogProps) {
   const opener = useRef<HostInstance>(null);
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Opener ref={opener} label={label} onPress={() => setOpen(true)} />
+      <Button ref={opener} variant="text" icon={icon} onPress={() => setOpen(true)}>{label}</Button>
       {open ? <Dialog title={title} table={table} opener={opener} onClose={() => setOpen(false)}>{children}</Dialog> : null}
     </>
   );
@@ -613,7 +615,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     ),
   },
   dialog: {
-    "tag-guide": <OpeningDialog label="태그 찾는 법" title="태그 찾는 법">{TAG_KINDS}</OpeningDialog>,
+    "tag-guide": <OpeningDialog label="태그 찾는 법" icon="circle-question-mark" title="태그 찾는 법">{TAG_KINDS}</OpeningDialog>,
     table: (
       <OpeningDialog label="전체 보기" title="콜트에게 어려운 상대" table>
         <FlatList

@@ -25,7 +25,10 @@ export type OverlayProps = {
   children: ReactNode;
 };
 
-/** 떠 있는 창 하나. 부르는 자리에는 아무것도 그리지 않고 뿌리의 맨 위에 그린다. 그리는 동안 열려 있다. */
+/**
+ * 떠 있는 창 하나. 부르는 자리에는 아무것도 그리지 않고 뿌리의 맨 위에 그린다. 그리는 동안 열려 있다.
+ * 적는 값은 창 안의 부품이 가진다. 부른 쪽이 가지면 한 박자 늦게 돌아와 입력 칸이 앞 글자로 되돌아간다.
+ */
 export function Overlay({ onClose, opener, start, scrim = false, children }: OverlayProps) {
   const id = useId();
   const { put, remove } = useOverlayRoot();

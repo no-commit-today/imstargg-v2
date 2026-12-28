@@ -190,7 +190,8 @@ describe("읽기 초점", () => {
     jest.useRealTimers();
   });
 
-  test("창과 함께 사라진 버튼으로는 보내지 않는다", async () => {
+  // 연 버튼은 가려진 앞 화면에 남아 있다
+  test("이동하면 아무 데도 보내지 않는다", async () => {
     jest.useFakeTimers();
     const { goTo } = await renderScreen(twoWindows);
     await press("전체 보기");
@@ -199,7 +200,42 @@ describe("읽기 초점", () => {
     jest.mocked(AccessibilityInfo.sendAccessibilityEvent).mockClear();
     await goTo("/brawlers");
     await act(async () => jest.runOnlyPendingTimers());
-    expect(focused()).toEqual(["focus 전체 보기"]);
+    expect(button("전체 보기")).toBeOnTheScreen();
+    expect(focused()).toEqual([]);
+    jest.useRealTimers();
+  });
+
+  test("닫자마자 이동해도 보내지 않는다", async () => {
+    jest.useFakeTimers();
+    const { goTo } = await renderScreen(twoWindows);
+    await press("전체 보기");
+    await act(async () => jest.runOnlyPendingTimers());
+    jest.mocked(AccessibilityInfo.sendAccessibilityEvent).mockClear();
+    await press("닫기");
+    await goTo("/brawlers");
+    await act(async () => jest.runOnlyPendingTimers());
+    expect(focused()).toEqual([]);
+    jest.useRealTimers();
+  });
+
+  test("이동하지 않았는데 연 버튼이 사라졌으면 보내지 않는다", async () => {
+    jest.useFakeTimers();
+    function Removable() {
+      const [shown, setShown] = useState(true);
+      return shown ? (
+        <Opening name="전체 보기" title="어려운 상대">
+          <Pressable role="button" aria-label="지우기" onPress={() => setShown(false)} />
+        </Opening>
+      ) : null;
+    }
+    await renderScreen(<Removable />);
+    await press("전체 보기");
+    await act(async () => jest.runOnlyPendingTimers());
+    jest.mocked(AccessibilityInfo.sendAccessibilityEvent).mockClear();
+    await press("지우기");
+    await act(async () => jest.runOnlyPendingTimers());
+    expect(title("어려운 상대")).toBeNull();
+    expect(AccessibilityInfo.sendAccessibilityEvent).not.toHaveBeenCalled();
     jest.useRealTimers();
   });
 });

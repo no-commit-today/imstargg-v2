@@ -56,7 +56,8 @@ export function FilterChips<V extends string>({
 }) {
   const colors = useColors();
   return (
-    <View role="radiogroup" aria-label={label} style={styles.chips}>
+    // 안드로이드는 바탕이 없는 View 를 만들지 않아 역할과 이름이 사라진다
+    <View role="radiogroup" aria-label={label} collapsable={false} style={styles.chips}>
       {options.map((option) => (
         <Choice
           key={option.value}

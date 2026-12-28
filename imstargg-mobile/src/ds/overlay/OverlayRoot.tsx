@@ -31,10 +31,10 @@ export function useOverlayRoot(): OverlayRootValue {
  * 읽기 초점을 옮긴다. 안드로이드는 이 부름을 바로 줄에 세우는데, 바뀐 화면은 지금 도는 일이 끝나야 그 줄에 선다.
  * 바로 부르면 아직 없거나 가려진 뷰에 닿으므로 다음 차례로 미룬다. 그사이 사라진 것으로는 보내지 않는다.
  */
-function moveReader(target: RefObject<HostInstance | null> | undefined) {
+function moveReader(target: RefObject<HostInstance | null> | undefined, stayed = () => true) {
   if (!target || Platform.OS === "web") return;
   setTimeout(() => {
-    if (target.current) AccessibilityInfo.sendAccessibilityEvent(target.current, "focus");
+    if (target.current && stayed()) AccessibilityInfo.sendAccessibilityEvent(target.current, "focus");
   });
 }
 
@@ -71,8 +71,12 @@ export function OverlayRoot({ location, children }: OverlayRootProps) {
   }, [entries]);
 
   const closeAll = useCallback(() => latest.current.forEach(({ onClose }) => onClose()), []);
-  // 앞 주소를 떠날 때 부른다
-  useEffect(() => closeAll, [location, closeAll]);
+  const shownLocation = useRef(location);
+  useEffect(() => {
+    shownLocation.current = location;
+    // 이 주소를 떠날 때 부른다
+    return closeAll;
+  }, [location, closeAll]);
 
   const open = entries.length > 0;
   useEffect(() => {
@@ -93,22 +97,27 @@ export function OverlayRoot({ location, children }: OverlayRootProps) {
           {children}
         </View>
         {entries.map((entry, i) => (
-          <Layer key={entry.id} entry={entry} covered={i < entries.length - 1} />
+          <Layer key={entry.id} entry={entry} covered={i < entries.length - 1} shownLocation={shownLocation} />
         ))}
       </View>
     </OverlayRootContext>
   );
 }
 
+type LayerProps = { entry: OverlayEntry; covered: boolean; shownLocation: RefObject<string> };
+
 /** 창 하나가 쓰는 화면 한 겹. */
-function Layer({ entry, covered }: { entry: OverlayEntry; covered: boolean }) {
+function Layer({ entry, covered, shownLocation }: LayerProps) {
   const { node, onClose, opener, start } = entry;
   // 안드로이드의 창은 키보드가 떠도 줄지 않아 내용이 키보드 뒤에 깔린다
   useEffect(() => Keyboard.dismiss(), []);
   useEffect(() => {
+    const openedAt = shownLocation.current;
+    const stayed = () => shownLocation.current === openedAt;
     moveReader(start);
-    return () => moveReader(opener);
-  }, [start, opener]);
+    // 이동했으면 연 버튼은 가려진 앞 화면에 있다
+    return () => moveReader(opener, stayed);
+  }, [start, opener, shownLocation]);
   return (
     <View style={StyleSheet.absoluteFill} collapsable={false} aria-hidden={covered} onAccessibilityEscape={onClose}>
       {node}
