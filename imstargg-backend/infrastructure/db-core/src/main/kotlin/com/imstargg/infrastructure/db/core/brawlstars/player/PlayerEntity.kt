@@ -15,6 +15,10 @@ import jakarta.persistence.Id
 import jakarta.persistence.Index
 import jakarta.persistence.Table
 
+/**
+ * 생성자 인자에 기본값을 두지 않는다. 공식 API 의 값을 워커와 배치가 저마다 옮기므로, 새 값을 빠뜨린 쪽이
+ * 기본값으로 저장하지 않고 컴파일에서 걸려야 한다.
+ */
 @Entity
 @Table(
     name = "player",
@@ -44,15 +48,15 @@ class PlayerEntity(
     bestTimeAsBigBrawler: Int,
     totalPrestigeLevel: Int,
     club: PlayerClubEmbeddable?,
-    fame: Int = 0,
-    fameTierName: String = "",
-    rankedSeasonId: Int = 0,
-    rankedRank: PlayerRankedRankEmbeddable = PlayerRankedRankEmbeddable(),
-    rankedElo: Int = 0,
-    highestSeasonRankedRank: PlayerRankedRankEmbeddable = PlayerRankedRankEmbeddable(),
-    highestSeasonRankedElo: Int = 0,
-    highestAllTimeRankedRank: PlayerRankedRankEmbeddable = PlayerRankedRankEmbeddable(),
-    highestAllTimeRankedElo: Int = 0,
+    fame: Int,
+    fameTierName: String,
+    rankedSeasonId: Int,
+    rankedRank: PlayerRankedRankEmbeddable,
+    rankedElo: Int,
+    highestSeasonRankedRank: PlayerRankedRankEmbeddable,
+    highestSeasonRankedElo: Int,
+    highestAllTimeRankedRank: PlayerRankedRankEmbeddable,
+    highestAllTimeRankedElo: Int,
 ) : BaseTimeEntity() {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

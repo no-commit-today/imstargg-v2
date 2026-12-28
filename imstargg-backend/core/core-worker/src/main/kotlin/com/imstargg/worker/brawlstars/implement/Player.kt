@@ -138,7 +138,7 @@ class Player(
     }
 
     companion object {
-        // 프로필 값은 updateProfile 한 곳에서만 옮긴다 — 생성자의 필수 인자는 곧 덮어쓸 자리 값이다
+        // 프로필 값은 updateProfile 한 곳에서만 옮긴다 — 생성자의 인자는 곧 덮어쓸 자리 값이다
         fun create(response: PlayerResponse): Player =
             Player(
                 entity =
@@ -159,6 +159,15 @@ class Player(
                         bestTimeAsBigBrawler = 0,
                         totalPrestigeLevel = 0,
                         club = null,
+                        fame = 0,
+                        fameTierName = "",
+                        rankedSeasonId = 0,
+                        rankedRank = PlayerRankedRankEmbeddable(),
+                        rankedElo = 0,
+                        highestSeasonRankedRank = PlayerRankedRankEmbeddable(),
+                        highestSeasonRankedElo = 0,
+                        highestAllTimeRankedRank = PlayerRankedRankEmbeddable(),
+                        highestAllTimeRankedElo = 0,
                     ).apply { updateProfile(response) },
             )
     }

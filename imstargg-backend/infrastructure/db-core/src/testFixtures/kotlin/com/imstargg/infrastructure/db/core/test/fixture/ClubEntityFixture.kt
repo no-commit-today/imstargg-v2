@@ -43,6 +43,7 @@ class ClubEntityFixture {
                 type = type,
                 requiredTrophies = requiredTrophies,
                 trophies = trophies,
+                familyFriendly = false,
             )
         if (status == ClubStatus.DELETED) {
             entity.markDeleted()

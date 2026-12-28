@@ -1,6 +1,7 @@
 package com.imstargg.infrastructure.db.core.test.fixture
 
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerEntity
+import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerBrawlerSkinEmbeddable
 import com.imstargg.infrastructure.db.core.brawlstars.player.PlayerEntity
 import com.imstargg.infrastructure.db.core.test.fixture.PlayerEntityFixture.Companion.aPlayerEntity
 
@@ -40,5 +41,8 @@ class PlayerBrawlerEntityFixture {
             trophies = trophies,
             highestTrophies = highestTrophies,
             prestigeLevel = prestigeLevel,
+            currentWinStreak = 0,
+            maxWinStreak = 0,
+            skin = PlayerBrawlerSkinEmbeddable(),
         )
 }
