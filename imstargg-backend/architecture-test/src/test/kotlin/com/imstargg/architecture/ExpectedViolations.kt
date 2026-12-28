@@ -84,7 +84,7 @@ val EXPECTED_SOURCE_RULE_VIOLATIONS: List<Violation> =
         violation(rule = "DOMAIN_PURITY", file = "api/statistics/domain/ExImpureTier.kt", target = "api.support.ExPage"),
         violation(
             rule = "JPA_LAYER",
-            file = "api/brawlstars/application/ExBrawlerEntityPeek.kt",
+            file = "api/brawlstars/application/ExBrawlerEntityPeekService.kt",
             target = "infrastructure.db.core.brawlstars.ExBrawlerEntity",
         ),
         Violation(
@@ -94,7 +94,7 @@ val EXPECTED_SOURCE_RULE_VIOLATIONS: List<Violation> =
         ),
         violation(
             rule = "JPA_LAYER",
-            file = "worker/brawlstars/application/ExWorkerCacheUser.kt",
+            file = "worker/brawlstars/application/ExWorkerCacheService.kt",
             target = "infrastructure.redis.core.brawlstars.ExBrawlerCacheRepository",
         ),
         violation(rule = "OFFICIAL_API", file = "api/operation/implement/ExGameReader.kt", target = "client.brawlstars.ExBrawlStarsClient"),
@@ -140,12 +140,22 @@ val EXPECTED_SOURCE_RULE_VIOLATIONS: List<Violation> =
         ),
         violation(
             rule = "TO_ENTRY_LAYER",
-            file = "api/brawlstars/application/ExBrawlerResponseMaker.kt",
+            file = "api/brawlstars/application/ExBrawlerResponseService.kt",
             target = "api.brawlstars.controller.v1.response.ExBrawlerResponse",
         ),
         violation(
             rule = "SERVICE_TO_SERVICE",
             file = "api/statistics/application/ExStatsSummaryService.kt",
             target = "api.statistics.application.ExStatisticsService",
+        ),
+        violation(
+            rule = "APPLICATION_NOT_SERVICE",
+            file = "api/brawlstars/application/ExBrawlerSummary.kt",
+            target = "api.brawlstars.application.ExBrawlerSummary",
+        ),
+        Violation(
+            rule = "SLF4J_LOGGER",
+            source = "com/imstargg/archexample/batch/operation/implement/ExDetectLogger.kt",
+            target = "org.slf4j.LoggerFactory",
         ),
     )

@@ -8,7 +8,7 @@ import com.tngtech.archunit.core.importer.ClassFileImporter
  * import 와 패키지 자리의 규칙(`docs/superpowers/specs/2026-11-13-domain-centric-structure-design.md` §8.2). 선언 차례가 기록 차례다. 한 (출발 파일, 대상)에 여럿이 걸리면 앞선 하나만 적는다.
  *
  * 모두 Konsist 가 읽은 파일의 package 와 import 로 본다. import 이름은 그대로 접두어로 판정한다(와일드카드도 같다).
- * 다만 [SERVICE_TO_SERVICE] 는 import 가 아니라 ArchUnit 이 읽은 클래스 파일의 생성자 인자로 본다(같은 패키지의 Service 는 import 없이 쓰기 때문이다).
+ * 다만 [SERVICE_TO_SERVICE] 는 import 가 아니라 ArchUnit 이 읽은 클래스 파일의 생성자 인자로 본다(같은 패키지의 Service 는 import 없이 쓰기 때문이다). [APPLICATION_NOT_SERVICE] 는 파일의 최상위 타입 이름으로 본다.
  */
 enum class SourceRule {
     /** 앱 이름 다음 자리에 도메인, `support`, `config` 가 아닌 패키지가 온다. 대상은 어긋난 패키지다 */
@@ -46,6 +46,12 @@ enum class SourceRule {
 
     /** Service(`application` 패키지의 클래스)의 생성자가 같은 앱의 다른 Service 를 인자로 받는다. 대상은 인자 타입의 전체 이름이다 */
     SERVICE_TO_SERVICE,
+
+    /** `application` 과 하위 패키지에 이름이 `Service` 로 끝나지 않는 최상위 타입을 둔다. 대상은 그 타입의 전체 이름이다 */
+    APPLICATION_NOT_SERVICE,
+
+    /** slf4j 의 `Logger`·`LoggerFactory` 를 import 한다 */
+    SLF4J_LOGGER,
 }
 
 private val APP_NEXT_SEGMENTS = DOMAINS + NON_DOMAIN_PACKAGES
@@ -174,8 +180,30 @@ private fun fileHits(
                 Violation(rule = it.name, source = source, target = import.name)
             }
         }
-    return listOfNotNull(packageHit, domainHit) + importHits
+    return listOfNotNull(packageHit, domainHit) + importHits + applicationTypeHits(basePackage, file)
 }
+
+/** `application` 에는 Service 만 둔다. 돌려주려고 만드는 타입은 `domain` 에, 조회·저장·외부 호출은 `implement` 에 둔다. */
+private fun applicationTypeHits(
+    basePackage: String,
+    file: KoFileDeclaration,
+): List<Violation> {
+    val packageName = file.packagee!!.name
+    if (placeOf(basePackage, packageName)?.layers?.firstOrNull() != "application") return emptyList()
+    return file
+        .classesAndInterfacesAndObjects(includeNested = false, includeLocal = false)
+        .filterNot { it.name.endsWith("Service") }
+        .map {
+            Violation(
+                rule = SourceRule.APPLICATION_NOT_SERVICE.name,
+                source = sourceFileOf(file),
+                target = "$packageName.${it.name}",
+            )
+        }
+}
+
+/** 마지막은 `import org.slf4j.*` 다([importRulesOf] 가 `.` 를 붙인다) */
+private val SLF4J_LOGGER_IMPORTS = setOf("org.slf4j.Logger", "org.slf4j.LoggerFactory", "org.slf4j.")
 
 private val DOMAIN_PURITY_PREFIXES = listOf("kotlin.", "java.")
 
@@ -233,6 +261,9 @@ internal fun importRulesOf(
             ENTRY_LAYERS_WITH_JOB.any { importName.startsWith("$ownDomainPrefix$it.") }
         ) {
             add(SourceRule.TO_ENTRY_LAYER)
+        }
+        if (importName in SLF4J_LOGGER_IMPORTS) {
+            add(SourceRule.SLF4J_LOGGER)
         }
     }
 }
