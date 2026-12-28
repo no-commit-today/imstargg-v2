@@ -18,7 +18,6 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
-import org.springframework.web.client.HttpServerErrorException
 import java.time.Clock
 import java.util.Locale
 import java.util.concurrent.Executor
@@ -188,12 +187,12 @@ class CollectionFullBattleAccumulationService(
         return Outcome.SUCCEEDED
     }
 
-    /** battlelog 를 받지 못한 까닭을 가른다. 503 이면 분류기가 점검을 등록한다. 등록이 던져도 503 은 점검으로 센다. */
+    /** battlelog 를 받지 못한 까닭을 가른다. 503 이면 분류기가 점검을 등록한다. */
     private fun failureOutcome(
         tag: String,
         ex: Exception,
     ): Outcome =
-        when (val failure = classify(ex)) {
+        when (val failure = failureClassifier.classify(ex)) {
             // battlelog 404 는 쉬는 계정에도 오고 다시 보일 수 있다 — 세기만 하고 수집 대상에 그대로 둔다
             is BrawlStarsApiFailure.NotFound -> {
                 log.debug { "[전체 전투 수집] battlelog 없음(404) tag=$tag" }
@@ -216,18 +215,5 @@ class CollectionFullBattleAccumulationService(
                 log.error(ex) { "[전체 전투 수집] 처리 실패 tag=$tag" }
                 Outcome.FAILED
             }
-        }
-
-    /**
-     * 분류기는 503 이면 점검을 등록(DB 쓰기)한 뒤 돌려준다. 그 등록이 던져도 503 은 점검으로 돌려준다 — 그래야 이 틱의
-     * 남은 플레이어를 부르지 않는다. 등록은 다음 503 이 다시 한다.
-     */
-    private fun classify(ex: Exception): BrawlStarsApiFailure? =
-        try {
-            failureClassifier.classify(ex)
-        } catch (registerEx: Exception) {
-            if (ex !is HttpServerErrorException.ServiceUnavailable) throw registerEx
-            log.warn(registerEx) { "[전체 전투 수집] 점검 등록 실패 — 이 틱은 점검으로 멈춘다" }
-            BrawlStarsApiFailure.UnderMaintenance(ex)
         }
 }

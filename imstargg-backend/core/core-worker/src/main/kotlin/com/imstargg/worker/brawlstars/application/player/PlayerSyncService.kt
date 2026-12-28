@@ -18,7 +18,7 @@ class PlayerSyncService(
     private val brawlStarsApiFailureClassifier: BrawlStarsApiFailureClassifier,
 ) {
     /**
-     * 플레이어를 공식 API 와 맞춘다. 플레이어가 404 면 삭제로 표시하고, 503 이면 점검이 등록된 채로 돌아온다.
+     * 플레이어를 공식 API 와 맞춘다. 플레이어가 404 면 삭제로 표시하고, 503 이면 점검 등록을 거쳐 돌아온다.
      * 그 밖의 예외는 그대로 올린다. 삭제 표시는 부르는 쪽의 트랜잭션과 따로 커밋된다.
      */
     fun sync(tag: String): PlayerSyncResult =
