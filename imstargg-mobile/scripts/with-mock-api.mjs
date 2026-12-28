@@ -21,6 +21,15 @@ if (await healthy()) {
   process.exit(1);
 }
 const api = spawn(process.execPath, [path.join(root, "../imstargg-frontend/scripts/e2e-mock-api.mjs"), "--port", port], { stdio: "inherit" });
+let child = null;
+// 뜨는 중에 끄라는 신호가 와도 픽스처 API 를 남기지 않는다. 명령이 돌고 있으면 명령을 끄고, 그것이 끝날 때 API 를 끈다.
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {
+    if (child) return child.kill(signal);
+    api.kill("SIGTERM");
+    process.exit(1);
+  });
+}
 let up = false;
 for (let i = 0; i < 100 && !up && api.exitCode === null; i++) {
   up = await healthy();
@@ -32,8 +41,7 @@ if (!up) {
   process.exit(1);
 }
 
-const child = spawn(cmd, args, { cwd: root, stdio: "inherit", env: { ...process.env, EXPO_PUBLIC_API_BASE_URL: base } });
-for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => child.kill(signal));
+child = spawn(cmd, args, { cwd: root, stdio: "inherit", env: { ...process.env, EXPO_PUBLIC_API_BASE_URL: base } });
 child.on("error", (e) => {
   console.error(`[with-mock-api] 실행 실패: ${e.message}`);
   api.kill("SIGTERM");

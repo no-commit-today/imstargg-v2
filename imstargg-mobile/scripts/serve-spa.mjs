@@ -30,7 +30,13 @@ function resolve(pathname) {
 
 http
   .createServer((req, res) => {
-    const file = resolve(decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname));
+    let pathname;
+    try {
+      pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
+    } catch {
+      return res.writeHead(400).end();
+    }
+    const file = resolve(pathname);
     if (!file || !isFile(file)) return res.writeHead(404).end();
     res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] ?? "application/octet-stream", "Cache-Control": "no-store" });
     createReadStream(file).pipe(res);

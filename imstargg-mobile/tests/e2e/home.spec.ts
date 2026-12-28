@@ -18,3 +18,8 @@ test("화면 주소는 바로 열리고, 없는 파일은 404 다", async ({ req
   expect(screen.headers()["content-type"]).toContain("text/html");
   expect((await request.get("/nope.js")).status()).toBe(404);
 });
+
+test("잘못된 주소 하나에 서버가 죽지 않는다", async ({ request }) => {
+  expect((await request.get("/players/%E0%A4%A")).status()).toBe(400);
+  expect((await request.get("/")).status()).toBe(200);
+});
