@@ -1,0 +1,43 @@
+import { View, type DimensionValue } from "react-native";
+import { useFontScale } from "./fontScale";
+import { useDelayed } from "./motion";
+import { useColors } from "./Surface";
+import { radius, sizes } from "./tokens";
+
+/** 이 안에 끝나는 응답에서는 덩어리가 번쩍이지 않는다. */
+const DELAY_MS = 300;
+
+const FACE = sizes["avatar-32"];
+const SHAPES = {
+  line: { width: "100%", height: 16, corner: 4 },
+  /** 폭은 브롤러 초상 32 와 같다. */
+  portrait: { width: 52, height: FACE, corner: 6 },
+  avatar: { width: FACE, height: FACE, corner: 6 },
+} as const;
+
+type Props = {
+  /** line 은 글자 자리라 글자 배율을 따라 높아진다. portrait 와 avatar 는 얼굴 · 버튼처럼 배율을 따르지 않는 자리다. */
+  shape?: keyof typeof SHAPES;
+  width?: DimensionValue;
+  height?: number;
+  corner?: keyof typeof radius;
+};
+
+/** 불러오는 동안 값이 올 자리를 채우는 덩어리. 자리는 처음부터 잡는다. */
+export function Skeleton({ shape = "line", width, height, corner }: Props) {
+  const usual = SHAPES[shape];
+  const scale = useFontScale();
+  const line = useColors().line;
+  const shown = useDelayed(true, DELAY_MS);
+  return (
+    <View
+      aria-hidden
+      style={{
+        width: width ?? usual.width,
+        height: (height ?? usual.height) * (shape === "line" ? scale : 1),
+        borderRadius: radius[corner ?? usual.corner],
+        backgroundColor: shown ? line : undefined,
+      }}
+    />
+  );
+}

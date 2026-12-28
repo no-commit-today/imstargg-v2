@@ -1,5 +1,5 @@
 /**
- * 옆으로 넘친 것, … 로 줄어든 글, 버튼과 탭 안에서 두 줄로 꺾인 글.
+ * 옆으로 넘친 것, … 로 줄어든 글, 버튼과 탭 안에서 두 줄로 꺾인 글, 입력 칸에서 잘린 안내 글.
  * 화면 끝만 보면 카드가 가린 넘침이 보이지 않아, 요소마다 바로 위 상자의 안쪽 끝에 견준다.
  * 브라우저 안에서 돈다(`page.evaluate`). 바깥 이름을 쓰지 않는다.
  */
@@ -47,6 +47,15 @@ export function overflowing(): string[] {
       line.selectNodeContents(node);
       if (new Set([...line.getClientRects()].map(({ y }) => y)).size > 1) out.add(`줄바꿈 ${where(el)} "${node.data}"`);
     }
+  }
+
+  // 입력 칸은 긴 안내 글을 표시 없이 자르고 scrollWidth 도 칸의 폭 그대로다
+  const ink = document.createElement("canvas").getContext("2d")!;
+  for (const el of document.body.querySelectorAll("input")) {
+    const style = getComputedStyle(el);
+    ink.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const room = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    if (!el.value && ink.measureText(el.placeholder).width > room + 0.5) out.add(`잘림 ${where(el)} "${el.placeholder}"`);
   }
   return [...out];
 }

@@ -2,17 +2,21 @@ import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { BrawlerAvatar } from "~/ds/BrawlerAvatar";
 import { Button, IconButton } from "~/ds/Button";
+import { Card, FoldCard } from "~/ds/Card";
 import { Chip } from "~/ds/Chip";
 import { FilterChips, SegmentedControl } from "~/ds/choices";
 import { Delta } from "~/ds/Delta";
 import { GameText } from "~/ds/GameText";
 import { Icon } from "~/ds/Icon";
 import { ModeTile } from "~/ds/ModeTile";
+import { SearchField } from "~/ds/SearchField";
+import { Skeleton } from "~/ds/Skeleton";
+import { PageState, StateView } from "~/ds/StateView";
 import { Surface, type ColorName } from "~/ds/Surface";
 import { Tabs } from "~/ds/Tabs";
 import { Text, type TextType } from "~/ds/Text";
 import { TierBadge } from "~/ds/TierBadge";
-import { colors, space, surfaceColors, tierColors } from "~/ds/tokens";
+import { colors, radius, space, surfaceColors, tierColors } from "~/ds/tokens";
 
 /** 글자 묶음마다 시안의 색과 글. 게임 결 글자는 이 부품으로 그리지 않는다. */
 const TEXTS: Record<Exclude<TextType, "game-name" | "game-mode">, readonly [color: ColorName, text: string]> = {
@@ -52,7 +56,7 @@ const MODE_ICON = "https://cdn.imstargg.com/event/mode/icon";
 
 const ignore = () => undefined;
 
-/** 눌러서 바뀌는 견본. 시안과 다른 값에서 시작하고 시안의 것을 눌러 견준다. */
+/** 만지면 바뀌는 견본. 고르는 부품은 시안과 다른 값에서 시작하고 시안의 것을 눌러 견준다. */
 function Choosing({ start, children }: { start: string; children: (value: string, choose: (value: string) => void) => ReactNode }) {
   const [value, choose] = useState(start);
   return children(value, choose);
@@ -60,6 +64,15 @@ function Choosing({ start, children }: { start: string; children: (value: string
 
 /** 놓인 줄의 폭을 채우는 부품의 자리. 대화상자 안이면 그 폭까지다. */
 const Line = ({ maxWidth, children }: { maxWidth?: number; children: ReactNode }) => <View style={{ width: "100%", maxWidth }}>{children}</View>;
+
+/** 불러오는 자리. 덩어리는 늦게 나타나므로 재기 전에 기다리게 알린다. */
+const Loading = ({ children }: { children: ReactNode }) => <View aria-busy>{children}</View>;
+
+/** 카드 안에 놓인 상태. */
+const InCard = ({ children }: { children: ReactNode }) => <Line><Surface name="card">{children}</Surface></Line>;
+
+const HOME = <Button variant="secondary" role="link" onPress={ignore}>홈으로</Button>;
+const TAG_GUIDE = <Button variant="text" icon="circle-question-mark" onPress={ignore}>태그 찾는 법</Button>;
 
 const PLAYER_TABS = [
   { key: "battles", label: "배틀" },
@@ -269,6 +282,177 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
       <Choosing start="players">
         {(current, choose) => <Tabs label="랭킹 종류" items={RANKING_TABS} current={current} onPress={choose} layout="start" />}
       </Choosing>
+    ),
+  },
+  "search-field": {
+    filled: (
+      <Line>
+        <Choosing start="콜트">
+          {(value, write) => <SearchField label="통합 검색" placeholder="#태그 또는 이름" value={value} onValueChange={write} onSubmit={ignore} />}
+        </Choosing>
+      </Line>
+    ),
+    tag: (
+      <Line>
+        <Choosing start="#2PQ9L8YV">
+          {(value, write) => <SearchField label="통합 검색" placeholder="#태그 또는 이름" value={value} onValueChange={write} onSubmit={ignore} />}
+        </Choosing>
+      </Line>
+    ),
+    empty: (
+      <Line>
+        <Choosing start="">
+          {(value, write) => <SearchField label="브롤러 이름 검색" placeholder="브롤러 이름" value={value} onValueChange={write} />}
+        </Choosing>
+      </Line>
+    ),
+    plain: (
+      <Line>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space[8], padding: space[6], borderRadius: radius[16], backgroundColor: colors.surface }}>
+          <View style={{ flex: 1 }}>
+            <Choosing start="">
+              {(value, write) => <SearchField plain label="통합 검색" placeholder="#태그 또는 이름" value={value} onValueChange={write} onSubmit={ignore} />}
+            </Choosing>
+          </View>
+          <Button variant="primary" onPress={ignore}>검색</Button>
+        </View>
+      </Line>
+    ),
+  },
+  card: {
+    action: (
+      <Line>
+        <Card title="콜트에게 어려운 상대" action={<Button variant="text" onPress={ignore}>전체 보기</Button>} flush>{null}</Card>
+      </Line>
+    ),
+    "title-after": (
+      <Line>
+        <Card title="잘 맞는 이벤트" titleAfter={<Chip image="/assets/icon_trophy.webp">현재 진행 중</Chip>} flush>{null}</Card>
+      </Line>
+    ),
+    "title-long": (
+      <Line>
+        <Card title="래리 & 로리에게 어려운 상대" action={<Button variant="text" onPress={ignore}>전체 보기</Button>} flush>{null}</Card>
+      </Line>
+    ),
+    headless: (
+      <Line>
+        <Card>
+          <View aria-busy style={{ gap: space[12] }}>
+            <View style={{ paddingVertical: space[2] }}><Skeleton width={196} height={12} /></View>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space[24] }}>
+              <Skeleton shape="avatar" width={64} height={64} corner="pill" />
+              <View style={{ flex: 1 }}><Skeleton height={88} /></View>
+            </View>
+          </View>
+        </Card>
+      </Line>
+    ),
+    fold: <Line><FoldCard title="클럽 소개">{null}</FoldCard></Line>,
+    "fold-open": (
+      <Line>
+        <FoldCard title="클럽 소개">
+          <Text type="body-compact">
+            매일 저녁 9시 클럽 리그 함께 · 주간 클럽 퀘스트 참여 필수 · 3주 미접속 시 정리합니다 · 경쟁전 같이 할 분 환영, 디스코드 공지방에서 시간 맞춰요 · 신입은 첫 주 시니어가 함께 돌며 맵·조합을 알려 드립니다 · 비매너 채팅은 바로 내보냅니다
+          </Text>
+        </FoldCard>
+      </Line>
+    ),
+  },
+  skeleton: {
+    line: <Loading><Skeleton width={112} /></Loading>,
+    portrait: <Loading><Skeleton shape="portrait" /></Loading>,
+    avatar: <Loading><Skeleton shape="avatar" /></Loading>,
+    button: <Surface name="profile"><Loading><Skeleton shape="avatar" width={112} height={44} corner={12} /></Loading></Surface>,
+  },
+  "state-view": {
+    offline: (
+      <Line>
+        <Card flush>
+          <StateView type="offline" message="인터넷에 연결되지 않았어요" action={<Button variant="secondary" onPress={ignore}>다시 시도</Button>} />
+        </Card>
+      </Line>
+    ),
+    error: (
+      <InCard>
+        <StateView type="error" message="전투 기록을 불러오지 못했어요" action={<Button variant="secondary" onPress={ignore}>다시 시도</Button>} />
+      </InCard>
+    ),
+    empty: <InCard><StateView type="empty" message="전투 기록이 없어요. 전적 갱신을 눌러 주세요" /></InCard>,
+    "no-result": (
+      <InCard>
+        <StateView type="no-result" message="‘가나다’와 일치하는 브롤러가 없어요" action={<Button variant="secondary" onPress={ignore}>검색어 지우기</Button>} />
+      </InCard>
+    ),
+    insufficient: <InCard><StateView type="insufficient" message="데이터가 부족해요" /></InCard>,
+    preparing: <InCard><StateView type="preparing" message="통계를 준비하고 있어요" /></InCard>,
+    unsupported: <InCard><StateView type="unsupported" message="이 모드는 통계를 제공하지 않아요" /></InCard>,
+  },
+  "page-state": {
+    error: (
+      <Line>
+        <PageState
+          type="error"
+          title="문제가 발생했어요"
+          actions={<><Button variant="primary" icon="refresh-cw" onPress={ignore}>다시 시도</Button>{HOME}</>}
+        />
+      </Line>
+    ),
+    offline: (
+      <Line>
+        <PageState
+          type="offline"
+          title="인터넷에 연결되지 않았어요"
+          actions={<Button variant="primary" icon="refresh-cw" onPress={ignore}>다시 시도</Button>}
+        />
+      </Line>
+    ),
+    update: (
+      <Line>
+        <PageState type="update" title="업데이트가 필요해요" actions={<Button variant="primary" onPress={ignore}>업데이트</Button>} />
+      </Line>
+    ),
+    "not-found": <Line><PageState type="not-found" title="브롤러를 찾을 수 없어요" actions={HOME} /></Line>,
+    "no-record": (
+      <Line>
+        <PageState
+          type="no-record"
+          tag="#2PQ9L8YV"
+          title="플레이어 기록이 아직 없어요"
+          actions={<><Button variant="primary" icon="refresh-cw" onPress={ignore}>불러오기</Button>{HOME}</>}
+        >
+          {TAG_GUIDE}
+        </PageState>
+      </Line>
+    ),
+    "load-failed": (
+      <Line>
+        <PageState
+          type="load-failed"
+          tag="#2PQ9L8YV"
+          title="플레이어 기록이 아직 없어요"
+          status="불러오지 못했어요"
+          actions={<><Button variant="primary" icon="refresh-cw" onPress={ignore}>다시 시도</Button>{HOME}</>}
+        >
+          {TAG_GUIDE}
+        </PageState>
+      </Line>
+    ),
+    missing: (
+      <Line>
+        <PageState type="missing" title="게임에 없는 플레이어 태그예요">
+          <View style={{ flexDirection: "row", alignSelf: "stretch", gap: space[8] }}>
+            <View style={{ flex: 1 }}>
+              <Choosing start="#2PQ9L8YV">
+                {(value, write) => <SearchField label="플레이어 태그" placeholder="" clearable={false} value={value} onValueChange={write} onSubmit={ignore} />}
+              </Choosing>
+            </View>
+            <Button variant="primary" onPress={ignore}>다시 검색</Button>
+          </View>
+          {HOME}
+          {TAG_GUIDE}
+        </PageState>
+      </Line>
     ),
   },
 };

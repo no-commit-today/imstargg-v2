@@ -10,7 +10,7 @@ export type Place =
       board: string;
       /** 보드 안의 선택자. 보이는 것 가운데 처음 맞는 하나를 쓴다. */
       at: string;
-      /** 견본 안에서 누를 것의 이름. 견주기 · 넘침 · 누르는 범위 · 찍기를 누른 채로 한다. */
+      /** 견본 안에서 누를 것의 이름. 견주기 · 넘침 · 누르는 범위 · 찍기를 누른 채로 한다. at 이 접는 카드면 시안도 펼친다. */
       press?: string;
       /** 견본 대신 잴 것의 testID. 뿌리에 그리는 떠 있는 창은 견본 안에 없다. */
       find?: string;
@@ -21,6 +21,8 @@ export type Place =
 
 const LAYERED = "시안은 글자 하나에 외곽선과 그림자를 입히고 앱은 SVG 글자 셋을 겹친다";
 const GAME_TEXT: Skip = { box: LAYERED, color: LAYERED, weight: LAYERED, fills: LAYERED, marks: LAYERED };
+
+const HEAD_ONLY = "카드의 내용이 화면마다 달라 머리만 견준다. 시안의 면은 내용까지 덮는다";
 
 /** 견본(gallery/specimens)의 testID → 견줄 시안의 자리. */
 export const PLACES: Record<string, Place> = {
@@ -132,10 +134,43 @@ export const PLACES: Record<string, Place> = {
   "tabs/four": { board: "AppBrawler", at: ".isg-tabs", press: "개요" },
   "tabs/start": { board: "AppRanking", at: ".isg-tabs", press: "플레이어" },
   "tabs/start-last": { board: "AppSelectLong", at: ".isg-tabs", press: "브롤러별" },
+
+  "search-field/filled": { board: "AppSearch", at: ".isg-search" },
+  "search-field/tag": { board: "AppSearch?state=tag", at: ".isg-search" },
+  "search-field/empty": { board: "AppMeta", at: ".isg-search" },
+  "search-field/plain": { board: "AppHome", at: ".isg-home__form" },
+
+  "card/action": { board: "AppBrawler", at: ".isg-card__head:has(> .isg-btn--text)", skip: { fills: HEAD_ONLY } },
+  "card/title-after": { board: "AppBrawler", at: "#maps > .isg-card__head", skip: { fills: HEAD_ONLY } },
+  "card/title-long": { none: "시안의 제목은 모두 한 줄에 든다" },
+  "card/headless": { board: "AppLoadingPlayer", at: ".isg-card:not(:has(> .isg-card__head))" },
+  "card/fold": { board: "AppClub", at: ".isg-card--fold" },
+  "card/fold-open": { board: "AppClub", at: ".isg-card--fold", press: "클럽 소개" },
+
+  "skeleton/line": { board: "AppLoadingPlayer", at: '.l-battle__line > .isg-skeleton[style="width: 112px"]' },
+  "skeleton/portrait": { board: "AppLoadingMeta", at: ".isg-skeleton--portrait" },
+  "skeleton/avatar": { board: "AppLoadingRanking", at: ".isg-skeleton--avatar" },
+  "skeleton/button": { board: "AppLoadingPlayer", at: ".isg-refresh > .isg-skeleton" },
+
+  "state-view/offline": { board: "AppOfflineHome", at: ".isg-card" },
+  "state-view/error": { board: "AppPlayer?listState=error", at: ".isg-state" },
+  "state-view/empty": { board: "AppPlayer?listState=empty", at: ".isg-state" },
+  "state-view/no-result": { board: "AppMeta?state=no-match", at: ".isg-state" },
+  "state-view/insufficient": { none: "앱 시안의 통계에는 모두 데이터가 넉넉하다" },
+  "state-view/preparing": { board: "AppMeta?state=no-data", at: ".isg-state" },
+  "state-view/unsupported": { board: "AppMap?kind=unsupported", at: ".isg-state" },
+
+  "page-state/error": { board: "AppError", at: ".isg-state" },
+  "page-state/offline": { board: "AppOffline", at: ".isg-state" },
+  "page-state/update": { board: "AppUpdate", at: ".isg-state" },
+  "page-state/not-found": { none: "앱 시안에 없는 주소의 화면이 없다" },
+  "page-state/no-record": { board: "AppPlayerNotFound?state=ready", at: ".isg-state" },
+  "page-state/load-failed": { board: "AppPlayerNotFound?state=failed", at: ".isg-state" },
+  "page-state/missing": { board: "AppPlayerNotFound?state=missing", at: ".isg-state" },
 };
 
 /** 누르는 것이 없는 부품. 적지 않은 부품에서 누르는 것을 하나도 찾지 못하면 실패한다. */
-export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar", "tier-badge", "delta", "chip", "mode-tile", "game-text"]);
+export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar", "tier-badge", "delta", "chip", "mode-tile", "game-text", "skeleton"]);
 
 /** … 로 줄어들어도 되는 글과 까닭. 부품이 아니라 글로 적어 다른 글의 말줄임은 잡는다. 두 글자 이름은 적지 않는다. */
 export const ELLIPSIZED: Record<string, string> = {

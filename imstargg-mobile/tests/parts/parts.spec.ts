@@ -1,5 +1,5 @@
 import { expect, test as base, type Locator, type Page } from "@playwright/test";
-import { motion, textStyles } from "~/ds/tokens";
+import { textStyles } from "~/ds/tokens";
 import { overflowing, touchTargets } from "../support/layout";
 import { ELLIPSIZED, NOT_PRESSABLE, PLACES, type Place } from "./boards";
 import { differences } from "./compare";
@@ -69,18 +69,20 @@ async function openSpecimen(page: Page, id: string, query = "") {
   const specimen = page.getByTestId(id);
   const { press, find } = placeOf(id) ?? {};
   await expect(specimen).toBeVisible();
-  // 아이콘이 없는 버튼의 진행 아이콘은 늦게 나타난다
-  if (await specimen.locator('[aria-busy="true"]').count()) await page.waitForTimeout(motion["delay-busy"] * 2);
+  // 버튼의 진행 아이콘(150ms)과 덩어리(300ms)는 늦게 나타난다
+  if (await specimen.locator('[aria-busy="true"]').count()) await page.waitForTimeout(600);
   if (press) await specimen.getByLabel(press).or(specimen.getByText(press)).first().click();
   return drawn(find ? page.getByTestId(find) : specimen.locator("> *").first());
 }
 
-async function openBoard(page: Page, { board, at }: Placed) {
+async function openBoard(page: Page, { board, at, press }: Placed) {
   const [name, controls] = board.split("?");
   await open(page, `${process.env.BOARDS_URL}/${name}.dc.html?${controls ?? ""}`);
   // 접힌 카드 안의 것은 펼쳐야 보인다
   await page.locator("details", { has: page.locator(at) }).evaluateAll((folded) => folded.forEach((card) => card.setAttribute("open", "")));
-  return drawn(page.locator(at).filter({ visible: true }).first());
+  const found = page.locator(at).filter({ visible: true }).first();
+  if (press) await found.evaluate((el) => el instanceof HTMLDetailsElement && el.setAttribute("open", ""));
+  return drawn(found);
 }
 
 for (const id of ids) {
