@@ -32,6 +32,7 @@ pnpm test:e2e         # 픽스처로 빌드해 127.0.0.1:3100 에 띄우고 Play
 | `src/shell` | 헤더 · 푸터 | React · Next, `lib` · `web` · `ds` · `features`, `domains` 의 타입만 |
 | `app/<경로>` | 주소(Next 규약 파일) + 그 주소만 쓰는 `_components` · `_lib` | `src` 전체, 같은 최상위 경로의 `_components` · `_lib` |
 
+- `src/lib` 와 `src/domains` 는 모바일 앱(`imstargg-mobile`)도 그대로 읽는다. 브라우저 · Next 에 기대는 코드를 들이지 않는다. 모바일 앱이 갈아 끼우는 파일은 `src/lib/env.ts` 와 `src/lib/http/rethrow.ts` 둘이고, 둘은 `@/` 별칭으로 부른다.
 - 도메인 사이는 player → brawler, battle → brawler · event, statistics → brawler 만. `domains/enums` 는 누구나 읽고 다른 도메인을 부르지 않는다.
 - `"use client"` 파일은 `domains/*/api` 의 값을 부르지 않는다(타입만). 클라이언트 데이터는 `queries.ts` 를 거친다.
 - 쿼리 키는 `src/domains` 의 한 곳에서만 만든다(인라인 배열 금지, ESLint 가 막는다).

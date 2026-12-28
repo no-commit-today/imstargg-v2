@@ -7,7 +7,7 @@
 각 앱은 SemVer 2.0 의 `MAJOR.MINOR.PATCH` 또는 SNAPSHOT 형태:
 
 - `0.1.0` — finalized (운영 배포 가능 상태)
-- `0.1.0-SNAPSHOT` — develop 단계 (다음 main PR 에서 finalize 될 후보)
+- `0.1.0-SNAPSHOT` — develop 단계 (다음 main PR 에서 finalize 될 후보. mobile 은 예외, [모바일 앱](#모바일-앱))
 
 ## SNAPSHOT bump 매트릭스
 
@@ -55,6 +55,20 @@
 
 - 영향 받는 앱: core-api, core-batch, core-worker
 - core-admin 은 관리 대상 외이므로 영향 받아도 무시
+
+## 웹과 모바일 앱이 함께 쓰는 코드
+
+`imstargg-frontend/` 의 `src/lib/`, `src/domains/`, `public/assets/` 와 이름을 적은 `src/features` 파일은 모바일 앱에도 들어간다. 바뀌면 frontend 와 mobile 둘 다 같은 종류로 bump 한다. 목록은 `scripts/_config.py` 의 `DIRECT_PATH_MAP` 이다.
+
+- 웹의 테스트 파일(`*.test.ts`, `*.test.tsx`)만 바뀌었으면 frontend 만 bump 한다.
+
+## 모바일 앱
+
+- mobile 은 Play 에 올리는 릴리즈에서만 SNAPSHOT 을 뗀다. 올리지 않는 릴리즈에서는 `main` 에도 SNAPSHOT 으로 남는다.
+- 처음 출시하기 전까지는 `1.0.0-SNAPSHOT` 이다. major kind 라 어떤 bump 도 바꾸지 않는다.
+- 노트의 버전 표에는 남겨 둔 버전을 `출시 전`(첫 출시 뒤에는 `스토어에 올리지 않음`)으로 적는다. 끝낼 대상이 mobile 뿐이면 릴리즈 노트를 만들지 않는다.
+- hotfix 에서는 mobile 의 bump · finalize 를 건너뛴다.
+- 스토어가 요구하는 정수 버전은 `imstargg-mobile/app.json` 의 `android.versionCode` 다. AAB 를 올릴 때마다 만들기 전에 하나씩 올려 커밋한다(첫 업로드는 1). 노트에는 `1.1.0 (versionCode 4)` 로 적는다.
 
 ## 무시되는 변경
 

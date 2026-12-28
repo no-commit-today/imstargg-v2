@@ -43,19 +43,37 @@ APPS: dict[str, AppDef] = {
         version_kind="package-json",
         version_key="version",
     ),
+    "mobile": AppDef(
+        name="mobile",
+        version_file_rel="imstargg-mobile/package.json",
+        version_kind="package-json",
+        version_key="version",
+    ),
 }
 
 
-# (path-prefix, [affected apps]) — first match wins.
+# (path-prefix, [affected apps]) — first match wins. 좁은 경로를 먼저 적는다.
+# 모바일 앱은 웹의 src/lib · src/domains · public/assets 와 이름을 적은 src/features 파일을 함께 쓴다.
 # Empty list means "ignored" (e.g., core-admin, admin-frontend).
 DIRECT_PATH_MAP: list[tuple[str, list[str]]] = [
     ("imstargg-backend/core/core-api/", ["core-api"]),
     ("imstargg-backend/core/core-batch/", ["core-batch"]),
     ("imstargg-backend/core/core-worker/", ["core-worker"]),
     ("imstargg-backend/core/core-admin/", []),
+    ("imstargg-frontend/src/lib/", ["frontend", "mobile"]),
+    ("imstargg-frontend/src/domains/", ["frontend", "mobile"]),
+    ("imstargg-frontend/src/features/renewal/listOpen.ts", ["frontend", "mobile"]),
+    ("imstargg-frontend/src/features/search/groupText.ts", ["frontend", "mobile"]),
+    ("imstargg-frontend/src/features/search/runSearch.ts", ["frontend", "mobile"]),
+    ("imstargg-frontend/public/assets/", ["frontend", "mobile"]),
     ("imstargg-frontend/", ["frontend"]),
+    ("imstargg-mobile/", ["mobile"]),
     ("imstargg-admin-frontend/", []),
 ]
+
+
+# 웹의 테스트 파일은 웹에서만 돌고 모바일 앱에 들어가지 않는다.
+WEB_TEST_SUFFIXES: tuple[str, ...] = (".test.ts", ".test.tsx")
 
 
 # Library / shared backend modules — affect all bootable backend apps.

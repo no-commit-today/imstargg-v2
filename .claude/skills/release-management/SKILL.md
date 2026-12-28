@@ -1,6 +1,6 @@
 ---
 name: release-management
-description: 이 모노레포(imstargg-v2)의 SemVer + SNAPSHOT 버전 관리와 CalVer 묶음 릴리즈 노트를 자동화. 사용자가 코드를 수정한 뒤 'PR 만들자', '커밋해줘', '작업 끝났어', 'main 으로 올리자', 'bump', 'release', 'SNAPSHOT', '버전' 같은 마무리/배포 신호를 보내면 즉시 트리거 — 명시 호출 없이도. 변경된 앱(core-api/core-batch/core-worker/frontend)을 git diff 로 자동 감지하고 변경 종류(patch/minor/major)를 판단해 적용. 변경 없는 앱은 조용히 무시 (idempotent — 안전하게 반복 호출 가능). main PR 단계에서는 SNAPSHOT 을 제거하고 docs/release/ 에 묶음 노트를 생성. core-admin 은 관리 대상 외.
+description: 이 모노레포(imstargg-v2)의 SemVer + SNAPSHOT 버전 관리와 CalVer 묶음 릴리즈 노트를 자동화. 사용자가 코드를 수정한 뒤 'PR 만들자', '커밋해줘', '작업 끝났어', 'main 으로 올리자', 'bump', 'release', 'SNAPSHOT', '버전' 같은 마무리/배포 신호를 보내면 즉시 트리거 — 명시 호출 없이도. 변경된 앱(core-api/core-batch/core-worker/frontend/mobile)을 git diff 로 자동 감지하고 변경 종류(patch/minor/major)를 판단해 적용. 변경 없는 앱은 조용히 무시 (idempotent — 안전하게 반복 호출 가능). main PR 단계에서는 SNAPSHOT 을 제거하고 docs/release/ 에 묶음 노트를 생성. core-admin 은 관리 대상 외.
 ---
 
 # Release Management
@@ -34,8 +34,11 @@ description: 이 모노레포(imstargg-v2)의 SemVer + SNAPSHOT 버전 관리와
 | core-batch | imstargg-backend/gradle.properties | coreBatchVersion |
 | core-worker | imstargg-backend/gradle.properties | coreWorkerVersion |
 | frontend | imstargg-frontend/package.json | version |
+| mobile | imstargg-mobile/package.json | version |
 
 core-admin / imstargg-admin-frontend 는 관리 대상 외.
+
+**mobile 은 Play 에 올리는 릴리즈에서만 SNAPSHOT 을 뗀다.** 올리지 않는 릴리즈에서는 `main` 에도 SNAPSHOT 으로 남는다. 자세한 규칙은 [version-rules.md](references/version-rules.md#모바일-앱) 에 있다.
 
 ## PR과 이슈
 
@@ -62,14 +65,14 @@ core-admin / imstargg-admin-frontend 는 관리 대상 외.
 
 ## prepare 모드 워크플로
 
-1. **현재 버전 조회** — SNAPSHOT 인 앱들이 finalize 대상
-2. **모두 finalized 면** 이슈와 미반영 변경만 검토하고 종료한다. 버전·노트·인덱스는 바꾸지 않는다.
+1. **현재 버전 조회** — SNAPSHOT 인 앱들이 finalize 대상(mobile 은 이번에 Play 에 올릴 때만)
+2. **finalize 대상이 없으면** 이슈와 미반영 변경만 검토하고 종료한다. 버전·노트·인덱스는 바꾸지 않는다.
 3. **develop → main 변경 history** — `git log origin/main..HEAD --pretty=format:"%h %s"` (또는 `--merges` 로 PR 만)
 4. **변경 사항 자연어 정리** — 앱별 그룹화, 사용자 친화 문구
 5. **CalVer 결정** — `ls docs/release/<YYYY>.<MM>.*.md` 의 최대 N + 1
 6. **검수 모드**: 결정된 CalVer + finalize 표 + 노트 초안 (Breaking/마이그레이션/롤백 섹션 포함) + 이슈별 종료·보류 근거 → 사용자 검수
 7. **승인되면 실행**:
-   - 각 SNAPSHOT 앱 finalize: `python3 .claude/skills/release-management/scripts/finalize_version.py <app>`
+   - finalize 대상인 앱마다: `python3 .claude/skills/release-management/scripts/finalize_version.py <app>`
    - 노트 파일 생성: `python3 .claude/skills/release-management/scripts/new_release_note.py <calver> --apps '<JSON>' --changed '<JSON>'`
    - 생성된 노트의 빈 섹션 (변경 사항 본문, Breaking 등) 을 채움
    - `docs/release/README.md` 의 인덱스에 한 줄 추가 ("## 인덱스" 아래 최상단)
@@ -79,7 +82,7 @@ core-admin / imstargg-admin-frontend 는 관리 대상 외.
 
 1. **사용자 확인**: main 기준 긴급 수정인지 확인하고, hotfix PR에도 같은 이슈 종료 기준을 적용한다.
 2. **변경된 앱 식별** — detect_changed_apps.py
-3. **각 앱 patch finalized bump** (SNAPSHOT 안 거침):
+3. **각 앱 patch finalized bump** (SNAPSHOT 안 거침. mobile 은 건너뛴다):
    ```
    python3 .claude/skills/release-management/scripts/bump_version.py <app> patch
    python3 .claude/skills/release-management/scripts/finalize_version.py <app>
