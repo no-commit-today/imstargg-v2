@@ -20,13 +20,13 @@ import {
   ToggleHeader,
 } from "@/ds/components";
 import { roleIconUrl, roleLabel } from "@/domains/brawler/labels";
+import { buildItems, buildSlots, trophyBadge } from "@/domains/player/ownedBuild";
 import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
 import { BrawlerInfoTrigger } from "@/features/brawler-info/BrawlerInfoTrigger";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import type { TableSort } from "@/lib/sort";
 import type { OwnedRow, OwnedSortKey } from "../_lib/joinOwnedWithSeason";
-import { buildItems, buildSlots, trophyBadge } from "../_lib/ownedBuild";
 
 /** 744 미만에서 보이는 열: 브롤러 · 전투 · 승률 · 펼침. */
 const MOBILE_COLUMNS = 4;

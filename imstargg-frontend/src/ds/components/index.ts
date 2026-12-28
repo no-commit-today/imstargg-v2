@@ -4,7 +4,7 @@ export { Card, FoldCard } from "./Card";
 export { Delta } from "./Delta";
 export { EventCard } from "./EventCard";
 export { GameImage } from "./GameImage";
-export { ItemSlots, ItemSlotsButton, type BuffySlot, type ItemSlot } from "./ItemSlots";
+export { ItemSlots, ItemSlotsButton } from "./ItemSlots";
 export { KeyCell, KeyTierCell } from "./KeyMetric";
 export { LinkPending } from "./LinkPending";
 export { MetricDescription } from "./MetricDescription";

@@ -1,11 +1,28 @@
 import type { BrawlerItems } from "@/domains/brawler/model";
 import type { PlayerBrawler } from "@/domains/player/model";
-import type { BuffySlot, ItemSlot } from "@/ds/components";
 
 /*
  * 보유 브롤러의 빌드 칸(README ItemSlots)과 트로피 배지. 칸 차례는 가젯 · 스타파워 · 하이퍼차지 · 기어 · 버피(디자인 시스템 차례).
  * 보유 아이템 그림은 버피를 가진 종류면 이미 버피 상태 그림이다(player 모델).
  */
+
+/**
+ * 아이템 칸. 도메인은 디자인 시스템을 부르지 않아 모양을 여기에 둔다. 부품과 맞는지는 `ItemSlots` 에 넘기는 곳의 타입 검사가 본다.
+ * 없어도 되는 `buffed` 는 부품 쪽 이름이 달라져도 타입 검사에 걸리지 않으니 함께 고친다.
+ */
+export interface ItemSlot {
+  imageUrl: string | null;
+  owned: boolean;
+  /** 이 종류의 버피를 가졌는가. 칸의 보유와 따로다. 기어에는 없다. */
+  buffed?: boolean;
+}
+
+export interface BuffySlot {
+  /** 버피가 붙는 아이템 종류. */
+  target: "gadget" | "star-power" | "hyper-charge";
+  imageUrl: string | null;
+  owned: boolean;
+}
 
 export interface BuildSlots {
   gadgets: ItemSlot[];

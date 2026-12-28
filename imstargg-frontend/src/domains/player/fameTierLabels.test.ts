@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FameTier } from "@/domains/player/dto";
-import { fameTierLabel } from "@/domains/player/fameTierLabels";
+import { fameLabel, fameTierLabel } from "@/domains/player/fameTierLabels";
+import type { PlayerFame } from "@/domains/player/model";
 
 describe("fameTierLabel", () => {
   it.each([
@@ -25,5 +26,22 @@ describe("fameTierLabel", () => {
     expect(fameTierLabel("COSMIC" as FameTier, 1)).toBeNull();
     expect(fameTierLabel("SOLAR", 0)).toBeNull();
     expect(fameTierLabel("SOLAR", 4)).toBeNull();
+  });
+});
+
+describe("fameLabel", () => {
+  const FAME: PlayerFame = { fame: 66242, tierName: "SOLAR FAME II", tier: "SOLAR", tierLevel: 2, tierImageUrl: null };
+
+  it("아는 등급과 레벨이면 이름 '태양 명성 II', 짧은 이름 '태양 II'", () => {
+    expect(fameLabel(FAME)).toEqual({ label: "태양 명성 II", short: "태양 II" });
+  });
+
+  it("등급이나 레벨이 없거나 범위 밖이면 둘 다 응답의 이름", () => {
+    const raw = { label: "SOLAR FAME II", short: "SOLAR FAME II" };
+    expect(fameLabel({ ...FAME, tier: null })).toEqual(raw);
+    expect(fameLabel({ ...FAME, tierLevel: null })).toEqual(raw);
+    expect(fameLabel({ ...FAME, tierLevel: 0 })).toEqual(raw);
+    expect(fameLabel({ ...FAME, tierLevel: 4 })).toEqual(raw);
+    expect(fameLabel({ ...FAME, tier: "COSMIC" as FameTier })).toEqual(raw);
   });
 });

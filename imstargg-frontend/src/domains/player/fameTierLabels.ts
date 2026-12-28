@@ -1,4 +1,5 @@
 import type { FameTier } from "@/domains/player/dto";
+import type { PlayerFame } from "@/domains/player/model";
 
 const FAME_TIER_NAME: Record<FameTier, string> = {
   GLOBAL: "글로벌",
@@ -20,4 +21,10 @@ export function fameTierLabel(tier: FameTier, level: number): { label: string; s
   const roman = LEVEL_ROMAN[level];
   if (name === undefined || roman === undefined) return null;
   return { label: `${name} 명성 ${roman}`, short: `${name} ${roman}` };
+}
+
+/** 명성의 이름과 짧은 이름. 등급이나 레벨을 모르면 둘 다 응답의 이름을 그대로 쓴다. */
+export function fameLabel(fame: PlayerFame): { label: string; short: string } {
+  const known = fame.tier && fame.tierLevel !== null ? fameTierLabel(fame.tier, fame.tierLevel) : null;
+  return known ?? { label: fame.tierName, short: fame.tierName };
 }

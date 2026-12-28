@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PlayerBrawler } from "@/domains/player/model";
-import { buildItems, buildSlots, trophyBadge } from "./ownedBuild";
+import { buildItems, buildSlots, trophyBadge } from "@/domains/player/ownedBuild";
 
 const item = (id: number, name: string) => ({ id, name, imageUrl: `img/${id}`, rarity: null });
 

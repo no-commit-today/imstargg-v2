@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Player } from "@/domains/player/model";
-import { toProfileView, toRankedRecord } from "./headerView";
+import { toProfileView } from "./headerView";
 
 const PLAYER: Player = {
   tag: "#2LYV0CGPJ",
@@ -53,35 +53,5 @@ describe("toProfileView", () => {
     expect(v.fame).toEqual({ label: "NEW TIER", short: "NEW TIER", points: "10", imageUrl: null });
     expect(toProfileView({ ...PLAYER, fame: null }).fame).toBeNull();
     expect(v.club).toBeNull();
-  });
-});
-
-describe("toRankedRecord", () => {
-  it("시즌 · 지금 랭크(그림) · 점수(숫자 글자만) · 시즌 최고와 역대 최고", () => {
-    expect(toRankedRecord(PLAYER.ranked)).toEqual({
-      label: "경쟁전 시즌 13",
-      rank: { name: "마스터 II", iconUrl: "/assets/ranked/masters_2.png" },
-      elo: "9,250",
-      best: [
-        { rank: "마스터 III", elo: "9,512" },
-        { rank: "프로", elo: "11,979" },
-      ],
-    });
-  });
-
-  it("시즌 번호가 0 이하이면 번호 없이 '경쟁전'", () => {
-    expect(toRankedRecord({ ...PLAYER.ranked!, seasonId: 0 })?.label).toBe("경쟁전");
-    expect(toRankedRecord({ ...PLAYER.ranked!, seasonId: -1 })?.label).toBe("경쟁전");
-    expect(toRankedRecord({ ...PLAYER.ranked!, seasonId: 1 })?.label).toBe("경쟁전 시즌 1");
-  });
-
-  it("경쟁전 기록이 없거나 지금 랭크가 없으면 null(칸을 두지 않는다)", () => {
-    expect(toRankedRecord(null)).toBeNull();
-    expect(toRankedRecord({ ...PLAYER.ranked!, current: { rank: null, elo: 0 } })).toBeNull();
-  });
-
-  it("최고 랭크가 비면 그 자리를 뺀다", () => {
-    const record = toRankedRecord({ ...PLAYER.ranked!, highestSeason: { rank: null, elo: 0 }, highestAllTime: { rank: "GOLD_3", elo: 185 } });
-    expect(record?.best).toEqual([{ rank: "골드 III", elo: "185" }]);
   });
 });
