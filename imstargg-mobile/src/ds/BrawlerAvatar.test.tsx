@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
 import { BrawlerAvatar } from "./BrawlerAvatar";
+import { GAME_ART } from "./gameArt";
 
 const COLT = "https://cdn.test/colt.webp";
 const pictures = () => screen.container.queryAll((node) => String(node.type).includes("ExpoImage"));
@@ -42,6 +43,16 @@ test("`decorative` 면 읽지 않고, 아니면 이름으로 읽는다", async (
 test("클럽은 배지가 없으면 첫 글자가 아니라 정한 클럽 그림", async () => {
   await render(<BrawlerAvatar type="club" name="별빛" imageUrl={null} />);
   expect(pictures()).toHaveLength(1);
+  expect(screen.queryByText("별")).toBeNull();
+});
+
+test("클럽은 주소가 있어도 받지 못하면 대신 그림이 나온다", async () => {
+  const badge = "https://cdn.test/badge.png";
+  const sources = () => pictures().map((picture) => picture.props.source[0]);
+  await render(<BrawlerAvatar type="club" name="별빛" imageUrl={badge} />);
+  expect(sources()).toEqual([expect.objectContaining({ uri: badge })]);
+  await fail();
+  expect(sources()).toContainEqual(GAME_ART["/assets/icon_club_league_masters.webp"]);
   expect(screen.queryByText("별")).toBeNull();
 });
 

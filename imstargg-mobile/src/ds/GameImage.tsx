@@ -41,8 +41,6 @@ export function GameImage({ src, alt, style, onLoad, onError }: Props) {
       onError={onError}
       accessible={!!alt}
       role={alt ? "img" : undefined}
-      // 휴대폰은 alt 를, 미리보기는 aria-label 을 읽는다
-      alt={alt}
       aria-label={alt}
     />
   );

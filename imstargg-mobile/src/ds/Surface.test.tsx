@@ -22,6 +22,11 @@ test("profile 안의 ink 는 어두운 테마의 값이고, 면이 바꾸지 않
   expect(palette["victory-row"]).toBe(colors["victory-row"]);
 });
 
+test("float 의 control-bg 와 header 의 ink 는 그 면에 적힌 값이다", async () => {
+  expect((await colorsIn("float"))["control-bg"]).toBe(surfaceColors.float["control-bg"]);
+  expect((await colorsIn("header")).ink).toBe(surfaceColors.header.ink);
+});
+
 test("밝은 면으로 다시 감싸면 밝은 값", async () => {
   expect((await colorsIn("profile", "card")).ink).toBe(colors.ink);
 });

@@ -1,7 +1,7 @@
 // 웹의 게임 그림과 디자인 시스템의 선 아이콘을 앱으로 들여온다. 앱에 넣는 것만 아래 목록에 적는다.
 //   pnpm art:sync          assets/game · src/ds/gameArt.ts · src/ds/icons.ts 를 쓴다
 //   pnpm art:sync --check  쓰지 않고 견주어, 다르거나 남는 파일이 있으면 종료 코드 1
-// 울트라 전설의 물결은 design-system/tools/ultra_wave.py 가 만든다. 여기서는 만든 뒤 원본이 바뀌었는지만 본다.
+// 울트라 전설의 물결은 design-system/tools/ultra_wave.py 가 만든다. 여기서는 만든 뒤 원본이나 그림이 바뀌었는지만 본다.
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -195,7 +195,9 @@ if (process.argv.includes("--check")) {
 }
 
 const [, wave] = /^ {2}--ultra-wave: (.*);$/m.exec(fs.readFileSync(path.join(DS, "css/BrawlerAvatar.css"), "utf8")) ?? stop("BrawlerAvatar.css 에 --ultra-wave 가 없다");
-if (createHash("sha256").update(wave).digest("hex") !== fs.readFileSync(inApp("assets/ultra_wave.sha256"), "utf8").trim()) {
-  stop("울트라 전설의 물결이 앱의 그림을 만든 뒤 바뀌었다. uv run -q design-system/tools/ultra_wave.py 로 다시 만든다");
-}
+const sha256 = (data) => createHash("sha256").update(data).digest("hex");
+const [waveHash, imageHash] = fs.readFileSync(inApp("assets/ultra_wave.sha256"), "utf8").split("\n");
+const REMAKE = "uv run -q design-system/tools/ultra_wave.py 로 다시 만든다";
+if (sha256(wave) !== waveHash) stop(`울트라 전설의 물결이 앱의 그림을 만든 뒤 바뀌었다. ${REMAKE}`);
+if (sha256(fs.readFileSync(inApp("assets/ultra_wave.webp"))) !== imageHash) stop(`앱의 물결 그림(assets/ultra_wave.webp)이 만든 것과 다르다. ${REMAKE}`);
 console.log(`art-sync ok: ${outputs.size} files`);

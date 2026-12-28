@@ -1,11 +1,16 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { render } from "@testing-library/react-native";
 import type { ReactElement } from "react";
+import { Dimensions } from "react-native";
 import { RootProviders } from "~/features/root/RootProviders";
 import { createQueryClient } from "~/platform/queryClient";
 
 /** 시안의 안드로이드 기기. */
-const PHONE = { frame: { x: 0, y: 0, width: 412, height: 915 }, insets: { top: 40, bottom: 24, left: 0, right: 0 } };
+const SIZE = { width: 412, height: 915 };
+const PHONE = { frame: { x: 0, y: 0, ...SIZE }, insets: { top: 40, bottom: 24, left: 0, right: 0 } };
+
+// Jest 의 창은 폭 750 에 글자 2배다. 시험이 창을 바꿔도 다음 시험은 다시 이 기기에서 시작한다
+beforeEach(() => Dimensions.set({ window: { ...SIZE, scale: 2.625, fontScale: 1 } }));
 
 const clients: QueryClient[] = [];
 

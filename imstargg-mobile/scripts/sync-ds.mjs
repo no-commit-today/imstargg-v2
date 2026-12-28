@@ -141,7 +141,7 @@ function textFrom(...selectors) {
   const decls = Object.assign({ "font-weight": "400" }, ...selectors.map(rule));
   const read = (prop) => {
     if (!decls[prop]) throw new Error(`bundle.css 의 '${selectors.join("' · '")}' 에 ${prop} 이 없다`);
-    return decls[prop].replace(/var\((--[\w-]+)\)/g, (_, name) => css(SHAPE, name));
+    return decls[prop].replace(/var\((--[\w-]+)\)/g, (_, name) => decls[name] ?? css(SHAPE, name));
   };
   return textStyle({
     fontSize: read("font-size"),
@@ -149,6 +149,16 @@ function textFrom(...selectors) {
     fontWeight: read("font-weight"),
     letterSpacing: decls["letter-spacing"],
   });
+}
+
+/** 두 부품이 한 이름으로 쓰는 글자. 한쪽만 바뀌면 이름을 나눠야 하므로 멈춘다. */
+function sharedText(...places) {
+  const styles = places.map((selectors) => textFrom(...selectors));
+  if (new Set(styles.map((style) => JSON.stringify(style))).size > 1) {
+    const found = places.map((selectors, i) => `'${selectors.join("' · '")}' ${JSON.stringify(styles[i])}`);
+    throw new Error(`한 이름으로 쓰는 글자가 서로 다르다: ${found.join(", ")}`);
+  }
+  return styles[0];
 }
 
 function boxShadow(value) {
@@ -232,7 +242,7 @@ const groups = {
     "글자 묶음. 크기 · 줄 높이 · 굵기 · 자간을 따로 적지 않는다.",
     {
       ...Object.fromEntries(tokens.type.groups.flatMap(({ styles }) => used(styles).map((style) => [style.name, [textStyle(style), style.usage]]))),
-      tab: [textFrom(".isg-tabs__tab"), "꺼진 탭과 헤더의 꺼진 메뉴."],
+      tab: [sharedText([".isg-tabs__tab"], [".isg-header__nav-link", ".isg-header__mobile .isg-header__nav-link"]), "꺼진 탭과 헤더의 꺼진 메뉴."],
       "tab-strong": [textFrom(".isg-tabs__tab", '.isg-tabs__tab:is([aria-current="page"], [aria-current="location"])'), "켜진 탭과 켜진 메뉴."],
       field: [textFrom(BODY, ".isg-search__input"), "검색 칸에 적는 글."],
       mark: [textFrom(".isg-donut__pct"), "검색 결과의 이름에서 맞은 글자, 도넛의 승률."],
@@ -242,7 +252,7 @@ const groups = {
       "home-win-rate": [textFrom(".isg-best__stat"), "홈 '이번 패치 티어 상위' 의 승률."],
       "win-rate-diff": [textFrom(".isg-maphero__pick", ".isg-maphero__pick > strong"), "이벤트 상세 머리의 '전체 대비'."],
       tier: [textFrom(".isg-tier"), "티어 배지 24."],
-      "badge-small": [textFrom(".isg-avatar", ".isg-avatar--24"), "티어 배지 20, 얼굴 24 의 첫 글자."],
+      "badge-small": [sharedText([".isg-avatar", ".isg-avatar--24"], [".isg-tier", ".isg-tier--sm"]), "티어 배지 20, 얼굴 24 의 첫 글자."],
       "badge-large": [textFrom(".isg-avatar", ".isg-avatar--64"), "얼굴 64 의 첫 글자."],
       "game-name": [textFrom(".isg-hero__name", GAME_TEXT), "게임 결 글자: 브롤러 머리의 이름."],
       "game-mode": [textFrom(".isg-mode--band", GAME_TEXT), "게임 결 글자: 모드 띠의 모드 이름."],

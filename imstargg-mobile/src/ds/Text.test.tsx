@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react-native";
-import { Dimensions } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
+import appJson from "../../app.json";
 import { FontScaleProvider } from "./fontScale";
 import { Surface } from "./Surface";
 import { Text } from "./Text";
@@ -31,6 +32,19 @@ test("color 는 놓인 면의 색으로 풀고, ink 는 받은 값을 그대로 
   );
   expect(screen.getByText("태그")).toHaveStyle({ color: surfaceColors.profile["ink-2"] });
   expect(screen.getByText("S")).toHaveStyle({ color: tierColors.S.ink });
+});
+
+test("align 과 자리를 정하는 style 이 닿는다", async () => {
+  await render(<Text type="data" align="right" style={{ flexShrink: 1, marginLeft: 4 }}>48,210</Text>);
+  expect(screen.getByText("48,210")).toHaveStyle({ textAlign: "right", flexShrink: 1, marginLeft: 4 });
+});
+
+// 어긋나면 미리보기는 맞고 휴대폰만 기기 글꼴로 나온다
+test("글꼴 이름이 안드로이드 빌드에 넣는 이름과 같다", async () => {
+  await render(<Text type="data">이름</Text>);
+  const { fontFamily } = StyleSheet.flatten(screen.getByText("이름").props.style);
+  const fonts = expect.arrayContaining([expect.objectContaining({ fontFamily })]);
+  expect(appJson.expo.plugins).toContainEqual(["expo-font", expect.objectContaining({ android: { fonts } })]);
 });
 
 test("모든 글자에 우리 글꼴과 고른 숫자 폭을 쓰고, 기기의 자동 확대와 오른쪽 쓰기를 끈다", async () => {

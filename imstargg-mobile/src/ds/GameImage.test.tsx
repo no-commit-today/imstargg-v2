@@ -17,6 +17,16 @@ test("`/assets/` 는 앱에 넣은 그림이고, 넣지 않은 경로는 그리�
   expect(pictures()).toHaveLength(0);
 });
 
+test("자르지 않고 담는다", async () => {
+  await render(<GameImage src={COLT} />);
+  expect(picture().contentFit).toBe("contain");
+});
+
+test("기기에 남긴다", async () => {
+  await render(<GameImage src={COLT} />);
+  expect(picture().cachePolicy).toBe("memory-disk");
+});
+
 test("주소가 바뀌면 `recyclingKey` 가 바뀐다", async () => {
   await render(<GameImage src={COLT} />);
   const before = picture().recyclingKey;

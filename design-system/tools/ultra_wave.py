@@ -10,7 +10,7 @@ usage: uv run -q design-system/tools/ultra_wave.py [--check]
 - 칸 하나의 주기 2초, 오른쪽 칸은 0.1초 늦고 아래 칸은 0.1초 빠르다 (2026-12-02 게임 영상 둘에서 잼)
 - 0.05초마다 한 장, 40장, 끝없이 되풀이
 - 앱의 그림은 같은 물결을 칸마다 16픽셀로 키운 것이다. React Native 는 그림을 늘리면 번진다(웹은 image-rendering: pixelated)
-  앱의 검사(pnpm art:sync --check)는 파이썬 없이 돈다. 옆의 ultra_wave.sha256 에 적은 --ultra-wave 값의 해시로 원본이 바뀐 것을 안다
+  앱의 검사(pnpm art:sync --check)는 파이썬 없이 돈다. 옆의 ultra_wave.sha256 에 적은 두 해시(--ultra-wave 값, 앱의 그림)로 둘이 바뀐 것을 안다
 칸마다 요소를 두고 색을 움직이는 대신 그림을 쓰는 까닭: 9×15 칸을 계속 움직이면 목록에 둘만 있어도 메인 스레드를 1초에 231ms 쓴다(그림은 0.7ms, 2026-12-19 잼).
 """
 import base64
@@ -68,6 +68,10 @@ def animated(frames):
     return webp(frames, save_all=True, append_images=frames[1:], duration=round(1000 * PERIOD / FRAMES), loop=0, minimize_size=True)
 
 
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
 def uri(data):
     return f'url("data:image/webp;base64,{base64.b64encode(data).decode()}")'
 
@@ -81,11 +85,11 @@ def main():
     for name, value in (("--ultra-wave", wave), ("--ultra-still", still)):
         css, n = re.subn(rf"^  {name}: .*;$", lambda _: f"  {name}: {value};", css, flags=re.M)
         assert n == 1, f"{name} 줄이 {n}개"
-    enlarged = [im.resize((COLS * APP_CELL, ROWS * APP_CELL), Image.Resampling.NEAREST) for im in frames]
+    enlarged = animated([im.resize((COLS * APP_CELL, ROWS * APP_CELL), Image.Resampling.NEAREST) for im in frames])
     outputs = {
         CSS: css.encode(),
-        APP / "ultra_wave.webp": animated(enlarged),
-        APP / "ultra_wave.sha256": f"{hashlib.sha256(wave.encode()).hexdigest()}\n".encode(),
+        APP / "ultra_wave.webp": enlarged,
+        APP / "ultra_wave.sha256": f"{sha256(wave.encode())}\n{sha256(enlarged)}\n".encode(),
     }
     if "--check" in sys.argv:
         stale = [str(path.relative_to(ROOT.parent)) for path, data in outputs.items() if not path.exists() or path.read_bytes() != data]
@@ -95,7 +99,7 @@ def main():
         return
     for path, data in outputs.items():
         path.write_bytes(data)
-    print(f"물결 {len(wave)}자 · 멈춘 그림 {len(still)}자 · 앱의 그림 {len(outputs[APP / 'ultra_wave.webp'])}바이트")
+    print(f"물결 {len(wave)}자 · 멈춘 그림 {len(still)}자 · 앱의 그림 {len(enlarged)}바이트")
 
 
 if __name__ == "__main__":

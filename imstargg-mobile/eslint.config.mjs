@@ -13,10 +13,10 @@ const codeRules = [
   },
 ];
 
-/** 이름이 맞는 스타일 값과 JSX 속성에 바로 적은 값. 조건식과 계산식 안의 것도 본다(`14 * scale`). */
+/** 이름이 맞는 스타일 값과 JSX 속성에 바로 적은 값. 조건식 · 계산식 · `??` · `as const` 안의 것도 본다(`14 * scale`). */
 const written = (property, attribute, value) => {
   const owner = `:matches(Property[key.name=${property}], JSXAttribute[name.name=${attribute}])`;
-  const inside = ":matches(ConditionalExpression, BinaryExpression)";
+  const inside = ":matches(ConditionalExpression, BinaryExpression, LogicalExpression, TSAsExpression)";
   return [
     `${owner} > ${value}`,
     `${owner} > :matches(${inside}, JSXExpressionContainer) > ${value}`,
