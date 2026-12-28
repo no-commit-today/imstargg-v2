@@ -16,9 +16,10 @@ import {
   ToggleHeader,
 } from "@/ds/components";
 import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
+import type { ResultSortKey, ResultStatRow } from "@/domains/statistics/resultRows";
 import type { TableSort } from "@/lib/sort";
 import { useRowMove } from "@/web/useRowMove";
-import { toResultRowView, type ResultSortKey, type ResultStatRow } from "../_lib/resultRows";
+import { toResultRowView } from "../_lib/resultRows";
 import { STATS_TITLE_ID } from "./StatsParts";
 
 /** 744 미만에서 보이는 열: 브롤러 · 티어 · 승률 · 픽률 · 펼침. */

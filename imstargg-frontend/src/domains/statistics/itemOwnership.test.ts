@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { BrawlerItems } from "@/domains/brawler/model";
 import type { ItemOwnership } from "@/domains/statistics/model";
-import { buildBrawlerItemGroups } from "@/domains/statistics/itemOwnership";
+import { buildBrawlerItemGroups, toBuildSections } from "@/domains/statistics/itemOwnership";
 
 const items: BrawlerItems = {
   gadgets: [
@@ -168,5 +168,36 @@ describe("buildBrawlerItemGroups", () => {
         name: "스타파워",
       }),
     ]);
+  });
+});
+
+describe("toBuildSections", () => {
+  const none: BrawlerItems = { gadgets: [], gears: [], starPowers: [], hyperCharge: null, buffies: null };
+
+  it("보유율 높은 차례, 같으면 받은 차례, 없는 것은 0% 뒤", () => {
+    const gadget = (id: number) => ({ id, name: `가젯 ${id}`, imageUrl: null, rarity: null });
+    const owned = (itemId: number, ownershipRate: number) => ({ itemId, ownershipRate, ownerCount: 1, totalCount: 2 });
+    const [section] = toBuildSections(
+      { ...none, gadgets: [gadget(1), gadget(2), gadget(3), gadget(4)] },
+      { ...emptyOwnership, gadgets: [owned(2, 0.5), owned(3, 0.5), owned(4, 0)] },
+    );
+
+    expect(section.items.map((item) => item.id)).toEqual([2, 3, 4, 1]);
+  });
+
+  it("버피는 차례 그대로이고 빈 묶음은 뺀다", () => {
+    const buffy = (buffyType: string, ownershipRate: number) => ({ buffyType, ownershipRate, ownerCount: 1, totalCount: 10 });
+    const sections = toBuildSections(
+      { ...items, gadgets: [], starPowers: [] },
+      { ...emptyOwnership, buffies: [buffy("GADGET", 0.1), buffy("STAR_POWER", 0.2), buffy("HYPER_CHARGE", 0.3)] },
+    );
+
+    expect(sections.map((section) => [section.key, section.title])).toEqual([
+      ["hyperCharge", "하이퍼차지"],
+      ["gears", "기어"],
+      ["buffies", "버피"],
+    ]);
+    expect(sections[2].items.map((item) => item.buffyType)).toEqual(["GADGET", "STAR_POWER", "HYPER_CHARGE"]);
+    expect(toBuildSections(none, emptyOwnership)).toEqual([]);
   });
 });

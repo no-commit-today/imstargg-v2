@@ -172,3 +172,39 @@ export function buildBrawlerItemGroups(
     },
   ];
 }
+
+export type BuildSectionKey = "gadgets" | "starPowers" | "hyperCharge" | "gears" | "buffies";
+
+export interface BuildSection {
+  key: BuildSectionKey;
+  title: string;
+  items: BrawlerDisplayItem[];
+}
+
+/** 묶음 차례(ItemSlots: 가젯 → 스타파워 → 하이퍼차지 → 기어 → 버피, 시안 결정 기록 `design-mockups/project/docs/DECISIONS.md` 29장). */
+const BUILD_SECTION_ORDER: readonly BuildSectionKey[] = ["gadgets", "starPowers", "hyperCharge", "gears", "buffies"];
+
+/** 보유율 높은 차례(없는 것은 끝), 같으면 받은 차례. */
+function byOwnership(a: BrawlerDisplayItem, b: BrawlerDisplayItem): number {
+  return (b.ownership?.rate ?? -1) - (a.ownership?.rate ?? -1);
+}
+
+/**
+ * 빌드 묶음. 보유율은 `buildBrawlerItemGroups` 가 아이템 id · 버피 유형으로 잇고, 여기서는 묶음 차례를 정하고 묶음 안을
+ * 보유율 차례로 둔다. 버피는 가젯 · 스타파워 · 하이퍼차지 차례 그대로다. 아이템이 없는 묶음은 두지 않는다.
+ */
+export function toBuildSections(items: BrawlerItems, ownership: ItemOwnership): BuildSection[] {
+  const byKey = new Map(
+    buildBrawlerItemGroups(items, ownership)
+      .flatMap((g) => g.sections)
+      .map((s) => [s.key, s]),
+  );
+  const sections: BuildSection[] = [];
+  for (const key of BUILD_SECTION_ORDER) {
+    const section = byKey.get(key);
+    if (!section || section.items.length === 0) continue;
+    const ordered = key === "buffies" ? section.items : [...section.items].sort(byOwnership);
+    sections.push({ key, title: section.title, items: ordered });
+  }
+  return sections;
+}
