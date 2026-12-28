@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode, type Ref } from "react";
-import { FlatList, Pressable, View, type HostInstance } from "react-native";
+import { Pressable, View, type HostInstance } from "react-native";
 import { BrawlerAvatar } from "~/ds/BrawlerAvatar";
 import { Button, IconButton } from "~/ds/Button";
 import { Card, FoldCard } from "~/ds/Card";
@@ -23,8 +23,9 @@ import { Surface, type ColorName } from "~/ds/Surface";
 import { Tabs } from "~/ds/Tabs";
 import { Text, type TextType } from "~/ds/Text";
 import { TierBadge } from "~/ds/TierBadge";
-import { colors, radius, sizes, space, surfaceColors, tierColors } from "~/ds/tokens";
+import { colors, radius, space, surfaceColors, tierColors } from "~/ds/tokens";
 import { TOUCH_MIN } from "~/ds/touch";
+import { OPPONENT_TABLE, TABLES } from "./table";
 
 /** 글자 묶음마다 시안의 색과 글. 게임 결 글자는 이 부품으로 그리지 않는다. */
 const TEXTS: Record<Exclude<TextType, "game-name" | "game-mode">, readonly [color: ColorName, text: string]> = {
@@ -134,7 +135,6 @@ const TAG_KINDS = (
     )}
   </Choosing>
 );
-const OPPONENTS = ["선더 프로그", "빈스", "행크", "루", "올리", "애쉬", "멜로디", "버스터"];
 
 const TROPHY = "/assets/icon_trophy.webp";
 const TIER_RANGE = (
@@ -614,21 +614,10 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
       </Line>
     ),
   },
+  table: TABLES,
   dialog: {
     "tag-guide": <OpeningDialog label="태그 찾는 법" icon="circle-question-mark" title="태그 찾는 법">{TAG_KINDS}</OpeningDialog>,
-    table: (
-      <OpeningDialog label="전체 보기" title="콜트에게 어려운 상대" table>
-        <FlatList
-          data={OPPONENTS}
-          renderItem={({ item }) => (
-            <View style={{ justifyContent: "center", height: sizes["row-h-mobile"], paddingHorizontal: space[16] }}>
-              <Text type="body-compact-strong">{item}</Text>
-            </View>
-          )}
-          style={{ flexGrow: 0 }}
-        />
-      </OpeningDialog>
-    ),
+    table: <OpeningDialog label="전체 보기" title="콜트에게 어려운 상대" table>{OPPONENT_TABLE}</OpeningDialog>,
   },
   "anchored-overlay": {
     start: <OpeningAnchored label="트로피 1,000+" text="트로피 1,000+" />,

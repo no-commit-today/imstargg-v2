@@ -24,3 +24,11 @@ test("iOS 는 44 라 높이 44 를 넓히지 않는다", () => {
 test("이미 넓은 것은 줄이지 않는다", () => {
   expect(touchOn("android").touchSlop({ width: 120, height: 56 })).toBeUndefined();
 });
+
+// 머리줄 아래는 첫 줄이 덮는다
+test("표의 머리칸은 모자란 높이를 위로만 넓힌다", () => {
+  const { headSlop } = touchOn("android");
+  expect(headSlop({ width: 44, height: 44 })).toEqual({ top: 4, right: 2, bottom: 0, left: 2 });
+  expect(headSlop({ height: 44 })).toEqual({ top: 4, right: 0, bottom: 0, left: 0 });
+  expect(touchOn("ios").headSlop({ width: 44, height: 44 })).toBeUndefined();
+});

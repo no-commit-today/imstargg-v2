@@ -1,0 +1,36 @@
+import { fireEvent, screen } from "@testing-library/react-native";
+import { StyleSheet, View, type ViewProps } from "react-native";
+import { colors } from "~/ds/tokens";
+import { renderScreen } from "../../../tests/setup/render";
+import { DetailList } from "./DetailList";
+
+const DESCRIPTION = "경쟁전에서 이 브롤러가 밴된 비율이에요.";
+const ITEMS = [
+  { term: "밴률", description: DESCRIPTION, value: "4.1%" },
+  { term: "전투", value: "120,640" },
+  { term: "상대하기 어려운 브롤러", full: true, value: <View testID="pins" /> },
+];
+
+test("이름과 값을 차례대로 쓰고, 글이 아닌 값은 그대로 놓는다", async () => {
+  await renderScreen(<DetailList items={ITEMS} />);
+  expect(screen.getByText("전투")).toHaveStyle({ fontSize: 12, fontWeight: 600, color: colors["ink-2"] });
+  expect(screen.getByText("120,640")).toHaveStyle({ fontSize: 14, fontWeight: 600, color: colors.ink });
+  expect(screen.getByTestId("pins")).toBeOnTheScreen();
+});
+
+test("두 칸씩 놓고 `full` 은 한 줄을 다 쓴다", async () => {
+  await renderScreen(<DetailList items={ITEMS} />);
+  const list = screen.getByTestId("pins").parent!.parent!;
+  expect(list).toHaveStyle({ flexDirection: "row", flexWrap: "wrap", gap: 8 });
+  const [ban, battles, counters] = (list.children as { props: ViewProps }[]).map(({ props }) => StyleSheet.flatten(props.style));
+  expect(ban).toMatchObject({ flexBasis: "40%", flexGrow: 1 });
+  expect(battles).toEqual(ban);
+  expect(counters).toMatchObject({ flexBasis: "100%" });
+});
+
+test("설명이 있는 이름에만 물음표가 서고, 누르면 뜻이 뜬다", async () => {
+  await renderScreen(<DetailList items={ITEMS} />);
+  expect(screen.getAllByRole("button")).toHaveLength(1);
+  await fireEvent.press(screen.getByRole("button", { name: "밴률 설명" }));
+  expect(screen.getByText(DESCRIPTION)).toBeOnTheScreen();
+});

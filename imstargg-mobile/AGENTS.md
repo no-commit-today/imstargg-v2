@@ -56,6 +56,7 @@ pnpm icons            # 앱 아이콘과 시작 화면 그림을 SVG 에서 다�
 - `tests/` 에는 준비 파일, `src/app` 의 테스트, E2E 를 둔다.
 - 네트워크 경계(`fetch`)만 `tests/setup/api.ts` 의 `mockApi` 로 막는다. 화면은 `tests/setup/render.tsx` 의 `renderScreen` 으로 그린다(`await` 한다).
 - 픽스처는 웹의 것을 `@fixtures/*` 로 읽는다.
+- 표의 줄은 읽는 이름으로 찾는다. 칸은 `includeHiddenElements` 를 준다.
 
 ## 안드로이드 빌드
 

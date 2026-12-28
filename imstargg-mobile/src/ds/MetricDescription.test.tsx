@@ -74,3 +74,16 @@ test("누르는 범위는 44 이고 자리는 이름과의 틈 2 와 그림 14 �
   await renderScreen(pickRate);
   expect(mark()).toHaveStyle({ width: 44, height: 44, marginTop: -16, marginRight: -15, marginBottom: -14, marginLeft: -13 });
 });
+
+test("정렬 단추 뒤에서는 왼쪽으로 그림에서 2 까지만 닿고 모자란 폭은 오른쪽으로 넓힌다. 그림의 자리는 같다", async () => {
+  await renderScreen(<MetricDescription metric="평균 순위" text={TEXT} place="head-sort" />);
+  // 왼쪽 여백 2 뒤가 그림이고, 줄에서는 똑같이 틈 2 와 그림 14 만 차지한다
+  expect(screen.getByRole("button", { name: "평균 순위 설명" })).toHaveStyle({
+    width: 44, height: 44, alignItems: "flex-start", paddingLeft: 2, marginTop: -16, marginRight: -28, marginBottom: -14, marginLeft: 0,
+  });
+});
+
+test("표의 머리칸에서는 그림의 자리가 글자 줄과 같다", async () => {
+  await renderScreen(<MetricDescription metric="픽률" text={TEXT} place="head" />);
+  expect(mark()).toHaveStyle({ width: 44, height: 44, marginTop: -16, marginRight: -15, marginBottom: -14, marginLeft: -13 });
+});

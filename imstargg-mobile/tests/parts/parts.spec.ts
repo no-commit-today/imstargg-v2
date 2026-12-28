@@ -108,7 +108,7 @@ test("대화상자의 면이 시안과 같고, 화면 끝에서 멈추고 본문
     return { width, left, right: innerWidth - right, top, bottom: innerHeight - bottom, borderRadius, border, backgroundColor, boxShadow };
   };
   const board = await context.newPage();
-  for (const [id, name, widest] of [["dialog/tag-guide", "AppTagGuide", 448], ["dialog/table", "AppMatchups", 640]] as const) {
+  for (const [id, name, widest, low] of [["dialog/tag-guide", "AppTagGuide", 448, 220], ["dialog/table", "AppMatchups", 640, 340]] as const) {
     const design = await (await openBoard(board, { board: name, at: ".isg-dialog" })).evaluate(frame);
     await openSpecimen(page, id);
     const dialog = page.getByTestId("dialog");
@@ -117,7 +117,7 @@ test("대화상자의 면이 시안과 같고, 화면 끝에서 멈추고 본문
     expect(roomy, id).toMatchObject({ width: 380, left: 16, right: 16, borderRadius: "16px" });
 
     // 낮은 화면: 상태 줄 40 과 16 만큼 위아래를 똑같이 띄우고, 머리는 남고 본문의 끝까지 밀린다
-    await page.setViewportSize({ width: 412, height: 220 });
+    await page.setViewportSize({ width: 412, height: low });
     expect(await dialog.evaluate(frame), id).toMatchObject({ top: 56, bottom: 56 });
     const pushed = await dialog.evaluate((el) => {
       const scroller = [...el.querySelectorAll("*")].find((inner) => /auto|scroll/.test(getComputedStyle(inner).overflowY) && inner.scrollHeight > inner.clientHeight);
@@ -156,6 +156,44 @@ test("셀렉트의 긴 목록은 고른 줄이 다 보이게 열리고, 낮은 �
   await expect(list).toHaveCount(0);
   await page.getByTestId("select/long-last").getByRole("combobox", { name: "브롤러, 발리" }).click();
   await inside(340, "발리");
+});
+
+test("머리칸의 물음표는 제 열과 옆 열의 정렬 글자를 덮지 않는다", async ({ page }) => {
+  for (const [width, scale] of [[360, 1], [360, 1.3], [412, 1], [412, 1.3]]) {
+    await page.setViewportSize({ width: width!, height: 915 });
+    const head = await openSpecimen(page, "table/average-rank-head", `?font-scale=${scale}`);
+    const targets = await page.evaluate(touchTargets);
+    const mark = targets.filter(({ name }) => name === "평균 순위 설명").at(-1)!;
+    for (const title of ["평균 순위", "전투"]) {
+      const { x, width: long } = (await head.getByText(title, { exact: true }).boundingBox())!;
+      expect(mark.left >= x + long || mark.right <= x, `${width} · ${scale}배 · ${title}: ${x} ~ ${x + long} · 물음표 ${mark.left} ~ ${mark.right}`).toBe(true);
+    }
+  }
+});
+
+// touchTargets 는 누르는 것끼리만 견준다. 숫자 칸은 앞 칸 위로 번지므로 단추를 덮는지 따로 본다
+test("옆 칸이 정렬 단추를 덮지 않는다", async ({ page }) => {
+  for (const id of ["table/brawler-head", "table/owned-head", "table/member-head"]) {
+    const buttons = (await openSpecimen(page, id)).getByRole("button");
+    const reached = await buttons.evaluateAll((all) =>
+      all.map((button) => {
+        const { left, right, top } = button.getBoundingClientRect();
+        return [left + 1, right - 1].every((x) => button.contains(document.elementFromPoint(x, top + 22)));
+      }),
+    );
+    expect(reached.length, id).toBeGreaterThan(1);
+    expect(reached, id).not.toContain(false);
+  }
+});
+
+// overflowing 은 글끼리 붙은 것을 보지 않는다
+test("보유 브롤러의 100.0% 가 앞의 전투 수에 붙지 않는다", async ({ page }) => {
+  for (const scale of [1, 1.15, 1.3]) {
+    const row = await openSpecimen(page, "table/owned-all-wins", `?font-scale=${scale}`);
+    const battles = (await row.getByText("3", { exact: true }).boundingBox())!;
+    const winRate = (await row.getByText("100.0%", { exact: true }).boundingBox())!;
+    expect.soft(winRate.x - (battles.x + battles.width), `${scale}배`).toBeGreaterThan(2);
+  }
 });
 
 // 눈으로 보는 그림. 부품마다 한 장: 이름 · 시안 · 앱

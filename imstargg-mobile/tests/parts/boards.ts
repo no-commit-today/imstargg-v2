@@ -32,6 +32,11 @@ const HEAD_ONLY = "카드의 내용이 화면마다 달라 머리만 견준다. 
 
 const ANCHORED = "셀렉트의 목록과 지표 설명이 뜨는 바탕이다. 내용이 든 창은 그 부품의 견본에서 견준다";
 
+const ROW_FILLS = "시안은 표를 감싼 카드와 머리칸이, 앱은 머리와 줄이 저마다 바탕을 칠한다";
+
+const head = (board: string, table = ".isg-table"): Place => ({ board, at: `${table} thead > tr`, skip: { fills: ROW_FILLS } });
+const row = (board: string, at: string): Place => ({ board, at: `.isg-table__row${at}`, skip: { fills: ROW_FILLS } });
+
 /** 견본(gallery/specimens)의 testID → 견줄 시안의 자리. */
 export const PLACES: Record<string, Place> = {
   "text/title-2": { board: "AppError", at: ".isg-state__title" },
@@ -190,9 +195,28 @@ export const PLACES: Record<string, Place> = {
   "page-state/load-failed": { board: "AppPlayerNotFound?state=failed", at: ".isg-state" },
   "page-state/missing": { board: "AppPlayerNotFound?state=missing", at: ".isg-state" },
 
-  // 내용은 창마다 달라 머리를 견주고, 창의 자리와 면은 parts.spec.ts 가 따로 잰다
+  "table/brawler-head": head("AppMeta"),
+  "table/brawler-head-busy": head("AppMeta?state=busy"),
+  "table/brawler-row": row("AppMeta", ':has-text("콜트")'),
+  "table/brawler-detail": { board: "AppMeta?range=ranked", at: ".isg-table__detail > td", press: "콜트 더 보기", find: "row-detail", skip: { fills: ROW_FILLS } },
+  "table/brawlers": { none: "머리와 줄을 붙이고, 시안의 줄에 없는 긴 이름과 가장 긴 승률을 둔다" },
+  "table/owned-head": head("AppPlayerBrawlers"),
+  "table/owned-row": row("AppPlayerBrawlers", ':has-text("콜트")'),
+  "table/owned-all-wins": { none: "시안에 없는 100.0% 를 둔다. 앞 칸이 숫자라 붙어 읽히기 쉽다" },
+  "table/owned-dim": row("AppPlayerBrawlers", "[data-dim]"),
+  "table/ranking-head": head("AppRanking"),
+  "table/ranking-first": row("AppRanking", ":nth-child(1)"),
+  "table/ranking-fifth": row("AppRanking", ":nth-child(5)"),
+  "table/ranking-club": { none: "시안의 랭킹은 플레이어다. 클럽의 트로피는 일곱 자리다" },
+  "table/member-head": head("AppClub"),
+  "table/member-row": row("AppClub", ':has-text("별빛토끼")'),
+  "table/opponent-head": head("AppBrawler", '.isg-table:has(.isg-metric-btn)'),
+  "table/opponent-row": row("AppBrawler", ':has-text("선더 프로그")'),
+  "table/average-rank-head": head("AppMap?kind=rank"),
+
+  // 창의 자리와 면은 parts.spec.ts 가 따로 잰다. 태그 찾는 법은 내용이 달라 머리만 견준다
   "dialog/tag-guide": { board: "AppTagGuide", at: ".isg-dialog__head", press: "태그 찾는 법", find: "dialog-head" },
-  "dialog/table": { board: "AppMatchups", at: ".isg-dialog__head", press: "전체 보기", find: "dialog-head" },
+  "dialog/table": { board: "AppMatchups", at: ".isg-dialog", press: "전체 보기", find: "dialog", skip: { fills: ROW_FILLS } },
 
   "anchored-overlay/start": { none: ANCHORED, press: "트로피 1,000+", find: "float" },
   "anchored-overlay/end": { none: ANCHORED, press: "승률", find: "float" },
@@ -204,4 +228,7 @@ export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "braw
 /** … 로 줄어들어도 되는 글과 까닭. 부품이 아니라 글로 적어 다른 글의 말줄임은 잡는다. 두 글자 이름은 적지 않는다. */
 export const ELLIPSIZED: Record<string, string> = {
   "5대5 클린 아웃": "폭 360 인 화면의 이벤트 카드보다 길다",
+  "엘 프리모": "폭 360 에 글자를 키우면 브롤러 목록의 네 글자 이름은 줄어든다",
+  "P11 · 1,248": "폭 360 에 글자를 키우면 시안의 보유 브롤러도 작은 줄이 잘린다. 화면을 만들 때 정한다",
+  "P10 · 918": "위와 같다",
 };

@@ -65,10 +65,11 @@ type Fiber = { tag: number; return: Fiber | null; memoizedProps: { hitSlop?: num
 
 /**
  * 누르는 범위(보이는 크기 + hitSlop). react-native-web 은 hitSlop 을 DOM 에 남기지 않아 React 의 props 에서 읽는다.
- * 안드로이드의 규칙(TouchTargetHelper)대로 셈한다: 넘친 것을 자르는 조상의 밖은 닿지 않고, 겹치면 뒤에 그린 것이 받는다.
+ * 안드로이드의 규칙(TouchTargetHelper)대로 셈한다: 넘친 것을 자르는 조상의 밖은 닿지 않고, 겹치면 위에 그린 것이 받는다.
+ * 위에 그린 것은 zIndex 가 크거나, 같으면 뒤에 오는 것이다. 덮이고 남은 자리에서는 짧은 변이 가장 긴 네모를 낸다.
  * 더 밀어야 다 보이는 것과 창이 덮은 뒤 화면(aria-hidden)은 내지 않는다. 밀 수 없는데 잘린 것은 잘린 크기로 낸다.
  */
-export function touchTargets(): { name: string; width: number; height: number }[] {
+export function touchTargets(): { name: string; left: number; right: number; width: number; height: number }[] {
   const HOST = 5; // React 가 화면 요소에 붙이는 번호(HostComponent)
   const found = [...document.body.querySelectorAll<HTMLElement>('[tabindex="0"], a[href], button, input')].filter((el) =>
     el.checkVisibility({ visibilityProperty: true }),
@@ -103,17 +104,33 @@ export function touchTargets(): { name: string; width: number; height: number }[
     return { ...area, skipped };
   });
 
+  const zIndex = (el: Element) => Number(getComputedStyle(el).zIndex) || 0;
+  /** 겹친 둘 가운데 other 가 위인가. 둘이 갈라지는 형제끼리 견준다. */
+  const isUnder = (el: Element, other: Element) => {
+    let [one, two] = [el, other];
+    while (!one.parentElement!.contains(other)) one = one.parentElement!;
+    while (two.parentElement !== one.parentElement) two = two.parentElement!;
+    return zIndex(one) === zIndex(two) ? !!(one.compareDocumentPosition(two) & Node.DOCUMENT_POSITION_FOLLOWING) : zIndex(two) > zIndex(one);
+  };
+  const shorter = (box: { left: number; top: number; right: number; bottom: number }) => Math.min(box.right - box.left, box.bottom - box.top);
+
   return found.flatMap((el, i) => {
-    const { skipped, ...box } = areas[i]!;
+    const { skipped, ...area } = areas[i]!;
     if (skipped) return [];
-    found.slice(i + 1).forEach((later, j) => {
-      const over = areas[i + 1 + j]!;
-      const width = Math.min(box.right, over.right) - Math.max(box.left, over.left);
-      const height = Math.min(box.bottom, over.bottom) - Math.max(box.top, over.top);
-      if (el.contains(later) || width <= 0 || height <= 0) return;
-      if (width < height) Object.assign(box, over.left > box.left ? { right: over.left } : { left: over.right });
-      else Object.assign(box, over.top > box.top ? { bottom: over.top } : { top: over.bottom });
+    let box = area;
+    found.forEach((other, j) => {
+      const over = areas[j]!;
+      const apart = over.left >= box.right || over.right <= box.left || over.top >= box.bottom || over.bottom <= box.top;
+      if (apart || el.contains(other) || other.contains(el) || !isUnder(el, other)) return;
+      const rest = [
+        { ...box, right: Math.max(box.left, over.left) },
+        { ...box, left: Math.min(box.right, over.right) },
+        { ...box, bottom: Math.max(box.top, over.top) },
+        { ...box, top: Math.min(box.bottom, over.bottom) },
+      ];
+      box = rest.reduce((best, one) => (shorter(one) > shorter(best) ? one : best));
     });
-    return [{ name: el.getAttribute("aria-label") ?? el.textContent ?? "", width: box.right - box.left, height: box.bottom - box.top }];
+    const name = el.getAttribute("aria-label") ?? el.textContent ?? "";
+    return [{ name, left: box.left, right: box.right, width: box.right - box.left, height: box.bottom - box.top }];
   });
 }
