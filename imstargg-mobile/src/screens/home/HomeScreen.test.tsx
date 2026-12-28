@@ -13,7 +13,7 @@ afterEach(() => onlineManager.setOnline(true));
 test("받은 로테이션을 그린다", async () => {
   const api = mockApi({ "/v1/events/rotation": rotation });
   await renderScreen(<HomeScreen />);
-  expect(await screen.findByRole("header", { name: "지금 진행 중" })).toBeOnTheScreen();
+  expect(await screen.findByRole("heading", { name: "지금 진행 중" })).toBeOnTheScreen();
   expect(screen.getByText(first)).toBeOnTheScreen();
   expect(api).toHaveBeenCalledTimes(1);
 });

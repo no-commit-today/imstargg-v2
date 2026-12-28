@@ -1,0 +1,40 @@
+import { render, screen } from "@testing-library/react-native";
+import { Dimensions } from "react-native";
+import { FontScaleProvider } from "./fontScale";
+import { Surface } from "./Surface";
+import { Text } from "./Text";
+import { surfaceColors, tierColors } from "./tokens";
+
+beforeEach(() => Dimensions.set({ window: { ...Dimensions.get("window"), fontScale: 1.15 } }));
+
+test("크기 · 줄 높이 · 자간에 배율을 곱한다", async () => {
+  await render(<Text type="metric-md">52%</Text>, { wrapper: FontScaleProvider });
+  expect(screen.getByText("52%")).toHaveStyle({ fontSize: 22 * 1.15, lineHeight: 28 * 1.15, letterSpacing: -0.44 * 1.15 });
+});
+
+test("fixed 는 곱하지 않는다", async () => {
+  await render(<Text type="metric-md" fixed>52%</Text>, { wrapper: FontScaleProvider });
+  expect(screen.getByText("52%")).toHaveStyle({ fontSize: 22, lineHeight: 28, letterSpacing: -0.44 });
+});
+
+test("lines 는 줄 수와 말줄임을 준다", async () => {
+  await render(<Text type="data" lines={2}>이름</Text>);
+  expect(screen.getByText("이름").props).toMatchObject({ numberOfLines: 2, ellipsizeMode: "tail" });
+});
+
+test("color 는 놓인 면의 색으로 풀고, ink 는 받은 값을 그대로 쓴다", async () => {
+  await render(
+    <Surface name="profile">
+      <Text type="data" color="ink-2">태그</Text>
+      <Text type="tier" ink={tierColors.S.ink}>S</Text>
+    </Surface>,
+  );
+  expect(screen.getByText("태그")).toHaveStyle({ color: surfaceColors.profile["ink-2"] });
+  expect(screen.getByText("S")).toHaveStyle({ color: tierColors.S.ink });
+});
+
+test("모든 글자에 우리 글꼴과 고른 숫자 폭을 쓰고, 기기의 자동 확대와 오른쪽 쓰기를 끈다", async () => {
+  await render(<Text type="data">48,210</Text>);
+  expect(screen.getByText("48,210")).toHaveStyle({ fontFamily: "ImstarggSans", fontVariant: ["tabular-nums"], writingDirection: "ltr" });
+  expect(screen.getByText("48,210").props.allowFontScaling).toBe(false);
+});

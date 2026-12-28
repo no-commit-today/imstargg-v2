@@ -44,6 +44,9 @@ const PACKAGES = {
   platform: [...ROUTER],
 };
 
+/** 기기의 글자 부품을 그대로 쓰면 글꼴 · 굵기 · 배율이 빠진다. 감싸는 ds 에서만 부른다. */
+const NATIVE_TEXT = { name: "react-native", importNames: ["Text", "TextInput"], message: "글자는 ~/ds/Text 로 그립니다" };
+
 const group = (patterns, message) => ({ group: patterns, message });
 
 /** 앱에서 부르는 이름으로 바꾼 목록: `@/features/search/runSearch` */
@@ -71,7 +74,7 @@ function restrict(layer) {
   return {
     files: [`src/${layer}/**/*.{ts,tsx}`],
     ignores: ["**/*.test.{ts,tsx}"],
-    rules: { "no-restricted-imports": ["error", { patterns }] },
+    rules: { "no-restricted-imports": ["error", { patterns, paths: layer === "ds" ? [] : [NATIVE_TEXT] }] },
   };
 }
 
