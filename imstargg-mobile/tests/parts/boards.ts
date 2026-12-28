@@ -105,6 +105,33 @@ export const PLACES: Record<string, Place> = {
   "game-text/name": { board: "AppBrawler", at: ".isg-hero__name", skip: GAME_TEXT },
   "game-text/band": { board: "AppMaps", at: '.isg-mode--band > .label:text-is("젬그랩")', skip: GAME_TEXT },
   "game-text/band-long": { none: "시안의 폭 412 에서는 다 들어간다. 줄어드는 것은 폭 360 의 이벤트 카드다" },
+
+  "button/primary": { board: "AppHome", at: ".isg-home__form > .isg-btn" },
+  "button/primary-icon": { board: "AppError", at: ".isg-btn--primary" },
+  "button/primary-profile": { board: "AppClub", at: ".isg-refresh > .isg-btn" },
+  "button/secondary-canvas": { board: "AppError", at: ".isg-btn--secondary" },
+  "button/secondary-card": { board: "AppClub", at: ".isg-btn--secondary" },
+  "button/secondary-float": { none: "앱 시안의 떠 있는 창에는 보조 버튼이 없다" },
+  "button/text": { board: "AppBrawler", at: '.isg-btn--text:text-is("전체 보기")' },
+  "button/text-icon": { board: "AppHome", at: ".isg-home__guide > .isg-btn" },
+  "button/busy": { board: "AppPlayerNotFound?state=running", at: '.isg-btn[aria-busy="true"]' },
+  "button/busy-no-icon": { none: "시안의 진행 중 버튼에는 모두 아이콘이 있다" },
+  "button/disabled": { none: "시안에 비활성 버튼이 없다" },
+
+  "icon-button/20": { board: "AppMatchups", at: ".isg-dialog__head > .isg-btn" },
+  "icon-button/16": { board: "AppClub", at: ".isg-profile__tagline > .isg-btn" },
+
+  "segmented-control/fill": { board: "AppClub", at: ".isg-seg", press: "멤버" },
+  "segmented-control/canvas": { board: "AppBrawler", at: '.isg-seg[aria-label="상대 목록"]', press: "어려운 상대" },
+  "segmented-control/float": { board: "AppTagGuide?kind=club", at: ".isg-seg", press: "클럽 태그" },
+
+  "filter-chips/battles": { board: "AppPlayer", at: ".isg-chips", press: "전체" },
+
+  "tabs/count": { board: "AppPlayer", at: ".isg-tabs", press: "배틀" },
+  "tabs/count-current": { board: "AppPlayerBrawlers", at: ".isg-tabs", press: "브롤러" },
+  "tabs/four": { board: "AppBrawler", at: ".isg-tabs", press: "개요" },
+  "tabs/start": { board: "AppRanking", at: ".isg-tabs", press: "플레이어" },
+  "tabs/start-last": { board: "AppSelectLong", at: ".isg-tabs", press: "브롤러별" },
 };
 
 /** 누르는 것이 없는 부품. 적지 않은 부품에서 누르는 것을 하나도 찾지 못하면 실패한다. */

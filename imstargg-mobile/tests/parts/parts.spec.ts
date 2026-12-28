@@ -1,5 +1,5 @@
 import { expect, test as base, type Locator, type Page } from "@playwright/test";
-import { textStyles } from "~/ds/tokens";
+import { motion, textStyles } from "~/ds/tokens";
 import { overflowing, touchTargets } from "../support/layout";
 import { ELLIPSIZED, NOT_PRESSABLE, PLACES, type Place } from "./boards";
 import { differences } from "./compare";
@@ -68,6 +68,9 @@ async function openSpecimen(page: Page, id: string, query = "") {
   await open(page, `/${partOf(id) === "screen" ? id : partOf(id)}${query}`);
   const specimen = page.getByTestId(id);
   const { press, find } = placeOf(id) ?? {};
+  await expect(specimen).toBeVisible();
+  // 아이콘이 없는 버튼의 진행 아이콘은 늦게 나타난다
+  if (await specimen.locator('[aria-busy="true"]').count()) await page.waitForTimeout(motion["delay-busy"] * 2);
   if (press) await specimen.getByLabel(press).or(specimen.getByText(press)).first().click();
   return drawn(find ? page.getByTestId(find) : specimen.locator("> *").first());
 }

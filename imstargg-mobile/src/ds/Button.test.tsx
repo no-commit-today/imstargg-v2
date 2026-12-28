@@ -1,0 +1,93 @@
+import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
+import { Button, IconButton } from "./Button";
+import { Surface } from "./Surface";
+import { colors, surfaceColors } from "./tokens";
+
+const icons = () => screen.container.queryAll((node) => node.type === "RNSVGSvgView");
+/** 버튼의 보이는 면. 누르는 칸 안에 있어 줄어들어도 닿는 범위는 그대로다. */
+const face = (name: string) => screen.getByText(name).parent!;
+const hold = (name: string) => fireEvent(screen.getByRole("button", { name }), "responderGrant", { persist: () => undefined, nativeEvent: {} });
+
+test("누르면 부르고 보이는 글자가 이름이다", async () => {
+  const onPress = jest.fn();
+  await render(<Button variant="primary" onPress={onPress}>전적 갱신</Button>);
+  await userEvent.press(screen.getByRole("button", { name: "전적 갱신" }));
+  expect(onPress).toHaveBeenCalledTimes(1);
+});
+
+test("이동하는 버튼은 링크로 읽힌다", async () => {
+  await render(<Button variant="secondary" role="link" onPress={jest.fn()}>홈으로</Button>);
+  expect(screen.getByRole("link", { name: "홈으로" })).toBeOnTheScreen();
+});
+
+test("`busy` 면 눌러도 부르지 않고 진행 중으로 읽힌다. 채움은 그대로다", async () => {
+  const onPress = jest.fn();
+  await render(<Button variant="primary" icon="refresh-cw" busy onPress={onPress}>갱신 중…</Button>);
+  const button = screen.getByRole("button", { name: "갱신 중…" });
+  await userEvent.press(button);
+  expect(onPress).not.toHaveBeenCalled();
+  expect(button).toBeBusy();
+  expect(button).toBeDisabled();
+  expect(face("갱신 중…")).toHaveStyle({ backgroundColor: colors.ink });
+});
+
+test("아이콘이 없는 버튼의 대기 표시는 150ms 전에 보이지 않는다", async () => {
+  jest.useFakeTimers();
+  await render(<Button variant="secondary" busy onPress={jest.fn()}>더 보기</Button>);
+  await act(async () => jest.advanceTimersByTime(149));
+  expect(icons()).toHaveLength(0);
+  await act(async () => jest.advanceTimersByTime(1));
+  expect(icons()).toHaveLength(1);
+  jest.useRealTimers();
+});
+
+test("아이콘이 있는 버튼은 진행 중에도 그 아이콘 하나만 둔다", async () => {
+  await render(<Button variant="primary" icon="refresh-cw" busy onPress={jest.fn()}>갱신 중…</Button>);
+  expect(icons()).toHaveLength(1);
+});
+
+test("비활성이면 부르지 않고 회색이다", async () => {
+  const onPress = jest.fn();
+  await render(<Button variant="primary" disabled onPress={onPress}>더 보기</Button>);
+  const button = screen.getByRole("button", { name: "더 보기" });
+  await userEvent.press(button);
+  expect(onPress).not.toHaveBeenCalled();
+  expect(button).toBeDisabled();
+  expect(button).not.toBeBusy();
+  expect(face("더 보기")).toHaveStyle({ backgroundColor: colors["surface-hover"] });
+  expect(screen.getByText("더 보기")).toHaveStyle({ color: colors["ink-3"] });
+});
+
+test("보조 버튼의 채움은 놓인 면을 따른다", async () => {
+  const button = <Button variant="secondary" onPress={jest.fn()}>더 보기</Button>;
+  await render(button);
+  expect(face("더 보기")).toHaveStyle({ backgroundColor: surfaceColors.canvas["control-bg"] });
+  await screen.rerender(<Surface name="card">{button}</Surface>);
+  expect(face("더 보기")).toHaveStyle({ backgroundColor: surfaceColors.card["control-bg"] });
+});
+
+test.each([
+  ["primary", colors["ink-2"], colors["on-ink"]],
+  ["secondary", colors["fill-hover"], colors.ink],
+  ["text", colors["surface-hover"], colors.ink],
+] as const)("누르는 동안의 바탕과 글자: %s", async (variant, backgroundColor, color) => {
+  await render(<Button variant={variant} onPress={jest.fn()}>더 보기</Button>);
+  await hold("더 보기");
+  expect(face("더 보기")).toHaveStyle({ backgroundColor });
+  expect(screen.getByText("더 보기")).toHaveStyle({ color });
+});
+
+test("그림뿐인 버튼은 이름으로 찾아 누른다", async () => {
+  const onPress = jest.fn();
+  await render(<IconButton icon="x" label="닫기" onPress={onPress} />);
+  await userEvent.press(screen.getByRole("button", { name: "닫기" }));
+  expect(onPress).toHaveBeenCalledTimes(1);
+});
+
+test("그림뿐인 버튼은 누르는 동안 그림이 진해진다", async () => {
+  await render(<IconButton icon="x" label="닫기" onPress={jest.fn()} />);
+  const strokes = () => screen.container.queryAll((node) => node.type === "RNSVGPath").map((path) => path.props.stroke);
+  const before = strokes();
+  await hold("닫기");
+  expect(strokes()).not.toEqual(before);
+});

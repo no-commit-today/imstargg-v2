@@ -1,12 +1,15 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { BrawlerAvatar } from "~/ds/BrawlerAvatar";
+import { Button, IconButton } from "~/ds/Button";
 import { Chip } from "~/ds/Chip";
+import { FilterChips, SegmentedControl } from "~/ds/choices";
 import { Delta } from "~/ds/Delta";
 import { GameText } from "~/ds/GameText";
 import { Icon } from "~/ds/Icon";
 import { ModeTile } from "~/ds/ModeTile";
 import { Surface, type ColorName } from "~/ds/Surface";
+import { Tabs } from "~/ds/Tabs";
 import { Text, type TextType } from "~/ds/Text";
 import { TierBadge } from "~/ds/TierBadge";
 import { colors, space, surfaceColors, tierColors } from "~/ds/tokens";
@@ -46,6 +49,27 @@ const TEXTS: Record<Exclude<TextType, "game-name" | "game-mode">, readonly [colo
 const PORTRAIT = "https://cdn.imstargg.com/brawler/portrait";
 const COLT = `${PORTRAIT}/16000001.webp`;
 const MODE_ICON = "https://cdn.imstargg.com/event/mode/icon";
+
+const ignore = () => undefined;
+
+/** 눌러서 바뀌는 견본. 시안과 다른 값에서 시작하고 시안의 것을 눌러 견준다. */
+function Choosing({ start, children }: { start: string; children: (value: string, choose: (value: string) => void) => ReactNode }) {
+  const [value, choose] = useState(start);
+  return children(value, choose);
+}
+
+/** 놓인 줄의 폭을 채우는 부품의 자리. 대화상자 안이면 그 폭까지다. */
+const Line = ({ maxWidth, children }: { maxWidth?: number; children: ReactNode }) => <View style={{ width: "100%", maxWidth }}>{children}</View>;
+
+const PLAYER_TABS = [
+  { key: "battles", label: "배틀" },
+  { key: "brawlers", label: "브롤러", count: "107/108" },
+] as const;
+const RANKING_TABS = [
+  { key: "players", label: "플레이어" },
+  { key: "clubs", label: "클럽" },
+  { key: "brawlers", label: "브롤러별" },
+] as const;
 
 /** 부품 → 상태 → 견본. 화면에서는 `<부품>/<상태>` 가 testID 다. 글과 값은 시안과 같게 둔다. */
 export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
@@ -116,5 +140,135 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     band: <GameText size="band">젬그랩</GameText>,
     // 폭 360 인 화면의 이벤트 카드(104)에서 그림과 여백을 뺀 자리
     "band-long": <View style={{ width: 70 }}><GameText size="band">5대5 클린 아웃</GameText></View>,
+  },
+  button: {
+    primary: <Button variant="primary" onPress={ignore}>검색</Button>,
+    "primary-icon": <Button variant="primary" icon="refresh-cw" onPress={ignore}>다시 시도</Button>,
+    "primary-profile": <Surface name="profile"><Button variant="primary" icon="refresh-cw" onPress={ignore}>갱신</Button></Surface>,
+    "secondary-canvas": <Button variant="secondary" role="link" onPress={ignore}>홈으로</Button>,
+    "secondary-card": <Surface name="card"><Button variant="secondary" onPress={ignore}>더 보기</Button></Surface>,
+    "secondary-float": <Surface name="float"><Button variant="secondary" onPress={ignore}>다시 시도</Button></Surface>,
+    text: <Surface name="card"><Button variant="text" onPress={ignore}>전체 보기</Button></Surface>,
+    "text-icon": <Surface name="header"><Button variant="text" icon="circle-question-mark" onPress={ignore}>태그 찾는 법</Button></Surface>,
+    busy: <Button variant="primary" icon="loader-circle" busy onPress={ignore}>불러오는 중…</Button>,
+    "busy-no-icon": <Button variant="secondary" busy onPress={ignore}>더 보기</Button>,
+    disabled: <Button variant="primary" disabled onPress={ignore}>검색</Button>,
+  },
+  "icon-button": {
+    "20": <Surface name="float"><IconButton icon="x" label="닫기" onPress={ignore} /></Surface>,
+    "16": <Surface name="profile"><IconButton icon="copy" iconSize={16} label="태그 #2YQ8L0CC 복사" onPress={ignore} /></Surface>,
+  },
+  "segmented-control": {
+    fill: (
+      <Choosing start="dist">
+        {(value, choose) => (
+          <SegmentedControl
+            label="보기 전환"
+            value={value}
+            options={[{ value: "members", label: "멤버" }, { value: "dist", label: "트로피 분포" }]}
+            onValueChange={choose}
+            fill
+          />
+        )}
+      </Choosing>
+    ),
+    canvas: (
+      <Line>
+        <Choosing start="easy">
+          {(value, choose) => (
+            <SegmentedControl
+              label="상대 목록"
+              value={value}
+              options={[{ value: "hard", label: "어려운 상대" }, { value: "easy", label: "쉬운 상대" }]}
+              onValueChange={choose}
+            />
+          )}
+        </Choosing>
+      </Line>
+    ),
+    float: (
+      <Surface name="float">
+        <Line maxWidth={346}>
+          <Choosing start="player">
+            {(value, choose) => (
+              <SegmentedControl
+                label="태그 종류"
+                value={value}
+                options={[{ value: "player", label: "플레이어 태그" }, { value: "club", label: "클럽 태그" }]}
+                onValueChange={choose}
+              />
+            )}
+          </Choosing>
+        </Line>
+      </Surface>
+    ),
+  },
+  "filter-chips": {
+    battles: (
+      <Line>
+        <Choosing start="trophy">
+          {(value, choose) => (
+            <FilterChips
+              label="전투 유형"
+              value={value}
+              options={[
+                { value: "all", label: "전체" },
+                { value: "trophy", label: "트로피전" },
+                { value: "ranked", label: "경쟁전" },
+                { value: "friendly", label: "친선" },
+                { value: "other", label: "기타" },
+              ]}
+              onValueChange={choose}
+            />
+          )}
+        </Choosing>
+      </Line>
+    ),
+  },
+  tabs: {
+    count: (
+      <Line>
+        <Choosing start="brawlers">
+          {(current, choose) => <Tabs label="플레이어 보기" items={PLAYER_TABS} current={current} onPress={choose} />}
+        </Choosing>
+      </Line>
+    ),
+    "count-current": (
+      <Line>
+        <Choosing start="battles">
+          {(current, choose) => <Tabs label="플레이어 보기" items={PLAYER_TABS} current={current} onPress={choose} />}
+        </Choosing>
+      </Line>
+    ),
+    // 목차는 화면 끝까지 뻗은 띠 안에 있다
+    four: (
+      <View style={{ alignSelf: "stretch", marginHorizontal: -space[16], paddingHorizontal: space[16], backgroundColor: colors.canvas }}>
+        <Choosing start="build">
+          {(current, choose) => (
+            <Tabs
+              label="목차"
+              items={[
+                { key: "overview", label: "개요" },
+                { key: "matchups", label: "이기는 법" },
+                { key: "maps", label: "이벤트" },
+                { key: "build", label: "빌드" },
+              ]}
+              current={current}
+              onPress={choose}
+            />
+          )}
+        </Choosing>
+      </View>
+    ),
+    start: (
+      <Choosing start="clubs">
+        {(current, choose) => <Tabs label="랭킹 종류" items={RANKING_TABS} current={current} onPress={choose} layout="start" />}
+      </Choosing>
+    ),
+    "start-last": (
+      <Choosing start="players">
+        {(current, choose) => <Tabs label="랭킹 종류" items={RANKING_TABS} current={current} onPress={choose} layout="start" />}
+      </Choosing>
+    ),
   },
 };
