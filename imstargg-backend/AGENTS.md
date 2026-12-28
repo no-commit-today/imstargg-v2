@@ -70,13 +70,10 @@ imstargg-backend/
 
 ### Module Dependencies
 
-- `core-api`, `core-worker`, `core-batch` → `core-enum`, `db-core`, `support:logging`, `support:datetime` (api·worker 는 `redis-core`, `aws-sqs`, `support:monitoring` 추가 의존)
-- `core-worker`, `core-batch` → `brawlstars-client` → `support:http-client` — 앱은 `support:http-client` 를 직접 의존하지 않고 `brawlstars-client` 를 거쳐 받는다(core-api 는 둘 다 의존하지 않는다)
-- `core-admin` → `core-enum`, `db-core`, `aws-s3`, `support:logging`, `support:datetime` (redis-core·monitoring 미의존)
-- `redis-core`·`aws-sqs`·`aws-s3`·`brawlstars-client` → `support:logging`
-- `db-core` → `core-enum`, `support:datetime`
-- `brawlstars-client` → `support:http-client`, `support:logging` (HTTP Service Client·RestClient 기반). 호출 한도는 [client/brawlstars-client/README.md](client/brawlstars-client/README.md)
-- `architecture-test` → `core-api`, `core-admin`, `core-worker`, `core-batch` (테스트 클래스패스에만 싣는다. 어느 모듈도 이 모듈에 의존하지 않는다). 검사의 내용과 고정 목록은 [architecture-test/README.md](architecture-test/README.md)
+모듈마다의 의존은 그 모듈의 `build.gradle.kts` 를 본다. 거기서 보이지 않는 것만 적는다.
+
+- 워커와 배치는 `support:http-client` 를 직접 의존하지 않고 `brawlstars-client` 를 거쳐 받는다. core-api 와 core-admin 은 둘 다 의존하지 않는다. 공식 API 의 호출 한도는 [client/brawlstars-client/README.md](client/brawlstars-client/README.md)
+- `architecture-test` 는 네 앱을 테스트 클래스패스에만 싣고, 어느 모듈도 이 모듈에 의존하지 않는다. 검사의 내용과 고정 목록은 [architecture-test/README.md](architecture-test/README.md)
 - **Docker 이미지**: backend 루트 단일 `Dockerfile`(`ARG GRADLE_MODULE`)이 core-api/worker/batch 를 빌드. 모듈을 추가/삭제하면 Dockerfile 의 의존성 prefetch `COPY .../build.gradle.kts` 목록도 함께 갱신해야 캐싱이 유지됨.
 
 ### Code Organization
@@ -100,7 +97,7 @@ imstargg-backend/
 - **JPA Entity**: allOpen 플러그인 적용 (`@Entity`, `@MappedSuperclass`, `@Embeddable`)
 - **엔티티 연관관계**: `@OneToMany` 사용 금지 (자식 컬렉션은 Repository 쿼리로 조회). 같은 도메인 내 자식→부모 참조는 `@ManyToOne(fetch = LAZY)` + `@JoinColumn(foreignKey = ForeignKey(ConstraintMode.NO_CONSTRAINT))` 사용 (DB FK 제약 없음, `optional`은 컬럼 null 여부에 맞춤 — 예: `PlayerBrawlerEntity.player`). 도메인 경계를 넘는 참조는 ID로 참조 (Domain ID Reference 원칙). 호출부가 부모 엔티티 없이 bare ID만 들고 조회해야 하는 경우에 한해 ID 컬럼 참조 허용.
 - **QueryDSL**: KSP 코드 생성 (`infrastructure/db-core`). Q-Class는 로컬 변수에 할당하지 않고 static import된 인스턴스를 직접 사용 (예: `collectionResultBattleEntity.battleDate`)
-- **implement 계층의 Repository**: Service(`application`)는 JPA Repository 를 직접 참조하지 않고, 같은 도메인의 `implement` 패키지(Repository·`*WithCache`·메시지 발행·외부 호출)를 거친다. 캐시가 필요한 경우 `*WithCache` 래퍼 사용 (예: `BattleEventRepository` → `BattleEventRepositoryWithCache`). `api` 에서 JPA·db-core·redis-core 는 `implement` 만 import 한다. 관리자·워커·배치는 db-core 를 `domain` 밖 어디서나 쓸 수 있고, 워커의 redis-core 는 `implement` 만 import 한다.
+- **implement 계층의 Repository**: core-api 의 Service(`application`)는 JPA Repository 를 직접 참조하지 않고, 같은 도메인의 `implement` 패키지(Repository·`*WithCache`·메시지 발행·외부 호출)를 거친다. 캐시가 필요한 경우 `*WithCache` 래퍼 사용 (예: `BattleEventRepository` → `BattleEventRepositoryWithCache`). `api` 에서 JPA·db-core·redis-core 는 `implement` 만 import 한다. 관리자·워커·배치는 db-core 를 `domain` 밖 어디서나 쓸 수 있고, 워커의 redis-core 는 `implement` 만 import 한다.
 - **Service ↛ Service 의존 금지**: Service 는 다른 Service 를 주입받지 않는다(같은 도메인이어도). 다른 도메인의 기능이 필요하면 자기 `implement` 에서 그 도메인의 Service 로 부른다(관계 표에 '동기 호출'이 있는 방향만). 다른 도메인의 `implement` 와 진입 계층(`controller`·`consumer`·`schedule`·`job`)은 쓰지 않는다(응답 타입은 예외, QueryComposer 항목 참고). 다른 도메인의 데이터는 db-core·redis-core 의 그 도메인 패키지를 '데이터 읽기'가 있는 방향에서 읽기만 하고, 쓰기는 주인 도메인만 한다.
 - **Domain ID Reference**: 도메인 클래스에서 다른 도메인의 객체는 직접 참조하지 않고 ID로 참조
 - **QueryComposer**: `api.statistics.controller.query` 패키지의 `@Component`. 조회 API에서 서로 다른 도메인의 데이터를 조합하여 완성된 Response를 생성하는 읽기 전용 레이어. Controller에서 직접 호출. 다른 도메인의 Service 는 `controller.query`(하위 포함)에서만 쓰고, 다른 도메인의 응답 타입은 `controller`(하위 포함) 어디서나 쓸 수 있다. 모두 관계 표의 방향 안에서만. Repository(`implement` 패키지) 를 직접 참조하지 않고 Service 만 의존 — 데이터 접근은 Service 가 책임 (implement 계층의 Repository 패턴과 일관)
@@ -121,7 +118,7 @@ imstargg-backend/
 - **Redis 키 컨벤션 준수**: 로컬 캐시(Caffeine)에서도 향후 Redis 전환을 고려하여 Redis 키 컨벤션(`:` 구분자) 사용
 - **로컬 캐시는 버전 관리 불필요**: Caffeine 로컬 캐시(`brawler`, `battleEvent` 등) 는 프로세스 재시작 시 비워지므로 캐싱 객체 형태가 바뀌어도 자연 무효화된다 → 키에 버전 prefix 를 두지 않는다.
 - **Redis 캐시는 메서드별 버전 prefix**: Redis 영속 캐시(`statistics` 등) 는 캐싱 객체 형태 변경 시 역직렬화 오류 방지를 위해 키에 `v{N}:` prefix 를 둔다. `RedisCacheConfiguration.computePrefixWith` 같은 전역 버전이 아니라 **각 `@Cacheable(key=...)` 의 키 prefix 에 메서드 단위로** 둔다. 한 메서드의 반환 객체 구조만 바뀌어도 같은 cacheName 의 다른 메서드 캐시까지 함께 무효화되는 부담을 피하기 위함.
-- **키 형식**: `cacheName::v{N}:methodKey:param1:param2:...` (예: `statistics::v1:battleEventBrawlerResult:eventId:tierRange:startDate:endDate`)
+- **키 형식**: `cacheName::v{N}:methodKey:param1:param2:...` (예: `statistics::v9:brawlerResultStats:eventId:tierRange:patchId`)
 - **키-파라미터 동기화**: `@Cacheable` 메서드의 파라미터 변경 시 key 표현식도 함께 갱신 — 누락·형식 변경은 `StatisticsCacheKeyTest` 가 검증
 
 ### DB & Entity Conventions
@@ -133,7 +130,7 @@ imstargg-backend/
     - 같은 날 여러 변경이 있으면 title로 구분 (필요 시 `V260420a__...`, `V260420b__...` 형태로 순서를 드러내도 됨)
     - DDL은 `create ... if not exists`, DML은 `on conflict ... do nothing` 등 **멱등적**으로 작성
 - **@Table 인덱스 명시**: schema.sql 의 인덱스(PK 제외)는 엔티티 `@Table` 어노테이션에도 모두 반영한다. 일반 인덱스(`ix_`)는 `indexes = [Index(...)]`, 유니크 인덱스(`uk_`)는 `@Index(unique = true)` 또는 `uniqueConstraints = [UniqueConstraint(...)]` (둘 다 동등 — 통계 모듈의 복합 컬럼 유니크는 `UniqueConstraint` 관행). 정렬은 `columnList = "col desc"` 로 표현. `varchar_pattern_ops` 등 JPA `@Index` 로 표현 불가한 연산자 클래스/표현식 인덱스는 `columnList` 에 컬럼명만 두고 주석으로 연산자 클래스를 명시한다 (`ddl-auto: none` 이라 어노테이션은 문서화 목적).
-- **베이스 엔티티 상속**: 모든 엔티티는 `BaseTimeEntity` 상속 (createdAt, updatedAt). 게임에서 제거될 수 있는 브롤스타즈 자원(브롤러·기어·브롤러별 기어·가젯·스타파워·하이퍼차지·이벤트)은 `BaseSoftDeleteEntity` 상속 (deletedAt 추가)
+- **베이스 엔티티 상속**: 엔티티는 `BaseTimeEntity` 상속 (createdAt, updatedAt). 수집 전투의 팀원 줄 엔티티(`Collection*BattleTeamPlayerEntity`)만 상속하지 않는다. 헤더와 같은 트랜잭션에 쓰고 고치지 않으며 시각은 헤더에 있다. 게임에서 제거될 수 있는 브롤스타즈 자원(브롤러·기어·브롤러별 기어·가젯·스타파워·하이퍼차지·이벤트)은 `BaseSoftDeleteEntity` 상속 (deletedAt 추가)
   - soft-delete 는 `@SQLRestriction` 전역 필터 없이 **명시적으로** 거른다 (`...DeletedAtIsNull` 쿼리 메서드). 감지 알림 배치(`brawlerSyncJob`)·관리자는 삭제된 행도 읽어야 하기 때문 — 삭제된 항목은 API 가 계속 응답해도 신규로 감지하지 않는다
   - core-api 는 브롤러 하위 항목만 삭제분을 제외하고, 브롤러·이벤트 자체는 과거 전투 표시를 위해 거르지 않는다
 - **변경 가능한 컬럼 패턴**: 생성자 파라미터 → `var` + `protected set`
@@ -150,7 +147,7 @@ class SomeEntity(
 }
 ```
 
-- **JPA 쿼리 메서드 네이밍**: 리스트 반환 시 `findAll` 접두사 사용 (예: `findAllByEndTimeAfter`), 단건 반환 시 `find` 접두사 사용 (예: `findByBrawlStarsId`)
+- **JPA 쿼리 메서드 네이밍**: 리스트 반환 시 `findAll` 접두사 사용 (예: `findAllByEndTimeAfter`), 단건 반환 시 `find` 접두사 사용 (예: `findByBrawlStarsId`). 한 열의 값만 중복 없이 받는 조회는 `findDistinct…` (예: `findDistinctIconBrawlStarsIds`)
 - **JPQL 지양**: JPQL을 직접 사용하는 것은 최대한 지양. JpaRepository 쿼리 메서드(+EntityGraph)를 최대한 활용하고, 복잡한 쿼리의 경우 QueryDSL 사용
 
 ## Test Tags
