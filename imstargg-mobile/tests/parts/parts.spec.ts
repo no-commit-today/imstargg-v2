@@ -1,7 +1,7 @@
-import { expect, test as base, type Locator, type Page } from "@playwright/test";
-import { textStyles } from "~/ds/tokens";
+import { expect, test as base, type CDPSession, type Locator, type Page } from "@playwright/test";
+import { space, textStyles } from "~/ds/tokens";
 import { overflowing, touchTargets } from "../support/layout";
-import { ELLIPSIZED, NOT_PRESSABLE, PLACES, type Place } from "./boards";
+import { ELLIPSIZED, NOT_PRESSABLE, PLACES, ROW_FILLS, type Place } from "./boards";
 import { differences } from "./compare";
 import { measure } from "./measure";
 
@@ -16,11 +16,19 @@ const IMAGES: Record<string, string> = {
   "event/mode/icon": "event/mode",
 };
 
-const test = base.extend({
+const setInsets = (device: CDPSession, bottom: number) => device.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 40, bottom } });
+
+const test = base.extend<{ device: CDPSession }>({
+  // 시안의 기기처럼 상태 줄 40 · 아래 24 를 비운다. 세션을 하나 더 열면 0 으로 돌아가므로 화면마다 이 하나만 쓴다
+  device: [
+    async ({ page }, run) => {
+      const device = await page.context().newCDPSession(page);
+      await setInsets(device, 24);
+      await run(device);
+    },
+    { auto: true },
+  ],
   page: async ({ page }, run) => {
-    // 시안의 기기처럼 상태 줄 40 · 아래 24 를 비운다. 세션을 하나 더 열면 0 으로 돌아가므로 화면마다 이 하나만 쓴다
-    const device = await page.context().newCDPSession(page);
-    await device.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 40, bottom: 24 } });
     await page.route("https://cdn.imstargg.com/**", (route) => {
       const [, folder, file] = /^\/(.+)\/([^/]+)$/.exec(new URL(route.request().url()).pathname)!;
       return route.fulfill({ path: `../design-mockups/project/img/${IMAGES[folder!]}/${file}` });
@@ -314,6 +322,10 @@ test("넓은 화면에서 띠는 끝까지 닿고 안의 것은 600 안의 가�
   expect(await across(page.getByRole("link", { name: "통합 검색" }))).toEqual([652, 696]);
   expect(await across(page.getByTestId("sticky").locator("> * > *"))).toEqual([116, 684]);
   expect(await across(page.getByRole("link", { name: /^12위/ }))).toEqual([116, 684]);
+  await moveTo(page, 0);
+  // 탭은 첫 글자가, 셀렉트는 오른쪽 끝이 표의 끝에 맞는다
+  expect((await across(page.getByRole("tablist")))[0]).toBe(108);
+  expect((await across(page.getByRole("combobox")))[1]).toBe(684);
 });
 
 test("하단은 내용이 짧아도 화면 끝까지 닿고, 고지 글이 시안과 같다", async ({ page, context }) => {
@@ -343,9 +355,8 @@ test("하단의 첫 링크는 내용의 시작선에 서고 링크 사이는 24 
   }
 });
 
-test("하단의 링크는 아래 안전 영역이 0 인 기기에서도 누르는 범위가 48 이상이다", async ({ page }) => {
-  const device = await page.context().newCDPSession(page);
-  await device.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 40, bottom: 0 } });
+test("하단의 링크는 아래 안전 영역이 0 인 기기에서도 누르는 범위가 48 이상이다", async ({ page, device }) => {
+  await setInsets(device, 0);
   await openSpecimen(page, "screen/home");
   const targets = await page.evaluate(touchTargets);
   for (const name of ["이용약관", "개인정보처리방침", "Supercell's Fan Content Policy"]) {
@@ -362,6 +373,167 @@ test("켜진 메뉴를 다시 누르면 맨 위로 올라가고 헤더가 보인
   await expect.poll(() => page.getByTestId("scroll").evaluate((el) => el.scrollTop)).toBe(0);
   await expect(page.getByTestId("sticky")).not.toBeInViewport();
   await expect(page.getByTestId("header")).toBeInViewport({ ratio: 1 });
+});
+
+/** 랭킹 견본의 표 머리줄. 붙은 사본이 아니라 내용 안의 것이다. */
+const rankingHead = (page: Page) => page.locator('[data-testid="screen-head"] + * > *');
+/** 랭킹 견본의 한 줄. */
+const rankingRow = (page: Page, rank: number) => page.getByRole("link", { name: new RegExp(`^${rank}위`) }).locator("..");
+const headerTop = async (page: Page) => (await page.getByTestId("header").boundingBox())!.y;
+const stickyTop = async (page: Page) => (await page.getByTestId("sticky").boundingBox())!.y;
+/** 손가락으로 표를 잡고 이만큼 민다. 음수면 위로 밀어 화면이 내려간다. fling 은 빠르게 밀고 놓아 미끄러지게 한다. */
+const swipe = (device: CDPSession, distance: number, fling = false) =>
+  device.send("Input.synthesizeScrollGesture", { x: 206, y: 600, yDistance: distance, speed: fling ? 20_000 : 800, preventFling: !fling, gestureSourceType: "touch" });
+/** 네 변의 안쪽 끝과 가운데를 덮은 것이 없는가. */
+const isOnTop = (one: Locator) =>
+  one.evaluate((el) => {
+    const { left, top, right, bottom } = el.getBoundingClientRect();
+    const [x, y] = [(left + right) / 2, (top + bottom) / 2];
+    return [[x, top + 2], [right - 2, y], [x, bottom - 2], [left + 2, y], [x, y]].every(([at, down]) => el.contains(document.elementFromPoint(at!, down!)));
+  });
+
+test("랭킹의 제목 · 탭 · 셀렉트 · 표가 시안과 같은 자리에 같은 모양으로 선다", async ({ page, context }) => {
+  const board = await context.newPage();
+  await openSpecimen(page, "screen/ranking");
+  await drawn(page.getByTestId("scroll"));
+  for (const [at, mobile] of [
+    [".isg-pagehead__text", page.getByRole("heading", { name: "트로피 랭킹" }).locator("..")],
+    [".isg-tabs", page.getByRole("tablist")],
+    [".isg-select", page.getByRole("combobox")],
+    ["thead > tr", rankingHead(page)],
+    [".isg-table__row:nth-child(1)", rankingRow(page, 1)],
+    [".isg-table__row:nth-child(5)", rankingRow(page, 5)],
+  ] as const) {
+    const design = await openBoard(board, { board: "AppRanking", at });
+    expect.soft(await mobile.boundingBox(), at).toEqual(await design.boundingBox());
+    const skip = at === "thead > tr" ? { fills: ROW_FILLS } : {};
+    expect.soft(differences(await design.evaluate(measure), await mobile.evaluate(measure), skip), at).toEqual([]);
+  }
+});
+
+test("브롤러별 랭킹은 거르기 줄과 열린 목록의 자리가 시안과 같다", async ({ page, context }) => {
+  const board = await context.newPage();
+  await openSpecimen(page, "screen/ranking");
+  await page.getByRole("tab", { name: "브롤러별" }).tap();
+  const brawler = page.getByRole("combobox", { name: "브롤러, 쉘리" });
+  for (const [at, mobile] of [
+    [".isg-tabs", page.getByRole("tablist")],
+    [".isg-filterbar > .isg-select", page.getByRole("combobox", { name: "국가, 글로벌" })],
+    [".isg-select-wrap > .isg-select", brawler],
+    ["thead > tr", rankingHead(page)],
+    [".isg-table__row:nth-child(5)", rankingRow(page, 5)],
+  ] as const) {
+    const design = await openBoard(board, { board: "AppSelectLong", at });
+    expect.soft(await mobile.boundingBox(), at).toEqual(await design.boundingBox());
+  }
+  await brawler.tap();
+  expect(await page.getByTestId("float").boundingBox()).toEqual(await board.locator(".isg-menu").boundingBox());
+  await page.getByRole("radio", { name: "콜트" }).tap();
+  await expect(page.getByRole("combobox", { name: "브롤러, 콜트" })).toBeVisible();
+  // 머리줄은 거르기 줄의 56 만큼 더 내려야 붙는다
+  await moveTo(page, 232);
+  await expect(page.getByTestId("sticky")).not.toBeInViewport();
+  await scrollTo(page, 233);
+});
+
+test("49 를 내리면 헤더가 숨고, 머리줄이 띠 아래에 붙고, 올리면 헤더가 나온다", async ({ page, device }) => {
+  await openSpecimen(page, "screen/ranking");
+  await page.mouse.move(206, 600);
+  await page.mouse.wheel(0, 48);
+  await expect.poll(() => page.getByTestId("scroll").evaluate((el) => el.scrollTop)).toBe(48);
+  expect(await headerTop(page)).toBe(40);
+  await page.mouse.wheel(0, 1);
+  await expect.poll(() => headerTop(page)).toBe(-8);
+  await expect(page.getByTestId("sticky")).not.toBeInViewport();
+
+  await swipe(device, -300);
+  await expect.poll(() => stickyTop(page)).toBe(40);
+  expect(await headerTop(page)).toBe(-8);
+  await swipe(device, 60);
+  await expect.poll(() => headerTop(page)).toBe(40);
+  expect(await stickyTop(page)).toBe(88);
+});
+
+test("셀렉트의 목록은 누른 자리에 맞고 헤더와 머리줄 위에 그려진다", async ({ page }) => {
+  await openSpecimen(page, "screen/ranking");
+  const country = page.getByRole("combobox", { name: /^국가/ });
+  const list = page.getByTestId("float");
+  const choose = async (name: string) => {
+    await list.getByRole("radio", { name }).tap();
+    await expect(list).toHaveCount(0);
+    await expect(country).toHaveAccessibleName(`국가, ${name}`);
+  };
+  // 맨 위, 그리고 헤더가 숨은 자리
+  for (const [scroll, header, name] of [[0, 40, "한국"], [100, -8, "글로벌"]] as const) {
+    await moveTo(page, scroll);
+    await expect.poll(() => headerTop(page)).toBe(header);
+    const { x, y, width, height } = (await country.boundingBox())!;
+    await country.tap();
+    const opened = (await list.boundingBox())!;
+    expect({ top: opened.y, right: opened.x + opened.width }).toEqual({ top: y + height + space[4], right: x + width });
+    expect(await isOnTop(list), `${scroll} 을 내린 자리`).toBe(true);
+    await choose(name);
+  }
+
+  // 낮은 화면에서는 위로 떠 헤더에 걸친다. 셀렉트가 보이는 동안은 머리줄이 붙지 않으므로 연 채로 내려 겹친다
+  await page.setViewportSize({ width: 412, height: 300 });
+  await moveTo(page, 0);
+  await country.tap();
+  // 붙은 머리줄은 40 ~ 84, 헤더는 40 ~ 88 이다
+  expect((await list.boundingBox())!.y + 2).toBeLessThan(84);
+  expect(await isOnTop(list), "헤더 위").toBe(true);
+  await scrollTo(page, 400);
+  await expect.poll(() => stickyTop(page)).toBe(40);
+  expect(await isOnTop(list), "붙은 머리줄 위").toBe(true);
+  await choose("한국");
+});
+
+test("200줄의 끝까지 세게 내려도 마지막 줄이 온전하고 제스처 막대에 가리지 않는다", async ({ page, device }) => {
+  const last = rankingRow(page, 200);
+  for (const bottom of [0, 24, 48]) {
+    await setInsets(device, bottom);
+    await openSpecimen(page, "screen/ranking");
+    await expect.poll(async () => {
+      await swipe(device, -500, true);
+      return page.getByTestId("scroll").evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop);
+    }).toBe(0);
+    // 화면 끝의 여백 32 와 막대의 자리만큼 위에서 끝난다
+    const { y, height } = (await last.boundingBox())!;
+    expect(y + height, `${bottom}`).toBe(915 - 32 - bottom);
+    expect(await isOnTop(last), `${bottom}`).toBe(true);
+    expect(await page.evaluate(overflowing), `${bottom}`).toEqual([]);
+  }
+});
+
+test("랭킹은 좁은 화면과 큰 글자에서도 넘치지 않고 누르는 범위가 48 이상이다", async ({ page }) => {
+  for (const [width, scale] of [[320, 1], [320, 1.3], [360, 1], [360, 1.3], [412, 1], [412, 1.3]] as const) {
+    await page.setViewportSize({ width, height: 915 });
+    await openSpecimen(page, "screen/ranking", `?font-scale=${scale}`);
+    // 폭 320 에 글자를 키우면 탭 옆의 셀렉트는 … 로 줄어들고 넘치지만 않는다
+    const allowed = width === 320 && scale > 1 ? /^말줄임 .*"글로벌"$/ : null;
+    const check = async (where: string) => {
+      const lines = await page.evaluate(overflowing);
+      expect.soft(lines.filter((line) => !allowed?.test(line)), `${width} · ${scale}배 · ${where}`).toEqual([]);
+    };
+    for (const kind of ["플레이어", "브롤러별"]) {
+      await page.getByRole("tab", { name: kind }).tap();
+      await check(kind);
+      const small = (await page.evaluate(touchTargets)).filter((target) => target.width < 48 || target.height < 48);
+      expect.soft(small, `${width} · ${scale}배 · ${kind}`).toEqual([]);
+    }
+    await moveTo(page, 1_000_000);
+    await expect(rankingRow(page, 200)).toBeInViewport({ ratio: 1 });
+    await check("세 자리 순위");
+  }
+});
+
+test("줄을 누르면 열리고, 줄에서 밀기 시작하면 밀리기만 한다", async ({ page, device }) => {
+  await openSpecimen(page, "screen/ranking");
+  await swipe(device, -200);
+  await expect.poll(() => page.getByTestId("scroll").evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
+  await expect(page).toHaveURL(/ranking$/);
+  await rankingRow(page, 8).tap();
+  await expect(page).toHaveURL(/club$/);
 });
 
 // 눈으로 보는 그림. 부품마다 한 장: 이름 · 시안 · 앱

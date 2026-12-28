@@ -15,7 +15,8 @@ import { Footer } from "~/features/screen/Footer";
 import { Gutter } from "~/features/screen/Gutter";
 import { ScreenList } from "~/features/screen/ScreenList";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
-import { MEMBER_COLUMNS, RANKING_COLUMNS } from "./table";
+import { Ranking } from "./ranking";
+import { MEMBER_COLUMNS } from "./table";
 
 const ignore = () => undefined;
 
@@ -27,11 +28,9 @@ const styles = StyleSheet.create({
   contents: { backgroundColor: colors.canvas },
 });
 
-type Player = { place: number; name: string; trophies: number };
-const players = (count: number): Player[] => Array.from({ length: count }, (_, i) => ({ place: i + 1, name: `플레이어 ${i + 1}`, trophies: 98_412 - i * 211 }));
-const PLAYERS = players(200);
-const MEMBERS = players(30);
-const keyOf = ({ place }: Player) => String(place);
+type Member = { name: string; trophies: number };
+const MEMBERS: readonly Member[] = Array.from({ length: 30 }, (_, i) => ({ name: `플레이어 ${i + 1}`, trophies: 98_412 - i * 211 }));
+const keyOf = ({ name }: Member) => name;
 
 const Title = ({ children }: { children: string }) => (
   <Gutter style={styles.title}>
@@ -39,33 +38,7 @@ const Title = ({ children }: { children: string }) => (
   </Gutter>
 );
 
-const rankingRow = ({ item: { place, name, trophies }, index }: ListRenderItemInfo<Player>) => (
-  <TableRow
-    columns={RANKING_COLUMNS}
-    label={`${place}위, ${name}, 별빛 클럽, 트로피 ${formatNumber(trophies)}`}
-    onPress={ignore}
-    last={index === PLAYERS.length - 1}
-    cells={{
-      rank: <Text type="body-compact" color="ink-2">{String(place)}</Text>,
-      name: <NameCell leading={<BrawlerAvatar decorative type="player" name={name} imageUrl={null} />} name={name} sub="별빛 클럽" />,
-      trophies: <NumberCell strong>{formatNumber(trophies)}</NumberCell>,
-    }}
-  />
-);
-
-const Ranking = () => (
-  <ScreenList
-    menu="rankings"
-    data={PLAYERS}
-    keyExtractor={keyOf}
-    renderItem={rankingRow}
-    rowHeight={rowHeight(useFontScale())}
-    head={<Title>트로피 랭킹</Title>}
-    renderSticky={(stuck) => <TableHead columns={RANKING_COLUMNS} stuck={stuck} />}
-  />
-);
-
-const memberRow = ({ item: { name, trophies } }: ListRenderItemInfo<Player>) => (
+const memberRow = ({ item: { name, trophies } }: ListRenderItemInfo<Member>) => (
   <TableRow
     columns={MEMBER_COLUMNS}
     label={`${name}, 부회장, 트로피 ${formatNumber(trophies)}`}

@@ -159,7 +159,7 @@ const TIER_RANGE = (
     )}
   </Choosing>
 );
-const BRAWLERS = ["쉘리", "콜트", "불", "브록", "리코", "스파이크", "발리", "제시", "니타", "다이너마이크"].map((label, i) => ({
+export const BRAWLERS = ["쉘리", "콜트", "불", "브록", "리코", "스파이크", "발리", "제시", "니타", "다이너마이크"].map((label, i) => ({
   value: label,
   label,
   image: `${PIN}/${16000000 + i}.webp`,
