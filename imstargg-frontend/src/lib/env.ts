@@ -2,6 +2,8 @@ export interface Env {
   NEXT_PUBLIC_API_BASE_URL: string;
   NEXT_PUBLIC_SITE_URL: string;
   NEXT_PUBLIC_APP_VERSION: string;
+  /** 요청 하나의 상한 시간(ms). 모바일 앱만 정한다. 웹은 비워 둔다. */
+  REQUEST_TIMEOUT_MS?: number;
 }
 
 const DEFAULT_SITE_URL = "https://imstargg.com";
