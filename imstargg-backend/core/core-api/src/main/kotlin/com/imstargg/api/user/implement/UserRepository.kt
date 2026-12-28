@@ -8,7 +8,9 @@ import com.imstargg.api.user.domain.UserSession
 import com.imstargg.api.user.domain.UserSessionToken
 import com.imstargg.api.user.domain.UserSessions
 import com.imstargg.infrastructure.db.core.user.UserEntity
+import com.imstargg.infrastructure.db.core.user.UserIdentityEntity
 import com.imstargg.infrastructure.db.core.user.UserSessionEntity
+import com.imstargg.infrastructure.db.core.user.repository.UserIdentityJpaRepository
 import com.imstargg.infrastructure.db.core.user.repository.UserJpaRepository
 import com.imstargg.infrastructure.db.core.user.repository.UserSessionJpaRepository
 import org.springframework.dao.DataIntegrityViolationException
@@ -26,6 +28,7 @@ import java.time.Instant
 @Repository
 class UserRepository(
     private val userJpaRepository: UserJpaRepository,
+    private val userIdentityJpaRepository: UserIdentityJpaRepository,
     private val userSessionJpaRepository: UserSessionJpaRepository,
     private val properties: UserSessionProperties,
     transactionManager: PlatformTransactionManager,
@@ -101,18 +104,27 @@ class UserRepository(
     fun withdraw(userId: Long) {
         userJpaRepository.findWithLockById(userId) ?: return
         userSessionJpaRepository.deleteAllByIdInBatch(userSessionJpaRepository.findAllByUserId(userId).map { it.id!! })
+        userIdentityJpaRepository.deleteAllByIdInBatch(userIdentityJpaRepository.findAllByUserId(userId).map { it.id!! })
         userJpaRepository.deleteAllByIdInBatch(listOf(userId))
     }
 
-    private fun findWithLock(providerUserId: ProviderUserId): UserEntity? =
-        userJpaRepository.findWithLockByProviderAndProviderUserId(providerUserId.provider, providerUserId.value)
+    /** 처음 온 사용자면 null. 로그인 수단을 찾고 잠그는 사이에 탈퇴한 사용자도 처음 온 것으로 본다 */
+    private fun findWithLock(providerUserId: ProviderUserId): UserEntity? {
+        val identity =
+            userIdentityJpaRepository.findByProviderAndProviderUserId(providerUserId.provider, providerUserId.value) ?: return null
+        return userJpaRepository.findWithLockById(identity.user.id!!)
+    }
 
     private fun signUp(
         providerUserId: ProviderUserId,
         ageConfirmed: Boolean,
     ): UserEntity {
         if (!ageConfirmed) throw CoreException(ErrorType.AGE_CONFIRMATION_REQUIRED)
-        return userJpaRepository.save(UserEntity(provider = providerUserId.provider, providerUserId = providerUserId.value))
+        val user = userJpaRepository.save(UserEntity())
+        userIdentityJpaRepository.save(
+            UserIdentityEntity(user = user, provider = providerUserId.provider, providerUserId = providerUserId.value),
+        )
+        return user
     }
 
     private fun deleteSessionsBeforeLogin(
