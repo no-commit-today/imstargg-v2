@@ -62,6 +62,7 @@ DIRECT_PATH_MAP: list[tuple[str, list[str]]] = [
     ("imstargg-backend/core/core-admin/", []),
     ("imstargg-frontend/src/lib/", ["frontend", "mobile"]),
     ("imstargg-frontend/src/domains/", ["frontend", "mobile"]),
+    ("imstargg-frontend/src/features/owned-brawlers/ownedRows.ts", ["frontend", "mobile"]),
     ("imstargg-frontend/src/features/renewal/listOpen.ts", ["frontend", "mobile"]),
     ("imstargg-frontend/src/features/search/groupText.ts", ["frontend", "mobile"]),
     ("imstargg-frontend/src/features/search/runSearch.ts", ["frontend", "mobile"]),

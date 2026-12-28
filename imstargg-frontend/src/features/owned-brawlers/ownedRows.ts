@@ -1,10 +1,8 @@
 import type { BrawlerRarity, BrawlerRole } from "@/domains/brawler/dto";
-import { BRAWLER_ROLE_ORDER, roleIconUrl, roleLabel } from "@/domains/brawler/labels";
+import { BRAWLER_ROLE_ORDER } from "@/domains/brawler/labels";
 import type { Brawler } from "@/domains/brawler/model";
 import type { PlayerBrawler } from "@/domains/player/model";
 import type { PlayerBrawlerStatsItem } from "@/domains/statistics/player";
-import type { RoleFilterCell, SelectOption } from "@/ds/components";
-import { formatPercent } from "@/lib/format";
 import type { TableSort } from "@/lib/sort";
 
 /*
@@ -45,24 +43,22 @@ export function joinOwnedWithSeason(owned: readonly PlayerBrawler[], stats: read
   return rows;
 }
 
-export type RoleValue = BrawlerRole | "";
+export interface RoleTotal {
+  /** null 은 전체. */
+  role: BrawlerRole | null;
+  battles: number;
+  /** 승 합 ÷ 전투 합(응답 승률과 같은 정의). 전투가 없으면 null. */
+  winRate: number | null;
+}
 
-/** 역할 칸 여덟(전체 + 역할 일곱, 디자인 시스템 차례). 승률 = 승 합 ÷ 전투 합(응답 승률과 같은 정의). */
-export function roleCells(rows: readonly OwnedRow[]): RoleFilterCell<RoleValue>[] {
-  const sum = (list: readonly OwnedRow[]) => {
+/** 전체 + 역할 일곱(디자인 시스템 차례)의 합. */
+export function roleTotals(rows: readonly OwnedRow[]): RoleTotal[] {
+  return [null, ...BRAWLER_ROLE_ORDER].map((role) => {
+    const list = role === null ? rows : rows.filter((r) => r.brawler.role === role);
     const battles = list.reduce((n, r) => n + r.battles, 0);
     const victories = list.reduce((n, r) => n + r.victories, 0);
-    return { battles, winRate: battles === 0 ? null : formatPercent(victories / battles) };
-  };
-  return [
-    { value: "", name: "전체", lineName: "전체 역할", iconUrl: null, ...sum(rows) },
-    ...BRAWLER_ROLE_ORDER.map((role) => ({
-      value: role,
-      name: roleLabel(role),
-      iconUrl: roleIconUrl(role),
-      ...sum(rows.filter((r) => r.brawler.role === role)),
-    })),
-  ];
+    return { role, battles, winRate: battles === 0 ? null : victories / battles };
+  });
 }
 
 /** 역할 · 이름(앞뒤 공백 · 대소문자 무시)으로 거른다. 순서는 그대로. */
@@ -74,17 +70,6 @@ export function filterOwnedRows(rows: readonly OwnedRow[], f: { role: BrawlerRol
 export type OwnedSortKey = "battles" | "winRate" | "trophies" | "power" | "rarity" | "name" | "latest";
 
 export const DEFAULT_OWNED_SORT: TableSort<OwnedSortKey> = { key: "battles", order: "descending" };
-
-/** 정렬 셀렉트(보드 일곱 가지, 결정 기록 33장 사람 결정 B). 표 머리 정렬 버튼도 같은 키를 쓴다. */
-export const OWNED_SORT_OPTIONS: readonly SelectOption<OwnedSortKey>[] = [
-  { value: "battles", label: "전투" },
-  { value: "winRate", label: "승률" },
-  { value: "trophies", label: "트로피" },
-  { value: "power", label: "파워레벨" },
-  { value: "rarity", label: "희귀도" },
-  { value: "name", label: "이름" },
-  { value: "latest", label: "최신순" },
-];
 
 const RARITY_ORDER: Record<BrawlerRarity, number> = {
   STARTING_BRAWLER: 0,

@@ -7,10 +7,10 @@ import {
   DEFAULT_OWNED_SORT,
   filterOwnedRows,
   joinOwnedWithSeason,
-  roleCells,
+  roleTotals,
   sortOwnedRows,
   type OwnedRow,
-} from "./joinOwnedWithSeason";
+} from "./ownedRows";
 
 function brawler(id: number, name: string, role: BrawlerRole = "TANK", rarity: BrawlerRarity = "EPIC"): Brawler {
   return { id, name, rarity, role, portraitImageUrl: null, pinImageUrl: null };
@@ -71,23 +71,30 @@ describe("joinOwnedWithSeason", () => {
   });
 });
 
-describe("roleCells", () => {
-  it("전체 + 역할 일곱(디자인 시스템 차례): 전투 합, 승률 = 승 합 ÷ 전투 합", () => {
-    const cells = roleCells(joinOwnedWithSeason(OWNED, STATS));
-    expect(cells.map((c) => [c.value, c.name, c.battles, c.winRate])).toEqual([
-      ["", "전체", 304, "57.6%"],
-      ["TANK", "탱커", 0, null],
-      ["DAMAGE_DEALER", "대미지 딜러", 142, "62.0%"],
-      ["ASSASSIN", "어쌔신", 0, null],
-      ["MARKSMAN", "저격수", 0, null],
-      ["ARTILLERY", "투척수", 0, null],
-      ["CONTROLLER", "컨트롤러", 81, "49.4%"],
-      ["SUPPORT", "서포터", 81, "58.0%"],
+describe("roleTotals", () => {
+  const totals = roleTotals(joinOwnedWithSeason(OWNED, STATS));
+
+  it("첫 줄은 전체의 합, 이어서 역할 일곱(디자인 시스템 차례): 승률 = 승 합 ÷ 전투 합(무승부도 전투에 든다)", () => {
+    expect(totals.map((t) => [t.role, t.battles, t.winRate])).toEqual([
+      [null, 304, 175 / 304],
+      ["TANK", 0, null],
+      ["DAMAGE_DEALER", 142, 88 / 142],
+      ["ASSASSIN", 0, null],
+      ["MARKSMAN", 0, null],
+      ["ARTILLERY", 0, null],
+      ["CONTROLLER", 81, 40 / 81],
+      ["SUPPORT", 81, 47 / 81],
     ]);
-    expect(cells[0].iconUrl).toBeNull();
-    // 744 미만의 접힌 줄에서만 '전체 역할' 이다. 다른 역할은 이름 그대로다.
-    expect(cells.map((c) => c.lineName).filter(Boolean)).toEqual(["전체 역할"]);
-    expect(cells[1].iconUrl).toBe("/assets/icon_class_tank.svg");
+  });
+
+  it("같은 역할의 브롤러가 여럿이면 승과 전투를 더한 뒤에 나눈다(승률의 평균이 아니다)", () => {
+    const rows = joinOwnedWithSeason([owned(BULL), owned(FRANK)], [stat(BULL, 10, 9, 1), stat(FRANK, 30, 3, 27)]);
+    expect(roleTotals(rows).find((t) => t.role === "TANK")).toEqual({ role: "TANK", battles: 40, winRate: 12 / 40 });
+  });
+
+  it("전투가 0 이면 승률은 0 이 아니라 null: 보유 브롤러가 있는 역할도, 보유 브롤러가 없을 때의 전체도", () => {
+    expect(totals.find((t) => t.role === "TANK")?.winRate).toBeNull();
+    expect(roleTotals([])[0]).toEqual({ role: null, battles: 0, winRate: null });
   });
 });
 

@@ -18,20 +18,18 @@ import type { BrawlerRole } from "@/domains/brawler/dto";
 import type { PlayerBrawler } from "@/domains/player/model";
 import type { PlayerSeasonType } from "@/domains/statistics/api";
 import { statsQueries } from "@/domains/statistics/queries";
-import type { TableSort } from "@/lib/sort";
-import { useShallowSearchParams } from "@/web/shallowSearch";
-import { useRowMove } from "@/web/useRowMove";
 import {
   DEFAULT_OWNED_SORT,
   filterOwnedRows,
   joinOwnedWithSeason,
-  OWNED_SORT_OPTIONS,
-  roleCells,
   sortOwnedRows,
   type OwnedSortKey,
-  type RoleValue,
-} from "../_lib/joinOwnedWithSeason";
+} from "@/features/owned-brawlers/ownedRows";
+import type { TableSort } from "@/lib/sort";
+import { useShallowSearchParams } from "@/web/shallowSearch";
+import { useRowMove } from "@/web/useRowMove";
 import type { PlayerBrawlersTabData } from "../_lib/loadPlayerBrawlersTab";
+import { OWNED_SORT_OPTIONS, roleCells, type RoleValue } from "../_lib/ownedFilters";
 import { OwnedBrawlersTable } from "./OwnedBrawlersTable";
 import { useRetry } from "@/web/queryFailed";
 
