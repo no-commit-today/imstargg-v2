@@ -6,12 +6,16 @@
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
+    "preview": "node scripts/with-mock-api.mjs --port 4020 expo start --web --localhost --port 8090",
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
     "lint": "eslint --max-warnings 0 .",
     "knip": "knip",
     "test": "jest --watch",
     "test:run": "jest --ci",
+    "build:fixture": "node scripts/with-mock-api.mjs --port 4021 expo export --platform web --output-dir dist-web",
+    "start:fixture": "node scripts/with-mock-api.mjs --port 4021 node scripts/serve-spa.mjs dist-web --port 3200",
+    "test:e2e": "playwright test",
     "bundle": "expo export --platform android --platform web --output-dir dist",
     "prebuild:android": "expo prebuild --platform android --clean",
     "icons": "node scripts/render-icons.mjs"
