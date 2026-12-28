@@ -83,7 +83,7 @@ imstargg-backend/
 ### API 경로 컨벤션
 
 - `/api` prefix 사용하지 않음 (예: `/v1/brawlers`, `/v1/events/rotation`)
-- ID가 뒤따르지 않는 경로는 단수형 사용 (예: `/v1/brawler/search`, `/v1/event/search`)
+- 자원의 목록과 단건은 복수형 사용 (예: `/v1/brawlers`, `/v1/players/{tag}`), 검색과 통계 조회는 단수형 사용 (예: `/v1/brawler/search`, `/v1/statistics/brawler/result`)
 
 ### Key Patterns
 
