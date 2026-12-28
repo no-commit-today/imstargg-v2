@@ -14,10 +14,11 @@ import {
   TierBadge,
   ToggleHeader,
 } from "@/ds/components";
+import type { BrawlerSortKey, BrawlerStatRow } from "@/domains/statistics/brawlerRows";
 import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
 import type { StatsFilter } from "@/domains/statistics/queries";
 import type { TableSort } from "@/lib/sort";
-import { toRowView, type BrawlerSortKey, type BrawlerStatRow } from "../_lib/brawlerRows";
+import { toRowView } from "../_lib/brawlerRows";
 import { HardEnemies } from "./HardEnemies";
 import { useRowMove } from "@/web/useRowMove";
 

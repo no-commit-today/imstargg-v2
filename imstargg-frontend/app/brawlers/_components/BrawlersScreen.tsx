@@ -14,6 +14,14 @@ import {
   type PageHeadArt,
 } from "@/ds/components";
 import { hasBanRate } from "@/domains/statistics/banRate";
+import {
+  DEFAULT_BRAWLER_SORT,
+  filterBrawlerRows,
+  joinBrawlerRows,
+  sortBrawlerRows,
+  visibleBrawlerSort,
+  type BrawlerSortKey,
+} from "@/domains/statistics/brawlerRows";
 import type { BrawlerResultStats } from "@/domains/statistics/model";
 import { isDefaultStatsFilter, sameStatsFilter, statsQueries, toStatsFilter, type StatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
@@ -25,16 +33,7 @@ import type { TableSort } from "@/lib/sort";
 import { AdUnit } from "@/web/ads/AdUnit";
 import { AD_SLOTS } from "@/web/ads/slots";
 import { useShallowSearchParams } from "@/web/shallowSearch";
-import {
-  DEFAULT_BRAWLER_SORT,
-  filterBrawlerRows,
-  joinBrawlerRows,
-  parseRole,
-  ROLE_OPTIONS,
-  sortBrawlerRows,
-  visibleBrawlerSort,
-  type BrawlerSortKey,
-} from "../_lib/brawlerRows";
+import { parseRole, ROLE_OPTIONS } from "../_lib/brawlerRows";
 import type { BrawlersPageData } from "../_lib/loadBrawlersPage";
 import { BrawlersTable } from "./BrawlersTable";
 import { WinRateChangeCards } from "./WinRateChangeCards";

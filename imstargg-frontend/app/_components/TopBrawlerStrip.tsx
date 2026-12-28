@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { BrawlerAvatar, LinkPending, TierBadge } from "@/ds/components";
 import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
+import type { TopBrawler } from "@/domains/statistics/brawlerRows";
 import { formatPercent } from "@/lib/format";
 import { routes } from "@/lib/routes";
-import type { TopBrawler } from "../_lib/homeStrips";
 import { HomeStrip } from "./HomeStrip";
 
 /** 이번 패치 티어 상위. 여섯을 넣고 744 미만에서는 CSS 가 셋만 보인다. */

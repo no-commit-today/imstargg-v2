@@ -6,9 +6,9 @@ import Link from "next/link";
 import { RouterContext } from "next/dist/shared/lib/router-context.shared-runtime";
 import type { NextRouter } from "next/router";
 import type { Brawler } from "@/domains/brawler/model";
+import { DEFAULT_BRAWLER_SORT, type BrawlerStatRow } from "@/domains/statistics/brawlerRows";
 import { server } from "../../../tests/setup/msw";
 import { renderWithProviders } from "../../../tests/setup/renderWithProviders";
-import { DEFAULT_BRAWLER_SORT, type BrawlerStatRow } from "../_lib/brawlerRows";
 import { BrawlersTable } from "./BrawlersTable";
 
 /*

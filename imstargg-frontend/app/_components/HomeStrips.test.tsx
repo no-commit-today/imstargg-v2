@@ -4,8 +4,8 @@ import Link from "next/link";
 import { RouterContext } from "next/dist/shared/lib/router-context.shared-runtime";
 import type { NextRouter } from "next/router";
 import type { RotationEvent } from "@/domains/event/model";
+import type { TopBrawler } from "@/domains/statistics/brawlerRows";
 import { hydrateAt } from "../../tests/setup/hydrateAt";
-import type { TopBrawler } from "../_lib/homeStrips";
 import { RotationStrip } from "./RotationStrip";
 import { TopBrawlerStrip } from "./TopBrawlerStrip";
 

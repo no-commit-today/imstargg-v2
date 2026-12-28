@@ -54,6 +54,12 @@ describe("loadHomePage", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it("티어 상위는 여섯까지다", async () => {
+    const items = [70, 90, 80, 60, 50, 40, 30].map((tierScore, i) => ({ ...STATS.items[0], brawler: { ...COLT, id: i + 1 }, tierScore }));
+    server.use(http.get("*/v1/statistics/brawler/result", () => HttpResponse.json({ ...STATS, items })));
+    expect((await loadHomePage()).topBrawlers.map((t) => t.brawler.id)).toEqual([2, 3, 1, 4, 5, 6]);
+  });
+
   it("로테이션이 실패하면 그 묶음만 비고 경고 한 줄을 남긴다", async () => {
     server.use(http.get("*/v1/events/rotation", failed));
     const data = await loadHomePage();
