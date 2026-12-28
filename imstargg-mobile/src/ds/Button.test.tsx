@@ -1,9 +1,11 @@
 import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import { Button, IconButton } from "./Button";
 import { Surface } from "./Surface";
-import { colors, surfaceColors } from "./tokens";
+import { colors, motion, surfaceColors } from "./tokens";
 
 const icons = () => screen.container.queryAll((node) => node.type === "RNSVGSvgView");
+/** 아이콘을 담은 칸. 보이는 면이고, 진행 중이면 그 안에서 도는 칸이다. */
+const iconBox = () => icons()[0]!.parent!;
 /** 버튼의 보이는 면. 누르는 칸 안에 있어 줄어들어도 닿는 범위는 그대로다. */
 const face = (name: string) => screen.getByText(name).parent!;
 const hold = (name: string) => fireEvent(screen.getByRole("button", { name }), "responderGrant", { persist: () => undefined, nativeEvent: {} });
@@ -84,10 +86,35 @@ test("그림뿐인 버튼은 이름으로 찾아 누른다", async () => {
   expect(onPress).toHaveBeenCalledTimes(1);
 });
 
-test("그림뿐인 버튼은 누르는 동안 그림이 진해진다", async () => {
+test("그림뿐인 버튼은 누르는 동안 바탕이 깔리고 그림이 진해진다", async () => {
   await render(<IconButton icon="x" label="닫기" onPress={jest.fn()} />);
   const strokes = () => screen.container.queryAll((node) => node.type === "RNSVGPath").map((path) => path.props.stroke);
   const before = strokes();
   await hold("닫기");
+  expect(iconBox()).toHaveStyle({ backgroundColor: colors["surface-hover"] });
   expect(strokes()).not.toEqual(before);
+});
+
+describe("움직임", () => {
+  const wait = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  test.each([
+    ["Button", "전적 갱신", <Button key="button" variant="primary" icon="refresh-cw" onPress={jest.fn()}>전적 갱신</Button>],
+    ["IconButton", "닫기", <IconButton key="icon-button" icon="x" label="닫기" onPress={jest.fn()} />],
+  ])("누르고 있으면 보이는 면이 0.97 로 줄어든다: %s", async (_part, name, button) => {
+    await render(button);
+    await hold(name);
+    await wait(motion.press);
+    expect(iconBox().props.jestAnimatedStyle.value.transform).toEqual([{ scale: 0.97 }]);
+  });
+
+  test("`busy` 면 진행 아이콘이 돈다", async () => {
+    await render(<Button variant="primary" icon="refresh-cw" busy onPress={jest.fn()}>갱신 중…</Button>);
+    await wait(250);
+    const [{ rotate }] = iconBox().props.jestAnimatedStyle.value.transform;
+    expect(parseFloat(rotate)).toBeGreaterThan(80);
+    expect(parseFloat(rotate)).toBeLessThan(100);
+  });
 });

@@ -17,7 +17,8 @@ const subscribe = (notify: () => void) => {
   subscribers.add(notify);
   return () => void subscribers.delete(notify);
 };
-const useStill = () => useSyncExternalStore(subscribe, () => reduced);
+/** 기기의 '움직임 줄이기' 가 켜져 있는가. */
+export const useStill = () => useSyncExternalStore(subscribe, () => reduced);
 
 const timing = (duration: number) => ({ duration, reduceMotion: ReduceMotion.Never });
 const PRESS = timing(motion.press);

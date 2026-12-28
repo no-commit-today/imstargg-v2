@@ -1,11 +1,12 @@
-import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import { FilterChips, SegmentedControl } from "./choices";
-import { colors, surfaceColors } from "./tokens";
+import { colors, motion, surfaceColors } from "./tokens";
 
 const OPTIONS = [
   { value: "trophy", label: "트로피전" },
   { value: "ranked", label: "경쟁전" },
 ] as const;
+const hold = (chip: Parameters<typeof fireEvent>[0]) => fireEvent(chip, "responderGrant", { persist: () => undefined, nativeEvent: {} });
 
 describe.each([
   ["SegmentedControl", SegmentedControl],
@@ -32,11 +33,20 @@ describe.each([
 
   test("누르는 동안 바탕과 글자가 진해지고, 고른 칸은 그대로다", async () => {
     await render(<Choices label="전투 유형" value="trophy" options={OPTIONS} onValueChange={jest.fn()} />);
-    for (const chip of screen.getAllByRole("radio")) await fireEvent(chip, "responderGrant", { persist: () => undefined, nativeEvent: {} });
+    for (const chip of screen.getAllByRole("radio")) await hold(chip);
     expect(screen.getByText("경쟁전")).toHaveStyle({ color: colors.ink });
     expect(screen.getByText("경쟁전").parent).toHaveStyle({ backgroundColor: colors["fill-hover"] });
     expect(screen.getByText("트로피전")).toHaveStyle({ color: colors["on-ink"] });
     expect(screen.getByText("트로피전").parent).toHaveStyle({ backgroundColor: colors.ink });
+  });
+
+  test("누르고 있으면 보이는 면이 0.97 로 줄어든다", async () => {
+    jest.useFakeTimers();
+    await render(<Choices label="전투 유형" value="trophy" options={OPTIONS} onValueChange={jest.fn()} />);
+    await hold(screen.getByRole("radio", { name: "경쟁전" }));
+    await act(async () => jest.advanceTimersByTime(motion.press));
+    expect(screen.getByText("경쟁전").parent!.props.jestAnimatedStyle.value.transform).toEqual([{ scale: 0.97 }]);
+    jest.useRealTimers();
   });
 });
 

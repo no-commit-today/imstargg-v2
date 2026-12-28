@@ -243,9 +243,18 @@ const groups = {
     {
       ...Object.fromEntries(tokens.type.groups.flatMap(({ styles }) => used(styles).map((style) => [style.name, [textStyle(style), style.usage]]))),
       tab: [sharedText([".isg-tabs__tab"], [".isg-header__nav-link", ".isg-header__mobile .isg-header__nav-link"]), "꺼진 탭과 헤더의 꺼진 메뉴."],
-      "tab-strong": [textFrom(".isg-tabs__tab", '.isg-tabs__tab:is([aria-current="page"], [aria-current="location"])'), "켜진 탭과 켜진 메뉴."],
+      "tab-strong": [
+        sharedText(
+          [".isg-tabs__tab", '.isg-tabs__tab:is([aria-current="page"], [aria-current="location"])'],
+          [".isg-header__nav-link", '.isg-header__nav-link:is([aria-current="page"], [aria-current="true"])', ".isg-header__mobile .isg-header__nav-link"],
+        ),
+        "켜진 탭과 켜진 메뉴.",
+      ],
       field: [textFrom(BODY, ".isg-search__input"), "검색 칸에 적는 글."],
-      mark: [textFrom(".isg-donut__pct"), "검색 결과의 이름에서 맞은 글자, 도넛의 승률."],
+      mark: [
+        sharedText([".isg-donut__pct"], [BODY, ".isg-table__title", ":is(.isg-searchdrop__title, .isg-table__title) > mark"]),
+        "검색 결과의 이름에서 맞은 글자, 도넛의 승률.",
+      ],
       "data-mark": [textFrom(".isg-table__sub", ":is(.isg-searchdrop__sub, .isg-table__sub) mark"), "검색 결과의 태그에서 맞은 글자."],
       prose: [textFrom(BODY, ".isg-prose"), "소개처럼 읽는 글."],
       "rank-delta": [textFrom(".isg-delta", ".isg-rank > .isg-delta"), "순위 아래의 오름 · 내림."],

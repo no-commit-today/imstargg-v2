@@ -1,8 +1,11 @@
 import { act, render, renderHook, screen } from "@testing-library/react-native";
-import { AccessibilityInfo } from "react-native";
+import * as React from "react";
+import * as Native from "react-native";
 import { PressScale, Reveal, Spin, Turn, useDelayed } from "./motion";
 import { Text } from "./Text";
 import { motion } from "./tokens";
+
+const { AccessibilityInfo } = Native;
 
 // motion 은 읽힐 때 한 번만 듣기 시작한다. 시험 사이에 mock 의 기록이 비워져도 되게 여기서 받아 둔다
 const [, listener] = jest.mocked(AccessibilityInfo.addEventListener).mock.calls.find(([event]) => event === "reduceMotionChanged")!;
@@ -46,6 +49,20 @@ describe("누르면 줄어든다", () => {
     await wait(motion.press * 2);
     expect(shown().transform).toEqual([{ scale: 0.97 }]);
   });
+});
+
+test("앱을 켤 때 이미 켜져 있던 움직임 줄이기를 따른다", async () => {
+  jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValueOnce(true);
+  let fresh!: typeof import("./motion");
+  jest.isolateModules(() => {
+    // React 와 기기는 그대로 쓰고 motion 만 다시 읽는다
+    jest.doMock("react", () => React);
+    jest.doMock("react-native", () => Native);
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    fresh = require("./motion");
+  });
+  const { result } = await renderHook(fresh.useStill);
+  expect(result.current).toBe(true);
 });
 
 describe("꺾쇠는 반 바퀴 돈다", () => {
@@ -93,7 +110,9 @@ describe("펼친 내용", () => {
     await render(<Reveal>{inside}</Reveal>);
     expect(screen.getByText("콜트")).toBeOnTheScreen();
     expect(shown()).toEqual({ opacity: 0, transform: [{ translateY: -4 }] });
-    await wait(motion.reveal * 2);
+    await wait(motion.reveal - 1);
+    expect(shown().opacity).toBeLessThan(1);
+    await wait(1);
     expect(shown()).toEqual({ opacity: 1, transform: [{ translateY: 0 }] });
   });
 

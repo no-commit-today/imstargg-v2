@@ -13,15 +13,13 @@ const codeRules = [
   },
 ];
 
-/** 이름이 맞는 스타일 값과 JSX 속성에 바로 적은 값. 조건식 · 계산식 · `??` · `as const` 안의 것도 본다(`14 * scale`). */
+/** 이름이 맞는 스타일 값과 JSX 속성에 바로 적은 값. 조건식 · 계산식 · `??` · `as const` 안의 것도 두 겹까지 본다(`on ? (c ?? "white") : c`). */
 const written = (property, attribute, value) => {
   const owner = `:matches(Property[key.name=${property}], JSXAttribute[name.name=${attribute}])`;
-  const inside = ":matches(ConditionalExpression, BinaryExpression, LogicalExpression, TSAsExpression)";
-  return [
-    `${owner} > ${value}`,
-    `${owner} > :matches(${inside}, JSXExpressionContainer) > ${value}`,
-    `${owner} > JSXExpressionContainer > ${inside} > ${value}`,
-  ].join(", ");
+  // 견주는 식(`tone === "up"`)의 글자는 값이 아니다
+  const inside = ":matches(ConditionalExpression, BinaryExpression[operator=/^[-+*\\/%]$/], LogicalExpression, TSAsExpression)";
+  const depths = ["", `${inside} > `, `${inside} > ${inside} > `];
+  return ["", "JSXExpressionContainer > "].flatMap((box) => depths.map((depth) => `${owner} > ${box}${depth}${value}`)).join(", ");
 };
 const COLOR = "/(^|[^0-9a-zA-Z])(#[0-9a-fA-F]{3,8}($|[^0-9a-zA-Z])|(rgb|hsl|hwb)a?[(])/";
 const TYPE = "/^(fontFamily|fontSize|fontWeight|lineHeight|letterSpacing)$/";
@@ -33,7 +31,7 @@ const designRules = [
     selector: written("/(^color|^fill|^stroke|Color)$/", "/(^fill|^stroke|Color)$/", "Literal[value=/^[a-z]/i][value!='transparent'][value!='none']"),
     message: COLOR_MESSAGE,
   },
-  { selector: written(TYPE, TYPE, ":matches(Literal, UnaryExpression)"), message: "글자는 ~/ds/tokens 의 textStyles 로 쓰세요" },
+  { selector: written(TYPE, TYPE, ":matches(Literal, UnaryExpression[argument.type='Literal'])"), message: "글자는 ~/ds/tokens 의 textStyles 로 쓰세요" },
 ];
 
 export default defineConfig([

@@ -3,6 +3,10 @@ import { AccessibilityInfo } from "react-native";
 import { BrawlerAvatar } from "./BrawlerAvatar";
 import { GAME_ART } from "./gameArt";
 
+// motion 은 읽힐 때 한 번만 듣기 시작한다. 시험 사이에 mock 의 기록이 비워져도 되게 여기서 받아 둔다
+const [, listener] = jest.mocked(AccessibilityInfo.addEventListener).mock.calls.find(([event]) => event === "reduceMotionChanged")!;
+const reduceMotion = (on: boolean) => act(async () => (listener as (on: boolean) => void)(on));
+
 const COLT = "https://cdn.test/colt.webp";
 const pictures = () => screen.container.queryAll((node) => String(node.type).includes("ExpoImage"));
 const fail = () => fireEvent(pictures()[0]!, "error", { nativeEvent: { error: "404" } });
@@ -76,12 +80,9 @@ test("울트라는 물결을 깐다", async () => {
 });
 
 test("움직임 줄이기면 물결이 멈추고, 켜 둔 채 바꿔도 따른다", async () => {
-  // Jest 의 AccessibilityInfo 는 처음부터 mock 이라 앞 시험의 호출이 남는다
-  jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValueOnce(true);
+  await reduceMotion(true);
   await render(<BrawlerAvatar name="카제" imageUrl={null} rarity="ultra" />);
   expect(pictures()[0]!.props.autoplay).toBe(false);
-  const [event, listener] = jest.mocked(AccessibilityInfo.addEventListener).mock.lastCall!;
-  expect(event).toBe("reduceMotionChanged");
-  await act(async () => (listener as (reduced: boolean) => void)(false));
+  await reduceMotion(false);
   expect(pictures()[0]!.props.autoplay).toBe(true);
 });

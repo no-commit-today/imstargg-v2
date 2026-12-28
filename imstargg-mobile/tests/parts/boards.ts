@@ -19,8 +19,7 @@ export type Place =
   /** 시안에 없는 견본의 까닭. */
   | { none: string };
 
-const LAYERED = "시안은 글자 하나에 외곽선과 그림자를 입히고 앱은 SVG 글자 셋을 겹친다";
-const GAME_TEXT: Skip = { box: LAYERED, color: LAYERED, weight: LAYERED, fills: LAYERED, marks: LAYERED };
+const ONE_WEIGHT = "게임 글꼴은 한 굵기다. 시안은 700 을 적고 앱은 가짜로 굵어지지 않게 적지 않는다";
 
 const HEAD_ONLY = "카드의 내용이 화면마다 달라 머리만 견준다. 시안의 면은 내용까지 덮는다";
 
@@ -104,8 +103,8 @@ export const PLACES: Record<string, Place> = {
   "mode-tile/name": { board: "AppPlayer", at: '.isg-mode--tile[data-mode="heist"]', skip: { box: "시안의 칸은 줄에 남는 폭을 다 쓴다" } },
   "mode-tile/other": { none: "시안의 작은 칸은 모두 색을 정한 모드다" },
 
-  "game-text/name": { board: "AppBrawler", at: ".isg-hero__name", skip: GAME_TEXT },
-  "game-text/band": { board: "AppMaps", at: '.isg-mode--band > .label:text-is("젬그랩")', skip: GAME_TEXT },
+  "game-text/name": { board: "AppBrawler", at: ".isg-hero__name", skip: { box: "앱은 외곽선이 차지할 폭을 정수로 올린다", weight: ONE_WEIGHT } },
+  "game-text/band": { board: "AppMaps", at: '.isg-mode--band > .label:text-is("젬그랩")', skip: { box: "시안의 이름은 띠에 남는 폭을 다 쓴다", weight: ONE_WEIGHT } },
   "game-text/band-long": { none: "시안의 폭 412 에서는 다 들어간다. 줄어드는 것은 폭 360 의 이벤트 카드다" },
 
   "button/primary": { board: "AppHome", at: ".isg-home__form > .isg-btn" },
