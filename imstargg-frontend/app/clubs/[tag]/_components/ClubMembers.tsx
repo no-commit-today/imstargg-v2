@@ -13,12 +13,13 @@ import {
   TableNoValue,
   TableRow,
 } from "@/ds/components";
+import { DEFAULT_MEMBER_SORT, sortMembers, type MemberSortKey } from "@/domains/club/members";
 import type { ClubMember } from "@/domains/club/model";
 import { markListOpen } from "@/features/renewal/listOpen";
 import type { TableSort } from "@/lib/sort";
 import { useRevealFocus } from "@/web/useRevealFocus";
 import { useRowMove } from "@/web/useRowMove";
-import { DEFAULT_MEMBER_SORT, MEMBERS_FIRST_PAGE, sortMemberRows, toMemberRow, type MemberSortKey } from "../_lib/clubView";
+import { MEMBERS_FIRST_PAGE, toMemberRow } from "../_lib/clubView";
 
 /**
  * 멤버 묶음(보드 ClubDesktop 5 · ClubMobile 6·7). 744 이상은 카드 머리 '멤버 N명' + 표, 744 미만은 카드 밖 제목 + 표 카드다:
@@ -37,7 +38,7 @@ export function ClubMembers({ members, className }: { members: readonly ClubMemb
     setSort(next);
   };
 
-  const rows = useMemo(() => sortMemberRows(members, sort), [members, sort]);
+  const rows = useMemo(() => sortMembers(members, sort), [members, sort]);
   const shown = expanded ? rows : rows.slice(0, MEMBERS_FIRST_PAGE);
 
   // [더 보기] 는 누르면 사라진다: 포커스를 새로 보인 첫 행(16번째)으로 옮긴다.
