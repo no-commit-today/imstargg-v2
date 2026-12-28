@@ -49,11 +49,15 @@ async function open(page: Page, url: string) {
 async function drawn(one: Locator) {
   await expect(one).toBeVisible();
   await one.scrollIntoViewIfNeeded();
-  await one.evaluate(async (el) => {
-    await document.fonts.ready;
-    const images = [el, ...el.querySelectorAll("*")].filter((inner) => inner instanceof HTMLImageElement && inner.checkVisibility());
-    await Promise.all(images.map((image) => (image as HTMLImageElement).decode()));
-  });
+  // 고른 줄로 밀리는 목록은 줄을 다시 그리는 동안 그림이 한 번 거절될 수 있어, 그때 있는 그림으로 다시 본다
+  const missing = () =>
+    one.evaluate(async (el) => {
+      await document.fonts.ready;
+      const images = [el, ...el.querySelectorAll("*")].filter((inner) => inner instanceof HTMLImageElement && inner.checkVisibility()) as HTMLImageElement[];
+      const received = await Promise.all(images.map((image) => image.decode().then(() => true, () => false)));
+      return images.filter((_, i) => !received[i]).map(({ src }) => src);
+    });
+  await expect.poll(missing, "받지 못한 그림").toEqual([]);
   return one;
 }
 
@@ -75,11 +79,12 @@ async function openSpecimen(page: Page, id: string, query = "") {
   return drawn(find ? page.getByTestId(find) : specimen.locator("> *").first());
 }
 
-async function openBoard(page: Page, { board, at, press }: Placed) {
+async function openBoard(page: Page, { board, at, focus, press }: Placed) {
   const [name, controls] = board.split("?");
   await open(page, `${process.env.BOARDS_URL}/${name}.dc.html?${controls ?? ""}`);
   // 접힌 카드 안의 것은 펼쳐야 보인다
   await page.locator("details", { has: page.locator(at) }).evaluateAll((folded) => folded.forEach((card) => card.setAttribute("open", "")));
+  if (focus) await page.locator(focus).filter({ visible: true }).first().focus();
   const found = page.locator(at).filter({ visible: true }).first();
   if (press) await found.evaluate((el) => el instanceof HTMLDetailsElement && el.setAttribute("open", ""));
   return drawn(found);
@@ -126,6 +131,28 @@ test("대화상자의 면이 시안과 같고, 화면 끝에서 멈추고 본문
     expect(await dialog.evaluate(frame), id).toMatchObject({ width: widest, left: (800 - widest) / 2 });
     await page.setViewportSize({ width: 412, height: 915 });
   }
+});
+
+test("셀렉트의 긴 목록은 고른 줄이 다 보이게 열리고, 낮은 화면에서는 그 안으로 줄어든다", async ({ page }) => {
+  const list = page.getByTestId("float");
+  const row = (name: string) => list.getByRole("radio", { name });
+  const inside = async (screen: number, name: string) => {
+    await expect(row(name), `${screen}`).toBeInViewport({ ratio: 1 });
+    const { y, height } = (await list.boundingBox())!;
+    // 상태 줄 40 · 제스처 막대 24 와 화면 끝의 16
+    expect(y, `${screen}`).toBeGreaterThanOrEqual(56);
+    expect(y + height, `${screen}`).toBeLessThanOrEqual(screen - 40);
+  };
+  await openSpecimen(page, "select/long-last");
+  await inside(915, "다이너마이크");
+
+  await page.setViewportSize({ width: 412, height: 340 });
+  await openSpecimen(page, "select/long-last");
+  await inside(340, "다이너마이크");
+  await row("발리").click();
+  await expect(list).toHaveCount(0);
+  await page.getByTestId("select/long-last").getByRole("combobox", { name: "브롤러, 발리" }).click();
+  await inside(340, "발리");
 });
 
 // 눈으로 보는 그림. 부품마다 한 장: 이름 · 시안 · 앱

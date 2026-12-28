@@ -7,13 +7,16 @@ import { Chip } from "~/ds/Chip";
 import { FilterChips, SegmentedControl } from "~/ds/choices";
 import { Delta } from "~/ds/Delta";
 import { Dialog } from "~/ds/Dialog";
+import { FilterBar } from "~/ds/FilterBar";
 import { GameText } from "~/ds/GameText";
 import { Icon } from "~/ds/Icon";
+import { MetricDescription } from "~/ds/MetricDescription";
 import { ModeTile } from "~/ds/ModeTile";
 import { AnchoredOverlay } from "~/ds/overlay/AnchoredOverlay";
 import { useOverlayRoot } from "~/ds/overlay/OverlayRoot";
 import type { Anchor } from "~/ds/overlay/place";
 import { SearchField } from "~/ds/SearchField";
+import { Select } from "~/ds/Select";
 import { Skeleton } from "~/ds/Skeleton";
 import { PageState, StateView } from "~/ds/StateView";
 import { Surface, type ColorName } from "~/ds/Surface";
@@ -57,6 +60,7 @@ const TEXTS: Record<Exclude<TextType, "game-name" | "game-mode">, readonly [colo
 /** 그림 주소의 뒷부분은 시안의 그림 폴더(design-mockups/project/img)에 있는 파일이다. */
 const PORTRAIT = "https://cdn.imstargg.com/brawler/portrait";
 const COLT = `${PORTRAIT}/16000001.webp`;
+const PIN = "https://cdn.imstargg.com/brawler/pin";
 const MODE_ICON = "https://cdn.imstargg.com/event/mode/icon";
 
 const ignore = () => undefined;
@@ -130,6 +134,44 @@ const TAG_KINDS = (
 );
 const OPPONENTS = ["선더 프로그", "빈스", "행크", "루", "올리", "애쉬", "멜로디", "버스터"];
 
+const TROPHY = "/assets/icon_trophy.webp";
+const TIER_RANGE = (
+  <Choosing start="t1000">
+    {(value, choose) => (
+      <Select
+        label="티어 구간"
+        value={value}
+        options={[
+          { value: "t1000", label: "트로피 1,000+", image: TROPHY },
+          { value: "t1500", label: "트로피 1,500+", image: TROPHY },
+          { value: "t2000", label: "트로피 2,000+", image: TROPHY },
+          { value: "t2500", label: "트로피 2,500+", image: TROPHY },
+          { value: "t3000", label: "트로피 3,000+", image: TROPHY },
+          { value: "mythic", label: "신화+", image: "/assets/ranked_mythic_1.png" },
+          { value: "legendary", label: "전설+", image: "/assets/ranked_legendary_1.png" },
+          { value: "masters", label: "마스터+", image: "/assets/ranked_masters_1.png" },
+        ]}
+        onValueChange={choose}
+      />
+    )}
+  </Choosing>
+);
+const BRAWLERS = ["쉘리", "콜트", "불", "브록", "리코", "스파이크", "발리", "제시", "니타", "다이너마이크"].map((label, i) => ({
+  value: label,
+  label,
+  image: `${PIN}/${16000000 + i}.webp`,
+}));
+const ALL_MODES = <Select label="모드" value="all" options={[{ value: "all", label: "전체 모드" }]} onValueChange={ignore} />;
+
+/** 지표의 이름과 바로 뒤의 물음표. */
+const Metric = ({ name, text }: { name: string; text: string }) => (
+  <View style={{ flexDirection: "row", alignItems: "center" }}>
+    <Text type="label" color="ink-2">{name}</Text>
+    <MetricDescription metric={name} text={text} />
+  </View>
+);
+const PICK_RATE = <Metric name="픽률" text="전투 100판에 이 브롤러가 나온 횟수예요." />;
+
 const HOME = <Button variant="secondary" role="link" onPress={ignore}>홈으로</Button>;
 const TAG_GUIDE = <Button variant="text" icon="circle-question-mark" onPress={ignore}>태그 찾는 법</Button>;
 
@@ -174,7 +216,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     "24": <BrawlerAvatar name="콜트" rarity="rare" size={24} imageUrl={COLT} />,
     // 홈의 카드 셋이 380 을 사이 8 로 나눈 폭
     fill: <View style={{ width: (380 - space[8] * 2) / 3 }}><BrawlerAvatar name="콜트" rarity="rare" size="fill" imageUrl={COLT} /></View>,
-    pin: <BrawlerAvatar name="불" type="pin" size={24} imageUrl="https://cdn.imstargg.com/brawler/pin/16000002.webp" />,
+    pin: <BrawlerAvatar name="불" type="pin" size={24} imageUrl={`${PIN}/16000002.webp`} />,
     "pin-initial": <BrawlerAvatar name="스튜" type="pin" size={24} imageUrl={null} />,
     player: <BrawlerAvatar name="Moonlight" type="player" imageUrl="https://cdn.imstargg.com/player/icon/28000624.png" />,
     "player-initial": <BrawlerAvatar name="모래시계" type="player" imageUrl={null} />,
@@ -369,6 +411,66 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
       </Line>
     ),
   },
+  select: {
+    canvas: TIER_RANGE,
+    card: <Surface name="card">{ALL_MODES}</Surface>,
+    field: (
+      <Choosing start="battles">
+        {(value, choose) => (
+          <Select
+            size="field"
+            label="정렬"
+            value={value}
+            options={[{ value: "battles", label: "전투" }, { value: "win-rate", label: "승률" }, { value: "trophies", label: "트로피" }]}
+            onValueChange={choose}
+          />
+        )}
+      </Choosing>
+    ),
+    open: TIER_RANGE,
+    long: (
+      <Choosing start="쉘리">
+        {(value, choose) => <Select label="브롤러" value={value} options={BRAWLERS} onValueChange={choose} />}
+      </Choosing>
+    ),
+    "long-last": (
+      <View style={{ alignSelf: "flex-end" }}>
+        <Choosing start="다이너마이크">
+          {(value, choose) => <Select label="브롤러" value={value} options={BRAWLERS} onValueChange={choose} />}
+        </Choosing>
+      </View>
+    ),
+  },
+  "filter-bar": {
+    // 줄은 화면의 좌우 여백 밖으로 뻗는다
+    brawlers: (
+      <View style={{ alignSelf: "stretch", marginHorizontal: -space[16], paddingHorizontal: space[16] }}>
+        <FilterBar>
+          {TIER_RANGE}
+          <Choosing start="all">
+            {(value, choose) => (
+              <Select label="역할" value={value} options={[{ value: "all", label: "역할" }, { value: "tank", label: "탱커" }]} onValueChange={choose} />
+            )}
+          </Choosing>
+          <Choosing start="11-11">
+            {(value, choose) => (
+              <Select
+                label="패치"
+                value={value}
+                options={[{ value: "11-11", label: "11월 11일 패치" }, { value: "11-03", label: "11월 3일 패치" }]}
+                onValueChange={choose}
+              />
+            )}
+          </Choosing>
+        </FilterBar>
+      </View>
+    ),
+  },
+  "metric-description": {
+    label: PICK_RATE,
+    open: PICK_RATE,
+    long: <Metric name="상위 %" text="ImStarGG에 기록된 플레이어 가운데 경쟁전 점수가 위에서 몇 % 안인지예요. 작을수록 높은 순위예요." />,
+  },
   card: {
     action: (
       <Line>
@@ -378,6 +480,11 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     "title-after": (
       <Line>
         <Card title="잘 맞는 이벤트" titleAfter={<Chip image="/assets/icon_trophy.webp">현재 진행 중</Chip>} flush>{null}</Card>
+      </Line>
+    ),
+    select: (
+      <Line>
+        <Card title="최근 전투" action={ALL_MODES} flush>{null}</Card>
       </Line>
     ),
     "title-long": (

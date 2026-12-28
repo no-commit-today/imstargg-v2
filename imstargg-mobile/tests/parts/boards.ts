@@ -18,6 +18,8 @@ export type Place = Shown &
         board: string;
         /** 보드 안의 선택자. 보이는 것 가운데 처음 맞는 하나를 쓴다. */
         at: string;
+        /** 먼저 초점을 둘 것의 선택자. 시안의 지표 설명은 물음표에 초점이 있는 동안 보인다. */
+        focus?: string;
         skip?: Skip;
       }
     /** 시안에 없는 견본의 까닭. */
@@ -146,8 +148,22 @@ export const PLACES: Record<string, Place> = {
   "search-field/empty": { board: "AppMeta", at: ".isg-search" },
   "search-field/plain": { board: "AppHome", at: ".isg-home__form" },
 
+  "select/canvas": { board: "AppMeta", at: ".isg-select" },
+  "select/card": { board: "AppPlayer", at: ".isg-card__head > .isg-select" },
+  "select/field": { board: "AppPlayerBrawlers", at: ".isg-filters__sort > .isg-select" },
+  "select/open": { board: "AppSelectTier", at: ".isg-menu", press: "티어 구간", find: "float" },
+  "select/long": { board: "AppSelectLong", at: ".isg-menu", press: "브롤러", find: "float" },
+  "select/long-last": { none: "시안의 긴 목록은 첫 줄을 고른 모습뿐이다", press: "브롤러", find: "float" },
+
+  "filter-bar/brawlers": { board: "AppMeta", at: ".isg-filterbar" },
+
+  "metric-description/label": { board: "AppBrawler", at: ".isg-keys__label:has(> .isg-metric-btn)", skip: { box: "시안의 이름은 칸의 폭을 다 쓴다" } },
+  "metric-description/open": { board: "AppBrawler", at: ".isg-metric-desc", focus: ".isg-metric-btn", press: "픽률 설명", find: "float" },
+  "metric-description/long": { none: "시안은 낱말 사이에서만 꺾고 기기는 글자 사이에서도 꺾어 줄이 다르다", press: "상위 % 설명", find: "float" },
+
   "card/action": { board: "AppBrawler", at: ".isg-card__head:has(> .isg-btn--text)", skip: { fills: HEAD_ONLY } },
   "card/title-after": { board: "AppBrawler", at: "#maps > .isg-card__head", skip: { fills: HEAD_ONLY } },
+  "card/select": { board: "AppPlayer", at: ".isg-card__head:has(> .isg-select)", skip: { fills: HEAD_ONLY } },
   "card/title-long": { none: "시안의 제목은 모두 한 줄에 든다" },
   "card/headless": { board: "AppLoadingPlayer", at: ".isg-card:not(:has(> .isg-card__head))" },
   "card/fold": { board: "AppClub", at: ".isg-card--fold" },
