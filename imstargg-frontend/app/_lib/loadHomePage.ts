@@ -2,13 +2,13 @@ import { brawlerApi } from "@/domains/brawler/api";
 import { toBrawler } from "@/domains/brawler/model";
 import { eventApi } from "@/domains/event/api";
 import { toRotationEvent, type RotationEvent } from "@/domains/event/model";
+import { soonestEvents } from "@/domains/event/rotation";
 import { statsApi } from "@/domains/statistics/api";
 import { topBrawlers, type TopBrawler } from "@/domains/statistics/brawlerRows";
 import { toBrawlerResultStats } from "@/domains/statistics/model";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import type { FetchOpts } from "@/lib/http/client";
 import { rethrowIfNextError } from "@/lib/http/rethrow";
-import { soonestEvents } from "./homeStrips";
 
 /** 744 미만은 앞 셋만 보인다(CSS). */
 const TOP_BRAWLER_COUNT = 6;

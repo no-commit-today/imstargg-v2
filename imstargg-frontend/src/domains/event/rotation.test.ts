@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RotationEvent } from "@/domains/event/model";
-import { rotationCards } from "../events/_lib/eventCards";
-import { soonestEvents } from "./homeStrips";
+import { soonestEvents } from "./rotation";
 
 const NOW = Date.parse("2026-12-23T09:00:00Z");
 const MIN = 60_000;
@@ -19,8 +18,7 @@ describe("soonestEvents", () => {
     expect(soonestEvents(rotation, NOW).map((r) => r.event.id)).toEqual([3, 4, 6, 1, 5, 2]);
   });
 
-  it("이벤트 목록 화면과 같은 차례다", () => {
-    const list = rotationCards(rotation, { now: NOW, renderedAt: NOW });
-    expect(soonestEvents(rotation, NOW).map((r) => r.event.id)).toEqual(list.map((c) => c.id));
+  it("받은 시각에 딱 끝나는 이벤트도 끝난 것이다", () => {
+    expect(soonestEvents([rot(1, 0), rot(2, MIN)], NOW).map((r) => r.event.id)).toEqual([2, 1]);
   });
 });

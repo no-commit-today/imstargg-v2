@@ -11,12 +11,13 @@ import type { BrawlerResultStats, EventResultStatsItem } from "@/domains/statist
 import type { StatsPatch } from "@/domains/statistics/patch";
 import { sameStatsFilter, statsQueries, type StatsFilter } from "@/domains/statistics/queries";
 import { isRankedRange } from "@/domains/statistics/ranges";
+import { bestEvents, fromRanked, fromRotation, type EventRow } from "@/features/best-events/bestEvents";
 import { routes } from "@/lib/routes";
 import { remainingLabel } from "@/lib/time";
 import { useRetry } from "@/web/queryFailed";
 import { serverSnapshot } from "@/web/serverSnapshot";
 import { useNow } from "@/web/useNow";
-import { EVENT_ROWS_MOBILE, bestEvents, eventHref, fromRanked, fromRotation, toEventRowView, type EventRow } from "../_lib/eventRows";
+import { EVENT_ROWS_MOBILE, eventHref, toEventRowView } from "../_lib/eventRows";
 
 const TITLE = "잘 맞는 이벤트";
 

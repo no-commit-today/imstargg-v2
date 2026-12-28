@@ -98,6 +98,7 @@ export function restrict(layer, opts = {}) {
  * (tests/architecture.test.ts). 릴리즈 도구(.claude/skills/release-management/scripts/_config.py)의 목록과 같아야 한다.
  */
 export const SHARED_FEATURE_FILES = [
+  "src/features/best-events/bestEvents.ts",
   "src/features/owned-brawlers/ownedRows.ts",
   "src/features/renewal/listOpen.ts",
   "src/features/search/groupText.ts",
