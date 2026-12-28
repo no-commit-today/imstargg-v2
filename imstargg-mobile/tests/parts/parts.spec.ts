@@ -1,0 +1,147 @@
+import { expect, test as base, type Locator, type Page } from "@playwright/test";
+import { textStyles } from "~/ds/tokens";
+import { overflowing, touchTargets } from "../support/layout";
+import { ELLIPSIZED, NOT_PRESSABLE, PLACES, type Place } from "./boards";
+import { differences } from "./compare";
+import { measure } from "./measure";
+
+type Placed = Exclude<Place, { none: string }>;
+
+/** 운영의 그림 주소 → 저장소의 그림(design-mockups/project/img). */
+const IMAGES: Record<string, string> = { "brawler/portrait": "brawler/portrait", "brawler/pin": "brawler/pin", "player/icon": "player", "club/badge": "club" };
+
+const test = base.extend({
+  page: async ({ page }, run) => {
+    // 시안의 기기처럼 상태 줄 40 · 아래 24 를 비운다. 세션을 하나 더 열면 0 으로 돌아가므로 화면마다 이 하나만 쓴다
+    const device = await page.context().newCDPSession(page);
+    await device.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 40, bottom: 24 } });
+    await page.route("https://cdn.imstargg.com/**", (route) => {
+      const [, folder, file] = /^\/(.+)\/([^/]+)$/.exec(new URL(route.request().url()).pathname)!;
+      return route.fulfill({ path: `../design-mockups/project/img/${IMAGES[folder!]}/${file}` });
+    });
+    await run(page);
+  },
+});
+
+const ids = Object.keys(PLACES);
+const placeOf = (id: string) => {
+  const place = PLACES[id]!;
+  return "none" in place ? null : place;
+};
+const partOf = (id: string) => id.split("/")[0]!;
+const parts = [...new Set(ids.map(partOf))];
+/** `/` 를 연 것만으로는 보이지 않는 모습: 화면 하나를 다 쓰는 견본과 눌러야 뜨는 창. */
+const separate = ids.filter((id) => partOf(id) === "screen" || placeOf(id)?.press);
+
+async function open(page: Page, url: string) {
+  await page.goto(url);
+  // 시안의 CSS 가 켜는 글자 다듬기. macOS 의 크로미움은 이것이 없으면 앱 쪽 글자만 굵게 그린다(잰 값은 같다)
+  await page.addStyleTag({ content: "html { -webkit-font-smoothing: antialiased }" });
+}
+
+/** 글꼴과 그림을 다 받은 뒤에 재고 찍는다. 받지 못한 그림이 있으면 실패한다. */
+async function drawn(one: Locator) {
+  await expect(one).toBeVisible();
+  await one.scrollIntoViewIfNeeded();
+  await one.evaluate(async (el) => {
+    await document.fonts.ready;
+    const images = [el, ...el.querySelectorAll("*")].filter((inner) => inner instanceof HTMLImageElement && inner.checkVisibility());
+    await Promise.all(images.map((image) => (image as HTMLImageElement).decode()));
+  });
+  return one;
+}
+
+async function openGallery(page: Page, url: string) {
+  await open(page, url);
+  await expect(page.getByTestId("parts-gallery")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+/** 견본을 열고 잴 것을 돌려준다. */
+async function openSpecimen(page: Page, id: string, query = "") {
+  await open(page, `/${partOf(id) === "screen" ? id : partOf(id)}${query}`);
+  const specimen = page.getByTestId(id);
+  const { press, find } = placeOf(id) ?? {};
+  if (press) await specimen.getByLabel(press).or(specimen.getByText(press)).first().click();
+  return drawn(find ? page.getByTestId(find) : specimen.locator("> *").first());
+}
+
+async function openBoard(page: Page, { board, at }: Placed) {
+  const [name, controls] = board.split("?");
+  await open(page, `${process.env.BOARDS_URL}/${name}.dc.html?${controls ?? ""}`);
+  return drawn(page.locator(at).filter({ visible: true }).first());
+}
+
+for (const id of ids) {
+  const place = placeOf(id);
+  if (!place) continue;
+  test(`${id} 가 시안과 같다`, async ({ page, context }) => {
+    const design = await openBoard(await context.newPage(), place);
+    const mobile = await openSpecimen(page, id);
+    expect(differences(await design.evaluate(measure), await mobile.evaluate(measure), place.skip)).toEqual([]);
+  });
+}
+
+// 눈으로 보는 그림. 부품마다 한 장: 이름 · 시안 · 앱
+for (const part of parts) {
+  test(`${part} 를 나란히 찍는다`, async ({ page, context }) => {
+    const board = await context.newPage();
+    const shot = async (one: Locator) =>
+      `<img style="max-width:100%;outline:1px dotted" src="data:image/png;base64,${(await one.screenshot({ animations: "disabled" })).toString("base64")}">`;
+    let rows = "";
+    for (const id of ids.filter((other) => partOf(other) === part)) {
+      const place = PLACES[id]!;
+      const design = "none" in place ? `<i>${place.none}</i>` : await shot(await openBoard(board, place));
+      rows += `<b>${id}</b><div>${design}</div><div>${await shot(await openSpecimen(page, id))}</div>`;
+    }
+    const sheet = await context.newPage();
+    await sheet.setViewportSize({ width: 1100, height: 100 });
+    await sheet.setContent(
+      `<meta name="viewport" content="width=device-width"><body style="margin:0;padding:16px;display:grid;grid-template-columns:auto 412px 412px;gap:16px;align-items:center;font-family:sans-serif">${rows}</body>`,
+    );
+    await sheet.locator("body").screenshot({ path: `test-results/parts/${part}.png` });
+  });
+}
+
+for (const width of [360, 412]) {
+  for (const scale of [1, 1.3]) {
+    test(`폭 ${width} · 글자 ${scale}배에서 넘치지 않는다`, async ({ page }) => {
+      const query = `?font-scale=${scale}`;
+      const allowed = Object.keys(ELLIPSIZED).map((text) => `"${text}"`);
+      const check = async (what: string) => {
+        const lines = await page.evaluate(overflowing);
+        expect.soft(lines.filter((line) => !(line.startsWith("말줄임") && allowed.some((text) => line.endsWith(text)))), what).toEqual([]);
+      };
+      await page.setViewportSize({ width, height: 915 });
+      await openGallery(page, `/${query}`);
+      const size = await page.getByTestId("text/data").locator("> *").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      expect(size, "배율이 걸린 글자 크기").toBeCloseTo(textStyles.data.fontSize * scale);
+      await check("갤러리");
+      for (const id of separate) {
+        await openSpecimen(page, id, query);
+        await check(id);
+      }
+    });
+  }
+}
+
+for (const part of parts) {
+  test(`${part} 의 누르는 범위가 48 이상이다`, async ({ page }) => {
+    const targets: Awaited<ReturnType<typeof touchTargets>> = [];
+    const collect = async () => targets.push(...(await page.evaluate(touchTargets)));
+    if (part !== "screen") {
+      await openGallery(page, `/${part}`);
+      // 화면에 잘린 것은 재지 않으므로 다 보이게 늘린다
+      const height = await page.getByTestId("parts-gallery").evaluate((el) => el.scrollHeight);
+      await page.setViewportSize({ width: 412, height: height + 915 });
+      await collect();
+    }
+    for (const id of separate.filter((other) => partOf(other) === part)) {
+      await openSpecimen(page, id);
+      await collect();
+    }
+    if (NOT_PRESSABLE.has(part)) expect(targets).toEqual([]);
+    else expect(targets.length).toBeGreaterThan(0);
+    expect(targets.filter(({ width, height }) => width < 48 || height < 48)).toEqual([]);
+  });
+}

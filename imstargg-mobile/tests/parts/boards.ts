@@ -1,0 +1,86 @@
+/**
+ * 견주지 않을 것과 까닭. box 부품의 폭과 높이 · color 모든 색 · weight 글자 굵기 · fills 바탕과 테두리 · marks 아이콘과 그림.
+ * 글과 글의 자리 · 크기는 늘 견준다.
+ */
+export type Skip = Partial<Record<"box" | "color" | "weight" | "fills" | "marks", string>>;
+
+export type Place =
+  | {
+      /** 앱 시안의 보드. 조절은 물음표 뒤에 적는다(`AppSearch?state=tag`). */
+      board: string;
+      /** 보드 안의 선택자. 보이는 것 가운데 처음 맞는 하나를 쓴다. */
+      at: string;
+      /** 견본 안에서 누를 것의 이름. 견주기 · 넘침 · 누르는 범위 · 찍기를 누른 채로 한다. */
+      press?: string;
+      /** 견본 대신 잴 것의 testID. 뿌리에 그리는 떠 있는 창은 견본 안에 없다. */
+      find?: string;
+      skip?: Skip;
+    }
+  /** 시안에 없는 견본의 까닭. */
+  | { none: string };
+
+/** 견본(gallery/specimens)의 testID → 견줄 시안의 자리. */
+export const PLACES: Record<string, Place> = {
+  "text/title-2": { board: "AppError", at: ".isg-state__title" },
+  "text/title-section": { board: "AppBrawler", at: '.isg-card__title:text-is("빌드")' },
+  "text/title-4": { none: "정보 창의 이름이다. 앱 시안에 정보 창을 연 모습이 없다" },
+  "text/body-compact": { board: "AppOfflineHome", at: ".isg-state__msg" },
+  "text/body-compact-strong": { board: "AppBrawler", at: ".isg-select__value" },
+  "text/data": { board: "AppBrawler", at: '.isg-table__sub:text-is("브롤 하키 · 10시간 남음")' },
+  "text/data-strong": { board: "AppBrawler", at: '.data-strong:text-is("100.0%")' },
+  "text/caption": { board: "AppBrawler", at: ".isg-hero__meta" },
+  "text/label": { board: "AppBrawler", at: 'h3.label:text-is("가젯")' },
+  "text/badge": { board: "AppRanking", at: ".isg-avatar__initial" },
+  "text/metric-md": { board: "AppBrawler", at: '.isg-keys__value:text-is("46.2%")', skip: { box: "시안의 값은 칸의 폭을 다 쓴다" } },
+  "text/metric-xs": { board: "AppBrawler", at: '.isg-table__name > .isg-table__strong:text-is("49.7%")' },
+  "text/tab": { board: "AppPlayer", at: '.isg-tabs__name:text-is("브롤러")' },
+  "text/tab-strong": { board: "AppPlayer", at: '.isg-tabs__name:text-is("배틀")' },
+  "text/field": { none: "입력 칸 안에만 있는 글자다. 검색 칸의 견본에서 견준다" },
+  "text/mark": { board: "AppPlayer", at: ".isg-donut__pct" },
+  "text/data-mark": { board: "AppSearch?state=tag", at: ".isg-table__sub-text:has(> mark)" },
+  "text/prose": { board: "AppAbout", at: ".isg-prose.l-muted" },
+  "text/rank-delta": { board: "AppRanking", at: ".isg-rank > .isg-delta--up" },
+  "text/home-win-rate": { board: "AppHome", at: '.isg-best__stat > span:not(.isg-tier):has-text("55.8%")' },
+  "text/win-rate-diff": { board: "AppMap", at: '.isg-maphero__pick > strong:text-is("+5.7%p")' },
+  "text/tier": { none: "배지 안에만 있는 글자다" },
+  "text/badge-small": { none: "배지 안에만 있는 글자다" },
+  "text/badge-large": { none: "시안의 얼굴 64 에는 모두 그림이 있다" },
+
+  "icon/check": { board: "AppSelectLong", at: '[aria-selected="true"] > svg' },
+  "icon/chevron-down": { board: "AppBrawler", at: ".isg-select > svg" },
+  // 뒤로 버튼은 iOS 에만 있다
+  "icon/chevron-left": { board: "AppBrawlerIos", at: '[aria-label="뒤로"] > svg' },
+  "icon/chevrons-up-down": { board: "AppClub", at: ".isg-table__sort-idle" },
+  "icon/circle-alert": { board: "AppPlayerNotFound?state=failed", at: '[role="status"] > svg' },
+  "icon/circle-question-mark": { board: "AppBrawler", at: ".isg-metric-btn > svg" },
+  "icon/copy": { board: "AppClub", at: ".isg-profile__tagline svg" },
+  "icon/loader-circle": { board: "AppPlayerNotFound?state=running", at: '[aria-busy="true"] > svg' },
+  "icon/refresh-cw": { board: "AppClub", at: ".isg-refresh svg" },
+  "icon/search": { board: "AppHome", at: ".isg-iconswap > svg" },
+  "icon/star": { board: "AppPlayer", at: ".isg-star > svg" },
+  "icon/x": { board: "AppMatchups", at: ".isg-dialog__head svg" },
+
+  "brawler-avatar/starting": { board: "AppMeta", at: '.isg-avatar[data-rarity="starting"]' },
+  "brawler-avatar/rare": { board: "AppMeta", at: '.isg-avatar[data-rarity="rare"]' },
+  "brawler-avatar/super-rare": { board: "AppMeta", at: '.isg-avatar[data-rarity="super-rare"]' },
+  "brawler-avatar/epic": { board: "AppMeta", at: '.isg-avatar[data-rarity="epic"]' },
+  "brawler-avatar/mythic": { board: "AppMeta", at: '.isg-avatar[data-rarity="mythic"]' },
+  "brawler-avatar/legendary": { board: "AppBrawler", at: '.isg-avatar[data-rarity="legendary"]' },
+  "brawler-avatar/ultra": { none: "시안에 울트라 전설 브롤러가 없다" },
+  "brawler-avatar/initial": { none: "시안의 초상에는 모두 그림이 있다" },
+  "brawler-avatar/24": { board: "AppPlayer", at: '.isg-avatar--24[data-rarity="rare"]' },
+  "brawler-avatar/fill": { board: "AppHome", at: '.isg-best__card > .isg-avatar[data-rarity="rare"]' },
+  "brawler-avatar/pin": { board: "AppMeta", at: ".isg-avatar--pin" },
+  "brawler-avatar/pin-initial": { none: "그림이 없는 핀은 접힌 줄 안에만 있어 보이지 않는다" },
+  "brawler-avatar/player": { board: "AppRanking", at: ".isg-avatar--neutral" },
+  "brawler-avatar/player-initial": { board: "AppRanking", at: ".isg-avatar--neutral:not(:has(img))" },
+  "brawler-avatar/player-64": { board: "AppPlayer", at: ".isg-avatar--64" },
+  "brawler-avatar/club-64": { board: "AppClub", at: ".isg-avatar--64" },
+  "brawler-avatar/club-empty": { none: "시안의 클럽에는 모두 배지가 있다" },
+};
+
+/** 누르는 것이 없는 부품. 적지 않은 부품에서 누르는 것을 하나도 찾지 못하면 실패한다. */
+export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar"]);
+
+/** … 로 줄어들어도 되는 글과 까닭. 부품이 아니라 글로 적어 다른 글의 말줄임은 잡는다. 두 글자 이름은 적지 않는다. */
+export const ELLIPSIZED: Record<string, string> = {};

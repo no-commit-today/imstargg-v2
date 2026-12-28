@@ -48,5 +48,5 @@ export default defineConfig([
     rules: { "no-restricted-syntax": ["error", ...codeRules, ...designRules] },
   },
   ...boundaryBlocks,
-  globalIgnores(["dist/**", "dist-web/**", ".expo/**", "android/**", "ios/**", "expo-env.d.ts"]),
+  globalIgnores(["dist/**", "dist-web/**", "dist-gallery/**", ".expo/**", "android/**", "ios/**", "expo-env.d.ts"]),
 ]);

@@ -5,6 +5,7 @@
 .expo/
 dist/
 dist-web/
+dist-gallery/
 expo-env.d.ts
 
 # 네이티브 폴더는 커밋하지 않고 expo prebuild 로 만든다

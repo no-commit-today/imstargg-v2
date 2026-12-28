@@ -9,4 +9,12 @@ const withoutRtl = (config) =>
     return mod;
   });
 
-module.exports = ({ config }) => withoutRtl({ ...config, version: version.replace("-SNAPSHOT", "") });
+/** 부품을 늘어놓는 갤러리(pnpm gallery)는 라우터의 뿌리를 바꿔 연다. GALLERY=1 이 아니면 번들에 들어가지 않는다. */
+const withGallery = (plugin) => (plugin[0] === "expo-router" ? ["expo-router", { ...plugin[1], root: "./gallery/app" }] : plugin);
+
+module.exports = ({ config }) =>
+  withoutRtl({
+    ...config,
+    version: version.replace("-SNAPSHOT", ""),
+    plugins: process.env.GALLERY === "1" ? config.plugins.map(withGallery) : config.plugins,
+  });

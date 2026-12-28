@@ -65,7 +65,10 @@ pnpm icons            # 앱 아이콘과 시작 화면 그림을 SVG 에서 다�
 export JAVA_HOME=$HOME/.sdkman/candidates/java/17.0.15-tem ANDROID_HOME=$HOME/Library/Android/sdk
 EXPO_PUBLIC_API_BASE_URL=https://api.imstargg.com pnpm prebuild:android
 (cd android && EXPO_PUBLIC_API_BASE_URL=https://api.imstargg.com ./gradlew :app:bundleRelease)
+node scripts/check-bundle.mjs android/app/build/generated/assets   # 갤러리가 들어갔으면 실패한다
 ```
+
+환경 변수를 바꾸면 프리빌드부터 다시 한다. Gradle 은 바뀐 것을 모르고 앞의 번들을 그대로 쓴다.
 
 ## 금지
 

@@ -1,0 +1,99 @@
+/**
+ * 옆으로 넘친 것과 … 로 줄어든 글. 화면 끝만 보면 카드가 가린 넘침이 보이지 않아, 요소마다 바로 위 상자의 안쪽 끝에 견준다.
+ * 브라우저 안에서 돈다(`page.evaluate`). 바깥 이름을 쓰지 않는다.
+ */
+export function overflowing(): string[] {
+  const out = new Set<string>();
+  const screenWidth = document.documentElement.clientWidth;
+  const text = (el: Element) => (el.textContent ?? "").trim();
+  const where = (el: Element) => el.closest("[data-testid]")?.getAttribute("data-testid") ?? "";
+  const name = (el: Element) => `${where(el)} "${text(el).slice(0, 20)}"`;
+  const scrollsAside = (el: Element) => /auto|scroll/.test(getComputedStyle(el).overflowX);
+  const insideScroller = (el: Element) => {
+    for (let up = el.parentElement; up; up = up.parentElement) if (scrollsAside(up) && up.scrollWidth > up.clientWidth) return true;
+    return false;
+  };
+
+  for (const el of document.body.querySelectorAll<HTMLElement>("*")) {
+    if (!el.checkVisibility({ visibilityProperty: true }) || el.closest("svg")) continue;
+    const style = getComputedStyle(el);
+    const box = el.getBoundingClientRect();
+    if (box.bottom < -1000) continue; // 화면 밖으로 치운 것
+    if (box.width <= 1 || !box.height) continue; // 1px 는 읽기 전용 글자다
+
+    const cut = style.webkitLineClamp === "none" ? el.scrollWidth > el.clientWidth : el.scrollHeight > el.clientHeight + 1;
+    if (style.textOverflow === "ellipsis" && cut) out.add(`말줄임 ${where(el)} "${text(el)}"`);
+    if ((box.right > screenWidth + 0.5 || box.left < -0.5) && !insideScroller(el)) out.add(`화면 밖 ${name(el)} ${box.left.toFixed(1)} ~ ${box.right.toFixed(1)}`);
+
+    if (style.position === "absolute" || style.position === "fixed" || style.display === "inline") continue;
+    const parent = el.parentElement!;
+    const inner = getComputedStyle(parent);
+    if (scrollsAside(parent) || inner.display === "contents") continue;
+    const outer = parent.getBoundingClientRect();
+    const px = parseFloat;
+    // 화면 끝까지 뻗게 음수 여백을 준 줄은 그만큼 나가도 된다
+    const left = outer.left + px(inner.paddingLeft) + px(inner.borderLeftWidth) + Math.min(0, px(style.marginLeft));
+    const right = outer.right - px(inner.paddingRight) - px(inner.borderRightWidth) - Math.min(0, px(style.marginRight));
+    const over = Math.max(left - box.left, box.right - right);
+    if (over > 0.5) out.add(`칸 밖 ${name(el)} ${over.toFixed(1)}px`);
+  }
+  return [...out];
+}
+
+type Side = "top" | "right" | "bottom" | "left";
+type Fiber = { tag: number; return: Fiber | null; memoizedProps: { hitSlop?: number | Partial<Record<Side, number>> | null } | null };
+
+/**
+ * 누르는 범위(보이는 크기 + hitSlop). react-native-web 은 hitSlop 을 DOM 에 남기지 않아 React 의 props 에서 읽는다.
+ * 안드로이드의 규칙(TouchTargetHelper)대로 셈한다: 넘친 것을 자르는 조상의 밖은 닿지 않고, 겹치면 뒤에 그린 것이 받는다.
+ * 더 밀어야 다 보이는 것과 창이 덮은 뒤 화면(aria-hidden)은 내지 않는다. 밀 수 없는데 잘린 것은 잘린 크기로 낸다.
+ */
+export function touchTargets(): { name: string; width: number; height: number }[] {
+  const HOST = 5; // React 가 화면 요소에 붙이는 번호(HostComponent)
+  const found = [...document.body.querySelectorAll<HTMLElement>('[tabindex="0"], a[href], button, input')].filter((el) =>
+    el.checkVisibility({ visibilityProperty: true }),
+  );
+  const slopOf = (el: Element) => {
+    const key = Object.keys(el).find((name) => name.startsWith("__reactFiber$"))!;
+    let fiber = (el as unknown as Record<string, Fiber>)[key]!.return;
+    while (fiber && fiber.tag !== HOST && fiber.memoizedProps?.hitSlop == null) fiber = fiber.return;
+    const slop = fiber?.tag === HOST ? null : fiber?.memoizedProps?.hitSlop;
+    return (side: Side) => (typeof slop === "number" ? slop : (slop?.[side] ?? 0));
+  };
+
+  const areas = found.map((el) => {
+    const shown = el.getBoundingClientRect();
+    const slop = slopOf(el);
+    const area = { left: shown.left - slop("left"), top: shown.top - slop("top"), right: shown.right + slop("right"), bottom: shown.bottom + slop("bottom") };
+    let skipped = shown.bottom < -1000 || !!el.closest('[aria-hidden="true"]'); // 화면 밖으로 치운 것과 덮인 것
+    for (let up = el.parentElement; up; up = up.parentElement) {
+      const { overflowX, overflowY } = getComputedStyle(up);
+      if (overflowX === "visible") continue;
+      const clip = up.getBoundingClientRect();
+      const [aside, down] = [overflowX, overflowY].map((overflow) => /auto|scroll/.test(overflow));
+      // 쪽마다 아직 더 밀 수 있는 길이. 잘린 쪽으로 더 밀 수 있으면 지금은 재지 않는다
+      const [left, right] = aside ? [up.scrollLeft, up.scrollWidth - up.clientWidth - up.scrollLeft] : [0, 0];
+      const [top, bottom] = down ? [up.scrollTop, up.scrollHeight - up.clientHeight - up.scrollTop] : [0, 0];
+      skipped ||= (area.left < clip.left && left > 1) || (area.right > clip.right && right > 1) || (area.top < clip.top && top > 1) || (area.bottom > clip.bottom && bottom > 1);
+      area.left = Math.max(area.left, clip.left);
+      area.top = Math.max(area.top, clip.top);
+      area.right = Math.max(area.left, Math.min(area.right, clip.right));
+      area.bottom = Math.max(area.top, Math.min(area.bottom, clip.bottom));
+    }
+    return { ...area, skipped };
+  });
+
+  return found.flatMap((el, i) => {
+    const { skipped, ...box } = areas[i]!;
+    if (skipped) return [];
+    found.slice(i + 1).forEach((later, j) => {
+      const over = areas[i + 1 + j]!;
+      const width = Math.min(box.right, over.right) - Math.max(box.left, over.left);
+      const height = Math.min(box.bottom, over.bottom) - Math.max(box.top, over.top);
+      if (el.contains(later) || width <= 0 || height <= 0) return;
+      if (width < height) Object.assign(box, over.left > box.left ? { right: over.left } : { left: over.right });
+      else Object.assign(box, over.top > box.top ? { bottom: over.top } : { top: over.bottom });
+    });
+    return [{ name: el.getAttribute("aria-label") ?? el.textContent ?? "", width: box.right - box.left, height: box.bottom - box.top }];
+  });
+}

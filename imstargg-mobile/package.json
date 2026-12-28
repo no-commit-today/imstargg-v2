@@ -16,11 +16,14 @@
     "build:fixture": "node scripts/with-mock-api.mjs --port 4021 expo export --platform web --output-dir dist-web",
     "start:fixture": "node scripts/with-mock-api.mjs --port 4021 node scripts/serve-spa.mjs dist-web --port 3200",
     "test:e2e": "playwright test",
-    "bundle": "expo export --platform android --platform web --output-dir dist",
+    "bundle": "expo export --platform android --platform web --output-dir dist && node scripts/check-bundle.mjs dist",
     "prebuild:android": "expo prebuild --platform android --clean",
     "icons": "node scripts/render-icons.mjs",
     "ds:sync": "node scripts/sync-ds.mjs",
-    "art:sync": "node scripts/sync-art.mjs"
+    "art:sync": "node scripts/sync-art.mjs",
+    "gallery": "GALLERY=1 EXPO_PUBLIC_API_BASE_URL=https://core-api.test expo start --web --localhost --port 8091",
+    "build:gallery": "GALLERY=1 EXPO_PUBLIC_API_BASE_URL=https://core-api.test expo export --platform web --output-dir dist-gallery",
+    "test:parts": "playwright test --config playwright.parts.config.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.100.5",
@@ -67,7 +70,8 @@
     "testTimeout": 30000,
     "testPathIgnorePatterns": [
       "/node_modules/",
-      "<rootDir>/tests/e2e/"
+      "<rootDir>/tests/e2e/",
+      "<rootDir>/tests/parts/"
     ]
   }
 }
