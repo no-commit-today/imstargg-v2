@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "scripts/*.mjs"
+  ],
+  "metro": {
+    "config": [],
+    "entry": [
+      "metro.config.js"
+    ]
+  },
+  "ignore": [
+    "src/platform/rethrow.ts",
+    "src/platform/env.ts"
+  ],
+  "ignoreExportsUsedInFile": true
+}

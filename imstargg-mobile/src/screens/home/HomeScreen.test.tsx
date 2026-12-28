@@ -1,0 +1,30 @@
+import rotation from "@fixtures/events/rotation.json";
+import { screen } from "@testing-library/react-native";
+import { mockApi } from "../../../tests/setup/api";
+import { renderScreen } from "../../../tests/setup/render";
+import { HomeScreen } from "./HomeScreen";
+
+const { mode, mapName } = rotation.content[0]!.event;
+const first = `${mode!.name.ko} · ${mapName.ko}`;
+
+test("받은 로테이션을 그린다", async () => {
+  const api = mockApi({ "/v1/events/rotation": rotation });
+  await renderScreen(<HomeScreen />);
+  expect(await screen.findByRole("header", { name: "지금 진행 중" })).toBeOnTheScreen();
+  expect(screen.getByText(first)).toBeOnTheScreen();
+  expect(api).toHaveBeenCalledTimes(1);
+});
+
+test("5xx 는 한 번만 다시 시도하고 오류를 보인다", async () => {
+  const api = mockApi({ "/v1/events/rotation": () => new Response(null, { status: 503 }) });
+  await renderScreen(<HomeScreen />);
+  expect(await screen.findByText("문제가 발생했어요", undefined, { timeout: 3000 })).toBeOnTheScreen();
+  expect(api).toHaveBeenCalledTimes(2);
+});
+
+test("404 는 다시 시도하지 않는다", async () => {
+  const api = mockApi({ "/v1/events/rotation": () => new Response(null, { status: 404 }) });
+  await renderScreen(<HomeScreen />);
+  expect(await screen.findByText("문제가 발생했어요")).toBeOnTheScreen();
+  expect(api).toHaveBeenCalledTimes(1);
+});

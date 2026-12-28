@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "ImStarGG",
+    "slug": "imstargg-mobile",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "imstargg",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.imstargg.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#16181d",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.imstargg.app"
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "asyncRoutes": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#16181d",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160
+        }
+      ]
+    ]
+  }
+}
