@@ -4,7 +4,7 @@ import com.imstargg.api.brawlstars.domain.BrawlStarsId
 
 /**
  * 모드 색 키. [key] 는 디자인 시스템 ModeLabel 의 `data-mode` 값과 같은 글자여야 한다.
- * 다른 리포의 테스트가 글자로 읽어 대조할 수 있게 키는 한 줄에 하나씩 문자열 그대로 둔다.
+ * 프런트의 `src/domains/event/modeKey.ts` 도 같은 글자를 쓴다. 키를 더하거나 바꾸면 세 곳을 함께 고친다.
  * 같은 모드의 다른 판(5대5 · 2대2 등)은 같은 키를 쓰고, 여기 없는 모드는 색이 없다(null).
  * DB 컬럼 없이 코드에만 둔다. 색 값 자체는 디자인 시스템이 정한다.
  */
