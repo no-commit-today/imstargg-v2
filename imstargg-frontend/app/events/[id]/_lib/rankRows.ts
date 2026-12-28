@@ -1,4 +1,4 @@
-import { formatAverageRank, type RankStatRow } from "@/domains/statistics/rankRows";
+import { formatAverageRank, type RankStatsRow } from "@/domains/statistics/rankRows";
 import { formatNumber } from "@/lib/format";
 import { brawlerCell, type BrawlerCellView } from "./brawlerCell";
 
@@ -7,6 +7,6 @@ export interface RankRowView extends BrawlerCellView {
   battles: string;
 }
 
-export function toRankRowView(row: RankStatRow): RankRowView {
+export function toRankRowView(row: RankStatsRow): RankRowView {
   return { ...brawlerCell(row.brawler), averageRank: formatAverageRank(row.averageRank), battles: formatNumber(row.battleCount) };
 }

@@ -9,7 +9,7 @@ import {
   sortBrawlerRows,
   topBrawlers,
   visibleBrawlerSort,
-  type BrawlerStatRow,
+  type BrawlerStatsRow,
 } from "@/domains/statistics/brawlerRows";
 
 function brawler(id: number, name: string, role: Brawler["role"] = "DAMAGE_DEALER"): Brawler {
@@ -82,7 +82,7 @@ describe("findBrawlerRow", () => {
   });
 });
 
-const ROWS: BrawlerStatRow[] = [
+const ROWS: BrawlerStatsRow[] = [
   { brawler: COLT, tier: "S", tierScore: 80, winRate: 0.558, pickRate: 0.094, starPlayerRate: 0.182, battleCount: 120640, banRate: null },
   { brawler: PAM, tier: "S", tierScore: 80, winRate: 0.554, pickRate: 0.079, starPlayerRate: 0.146, battleCount: 101452, banRate: null },
   { brawler: FRANK, tier: "A", tierScore: 60, winRate: 0.551, pickRate: 0.062, starPlayerRate: 0.179, battleCount: 79624, banRate: null },
@@ -108,7 +108,7 @@ describe("filterBrawlerRows", () => {
 });
 
 describe("sortBrawlerRows", () => {
-  const names = (rows: BrawlerStatRow[]) => rows.map((r) => r.brawler.name);
+  const names = (rows: BrawlerStatsRow[]) => rows.map((r) => r.brawler.name);
 
   it("티어 내림차순은 티어 점수가 큰 것부터, 같은 점수는 응답 순서를 지킨다", () => {
     const shuffled = [ROWS[3], ROWS[1], ROWS[2], ROWS[0]];
@@ -164,8 +164,8 @@ describe("sortBrawlerRows", () => {
 });
 
 describe("밴률 정렬", () => {
-  const names = (rows: BrawlerStatRow[]) => rows.map((r) => r.brawler.name);
-  const withBan: BrawlerStatRow[] = [
+  const names = (rows: BrawlerStatsRow[]) => rows.map((r) => r.brawler.name);
+  const withBan: BrawlerStatsRow[] = [
     { ...ROWS[0], banRate: 0.2 },
     { ...ROWS[1], banRate: null },
     { ...ROWS[2], banRate: 0.6 },

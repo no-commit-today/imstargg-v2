@@ -145,6 +145,11 @@ describe("toPlayerBattle — 전투 수치 · 밴", () => {
     );
     expect(myTeam.bannedBrawlers.map((b) => b.id)).toEqual([11, 12, 11]);
     expect(enemyTeam.bannedBrawlers).toEqual([]);
+    // 앞뒤가 다른 값이라 거꾸로 모으면 어긋난다.
+    const inOrder = versusTeams(
+      battle([[player("#A", { bannedBrawlerId: 11 }), player(ME, { bannedBrawlerId: 12 }), player("#B", { bannedBrawlerId: 13 })], [player("#C")]]),
+    );
+    expect(inOrder.myTeam.bannedBrawlers.map((b) => b.id)).toEqual([11, 12, 13]);
   });
 });
 

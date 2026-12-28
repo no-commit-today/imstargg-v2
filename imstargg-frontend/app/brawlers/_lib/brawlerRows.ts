@@ -1,7 +1,7 @@
 import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 import type { BrawlerRole } from "@/domains/brawler/dto";
 import { BRAWLER_ROLE_ORDER, roleIconUrl, roleLabel } from "@/domains/brawler/labels";
-import type { BrawlerStatRow } from "@/domains/statistics/brawlerRows";
+import type { BrawlerStatsRow } from "@/domains/statistics/brawlerRows";
 import { hardMatchups } from "@/domains/statistics/matchupRows";
 import type { EnemyResultStatsItem } from "@/domains/statistics/model";
 import type { StatsTier } from "@/domains/statistics/tier";
@@ -27,7 +27,7 @@ export interface BrawlerRowView {
   banRate: string | null;
 }
 
-export function toRowView(row: BrawlerStatRow): BrawlerRowView {
+export function toRowView(row: BrawlerStatsRow): BrawlerRowView {
   const b = row.brawler;
   return {
     id: b.id,

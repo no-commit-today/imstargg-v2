@@ -181,6 +181,11 @@ describe("toBattleRow — 결과형", () => {
     expect(toBattleRow(battle({ type }), ME).typeTag).toBe(tag);
   });
 
+  it("이벤트의 모드 이름과 전투 모드의 이름이 다르면 이벤트의 것을 쓴다", () => {
+    const event = { id: 15000050, modeId: 5, modeColorKey: "brawl-ball", modeName: "5대5 브롤볼", modeIconUrl: "mode/5", mapName: "넓은 경기장" } as const;
+    expect(toBattleRow(battle({ event, mode: "BRAWL_BALL" }), ME).mode.name).toBe("5대5 브롤볼");
+  });
+
   it("이벤트가 없으면 전투 모드 이름 · 색 키 없음 · 맵 이름 없음", () => {
     const r = toBattleRow(battle({ event: null, mode: "BRAWL_BALL" }), ME);
     expect(r.mode).toEqual({ name: "브롤볼", key: null, iconUrl: null });

@@ -85,7 +85,7 @@ export function formatPercentInt(rate: number | null): string;    // null 은 '�
   - 실패 문구 끝에 고칠 곳(`eslint/boundaries.mjs 의 SHARED_FEATURE_FILES`)을 적는다. 픽스처의 import 는 상대 경로로 쓴다(별칭은 `tsc` 가 실패한다).
 - [ ] **Step 2: 전역을 막는다.** `boundaryBlocks` 에 `no-restricted-globals` 블록을 더한다. 대상은 `src/lib` · `src/domains` · `SHARED_FEATURE_FILES`(테스트와 `src/lib/env.ts` 는 뺀다). 이름: `window` `document` `navigator` `location` `history` `localStorage` `sessionStorage` `indexedDB` `matchMedia` `getComputedStyle` `addEventListener` `removeEventListener` `process`. 지금 걸리는 곳은 `client.ts` 의 `typeof window` 하나다. 까닭(서버에서만 다시 시도한다. React Native 에는 `window` 가 있다)을 적고 그 줄만 예외로 둔다.
 - [ ] **Step 3: 덫을 확인한다.** `src/lib` 의 임시 파일에 `window.innerWidth`, `runSearch.ts` 에 `@/web` 타입 import 를 넣으면 각각 lint 와 구조 테스트가 실패한다. 되돌린다.
-- [ ] **Step 4:** 릴리즈 스크립트에 `test_shared_feature_files_match_frontend`: `_config.py` 의 `src/features` 항목과 `SHARED_FEATURE_FILES` 가 같다.
+- [ ] **Step 4:** 릴리즈 도구의 `_config.py` 의 `src/features` 항목과 `SHARED_FEATURE_FILES` 가 같은지 본다(처음에는 릴리즈 스크립트의 시험이었고, 최종 검토에서 CI 가 도는 웹의 `tests/architecture.test.ts` 로 옮겼다).
 - [ ] **Step 5: `AGENTS.md`** 의 `src/features` 행에 "모바일 앱이 함께 읽는 규칙 파일(`SHARED_FEATURE_FILES`)은 lib · domains 와 서로만", 배치 규칙 2 에 "허용 방향 밖의 두 도메인을 잇는 계산을 모바일 앱도 쓰면 `src/features/<f>` 의 규칙 파일" 을 더한다.
 - [ ] **Step 6:** 검사 넷과 릴리즈 unittest → 커밋 `test(frontend): 모바일 앱과 함께 읽는 파일의 경계를 지킨다`
 
@@ -182,10 +182,10 @@ export function roleTotals(rows: readonly OwnedRow[]): RoleTotal[];
 **Files:** Create `src/domains/statistics/{brawlerRows,matchupRows}.ts`(+test). Modify `app/brawlers/_lib/brawlerRows.ts`(+test), `app/brawlers/[id]/_lib/{matchupRows,heroView}.ts`(+test), `app/_lib/{homeStrips,loadHomePage}.ts`(+test), `app/_components/{TopBrawlerStrip.tsx,HomeStrips.test.tsx}`, `app/brawlers/_components/{BrawlersScreen,BrawlersTable}.tsx` · `BrawlersTable.prefetch.test.tsx`, `app/brawlers/[id]/_components/{MatchupSection,MatchupCard}.tsx`.
 
 **Interfaces (Produces):**
-- `statistics/brawlerRows.ts`: `BrawlerStatRow`, `joinBrawlerRows`, `BrawlerRowFilter`, `filterBrawlerRows`, `BrawlerSortKey`, `DEFAULT_BRAWLER_SORT`, `sortBrawlerRows`, `visibleBrawlerSort`(그대로), 그리고
+- `statistics/brawlerRows.ts`: `BrawlerStatsRow`, `joinBrawlerRows`, `BrawlerRowFilter`, `filterBrawlerRows`, `BrawlerSortKey`, `DEFAULT_BRAWLER_SORT`, `sortBrawlerRows`, `visibleBrawlerSort`(그대로), 그리고
 
 ```ts
-export function findBrawlerRow(items: readonly BrawlerResultStatsItem[], brawlerId: number): BrawlerStatRow | null;
+export function findBrawlerRow(items: readonly BrawlerResultStatsItem[], brawlerId: number): BrawlerStatsRow | null;
 export interface TopBrawler { brawler: Brawler; tier: StatsTier; winRate: number }
 export function topBrawlers(brawlers: readonly Brawler[], items: readonly BrawlerResultStatsItem[], count: number): TopBrawler[];
 ```
@@ -207,8 +207,8 @@ export function topBrawlers(brawlers: readonly Brawler[], items: readonly Brawle
 **Files:** Create `src/domains/statistics/{resultRows,rankRows}.ts`(+test). Modify `src/domains/statistics/itemOwnership.ts`(+test), `app/events/[id]/_lib/{resultRows,rankRows}.ts`(+test), `app/events/[id]/_components/{ResultStats,ResultStatsTable,RankStats,RankStatsTable}.tsx` · `StatsTables.prefetch.test.tsx`, `app/brawlers/[id]/_lib/buildRows.ts`.
 
 **Interfaces (Produces):**
-- `resultRows.ts`: `ResultStatRow`, `joinResultRows`, `ResultSortKey`, `DEFAULT_RESULT_SORT`, `sortResultRows`, `visibleResultSort`, `highestDiffRows`(셋 고정).
-- `rankRows.ts`: `RankStatRow`, `toRankRows`, `RankSortKey`, `DEFAULT_RANK_SORT`, `sortRankRows`, `formatAverageRank`.
+- `resultRows.ts`: `ResultStatsRow`, `joinResultRows`, `ResultSortKey`, `DEFAULT_RESULT_SORT`, `sortResultRows`, `visibleResultSort`, `highestDiffRows`(셋 고정).
+- `rankRows.ts`: `RankStatsRow`, `toRankRows`, `RankSortKey`, `DEFAULT_RANK_SORT`, `sortRankRows`, `formatAverageRank`.
 - `itemOwnership.ts`:
 
 ```ts

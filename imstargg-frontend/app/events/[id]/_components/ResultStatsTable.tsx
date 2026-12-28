@@ -16,7 +16,7 @@ import {
   ToggleHeader,
 } from "@/ds/components";
 import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
-import type { ResultSortKey, ResultStatRow } from "@/domains/statistics/resultRows";
+import type { ResultSortKey, ResultStatsRow } from "@/domains/statistics/resultRows";
 import type { TableSort } from "@/lib/sort";
 import { useRowMove } from "@/web/useRowMove";
 import { toResultRowView } from "../_lib/resultRows";
@@ -27,7 +27,7 @@ const MOBILE_COLUMNS = 5;
 
 export interface ResultStatsTableProps {
   /** 정렬한 행. 순위는 이 순서다. */
-  rows: readonly ResultStatRow[];
+  rows: readonly ResultStatsRow[];
   sort: TableSort<ResultSortKey>;
   onSort: (next: TableSort<ResultSortKey>) => void;
   /** 조건을 바꾸는 중(앞 표를 보이는 동안). */

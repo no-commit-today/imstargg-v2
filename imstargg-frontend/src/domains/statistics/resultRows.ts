@@ -7,7 +7,7 @@ import type { StatsTier } from "@/domains/statistics/tier";
 import type { TableSort } from "@/lib/sort";
 
 /** 결과형 표 한 줄: 티어 있는 이벤트 1인 통계 × 같은 조건 모든 이벤트의 승률. */
-export interface ResultStatRow {
+export interface ResultStatsRow {
   brawler: Brawler;
   tier: StatsTier;
   tierScore: number;
@@ -29,10 +29,10 @@ export interface ResultStatRow {
 export function joinResultRows(
   eventItems: readonly BrawlerResultStatsItem[],
   overallItems: readonly BrawlerResultStatsItem[],
-): ResultStatRow[] {
+): ResultStatsRow[] {
   const overall = new Map<number, number>();
   for (const item of overallItems) if (item.brawler) overall.set(item.brawler.id, item.winRate);
-  const rows: ResultStatRow[] = [];
+  const rows: ResultStatsRow[] = [];
   for (const item of eventItems) {
     if (item.tier === null || item.brawler === null) continue;
     const overallWinRate = overall.get(item.brawler.id) ?? null;
@@ -57,9 +57,9 @@ export type ResultSortKey = "tier" | "winRate" | "pickRate" | "banRate" | "diff"
 export const DEFAULT_RESULT_SORT: TableSort<ResultSortKey> = { key: "tier", order: "descending" };
 
 /** 정렬한 새 배열. 같은 값끼리는 받은 순서를 지키고, 전체 대비가 없는 행은 방향과 상관없이 끝에 둔다. */
-export function sortResultRows(rows: readonly ResultStatRow[], sort: TableSort<ResultSortKey>): ResultStatRow[] {
+export function sortResultRows(rows: readonly ResultStatsRow[], sort: TableSort<ResultSortKey>): ResultStatsRow[] {
   const sign = sort.order === "descending" ? -1 : 1;
-  const compare = (a: ResultStatRow, b: ResultStatRow): number => {
+  const compare = (a: ResultStatsRow, b: ResultStatsRow): number => {
     switch (sort.key) {
       case "tier":
         return compareBrawlerTier(a, b, sign);
@@ -88,7 +88,7 @@ export function visibleResultSort(sort: TableSort<ResultSortKey>, showBan: boole
 const HIGHEST_COUNT = 3;
 
 /** 평소보다 승률이 높은 브롤러: 전체 대비가 오른(+0.1%p 이상) 행을 표의 '전체 대비' 내림차순 그대로 셋까지. */
-export function highestDiffRows(rows: readonly ResultStatRow[]): ResultStatRow[] {
+export function highestDiffRows(rows: readonly ResultStatsRow[]): ResultStatsRow[] {
   return sortResultRows(rows, { key: "diff", order: "descending" })
     .filter((row) => row.diff !== null && row.diff > 0)
     .slice(0, HIGHEST_COUNT);

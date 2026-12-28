@@ -1,5 +1,5 @@
 import { formatPercentPoint } from "@/domains/statistics/compare";
-import type { ResultStatRow } from "@/domains/statistics/resultRows";
+import type { ResultStatsRow } from "@/domains/statistics/resultRows";
 import type { StatsTier } from "@/domains/statistics/tier";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { brawlerCell, type BrawlerCellView } from "./brawlerCell";
@@ -18,7 +18,7 @@ export interface ResultRowView extends BrawlerCellView {
   banRate: string | null;
 }
 
-export function toResultRowView(row: ResultStatRow): ResultRowView {
+export function toResultRowView(row: ResultStatsRow): ResultRowView {
   return {
     ...brawlerCell(row.brawler),
     tier: row.tier,

@@ -3,14 +3,14 @@
 import { useRef } from "react";
 import { BrawlerAvatar, DataTable, NameCell, SortHeader, TableRoleName, TableRow } from "@/ds/components";
 import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
-import type { RankSortKey, RankStatRow } from "@/domains/statistics/rankRows";
+import type { RankSortKey, RankStatsRow } from "@/domains/statistics/rankRows";
 import type { TableSort } from "@/lib/sort";
 import { useRowMove } from "@/web/useRowMove";
 import { toRankRowView } from "../_lib/rankRows";
 import { STATS_TITLE_ID } from "./StatsParts";
 
 export interface RankStatsTableProps {
-  rows: readonly RankStatRow[];
+  rows: readonly RankStatsRow[];
   sort: TableSort<RankSortKey>;
   onSort: (next: TableSort<RankSortKey>) => void;
   busy: boolean;

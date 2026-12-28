@@ -8,7 +8,7 @@ import type { StatsTier } from "@/domains/statistics/tier";
 import type { TableSort } from "@/lib/sort";
 
 /** 표 한 줄: 티어 있는 1인 통계 × 브롤러 기준정보. 정렬 · 거르기는 이 값으로 한다. */
-export interface BrawlerStatRow {
+export interface BrawlerStatsRow {
   brawler: Brawler;
   tier: StatsTier;
   tierScore: number;
@@ -21,7 +21,7 @@ export interface BrawlerStatRow {
 }
 
 /** 티어가 없는 줄(표본 부족)과 브롤러가 빠진 줄은 null. */
-function toStatRow(item: BrawlerResultStatsItem): BrawlerStatRow | null {
+function toStatsRow(item: BrawlerResultStatsItem): BrawlerStatsRow | null {
   if (item.tier === null || item.brawler === null) return null;
   return {
     brawler: item.brawler,
@@ -39,20 +39,20 @@ function toStatRow(item: BrawlerResultStatsItem): BrawlerStatRow | null {
  * 1인 통계를 응답 순서대로 브롤러에 잇는다. 티어가 없는 행(표본 부족, 기준값은 서버에만 있다)과 브롤러가 빠진 행은 뺀다.
  * 브롤러는 목록(기준정보)의 값을 쓰고, 목록에 아직 없으면 통계에 실린 값을 쓴다.
  */
-export function joinBrawlerRows(brawlers: readonly Brawler[], items: readonly BrawlerResultStatsItem[]): BrawlerStatRow[] {
+export function joinBrawlerRows(brawlers: readonly Brawler[], items: readonly BrawlerResultStatsItem[]): BrawlerStatsRow[] {
   const byId = new Map(brawlers.map((b) => [b.id, b]));
-  const rows: BrawlerStatRow[] = [];
+  const rows: BrawlerStatsRow[] = [];
   for (const item of items) {
-    const row = toStatRow(item);
+    const row = toStatsRow(item);
     if (row !== null) rows.push({ ...row, brawler: byId.get(row.brawler.id) ?? row.brawler });
   }
   return rows;
 }
 
 /** 이 브롤러의 줄. 줄이 없거나 티어가 없으면(표본 부족, 기준값은 서버에만 둔다) null. */
-export function findBrawlerRow(items: readonly BrawlerResultStatsItem[], brawlerId: number): BrawlerStatRow | null {
+export function findBrawlerRow(items: readonly BrawlerResultStatsItem[], brawlerId: number): BrawlerStatsRow | null {
   const item = items.find((i) => i.brawler?.id === brawlerId);
-  return item ? toStatRow(item) : null;
+  return item ? toStatsRow(item) : null;
 }
 
 export interface BrawlerRowFilter {
@@ -62,7 +62,7 @@ export interface BrawlerRowFilter {
   query: string;
 }
 
-export function filterBrawlerRows(rows: readonly BrawlerStatRow[], filter: BrawlerRowFilter): BrawlerStatRow[] {
+export function filterBrawlerRows(rows: readonly BrawlerStatsRow[], filter: BrawlerRowFilter): BrawlerStatsRow[] {
   if (filter.role === null && filter.query.trim() === "") return [...rows];
   const keep = new Set(
     filterBrawlers(
@@ -79,9 +79,9 @@ export type BrawlerSortKey = "tier" | "winRate" | "pickRate" | "banRate" | "star
 export const DEFAULT_BRAWLER_SORT: TableSort<BrawlerSortKey> = { key: "tier", order: "descending" };
 
 /** 정렬한 새 배열. 같은 값끼리는 받은 순서(응답 순서)를 지킨다. */
-export function sortBrawlerRows(rows: readonly BrawlerStatRow[], sort: TableSort<BrawlerSortKey>): BrawlerStatRow[] {
+export function sortBrawlerRows(rows: readonly BrawlerStatsRow[], sort: TableSort<BrawlerSortKey>): BrawlerStatsRow[] {
   const sign = sort.order === "descending" ? -1 : 1;
-  const compare = (a: BrawlerStatRow, b: BrawlerStatRow): number => {
+  const compare = (a: BrawlerStatsRow, b: BrawlerStatsRow): number => {
     switch (sort.key) {
       case "tier":
         return compareBrawlerTier(a, b, sign);

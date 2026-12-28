@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Brawler } from "@/domains/brawler/model";
-import type { BrawlerStatRow } from "@/domains/statistics/brawlerRows";
+import type { BrawlerStatsRow } from "@/domains/statistics/brawlerRows";
 import type { EnemyResultStatsItem } from "@/domains/statistics/model";
 import { hardestEnemies, parseRole, ROLE_OPTIONS, toRowView } from "./brawlerRows";
 
@@ -21,7 +21,7 @@ const PAM = brawler(16000016, "팸", "SUPPORT");
 const FRANK = brawler(16000020, "프랭크", "TANK");
 const EL_PRIMO = brawler(16000010, "엘 프리모", "TANK");
 
-const ROWS: BrawlerStatRow[] = [
+const ROWS: BrawlerStatsRow[] = [
   { brawler: COLT, tier: "S", tierScore: 80, winRate: 0.558, pickRate: 0.094, starPlayerRate: 0.182, battleCount: 120640, banRate: null },
 ];
 

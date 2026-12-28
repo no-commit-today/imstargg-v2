@@ -14,7 +14,7 @@ import {
   TierBadge,
   ToggleHeader,
 } from "@/ds/components";
-import type { BrawlerSortKey, BrawlerStatRow } from "@/domains/statistics/brawlerRows";
+import type { BrawlerSortKey, BrawlerStatsRow } from "@/domains/statistics/brawlerRows";
 import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
 import type { StatsFilter } from "@/domains/statistics/queries";
 import type { TableSort } from "@/lib/sort";
@@ -27,7 +27,7 @@ const MOBILE_COLUMNS = 5;
 
 export interface BrawlersTableProps {
   /** 거르고 정렬한 행. 순위는 이 순서다. */
-  rows: readonly BrawlerStatRow[];
+  rows: readonly BrawlerStatsRow[];
   sort: TableSort<BrawlerSortKey>;
   onSort: (next: TableSort<BrawlerSortKey>) => void;
   /** 조건을 바꾸는 중(앞 표를 보이는 동안). */

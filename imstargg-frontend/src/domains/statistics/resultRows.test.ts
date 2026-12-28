@@ -7,7 +7,7 @@ import {
   joinResultRows,
   sortResultRows,
   visibleResultSort,
-  type ResultStatRow,
+  type ResultStatsRow,
 } from "@/domains/statistics/resultRows";
 import type { StatsTier } from "@/domains/statistics/tier";
 
@@ -62,7 +62,7 @@ describe("joinResultRows", () => {
 });
 
 describe("sortResultRows", () => {
-  const rows: ResultStatRow[] = joinResultRows(
+  const rows: ResultStatsRow[] = joinResultRows(
     [item(FROG, "S", 95, 0.716, 0.053, 15349), item(VINS, "S", 90, 0.664, 0.036, 10431), item(PAM, "B", 40, 0.55, 0.08, 20000)],
     [item(FROG, "S", 80, 0.676), item(VINS, "A", 60, 0.62)],
   );
@@ -92,7 +92,7 @@ describe("highestDiffRows", () => {
       pairs.map(([b, win]) => item(b, "A", 50, win)),
       pairs.flatMap(([b, , overall]) => (overall === null ? [] : [item(b, "A", 50, overall)])),
     );
-  const names = (rows: ResultStatRow[]) => highestDiffRows(rows).map((r) => r.brawler.name);
+  const names = (rows: ResultStatsRow[]) => highestDiffRows(rows).map((r) => r.brawler.name);
 
   it("전체 대비가 큰 순서로 셋, 같은 값은 받은 순서", () => {
     expect(names(diffs([[FROG, 0.52, 0.5], [VINS, 0.55, 0.5], [COLT, 0.51, 0.5], [PAM, 0.52, 0.5], [SHELLY, 0.505, 0.5]]))).toEqual([
@@ -129,7 +129,7 @@ describe("경쟁전 밴률", () => {
       ],
       [],
     );
-    const names = (sorted: ResultStatRow[]) => sorted.map((r) => r.brawler.name);
+    const names = (sorted: ResultStatsRow[]) => sorted.map((r) => r.brawler.name);
     expect(names(sortResultRows(rows, { key: "banRate", order: "descending" }))).toEqual(["콜트", "선더 프로그", "팸", "빈스"]);
     expect(names(sortResultRows(rows, { key: "banRate", order: "ascending" }))).toEqual(["선더 프로그", "팸", "콜트", "빈스"]);
   });
