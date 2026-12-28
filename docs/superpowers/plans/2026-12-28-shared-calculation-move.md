@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript · React 19 · Next 15.5 · Vitest 4 · ESLint 10 · knip. 백엔드와 `imstargg-mobile` 의 화면은 고치지 않는다.
 
-**Spec:** `docs/superpowers/specs/2026-12-27-mobile-app-design.md` 4.2 (9절의 2). 이슈 [#284](https://github.com/no-commit-today/imstargg-v2/issues/284). 앞선 계획: `2026-12-28-mobile-foundation.md`. **그 PR 이 `develop` 에 병합된 뒤 최신 `develop` 에서 시작한다**(HTTP 클라이언트의 별칭과 릴리즈 도구의 `mobile` 을 쓴다).
+**Spec:** `docs/superpowers/specs/2026-12-27-mobile-app-design.md` 4.2 (9절의 2). 이슈 [#284](https://github.com/no-commit-today/imstargg-v2/issues/284). 앞선 계획: `2026-12-28-mobile-foundation.md`. 같은 브랜치에 이어서 한다(사용자, 2026-12-28: PR 은 모두 마무리한 뒤에 만든다). HTTP 클라이언트의 별칭과 릴리즈 도구의 `mobile` 을 쓴다.
 
 **시험본:** 2026-12-28 에 세 사본에서 나눠 옮겨 보고 웹의 전체 테스트를 통과시켰다. 패치는 이 워크트리의 `.superpowers/mobile-app/patches/{battle-player,statistics,club-event-search}.patch`, 자세한 조사는 `.superpowers/mobile-app/scout/calc-*.md` 다(git 이 무시한다). 세 패치는 Task 1 의 정렬 타입을 각자 갖고 있어 그대로 차례로 붙지 않는다. 태스크에 맞는 부분만 가져다 쓴다.
 
@@ -305,6 +305,6 @@ export function visibleSearchGroups(view: SearchView): SearchGroupKey[]; // 브�
 - [ ] **Step 4: 운영과 견준다.** 픽스처로 띄운 웹의 플레이어 · 클럽 · 브롤러 목록과 상세 · 이벤트 상세 · 홈 · 검색을 고치기 전(`develop`)과 같은 폭(360 · 1280)으로 찍어 견준다. 다른 픽셀이 없어야 한다(시각에 따라 바뀌는 글자는 같은 시각으로 고정한다). 픽스처에 듀얼이 없으니 듀얼의 펼친 표는 Task 4 의 테스트가 지킨다.
 - [ ] **Step 5: 커밋** `docs(mobile): 옮긴 계산의 자리를 설계에 맞춘다`
 
-PR 하나(`refactor/284-shared-calculation` → `develop`). `frontend` 는 동작이 바뀌지 않는 리팩터링이라 patch 로 올린다. 따로 릴리즈하고(`/release`), 배포 뒤 웹에서 플레이어 · 클럽 · 브롤러 · 이벤트 화면을 확인한다.
+`frontend` 는 동작이 바뀌지 않는 리팩터링이라 patch 다. 1단계에서 이미 `1.16.1-SNAPSHOT` 이므로 더 올리지 않는다. 배포한 뒤 웹에서 플레이어 · 클럽 · 브롤러 · 이벤트 화면을 확인한다.
 
 **기기에서만 알 수 있어 4단계의 확인 목록에 넘기는 것:** Hermes 에서 한국어 정렬(`localeCompare("ko")`)과 `Intl` 의 결과가 웹과 같은지, 값이 같은 줄의 차례가 유지되는지.
