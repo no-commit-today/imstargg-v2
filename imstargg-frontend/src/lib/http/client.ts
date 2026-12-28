@@ -36,13 +36,16 @@ async function attempt<T>(path: string, request: RequestInit): Promise<T> {
   }
   if (!res.ok) throw await toApiError(res, path);
   if (res.status === 204) return undefined as T;
+  let body: string;
   try {
-    return (await res.json()) as T;
+    body = await res.text();
   } catch (e) {
-    // 본문을 받는 중에 끊겼다. 모양이 틀린 응답은 그대로 던진다.
-    if (init.signal?.aborted) throw new NetworkError(path, e);
-    throw e;
+    // 본문을 받는 중에 끊겼다(상한 시간 · 취소 · 연결 끊김).
+    rethrowIfNextError(e);
+    throw new NetworkError(path, e);
   }
+  // JSON 이 아니거나 빈 본문이면 SyntaxError 그대로 던진다.
+  return JSON.parse(body) as T;
 }
 
 export async function apiFetch<T>(path: string, opts: FetchOpts = {}): Promise<T> {

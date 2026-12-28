@@ -52,3 +52,17 @@ test("본문을 받는 중에 상한 시간이 지나도 네트워크 오류다"
   });
   await expect(apiFetch("/v1/events/1")).rejects.toBeInstanceOf(NetworkError);
 });
+
+test("본문을 받다가 끊기면 한 번 다시 받는다", async () => {
+  let calls = 0;
+  mockApi({
+    "/v1/events/1": () => {
+      calls += 1;
+      if (calls > 1) return Response.json(EVENT);
+      return new Response(new ReadableStream({ start: (c) => c.error(new TypeError("terminated")) }), { status: 200 });
+    },
+  });
+  await renderScreen(<Probe />);
+  expect(await screen.findByText("받음", undefined, { timeout: 3000 })).toBeOnTheScreen();
+  expect(calls).toBe(2);
+});

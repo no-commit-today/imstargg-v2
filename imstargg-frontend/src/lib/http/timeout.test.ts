@@ -46,9 +46,28 @@ it("본문을 받는 중에 상한 시간이 지나도 네트워크 오류다", 
   await expect(apiFetch("/v1/x")).rejects.toBeInstanceOf(NetworkError);
 }, 1000);
 
-it("모양이 틀린 응답은 네트워크 오류로 바꾸지 않는다", async () => {
+it("본문을 받다가 상한 전에 끊겨도 네트워크 오류다", async () => {
   env.REQUEST_TIMEOUT_MS = 60_000;
-  vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("not json", { status: 200 }));
+  const cause = new TypeError("terminated");
+  const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => {
+    const body = new ReadableStream({
+      start: (controller) => controller.enqueue(new TextEncoder().encode('{"id":')),
+      pull: (controller) => controller.error(cause),
+    });
+    return new Response(body, { status: 200 });
+  });
+  const error = await apiFetch("/v1/x").catch((e: unknown) => e);
+  expect(error).toBeInstanceOf(NetworkError);
+  expect((error as NetworkError).cause).toBe(cause);
+  expect(fetchSpy.mock.calls[0]?.[1]?.signal?.aborted).toBe(false);
+}, 1000);
+
+it.each([
+  ["JSON 이 아닌 200", "not json"],
+  ["빈 본문의 200", ""],
+])("%s 은 네트워크 오류로 바꾸지 않는다", async (_, body) => {
+  env.REQUEST_TIMEOUT_MS = 60_000;
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(body, { status: 200 }));
   await expect(apiFetch("/v1/x")).rejects.toBeInstanceOf(SyntaxError);
 });
 
