@@ -80,10 +80,6 @@ describe("toRecentSummary", () => {
     expect(v.roles[1].iconUrl).toBe("/assets/icon_class_damage.svg");
   });
 
-  it("무승부가 없으면 승패만 적는다", () => {
-    expect(toRecentSummary([battle({ result: "victory" }), battle({ result: "defeat" })], ME)!.record).toBe("1승 1패");
-  });
-
   it("트로피 변동은 센 전투(25판까지)의 합이고, 트로피가 걸린 판이 없으면 null", () => {
     const list = [
       battle({ result: "victory", trophyChange: 8 }),
@@ -95,15 +91,6 @@ describe("toRecentSummary", () => {
     expect(toRecentSummary([battle({ result: "victory" })], ME)!.trophyChange).toBeNull();
     const long = [...Array.from({ length: 25 }, () => battle({ result: "defeat", trophyChange: -1 })), battle({ result: "victory", trophyChange: 100 })];
     expect(toRecentSummary(long, ME)!.trophyChange).toBe(-25);
-  });
-
-  it("브롤러마다 변동이 있는 듀얼도 트로피 변동 합에 든다", () => {
-    const duel = battle({ result: "victory", mode: "DUELS" });
-    const mine = [8, 8, 6].map((trophyChange, i) => {
-      const p = player(ME, 16000001 + i, `브롤러${i}`);
-      return { ...p, brawler: { ...p.brawler, trophyChange } };
-    });
-    expect(toRecentSummary([{ ...duel, teams: [mine, duel.teams[1]] }, battle({ result: "defeat", trophyChange: -6 })], ME)!.trophyChange).toBe(16);
   });
 
   it("센 전투가 없으면 null(카드를 두지 않는다)", () => {

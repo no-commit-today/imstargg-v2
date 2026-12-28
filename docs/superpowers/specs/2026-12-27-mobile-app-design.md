@@ -137,22 +137,27 @@ imstargg-mobile/
 
 ### 4.2 함께 쓸 계산 옮기기
 
-25전투 집계, 클럽 평균 · 분포, 태그 판정은 이미 공유 코드에 있다. 나머지 규칙은 웹의 `app/**/_lib` 에 있어 모바일 앱이 읽을 수 없다. 두 번째 사용처가 생기므로 자리를 옮긴다. 웹의 동작은 바뀌지 않고 테스트도 함께 옮긴다.
+25전투의 승패 집계, 클럽 평균 · 분포, 태그 판정은 전부터 공유 코드에 있었다. 나머지 규칙은 대부분 웹의 `app/**/_lib` 에 있어 모바일 앱이 읽을 수 없었다. 두 번째 사용처가 생기므로 아래 자리로 옮겼다(2026-12-28). 웹의 동작은 그대로이고 테스트도 함께 옮겼다.
 
-| 계산 | 옮길 자리 |
+| 계산 | 자리 |
 |---|---|
-| 최근 전투의 요약과 모드별 승률, 전투 행의 팀 차례와 내 팀 찾기 | `src/domains/battle` |
-| 보유 아이템 판정 | `src/domains/player` |
-| 클럽원 정렬, 분포에서 빈 구간 자르기 | `src/domains/club` |
-| 브롤러 표의 잇기 · 거르기 · 정렬, 상성 · 조합 · 순위 줄 고르기, 전체 대비 %p, 빌드의 보유율 순서, 홈의 티어 상위 | `src/domains/statistics` |
-| 이벤트의 차례(남은 시간 글자는 이미 `src/lib/time`) | `src/domains/event` |
-| 보유 브롤러와 시즌 통계 잇기, 브롤러의 잘 맞는 이벤트 고르기 | `src/features` 의 순수 파일 |
-| 목록에서 눌렀다는 표시(`listOpen`) | 그대로(`src/features/renewal`) |
-| 통합 검색의 묶음 규칙(`runSearch`) | 그대로(`src/features/search`) |
+| 정수 퍼센트, 정렬 타입, 최근 검색 항목의 모양과 개수 제한 | `src/lib` |
+| 최근 전투의 요약과 모드별 승률, 전투 행의 팀 차례와 내 팀 찾기, 피해량 비율과 밴 모으기, 전투 유형 · 인원 · 승패 글자 | `src/domains/battle` |
+| 역할 차례 | `src/domains/brawler` |
+| 보유 아이템 판정, 트로피 배지, 경쟁전 기록, 명성 이름 | `src/domains/player` |
+| 클럽원 정렬, 분포에서 빈 구간 자르기, 필요 트로피 점선의 자리, 클럽 유형 · 직책 글자 | `src/domains/club` |
+| 브롤러 표의 잇기 · 거르기 · 정렬, 이벤트 통계 표의 잇기 · 정렬과 전체 대비 %p, 상성 · 조합 · 순위 줄 고르기, 빌드의 묶음 차례와 보유율 순서, 홈의 티어 상위 | `src/domains/statistics` |
+| 이벤트의 차례(남은 시간 글자는 전부터 `src/lib/time`) | `src/domains/event` |
+| 보유 브롤러와 시즌 통계의 잇기 · 거르기 · 정렬, 역할마다의 합 | `src/features/owned-brawlers/ownedRows.ts` |
+| 브롤러의 잘 맞는 이벤트 고르기 | `src/features/best-events/bestEvents.ts` |
+| 검색 결과에 보이는 묶음과 그 차례 | `src/features/search/searchView.ts` |
+| 통합 검색의 묶음 규칙, 묶음 이름과 실패 문구, 최근 검색 항목 만들기 | 그대로(`src/features/search` 의 `runSearch.ts` · `groupText.ts` · `recentOf.ts`) |
+| 목록에서 눌렀다는 표시 | 그대로(`src/features/renewal/listOpen.ts`) |
 
-- 마지막 셋은 `src/domains` 에 둘 수 없다. player · event 와 statistics 사이는 웹이 허용하지 않는 방향이다. 규칙을 넓히지 않고 `src/features` 에 두며, 모바일 앱은 이 파일들만 이름을 적어 읽는다. 이 파일들이 `lib` · `domains` 만 부르는지 웹의 구조 테스트가 지킨다.
-- 옮기지 않는 것은 표의 칸 모양, 셀렉트 항목, 링크 주소처럼 화면에 매인 것이다. 모바일 앱은 자기 것을 `src/screens/` 에 둔다.
-- 이 계산들은 지금 디자인 시스템 부품의 타입(`Rarity` · `TableSort` 등)을 가져온다. 도메인은 부품을, 부품은 도메인을 부를 수 없으므로 정렬 타입은 `src/lib` 로 옮기고, 희귀도는 이미 있는 `BrawlerRarityKey` 를 쓴다.
+- 보유 브롤러, 잘 맞는 이벤트, 통합 검색은 `src/domains` 에 둘 수 없다. player · event 와 statistics 사이는 웹이 허용하지 않는 방향이다. 규칙을 넓히지 않고 `src/features` 에 두었다.
+- 모바일 앱은 `src/features` 에서 표에 이름을 적은 일곱 파일만 읽는다. 목록은 웹의 `eslint/boundaries.mjs` 에 있고, 이 파일들이 `lib` · `domains` 와 서로만 부르는지 웹의 구조 테스트가 지킨다.
+- 옮기지 않은 것은 표의 칸 모양, 셀렉트 항목, 링크 주소처럼 화면에 매인 것이다. 모바일 앱은 자기 것을 `src/screens/` 에 둔다.
+- 이 계산들은 디자인 시스템 부품의 타입을 가져오지 않는다. 도메인은 부품을, 부품은 도메인을 부를 수 없으므로 정렬 타입은 `src/lib` 에 두고 함께 쓴다. 희귀도는 응답의 값 그대로 돌려주고, 화면이 `BrawlerRarityKey` 로 바꾼다.
 
 ## 5. 데이터
 
