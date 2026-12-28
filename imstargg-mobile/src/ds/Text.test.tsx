@@ -39,6 +39,12 @@ test("align 과 자리를 정하는 style 이 닿는다", async () => {
   expect(screen.getByText("48,210")).toHaveStyle({ textAlign: "right", flexShrink: 1, marginLeft: 4 });
 });
 
+test("underline 은 밑줄을 긋는다", async () => {
+  await render(<><Text type="caption" underline>이용약관</Text><Text type="caption">고지</Text></>);
+  expect(screen.getByText("이용약관")).toHaveStyle({ textDecorationLine: "underline" });
+  expect(screen.getByText("고지")).not.toHaveStyle({ textDecorationLine: "underline" });
+});
+
 // 어긋나면 미리보기는 맞고 휴대폰만 기기 글꼴로 나온다
 test("글꼴 이름이 안드로이드 빌드에 넣는 이름과 같다", async () => {
   await render(<Text type="data">이름</Text>);

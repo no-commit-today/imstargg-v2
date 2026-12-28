@@ -14,6 +14,8 @@ type Props = Omit<TextProps, "style" | "numberOfLines" | "ellipsizeMode" | "allo
   /** 티어 · 희귀도 · 모드의 글자색처럼 이름이 없는 값. color 보다 앞선다. */
   ink?: string;
   align?: "center" | "right";
+  /** 링크의 글자에 긋는다. */
+  underline?: boolean;
   /** 이만큼만 보이고 끝을 … 로 줄인다. 없으면 모두 보인다. */
   lines?: number;
   /** 배지와 얼굴의 첫 글자처럼 칸이 고정이라 배율을 곱하지 않는다. */
@@ -39,7 +41,7 @@ export function textStyle(type: TextType, scale: number): TextStyle {
 }
 
 /** 기기의 자동 확대는 크기마다 비율이 달라 끄고, 숫자 열의 폭과 같은 배율을 곱한다. */
-export function Text({ type, color = "ink", ink, align, lines, fixed, style, ...rest }: Props) {
+export function Text({ type, color = "ink", ink, align, underline, lines, fixed, style, ...rest }: Props) {
   const scale = useFontScale();
   const colors = useColors();
   return (
@@ -48,7 +50,7 @@ export function Text({ type, color = "ink", ink, align, lines, fixed, style, ...
       allowFontScaling={false}
       numberOfLines={lines}
       ellipsizeMode="tail"
-      style={[textStyle(type, fixed ? 1 : scale), { color: ink ?? colors[color], textAlign: align }, style]}
+      style={[textStyle(type, fixed ? 1 : scale), { color: ink ?? colors[color], textAlign: align, textDecorationLine: underline ? "underline" : undefined }, style]}
     />
   );
 }

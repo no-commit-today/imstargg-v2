@@ -292,9 +292,31 @@ test("넓은 화면에서 띠는 끝까지 닿고 안의 것은 600 안의 가�
   expect(await across(page.getByRole("link", { name: /^12위/ }))).toEqual([116, 684]);
 });
 
-test("하단은 내용이 짧아도 화면 끝까지 닿는다", async ({ page }) => {
+test("하단은 내용이 짧아도 화면 끝까지 닿고, 고지 글이 시안과 같다", async ({ page, context }) => {
   await openSpecimen(page, "screen/home");
-  expect(await page.getByTestId("footer").boundingBox()).toEqual({ x: 0, y: 915 - 88, width: 412, height: 88 });
+  const footer = page.getByTestId("footer");
+  const { x, y, width, height } = (await footer.boundingBox())!;
+  expect({ x, width, bottom: y + height }).toEqual({ x: 0, width: 412, bottom: 915 });
+  const board = await context.newPage();
+  expect(height).toBe((await (await openBoard(board, { board: "AppFooter", at: "footer" })).boundingBox())!.height);
+  for (const [at, mobile] of [
+    [".l-stack-4.caption", footer.getByText(/비공식 팬 앱/).locator("..")],
+    ["a[href='#fan-content-policy']", footer.getByRole("link", { name: "Supercell's Fan Content Policy" })],
+  ] as const) {
+    const design = await openBoard(board, { board: "AppFooter", at });
+    expect(differences(await design.evaluate(measure), await mobile.evaluate(measure)), at).toEqual([]);
+  }
+});
+
+test("하단의 첫 링크는 내용의 시작선에 서고 링크 사이는 24 다", async ({ page }) => {
+  for (const [screen, start] of [[412, 16], [800, 116]] as const) {
+    await page.setViewportSize({ width: screen, height: 915 });
+    await openSpecimen(page, "screen/home");
+    const [terms, privacy] = await Promise.all(["이용약관", "개인정보처리방침"].map((name) => page.getByText(name, { exact: true }).boundingBox()));
+    expect(terms!.x, `${screen}`).toBe(start);
+    expect(privacy!.x - (terms!.x + terms!.width), `${screen}`).toBeCloseTo(24);
+    expect(await page.getByTestId("footer").boundingBox(), `${screen}`).toMatchObject({ x: 0, width: screen });
+  }
 });
 
 test("켜진 메뉴를 다시 누르면 맨 위로 올라가고 헤더가 보인다", async ({ page }) => {

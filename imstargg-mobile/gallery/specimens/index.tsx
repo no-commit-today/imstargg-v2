@@ -25,6 +25,7 @@ import { Text, type TextType } from "~/ds/Text";
 import { TierBadge } from "~/ds/TierBadge";
 import { colors, radius, space, surfaceColors, tierColors } from "~/ds/tokens";
 import { TOUCH_MIN } from "~/ds/touch";
+import { Footer } from "~/features/screen/Footer";
 import { OPPONENT_TABLE, TABLES } from "./table";
 
 /** 글자 묶음마다 시안의 색과 글. 게임 결 글자는 이 부품으로 그리지 않는다. */
@@ -613,6 +614,10 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
         </PageState>
       </Line>
     ),
+  },
+  footer: {
+    // 띠는 화면 끝까지 뻗는다
+    all: <View style={{ alignSelf: "stretch", marginHorizontal: -space[16] }}><Footer /></View>,
   },
   table: TABLES,
   dialog: {

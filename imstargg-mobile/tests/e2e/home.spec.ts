@@ -12,6 +12,15 @@ test("홈이 픽스처의 로테이션을 그리고 콘솔 오류가 없다", as
   expect(errors).toEqual([]);
 });
 
+test("내용이 짧아도 하단이 화면 끝까지 닿는다", async ({ page }) => {
+  await page.goto("/");
+  const { mode, mapName } = rotation.content.at(-1)!.event;
+  const last = (await page.getByText(`${mode!.name.ko} · ${mapName.ko}`).last().boundingBox())!;
+  const footer = (await page.getByTestId("footer").boundingBox())!;
+  expect(footer.y, "하단 앞에 남는 자리가 있다").toBeGreaterThan(last.y + last.height + 32);
+  expect(footer.y + footer.height).toBe(page.viewportSize()!.height);
+});
+
 test("화면 주소는 바로 열리고, 없는 파일은 404 다", async ({ request }) => {
   const screen = await request.get("/players/2LYV0CGPJ");
   expect(screen.status()).toBe(200);

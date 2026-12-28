@@ -216,6 +216,9 @@ export const PLACES: Record<string, Place> = {
   "table/opponent-row": row("AppBrawler", ':has-text("선더 프로그")'),
   "table/average-rank-head": head("AppMap?kind=rank"),
 
+  // 고지 글은 parts.spec.ts 가 따로 견준다
+  "footer/all": { none: "링크 사이는 운영 웹을 따르고, 소개와 의견 보내기는 갈 곳이 생길 때 넣는다" },
+
   // 창의 자리와 면은 parts.spec.ts 가 따로 잰다. 태그 찾는 법은 내용이 달라 머리만 견준다
   "dialog/tag-guide": { board: "AppTagGuide", at: ".isg-dialog__head", press: "태그 찾는 법", find: "dialog-head" },
   "dialog/table": { board: "AppMatchups", at: ".isg-dialog", press: "전체 보기", find: "dialog", skip: { fills: ROW_FILLS } },

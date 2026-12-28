@@ -1,6 +1,6 @@
 import rotation from "@fixtures/events/rotation.json";
 import { onlineManager } from "@tanstack/react-query";
-import { act, screen } from "@testing-library/react-native";
+import { act, screen, within } from "@testing-library/react-native";
 import { mockApi } from "../../../tests/setup/api";
 import { renderScreen } from "../../../tests/setup/render";
 import { HomeScreen } from "./HomeScreen";
@@ -40,4 +40,12 @@ test("연결이 없으면 묻지 않고 연결 없음을 보이다가 연결되�
   expect(api).not.toHaveBeenCalled();
   await act(async () => onlineManager.setOnline(true));
   expect(await screen.findByText(first)).toBeOnTheScreen();
+});
+
+test("연결이 없어도 메뉴와 하단이 있고 로고와 검색은 없다", async () => {
+  onlineManager.setOnline(false);
+  mockApi({});
+  await renderScreen(<HomeScreen />);
+  const links = screen.getAllByRole("link").map((link) => within(link).getByText(/./).props.children);
+  expect(links).toEqual(["브롤러", "이벤트", "랭킹", "이용약관", "개인정보처리방침", "Supercell's Fan Content Policy"]);
 });

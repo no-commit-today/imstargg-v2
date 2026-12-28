@@ -11,6 +11,7 @@ import { TableRow } from "~/ds/table/TableRow";
 import { Tabs } from "~/ds/Tabs";
 import { Text } from "~/ds/Text";
 import { colors, space } from "~/ds/tokens";
+import { Footer } from "~/features/screen/Footer";
 import { Gutter } from "~/features/screen/Gutter";
 import { ScreenList } from "~/features/screen/ScreenList";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
@@ -24,7 +25,6 @@ const styles = StyleSheet.create({
   brawlerHead: { height: 248, backgroundColor: colors["header-bg"] },
   brawlerBody: { height: 1600 },
   contents: { backgroundColor: colors.canvas },
-  footer: { height: 88, backgroundColor: colors.surface },
 });
 
 type Player = { place: number; name: string; trophies: number };
@@ -116,7 +116,7 @@ const Brawler = () => (
 
 /** 여백 없이 화면 전체에 하나만 놓는 견본. 주소는 `/screen/<이름>`, testID 는 `screen/<이름>` 이다. */
 export const SCREENS: Record<string, ReactNode> = {
-  home: <ScreenScroll menu={null} variant="home" footer={<View testID="footer" style={styles.footer} />} />,
+  home: <ScreenScroll menu={null} variant="home" footer={<Footer />} />,
   search: <ScreenScroll menu={null} variant="search" />,
   ranking: <Ranking />,
   club: <Club />,
