@@ -1,6 +1,6 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
-import { useRef, useState } from "react";
-import { AccessibilityInfo, BackHandler, Dimensions, Keyboard, Platform, Pressable, StyleSheet, type HostInstance, type ViewProps } from "react-native";
+import { act, fireEvent, isHiddenFromAccessibility, screen, waitFor } from "@testing-library/react-native";
+import { createRef, useRef, useState, type ComponentProps } from "react";
+import { AccessibilityInfo, BackHandler, Dimensions, Keyboard, Platform, Pressable, StyleSheet, View, type HostInstance, type ScrollViewInstance, type ViewProps } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { renderScreen } from "../../tests/setup/render";
 import { Button } from "./Button";
@@ -10,14 +10,14 @@ import { colors, surfaceColors } from "./tokens";
 
 const TITLE = "태그 찾는 법";
 
-function Example({ table }: { table?: boolean }) {
+function Example(props: Partial<ComponentProps<typeof Dialog>>) {
   const opener = useRef<HostInstance>(null);
   const [open, setOpen] = useState(false);
   return (
     <>
       <Pressable ref={opener} role="button" aria-label="열기" onPress={() => setOpen(true)} />
       {open ? (
-        <Dialog title={TITLE} table={table} opener={opener} onClose={() => setOpen(false)}>
+        <Dialog title={TITLE} opener={opener} onClose={() => setOpen(false)} {...props}>
           <Button variant="secondary" onPress={jest.fn()}>클럽 태그</Button>
         </Dialog>
       ) : null}
@@ -100,7 +100,7 @@ test("`table` 이면 본문을 밀지 않고 좌우 여백 없이 둔다", async
 // 웹의 글자는 적지 않아도 줄어들어 브라우저의 넘침 검사로는 보이지 않는다
 test("제목이 길면 끝을 … 로 줄이고 닫기 버튼은 밀려나지 않는다", async () => {
   await open();
-  expect(screen.getByRole("heading", { name: TITLE })).toHaveStyle({ flex: 1 });
+  expect(screen.getByRole("heading", { name: TITLE }).parent).toHaveStyle({ flex: 1 });
   expect(screen.getByRole("heading", { name: TITLE })).toHaveProp("numberOfLines", 1);
 });
 
@@ -121,4 +121,52 @@ test("아래의 버튼 막대가 상태 줄보다 높은 기기에서는 그만�
 test("내용은 창의 둥근 모서리 밖으로 나오지 않는다", async () => {
   await open();
   expect(screen.getByTestId("dialog")).toHaveStyle({ overflow: "hidden" });
+});
+
+describe("얼굴이 있는 머리", () => {
+  const face = <View testID="face" />;
+  /** 제목과 작은 줄. */
+  const words = () => screen.getByRole("heading", { name: TITLE }).parent!.children as { props: ViewProps }[];
+
+  test("얼굴을 주면 제목은 `title-4` 이고 그 아래에 작은 줄이 선다", async () => {
+    await open(<Example leading={face} caption="Lv.11" />);
+    expect(screen.getByRole("heading", { name: TITLE })).toHaveStyle({ fontSize: 16, lineHeight: 24, fontWeight: 600 });
+    expect(screen.getByText("Lv.11")).toHaveStyle({ fontSize: 12, lineHeight: 16, color: colors["ink-3"] });
+    expect(words()).toEqual([screen.getByRole("heading", { name: TITLE }), screen.getByText("Lv.11")]);
+    const head = screen.getByTestId("dialog-head");
+    expect(head).toHaveStyle({ gap: 12 });
+    expect(head.children).toEqual([screen.getByTestId("face"), screen.getByRole("heading", { name: TITLE }).parent, screen.getByRole("button", { name: "닫기" })]);
+  });
+
+  test("작은 줄이 null 이면 자리만 비우고 읽지 않으며, 없으면 줄이 없다", async () => {
+    await open(<Example leading={face} caption={null} />);
+    const [, line] = words();
+    expect(line).toHaveStyle({ lineHeight: 16 });
+    expect(line).toHaveTextContent("\u00a0", { normalizer: (text) => text });
+    expect(isHiddenFromAccessibility(line as never)).toBe(true);
+    await screen.unmount();
+    await open(<Example leading={face} />);
+    expect(words()).toHaveLength(1);
+  });
+
+  test("얼굴이 없는 창의 머리는 그대로다", async () => {
+    await open();
+    expect(screen.getByRole("heading", { name: TITLE })).toHaveStyle({ fontSize: 16, lineHeight: 24, fontWeight: 700 });
+    expect(screen.getByTestId("dialog-head")).toHaveStyle({ gap: 8, minHeight: 56, paddingLeft: 16, paddingRight: 4 });
+    expect(words()).toHaveLength(1);
+  });
+});
+
+test("`tall` 이면 내용이 짧아도 쓸 수 있는 높이를 다 쓴다", async () => {
+  await open();
+  expect(StyleSheet.flatten(screen.getByTestId("dialog").props.style).height).toBeUndefined();
+  await screen.unmount();
+  await open(<Example tall />);
+  expect(screen.getByTestId("dialog")).toHaveStyle({ height: "100%", maxHeight: "100%" });
+});
+
+test("`scroller` 로 본문을 민다", async () => {
+  const scroller = createRef<ScrollViewInstance>();
+  await open(<Example scroller={scroller} />);
+  expect(scroller.current!.scrollTo).toEqual(expect.any(Function));
 });

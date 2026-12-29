@@ -31,6 +31,7 @@ import { Footer } from "~/features/screen/Footer";
 import { TagCopyButton } from "~/features/tag-copy/TagCopyButton";
 import { TagGuideButton } from "~/features/tag-guide/TagGuideButton";
 import { BATTLE_ROW, LOADING_BATTLES, MODE_WIN_RATES, RECENT_SUMMARY } from "./battles";
+import { BRAWLER_INFO } from "./brawlerInfo";
 import { PLAYER_HEAD, PROFILE_HERO } from "./heads";
 import { HOME as HOME_PARTS } from "./home";
 import { SEARCH_RESULT } from "./search";
@@ -700,6 +701,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
   "battle-row": BATTLE_ROW,
   "recent-summary": RECENT_SUMMARY,
   "mode-win-rates": MODE_WIN_RATES,
+  "brawler-info": BRAWLER_INFO,
   "tag-guide": {
     player: <TagGuideButton />,
     club: <TagGuideButton initialType="club" />,

@@ -1,5 +1,5 @@
-import { useRef, type ReactNode, type RefObject } from "react";
-import { ScrollView, StyleSheet, View, type HostInstance } from "react-native";
+import { useRef, type ReactNode, type Ref, type RefObject } from "react";
+import { ScrollView, StyleSheet, View, type HostInstance, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { IconButton } from "./Button";
 import { FLOAT, Overlay } from "./overlay/Overlay";
@@ -9,16 +9,27 @@ import { radius, space } from "./tokens";
 
 type Props = {
   title: string;
+  /** 제목 앞의 얼굴. 제목이 옆에 있으므로 읽지 않는 것을 준다. */
+  leading?: ReactNode;
+  /** 제목 아래의 작은 줄. null 은 기다리는 중이라 자리만 비운다. */
+  caption?: string | null;
   onClose: () => void;
   /** 연 버튼. 닫히면 읽기 초점이 돌아간다. */
   opener: RefObject<HostInstance | null>;
   /** 표를 담는 넓은 창. 내용이 창의 좌우 끝까지 닿고 스스로 민다. */
   table?: boolean;
+  /** 내용이 오기 전부터 쓸 수 있는 높이를 다 쓴다. */
+  tall?: boolean;
+  /** 본문을 미는 것. */
+  scroller?: Ref<ScrollViewInstance>;
   children: ReactNode;
 };
 
+/** 빈 글은 줄의 높이를 갖지 않는다. */
+const NO_BREAK_SPACE = "\u00a0";
+
 /** 화면 가운데 뜨는 창. 그리는 동안 열려 있다. */
-export function Dialog({ title, onClose, opener, table = false, children }: Props) {
+export function Dialog({ title, leading, caption, onClose, opener, table = false, tall = false, scroller, children }: Props) {
   const heading = useRef<HostInstance>(null);
   const insets = useSafeAreaInsets();
   // 위아래를 큰 쪽으로 같게 띄워야 화면 한가운데에 선다
@@ -26,15 +37,19 @@ export function Dialog({ title, onClose, opener, table = false, children }: Prop
   return (
     <Overlay onClose={onClose} opener={opener} start={heading} scrim>
       <View style={[styles.area, { paddingVertical }]}>
-        <View testID="dialog" style={[styles.dialog, table && styles.wide]}>
-          <View testID="dialog-head" style={styles.head}>
-            <Text ref={heading} type="title-section" role="heading" lines={1} style={styles.title}>{title}</Text>
+        <View testID="dialog" style={[styles.dialog, table && styles.wide, tall && styles.tall]}>
+          <View testID="dialog-head" style={[styles.head, !!leading && styles.withFace]}>
+            {leading}
+            <View style={styles.title}>
+              <Text ref={heading} type={leading ? "title-4" : "title-section"} role="heading" lines={1}>{title}</Text>
+              {caption === undefined ? null : <Text type="caption" color="ink-3" aria-hidden={caption === null}>{caption ?? NO_BREAK_SPACE}</Text>}
+            </View>
             <IconButton icon="x" label="닫기" onPress={onClose} />
           </View>
           {table ? (
             <View style={styles.table}>{children}</View>
           ) : (
-            <ScrollView style={styles.body} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+            <ScrollView ref={scroller} style={styles.body} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
               {children}
             </ScrollView>
           )}
@@ -48,7 +63,9 @@ const styles = StyleSheet.create({
   area: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: EDGE, pointerEvents: "box-none" },
   dialog: { ...FLOAT, width: "100%", maxWidth: 448, maxHeight: "100%", borderRadius: radius[16] },
   wide: { maxWidth: 640 },
+  tall: { height: "100%" },
   head: { flexDirection: "row", alignItems: "center", gap: space[8], minHeight: 56, paddingLeft: space[16], paddingRight: space[4] },
+  withFace: { gap: space[12] },
   title: { flex: 1 },
   // 내용이 짧으면 창도 줄고, 길면 창이 화면 안에서 멈추고 본문이 줄어든다
   body: { flexGrow: 0 },

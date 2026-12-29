@@ -48,6 +48,8 @@ const battle = (name: string) => ({ board: "AppPlayer", at: `.l-battle:has([aria
 
 const NO_PREVIEW = "시안에 미리보기가 없다. 웹에서 잰 치수를 parts.spec.ts 가 본다";
 
+const NO_INFO_DIALOG = "앱 시안에 정보 창이 없다. 웹은 화면 아래에 붙는 창이다";
+
 export const ROW_FILLS = "시안은 표를 감싼 카드와 머리칸이, 앱은 머리와 줄이 저마다 바탕을 칠한다";
 
 const head = (board: string, table = ".isg-table"): Place => ({ board, at: `${table} thead > tr`, skip: { fills: ROW_FILLS } });
@@ -310,6 +312,10 @@ export const PLACES: Record<string, Place> = {
   "recent-summary/all": { board: "AppPlayer", at: '[aria-label="최근 25전투 요약"]' },
   "recent-summary/draws": { none: "시안의 요약에는 무승부가 없다" },
   "mode-win-rates/all": { board: "AppPlayer", at: ".isg-card--fold", press: "모드별 승률" },
+
+  "brawler-info/top": { none: NO_INFO_DIALOG, press: "콜트 정보", find: "dialog" },
+  "brawler-info/items": { none: NO_INFO_DIALOG, press: "콜트 정보", find: "dialog" },
+  "brawler-info/failed": { none: NO_INFO_DIALOG, press: "불 정보", find: "dialog" },
 
   "tag-guide/player": { board: "AppTagGuide", at: ".isg-dialog", press: "태그 찾는 법", find: "dialog" },
   "tag-guide/club": { board: "AppTagGuide?kind=club", at: ".isg-dialog", press: "태그 찾는 법", find: "dialog" },

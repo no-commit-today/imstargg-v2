@@ -171,6 +171,40 @@ test("태그 찾는 법은 좁은 화면과 큰 글자에서도 마지막 그림
   }
 });
 
+test("정보 창은 쓸 수 있는 높이를 다 쓰고 끝까지 밀어도 머리가 남는다", async ({ page }) => {
+  const dialog = await openSpecimen(page, "brawler-info/top");
+  expect(await dialog.boundingBox()).toEqual({ x: 16, y: 56, width: 380, height: 803 });
+  const last = dialog.getByText("하이퍼차지 동안 더 빠르게 총알을 발사합니다.");
+  await expect(last).not.toBeInViewport();
+  await page.mouse.move(206, 457);
+  await page.mouse.wheel(0, 5000);
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await expect(dialog.getByTestId("dialog-head")).toBeInViewport({ ratio: 1 });
+  // 내용보다 높은 화면에서도 내용만큼 줄지 않는다
+  await page.setViewportSize({ width: 412, height: 2000 });
+  expect(await boxOf(dialog)).toMatchObject({ top: 56, height: 1888 });
+});
+
+test("빌드에서 연 창은 가젯 · 버피가 머리 바로 아래에 선다", async ({ page }) => {
+  for (const [width, scale] of [[360, 1], [360, 1.3], [412, 1], [412, 1.3]] as const) {
+    await page.setViewportSize({ width, height: 915 });
+    const dialog = await openSpecimen(page, "brawler-info/items", `?font-scale=${scale}`);
+    const items = dialog.getByTestId("info-items");
+    const head = await boxOf(dialog.getByTestId("dialog-head"));
+    // 4 는 본문의 위 여백이다
+    await expect.poll(async () => (await boxOf(items)).top - head.bottom, `${width} · ${scale}배`).toBeCloseTo(4, 0);
+    expect(await items.evaluate((el) => el.checkVisibility({ opacityProperty: true })), `${width} · ${scale}배: 투명하지 않다`).toBe(true);
+  }
+});
+
+test("못 받은 창은 98 로 줄고 이름이 초상의 가운데에 선다", async ({ page }) => {
+  const dialog = await openSpecimen(page, "brawler-info/failed");
+  expect((await boxOf(dialog)).height).toBe(98);
+  const [face, name] = [await boxOf(dialog.locator("img").first()), await boxOf(dialog.getByRole("heading", { name: "불" }))];
+  expect([face.width, face.height, name.left - face.right]).toEqual([52, 32, 12]);
+  expect(name.top + name.bottom).toBe(face.top + face.bottom);
+});
+
 test("셀렉트의 긴 목록은 고른 줄이 다 보이게 열리고, 낮은 화면에서는 그 안으로 줄어든다", async ({ page }) => {
   const list = page.getByTestId("float");
   const row = (name: string) => list.getByRole("radio", { name });
