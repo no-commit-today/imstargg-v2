@@ -16,6 +16,8 @@ export function useScreenScroll() {
   const header = useSharedValue(INITIAL_HEADER);
   const headerY = useSharedValue(0);
   const scrollY = useSharedValue(0);
+  /** 더 내릴 수 없는 자리. 밀리지 않는 화면은 0 이하다. */
+  const endY = useSharedValue(0);
   /** 머리줄이 내용 안에서 놓인 자리. */
   const stickyY = useSharedValue(Number.MAX_SAFE_INTEGER);
 
@@ -23,6 +25,7 @@ export function useScreenScroll() {
     const before = header.get();
     const next = nextHeaderState(before, event);
     header.set(next);
+    endY.set(event.contentSize.height - event.layoutMeasurement.height);
     scrollY.set(event.contentOffset.y);
     if (next.hidden === before.hidden) return;
     const to = next.hidden ? -HEADER_HEIGHT : 0;
@@ -43,7 +46,7 @@ export function useScreenScroll() {
     },
     [header, headerY, still],
   );
-  return { onScroll, onHeadLayout, hideHeader, headerStyle, stickyStyle };
+  return { onScroll, onHeadLayout, hideHeader, scrollY, endY, headerStyle, stickyStyle };
 }
 
 /**

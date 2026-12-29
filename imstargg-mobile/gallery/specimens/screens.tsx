@@ -1,15 +1,15 @@
-import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import type { ReactNode, Ref } from "react";
+import { StyleSheet, View, type HostInstance } from "react-native";
 import type { Club } from "@/domains/club/model";
 import { searchGroupEmptyText, searchGroupFailedText } from "@/features/search/groupText";
 import type { RecentEntry } from "@/lib/recentEntry";
-import { Gutter } from "~/ds/Gutter";
-import { Tabs } from "~/ds/Tabs";
+import { Card, FoldCard } from "~/ds/Card";
 import { colors } from "~/ds/tokens";
 import { Footer } from "~/features/screen/Footer";
 import { ScreenFailure } from "~/features/screen/ScreenFailure";
 import { ScreenList } from "~/features/screen/ScreenList";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
+import { ScreenSections } from "~/features/screen/ScreenSections";
 import { ClubDetail } from "~/screens/club/ClubDetail";
 import { recentGroup, waitingGroups, type PanelGroup, type PanelRow } from "~/screens/search/panelGroups";
 import { SearchHead } from "~/screens/search/SearchHead";
@@ -21,10 +21,8 @@ import { SearchResultScreen } from "./search";
 const ignore = () => undefined;
 
 const styles = StyleSheet.create({
-  // 목차 위의 머리와 아래의 절이 놓일 자리
+  // 목차 위의 머리가 놓일 자리
   brawlerHead: { height: 248, backgroundColor: colors["header-bg"] },
-  brawlerBody: { height: 1600 },
-  contents: { backgroundColor: colors.canvas },
 });
 
 const ClubScreen = ({ club }: { club?: Club }) => (
@@ -37,26 +35,27 @@ const ClubScreen = ({ club }: { club?: Club }) => (
   />
 );
 
-const CONTENTS = [
-  { key: "overview", label: "개요" },
-  { key: "matchups", label: "이기는 법" },
-  { key: "maps", label: "이벤트" },
-  { key: "build", label: "빌드" },
-] as const;
-
+/** `height` 에 카드 머리 48 과 아래 여백 16 을 더하면 시안에서 그 절의 높이다. */
+const brawlerSection = (key: string, label: string, title: string, height: number) => ({
+  key,
+  label,
+  body: (ref: Ref<HostInstance>) => <Card title={title} titleRef={ref}><View style={{ height }} /></Card>,
+});
 const Brawler = () => (
-  <ScreenScroll
+  <ScreenSections
     menu="brawlers"
     parent
     head={<View style={styles.brawlerHead} />}
-    renderSticky={() => (
-      <View style={styles.contents}>
-        <Gutter><Tabs label="목차" items={CONTENTS} current="matchups" onPress={ignore} /></Gutter>
-      </View>
-    )}
+    label="목차"
+    first={{ key: "overview", label: "개요" }}
+    sections={[
+      brawlerSection("matchups", "이기는 법", "이기는 법", 768),
+      brawlerSection("maps", "이벤트", "잘 맞는 이벤트", 172),
+      brawlerSection("build", "빌드", "빌드", 792),
+    ]}
   >
-    <View style={styles.brawlerBody} />
-  </ScreenScroll>
+    <FoldCard title="랭킹 TOP 5">{null}</FoldCard>
+  </ScreenSections>
 );
 
 const CDN = "https://cdn.imstargg.com";

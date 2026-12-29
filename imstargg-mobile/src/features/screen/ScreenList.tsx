@@ -34,7 +34,7 @@ export function ScreenList<Item>({ head, renderSticky, onRefresh, data, keyExtra
   const list = useRef<FlatList>(null);
   const { top, bottom } = useSafeAreaInsets();
   const { height } = useSafeAreaFrame();
-  const { onScroll, onHeadLayout, hideHeader, ...moved } = useScreenScroll();
+  const { onScroll, onHeadLayout, hideHeader, headerStyle, stickyStyle } = useScreenScroll();
   const refresh = useRefresh(onRefresh);
   const renderRow = useCallback<ListRenderItem<Item>>((info) => <Gutter>{renderItem(info)}</Gutter>, [renderItem]);
   /** 붙잡은 자리가 내용 안에서 놓인 곳. */
@@ -66,7 +66,7 @@ export function ScreenList<Item>({ head, renderSticky, onRefresh, data, keyExtra
   const lowest = keepAt ?? reachable;
   const sticky = (stuck: boolean) => (renderSticky ? <Gutter>{renderSticky(stuck)}</Gutter> : null);
   return (
-    <ScreenShell {...header} {...moved} sticky={sticky(true)} onPressCurrent={() => list.current?.scrollToOffset({ offset: 0, animated: true })}>
+    <ScreenShell {...header} headerStyle={headerStyle} stickyStyle={stickyStyle} sticky={sticky(true)} onPressCurrent={() => list.current?.scrollToOffset({ offset: 0, animated: true })}>
       <Animated.FlatList
         ref={list}
         testID="scroll"

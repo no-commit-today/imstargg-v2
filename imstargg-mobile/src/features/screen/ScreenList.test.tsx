@@ -20,7 +20,7 @@ const rows = { data: [1, 2, 3], keyExtractor: String, renderItem: ({ item }: { i
 
 const SCREENS = {
   ScreenList: <ScreenList menu="rankings" head={head} renderSticky={renderSticky} {...rows} />,
-  ScreenScroll: <ScreenScroll menu="rankings" head={head} renderSticky={renderSticky} />,
+  ScreenScroll: <ScreenScroll menu="rankings" head={head} />,
 };
 
 /** 스크롤을 이 자리로 옮기고, 움직임이 이만큼(ms) 지난 뒤를 본다. */
@@ -42,27 +42,27 @@ afterEach(async () => {
   jest.useRealTimers();
 });
 
+test("머리줄이 붙는 자리를 지나면 사본이 보이고 읽히지 않는다", async () => {
+  await renderScreen(SCREENS.ScreenList);
+  await fireEvent(screen.getByTestId("screen-head"), "layout", { nativeEvent: { layout: { height: 128 } } });
+  // 머리줄은 내용의 176(헤더 자리 48 + 128)에 있다. 내리면 헤더가 숨어 상태 줄 아래에, 올리면 나온 헤더 아래에 붙는다
+  for (const [y, stuck] of [[0, false], [176, false], [177, true], [400, true], [392, true], [129, true], [128, false]] as const) {
+    await scrollTo(y);
+    expect([y, shiftOf(copy()) === 0]).toEqual([y, stuck]);
+  }
+  expect(copy()).toHaveProp("aria-hidden", true);
+  expect(copy()).toHaveProp("collapsable", false);
+  expect(screen.getByRole("button", { name: "정렬" })).toBeOnTheScreen();
+  expect(screen.queryByRole("button", { name: "붙은 정렬" })).toBeNull();
+  expect(screen.getByRole("button", { name: "붙은 정렬", includeHiddenElements: true })).toBeOnTheScreen();
+});
+
+test("붙지 않은 사본은 누를 수 없게 화면 밖에 있다", async () => {
+  await renderScreen(SCREENS.ScreenList);
+  expect(shiftOf(copy())).toBeLessThan(-1000);
+});
+
 describe.each(Object.entries(SCREENS))("%s", (_name, ui) => {
-  test("머리줄이 붙는 자리를 지나면 사본이 보이고 읽히지 않는다", async () => {
-    await renderScreen(ui);
-    await fireEvent(screen.getByTestId("screen-head"), "layout", { nativeEvent: { layout: { height: 128 } } });
-    // 머리줄은 내용의 176(헤더 자리 48 + 128)에 있다. 내리면 헤더가 숨어 상태 줄 아래에, 올리면 나온 헤더 아래에 붙는다
-    for (const [y, stuck] of [[0, false], [176, false], [177, true], [400, true], [392, true], [129, true], [128, false]] as const) {
-      await scrollTo(y);
-      expect([y, shiftOf(copy()) === 0]).toEqual([y, stuck]);
-    }
-    expect(copy()).toHaveProp("aria-hidden", true);
-    expect(copy()).toHaveProp("collapsable", false);
-    expect(screen.getByRole("button", { name: "정렬" })).toBeOnTheScreen();
-    expect(screen.queryByRole("button", { name: "붙은 정렬" })).toBeNull();
-    expect(screen.getByRole("button", { name: "붙은 정렬", includeHiddenElements: true })).toBeOnTheScreen();
-  });
-
-  test("붙지 않은 사본은 누를 수 없게 화면 밖에 있다", async () => {
-    await renderScreen(ui);
-    expect(shiftOf(copy())).toBeLessThan(-1000);
-  });
-
   test("헤더는 200ms 에 걸쳐 숨고 나온다", async () => {
     await renderScreen(ui);
     expect(headerShift()).toBe(0);
