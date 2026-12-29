@@ -13,14 +13,20 @@ pnpm lint             # ESLint(층 경계 포함)
 pnpm knip             # 안 쓰는 파일 · export · 의존성 0 건
 pnpm test:run         # Jest(jest-expo + React Native Testing Library)
 pnpm test:e2e         # 미리보기의 정적 출력을 만들어 Playwright 로 본다(로컬에서만)
+pnpm gallery          # 부품을 상태마다 늘어놓은 갤러리를 http://localhost:8091 에 연다
+pnpm test:parts       # 갤러리의 견본을 앱 시안과 재어 견준다(로컬에서만)
 pnpm bundle           # 안드로이드와 웹 번들. EXPO_PUBLIC_API_BASE_URL 이 있어야 한다
 pnpm icons            # 앱 아이콘과 시작 화면 그림을 SVG 에서 다시 뽑는다
+pnpm ds:sync          # 디자인 시스템의 값으로 src/ds/tokens.ts 를 만든다(--check 는 비교만)
+pnpm art:sync         # 웹의 게임 그림과 선 아이콘을 들여온다(--check 는 비교만)
+node scripts/check-fonts.mjs   # 웹의 글꼴이 앱의 글꼴을 만든 뒤 바뀌었는지 본다
 ```
 
 - API 주소는 `EXPO_PUBLIC_API_BASE_URL` 로 준다. `http://` 나 `https://` 로 시작하지 않으면(빈 값 포함) 번들을 만들 때 멈춘다. 운영은 `https://api.imstargg.com`, 검사는 `https://core-api.test` 다.
-- 포트: 미리보기 8090(API 4020), E2E 3200(API 4021). 웹의 3100 · 4010 과 겹치지 않는다.
+- 앱의 글꼴은 웹의 글꼴에서 만든다: `uv run --with fonttools==4.60.1 --with brotli==1.1.0 python scripts/make_fonts.py`.
+- 포트: 미리보기 8090(API 4020), E2E 3200(API 4021), 갤러리 8091, `test:parts` 3201 · 3202. 웹의 3100 · 4010 과 겹치지 않는다.
 - 미리보기를 스크립트에서 끌 때는 pnpm 이 아니라 `node scripts/with-mock-api.mjs` 의 PID 에 TERM 을 보낸다.
-- 라이브러리는 `pnpm exec expo install <이름>` 으로 더한다. SDK 58 에 맞는 판을 고른다. 부르는 곳이 없는 reanimated · worklets · gesture-handler · system-ui 를 지우지 않는다(맞지 않는 판이 깔리거나 밝은 테마 고정이 풀린다).
+- 라이브러리는 `pnpm exec expo install <이름>` 으로 더한다. SDK 58 에 맞는 판을 고른다. 부르는 곳이 없는 worklets · gesture-handler · system-ui 를 지우지 않는다(맞지 않는 판이 깔리거나 밝은 테마 고정이 풀린다).
 
 ## 화면 확인
 
@@ -28,19 +34,36 @@ pnpm icons            # 앱 아이콘과 시작 화면 그림을 SVG 에서 다�
 
 화면의 기준은 앱 시안이다. 안드로이드는 `design-mockups/project/App<화면>.dc.html`, iOS 는 `App<화면>Ios.dc.html` 이고 따로 관리한다. 코드는 함께 쓰고, 달라지는 부품만 `.ios.tsx` 로 나눈다.
 
+- 갤러리의 주소: `/` 는 모든 부품, `/<부품>` 은 하나, `/screen/<이름>` 은 화면 틀이다. `test:parts` 는 견본과 시안을 나란히 찍어 `test-results/parts/<부품>.png` 에 남긴다. 다음 Playwright 시험이 지운다.
+- 글자를 키운 기기는 미리보기와 갤러리를 여는 주소에 `?font-scale=1.3` 을 붙여 본다. 폭 360 에서 함께 본다.
+
 ## 층
 
 | 자리(`src/`) | 무엇 | 부를 수 있는 것 |
 |---|---|---|
 | `app/` | 경로(Expo Router). 화면을 내보내기만 한다 | 아래 모두, `@/lib` · `@/domains` |
 | `screens/<화면>/` | 화면마다의 부품과 표시 계산 | features · ds · queries · platform · `@/lib` · `@/domains` · `@/features` |
-| `features/` | 둘 이상의 화면이 쓰는 UI | ds · queries · platform · `@/lib` · `@/domains` · `@/features` |
+| `features/` | 둘 이상의 화면이 쓰는 UI. 화면 틀은 `features/screen/` 이다 | ds · queries · platform · `@/lib` · `@/domains` · `@/features` |
 | `ds/` | 디자인 값과 props 만으로 그리는 부품 | ds · `@/lib` |
 | `queries/` | 모바일 앱만 쓰는 쿼리. React 와 기기를 모른다 | `@/lib` · `@/domains` |
-| `platform/` | 환경 값, 조회 설정, 앱 상태 · 연결 상태 | `@/lib` |
+| `platform/` | 환경 값, 조회 설정, 앱 상태 · 연결 상태, 바깥 링크 | `@/lib` |
 
 - 화면끼리 · 기능끼리 부르지 않는다. 자기 폴더는 `./`, 나머지는 `~/`. `../` 는 테스트에서만 쓴다.
 - 검사: `eslint/boundaries.mjs`.
+
+## 부품
+
+UI 라이브러리 없이 직접 만든다. 까닭은 [결정 기록](../docs/superdomain/adr/2026-12-28-mobile-own-parts-root-overlay.md)에 있다.
+
+- 색 · 글자 · 간격은 `src/ds/tokens.ts` 의 이름으로만 쓴다. 없는 값은 `scripts/sync-ds.mjs` 에 원본의 자리를 더한다. 토큰 · `.webp` · 글꼴은 스크립트로만 만든다.
+- 글자는 `~/ds/Text` 와 `~/ds/GameText`, 입력은 `~/ds/SearchField` 로만 그린다. 기기의 자동 확대는 끄고 앱이 1 ~ 1.3 배를 곱한다. 글자를 담는 폭과 높이도 `useFontScale()` 로 셈한다.
+- 누르는 범위는 안드로이드 48 · iOS 44 이상이다. 보이는 크기는 두고 `hitSlop` 으로 넓힌다(`~/ds/touch`).
+- `hitSlop` 이 듣지 않는 자리: 자르는 부모(`overflow: hidden` · 스크롤) 안에서는 부모를, 안드로이드의 입력 칸은 칸을 키운다. 헤더 밑에 붙는 줄은 위가 덮이므로 아래로 다 넓힌다.
+- 안드로이드는 자리만 잡는 `View` 를 만들지 않는다. 역할 · 이름 · `aria-hidden` 을 주거나 자리를 재는 `View` 에는 `collapsable={false}` 를 붙인다. 미리보기에서는 드러나지 않는다.
+- 접근성은 `role` 과 `aria-*` 로 적는다. RN 이 모르는 역할(`dialog` · `table` · `row` · `listbox` · `option` 등)은 조용히 사라지므로 쓰지 않는다.
+- 떠 있는 창은 앱 뿌리의 `OverlayRoot` 하나에 그린다(`~/ds/overlay`). `Modal` 을 쓰지 않는다. 주소가 바뀌면 닫힌다.
+- 화면은 `~/features/screen` 의 `ScreenScroll` 이나 `ScreenList`(긴 목록)로 짓는다. 헤더 아래에 붙는 줄은 `renderSticky` 로 준다. 내용 안과 붙은 사본으로 두 번 그려진다.
+- 부품을 더하거나 고치면 갤러리의 견본(`gallery/specimens/`)과 견줄 자리(`tests/parts/boards.ts`)를 함께 고친다. `pnpm test:parts` 가 통과해야 끝난 것이다.
 
 ## 웹과 함께 쓰는 코드
 
@@ -53,10 +76,14 @@ pnpm icons            # 앱 아이콘과 시작 화면 그림을 SVG 에서 다�
 ## 테스트
 
 - 단위 · 화면 테스트는 대상 옆 `*.test.ts(x)`. `src/app` 의 테스트만 `tests/` 에 둔다. Expo Router 가 `src/app` 의 파일을 모두 경로로 읽어 번들에 넣기 때문이고, 린트가 막는다.
-- `tests/` 에는 준비 파일, `src/app` 의 테스트, E2E 를 둔다.
+- `tests/` 에는 준비 파일, `src/app` 의 테스트, E2E, 부품 견주기를 둔다.
 - 네트워크 경계(`fetch`)만 `tests/setup/api.ts` 의 `mockApi` 로 막는다. 화면은 `tests/setup/render.tsx` 의 `renderScreen` 으로 그린다(`await` 한다).
 - 픽스처는 웹의 것을 `@fixtures/*` 로 읽는다.
 - 표의 줄은 읽는 이름으로 찾는다. 칸은 `includeHiddenElements` 를 준다.
+- Jest 의 기기는 iOS 다. 기기마다 다른 값은 `Platform.OS` 로 가르고, 안드로이드는 `jest.replaceProperty(Platform, "OS", "android")` 로 본다. `Platform.select` 와 `.ios.tsx` 는 늘 iOS 의 것이 읽힌다.
+- 파일을 읽을 때 정해지는 값(`TOUCH_MIN`)은 `jest.resetModules()` 뒤에 `Platform` 부터 바꾸고 다시 `require` 한다.
+- Reanimated 로 움직인 값은 `toHaveStyle` 로 보면 늘 처음 값이다. 가짜 시계를 보낸 뒤 `props.jestAnimatedStyle.value` 로 읽는다.
+- Jest 는 그림을 받지 않는다. 종류에 `ExpoImage` 가 든 요소로 찾고, 받은 것과 실패는 `fireEvent(…, "load" | "error")` 로 알린다. `test:parts` 는 CDN 의 그림을 `design-mockups/project/img` 의 파일로 낸다.
 
 ## 안드로이드 빌드
 
