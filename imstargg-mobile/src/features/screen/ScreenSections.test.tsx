@@ -163,6 +163,17 @@ test("위의 것이 늦게 와도 누른 절을 따라가고, 손으로 밀면 �
   expect(toPlace).not.toHaveBeenCalled();
 });
 
+// 끝에 걸린 절을 따라가면, 그 아래의 카드를 펼 때 누른 버튼이 위로 달아난다
+test("절 안을 건드리면 따라가지 않는다", async () => {
+  await open();
+  await layOut({ build: 364 });
+  await press("빌드");
+  await placed();
+  await fireEvent(scroller(), "touchStart", { nativeEvent: {} });
+  await layOut({ build: 700 });
+  expect(toPlace).not.toHaveBeenCalled();
+});
+
 // 새 높이가 온 뒤 그 자리로 밀 때까지 다른 절이 잠깐 켜지면 목차가 깜빡인다
 test("누른 절에 머무는 동안에는 자리가 바뀌거나 끝에 닿아도 그 칸이 켜져 있다", async () => {
   await open();
