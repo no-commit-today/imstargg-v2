@@ -46,7 +46,7 @@ node scripts/check-fonts.mjs   # 앱의 글꼴이 지금 웹의 글꼴에서 만
 | `features/` | 둘 이상의 화면이 쓰는 UI. 화면 틀은 `features/screen/` 이다 | ds · queries · platform · `@/lib` · `@/domains` · `@/features` |
 | `ds/` | 디자인 값과 props 만으로 그리는 부품 | ds · `@/lib` |
 | `queries/` | 모바일 앱만 쓰는 쿼리. React 와 기기를 모른다 | `@/lib` · `@/domains` |
-| `platform/` | 환경 값, 조회 설정, 앱 상태 · 연결 상태, 바깥 링크 | `@/lib` |
+| `platform/` | 환경 값, 조회 설정, 앱 상태 · 연결 상태, 바깥 링크, 기기에 남기는 값 · 복사 | `@/lib` |
 
 - 화면끼리 · 기능끼리 부르지 않는다. 자기 폴더는 `./`, 나머지는 `~/`. `../` 는 테스트에서만 쓴다.
 - 검사: `eslint/boundaries.mjs`.

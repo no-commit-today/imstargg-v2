@@ -9,6 +9,7 @@
     "android": {
       "package": "com.imstargg.app",
       "versionCode": 1,
+      "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#16181d",
         "foregroundImage": "./assets/android-icon-foreground.png",
