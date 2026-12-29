@@ -68,7 +68,8 @@
       "<rootDir>/tests/setup/env.js"
     ],
     "setupFilesAfterEnv": [
-      "<rootDir>/tests/setup/layout.js"
+      "<rootDir>/tests/setup/layout.js",
+      "<rootDir>/tests/setup/queryManagers.js"
     ],
     "clearMocks": true,
     "restoreMocks": true,

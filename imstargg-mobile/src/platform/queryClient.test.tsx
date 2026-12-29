@@ -1,14 +1,13 @@
-import { focusManager, useQuery } from "@tanstack/react-query";
-import { act, screen, waitFor } from "@testing-library/react-native";
+import { focusManager, onlineManager, useQuery } from "@tanstack/react-query";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { Text } from "react-native";
 import { eventQueries } from "@/domains/event/queries";
+import { useRenewal } from "@/domains/renewal/queries";
 import { NetworkError } from "@/lib/http/errors";
 import { apiFetch } from "@/lib/http/client";
-import { mockApi } from "../../tests/setup/api";
+import { mockApi, requestsOf } from "../../tests/setup/api";
 import { renderScreen } from "../../tests/setup/render";
 import { env } from "./env";
-
-afterEach(() => focusManager.setFocused(undefined));
 
 function Probe(options: { staleTime?: number }) {
   const { data } = useQuery({ ...eventQueries.detail(1), ...options });
@@ -65,4 +64,24 @@ test("본문을 받다가 끊기면 한 번 다시 받는다", async () => {
   await renderScreen(<Probe />);
   expect(await screen.findByText("받음", undefined, { timeout: 3000 })).toBeOnTheScreen();
   expect(calls).toBe(2);
+});
+
+function Renewal() {
+  const { trigger, triggering, triggerFailed } = useRenewal("player", "#2PP");
+  return <Text onPress={trigger}>{triggering ? "갱신 중" : triggerFailed ? "갱신하지 못함" : "갱신"}</Text>;
+}
+
+test("연결 없이 누른 갱신은 바로 실패하고, 연결돼도 저절로 다시 보내지 않는다", async () => {
+  onlineManager.setOnline(false);
+  const path = "/v1/players/%232PP/renewal";
+  const api = mockApi({ [path]: () => new Response(null, { status: 404 }), [`POST ${path}`]: () => Promise.reject(new TypeError("Network request failed")) });
+  await renderScreen(<Renewal />);
+  await act(async () => void (await fireEvent.press(screen.getByText("갱신"))));
+  expect(await screen.findByText("갱신하지 못함")).toBeOnTheScreen();
+  expect(requestsOf(api)).toEqual([`POST ${path}`]);
+  await act(async () => onlineManager.setOnline(true));
+  // 멈춰 있던 갱신 상태 조회는 이어진다
+  await waitFor(() => expect(requestsOf(api)).toContain(`GET ${path}`));
+  expect(requestsOf(api).filter((request) => request.startsWith("POST"))).toHaveLength(1);
+  expect(screen.getByText("갱신하지 못함")).toBeOnTheScreen();
 });

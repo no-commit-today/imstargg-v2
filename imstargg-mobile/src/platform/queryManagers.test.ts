@@ -1,13 +1,7 @@
 import { focusManager, onlineManager } from "@tanstack/react-query";
 import { addNetworkStateListener, getNetworkStateAsync, NetworkStateType, type NetworkState } from "expo-network";
 import { AppState, type AppStateStatus } from "react-native";
-import { setUpQueryManagers } from "./queryManagers";
-
-jest.mock("expo-network", () => ({
-  ...jest.requireActual("expo-network"),
-  addNetworkStateListener: jest.fn(),
-  getNetworkStateAsync: jest.fn(),
-}));
+import { recheckOnline, setUpQueryManagers } from "./queryManagers";
 
 const CONNECTED: NetworkState = { type: NetworkStateType.WIFI, isConnected: true };
 const DISCONNECTED: NetworkState = { type: NetworkStateType.NONE, isConnected: false };
@@ -27,11 +21,6 @@ function setUp(initial: Promise<NetworkState>) {
   setUpQueryManagers();
   return { changeStatus: (s: AppStateStatus) => changeStatus(s), changeNetwork: (s: NetworkState) => changeNetwork(s) };
 }
-
-afterEach(() => {
-  onlineManager.setOnline(true);
-  focusManager.setFocused(undefined);
-});
 
 test("뒤로 가면 포커스가 없고 앞으로 나오면 있다", () => {
   const { changeStatus } = setUp(Promise.resolve(CONNECTED));
@@ -74,4 +63,21 @@ test("기기가 연결의 종류를 모르면 연결된 것으로 둔다", async
   expect(onlineManager.isOnline()).toBe(false);
   changeNetwork(unknown);
   expect(onlineManager.isOnline()).toBe(true);
+});
+
+test("다시 물어 연결됐으면 이어진다", async () => {
+  onlineManager.setOnline(false);
+  jest.mocked(getNetworkStateAsync).mockResolvedValue(CONNECTED);
+  expect(await recheckOnline()).toBe(true);
+  expect(onlineManager.isOnline()).toBe(true);
+  jest.mocked(getNetworkStateAsync).mockResolvedValue(DISCONNECTED);
+  expect(await recheckOnline()).toBe(false);
+  expect(onlineManager.isOnline()).toBe(false);
+});
+
+test.each([true, false])("묻지 못하면 지금 판단을 둔다: %s", async (online) => {
+  onlineManager.setOnline(online);
+  jest.mocked(getNetworkStateAsync).mockRejectedValue(new Error("unavailable"));
+  expect(await recheckOnline()).toBe(online);
+  expect(onlineManager.isOnline()).toBe(online);
 });

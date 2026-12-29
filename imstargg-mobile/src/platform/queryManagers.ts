@@ -35,3 +35,13 @@ export function setUpQueryManagers(): void {
     return () => subscription.remove();
   });
 }
+
+/** 연결을 기기에 다시 묻는다. 바뀐 것을 기기가 알려 주지 않았을 때 [다시 시도]가 쓴다. */
+export async function recheckOnline(): Promise<boolean> {
+  try {
+    onlineManager.setOnline(isConnected(await getNetworkStateAsync()));
+  } catch {
+    // 모르면 지금 판단을 둔다
+  }
+  return onlineManager.isOnline();
+}

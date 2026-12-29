@@ -8,8 +8,6 @@ import { HomeScreen } from "./HomeScreen";
 const { mode, mapName } = rotation.content[0]!.event;
 const first = `${mode!.name.ko} · ${mapName.ko}`;
 
-afterEach(() => onlineManager.setOnline(true));
-
 test("받은 로테이션을 그린다", async () => {
   const api = mockApi({ "/v1/events/rotation": rotation });
   await renderScreen(<HomeScreen />);

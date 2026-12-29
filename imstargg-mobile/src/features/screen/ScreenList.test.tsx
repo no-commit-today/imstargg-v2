@@ -38,7 +38,6 @@ const pull = () => screen.getByTestId("scroll").props.refreshControl.props;
 
 beforeEach(() => jest.useFakeTimers());
 afterEach(async () => {
-  onlineManager.setOnline(true);
   await reduceMotion(false);
   jest.useRealTimers();
 });

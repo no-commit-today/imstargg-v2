@@ -1,8 +1,7 @@
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { Stack, usePathname, useRouter } from "expo-router";
-import { renderRouter } from "expo-router/testing-library";
 import { useRef, useState } from "react";
-import { AccessibilityInfo, BackHandler, Keyboard, Platform, StatusBar, type HostInstance } from "react-native";
+import { AccessibilityInfo, Keyboard, Platform, StatusBar, type HostInstance } from "react-native";
 import * as rootLayout from "~/app/_layout";
 import { Button } from "~/ds/Button";
 import { Dialog } from "~/ds/Dialog";
@@ -13,12 +12,7 @@ import { ScreenProviders } from "~/features/root/ScreenProviders";
 import type { HeaderProps } from "~/features/screen/Header";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
 import { createQueryClient } from "~/platform/queryClient";
-
-jest.mock("expo-network", () => ({
-  ...jest.requireActual("expo-network"),
-  addNetworkStateListener: () => ({ remove: () => undefined }),
-  getNetworkStateAsync: async () => ({ type: "WIFI", isConnected: true }),
-}));
+import { goBack, openAt, press } from "./setup/router";
 
 // ds/motion 은 읽힐 때 한 번만 듣기 시작한다. 시험 사이에 mock 의 기록이 비워져도 되게 여기서 받아 둔다
 const [, listener] = jest.mocked(AccessibilityInfo.addEventListener).mock.calls.find(([event]) => event === "reduceMotionChanged")!;
@@ -36,6 +30,7 @@ const page = (header: Omit<HeaderProps, "onPressCurrent">) =>
     return (
       <ScreenScroll {...header}>
         <Button variant="secondary" role="link" onPress={() => router.push("/players/2PQ9L8YV")}>플레이어로</Button>
+        <Button variant="secondary" role="link" onPress={() => router.navigate("/players/8GQU0RCJ")}>다른 플레이어로</Button>
         <Select label="티어 구간" value="t1000" options={RANGES} onValueChange={() => undefined} />
         <MetricDescription metric="픽률" text={PICK_RATE} />
         <Button variant="secondary" ref={opener} onPress={() => setOpen(true)}>전체 보기</Button>
@@ -48,7 +43,6 @@ const page = (header: Omit<HeaderProps, "onPressCurrent">) =>
     );
   };
 const ROUTES = {
-  _layout: rootLayout,
   index: page({ menu: null, variant: "home" }),
   search: page({ menu: null, variant: "search" }),
   "brawlers/index": page({ menu: "brawlers" }),
@@ -57,34 +51,23 @@ const ROUTES = {
   "players/[tag]": page({ menu: null }),
 };
 
-type Handler = Parameters<typeof BackHandler.addEventListener>[1];
-let handlers: Handler[];
-beforeEach(() => {
-  handlers = [];
-  jest.spyOn(BackHandler, "addEventListener").mockImplementation((_event, handler) => {
-    handlers.push(handler);
-    return { remove: () => void handlers.splice(handlers.indexOf(handler), 1) };
-  });
-});
-
-/** 기기의 뒤로 가기. 나중에 등록한 것부터 부르고 받으면 멈춘다. 아무도 받지 않으면(거짓) 앱을 나간다. */
-async function goBack() {
-  let taken = false;
+type Layout = Pick<typeof rootLayout, "default" | "unstable_settings">;
+let router: Awaited<ReturnType<typeof openAt>>;
+async function open(initialUrl: string, _layout: Layout = rootLayout) {
+  router = await openAt({ ...ROUTES, _layout }, initialUrl);
+}
+/** 새 화면이 뜨기 전에 두 번째 손가락이 닿는다. */
+async function pressTwice(name: string) {
+  const link = screen.getByRole("link", { name });
   await act(async () => {
-    taken = handlers.toReversed().some((handler) => handler({} as Parameters<Handler>[0]));
+    await fireEvent.press(link);
+    await fireEvent.press(link);
   });
-  return taken;
 }
-
-let router: Awaited<ReturnType<typeof renderRouter>>;
-async function openAt(initialUrl: string, _layout: unknown = rootLayout) {
-  router = await renderRouter({ ...ROUTES, _layout } as typeof ROUTES, { initialUrl });
-}
-const press = (role: "link" | "button", name: string) => act(async () => void (await fireEvent.press(screen.getByRole(role, { name }))));
 
 test("상세를 셋 쌓고 메뉴를 누르면 그 목록이고, 뒤로 가면 홈이다", async () => {
   jest.replaceProperty(Platform, "OS", "android");
-  await openAt("/");
+  await open("/");
   await press("link", "랭킹");
   for (let i = 0; i < 3; i += 1) await press("link", "플레이어로");
   expect(router.getPathname()).toBe("/players/2PQ9L8YV");
@@ -96,14 +79,14 @@ test("상세를 셋 쌓고 메뉴를 누르면 그 목록이고, 뒤로 가면 �
 
 test("홈에서 뒤로 가면 앱이 받지 않는다", async () => {
   jest.replaceProperty(Platform, "OS", "android");
-  await openAt("/");
+  await open("/");
   expect(await goBack()).toBe(false);
   expect(router.getPathname()).toBe("/");
 });
 
 test("창이 열려 있으면 뒤로 가기는 창만 닫는다", async () => {
   jest.replaceProperty(Platform, "OS", "android");
-  await openAt("/");
+  await open("/");
   await press("link", "브롤러");
   await press("button", "전체 보기");
   expect(screen.getByRole("heading", { name: "어려운 상대" })).toBeOnTheScreen();
@@ -116,7 +99,7 @@ test("창이 열려 있으면 뒤로 가기는 창만 닫는다", async () => {
 
 // 창은 가려진 화면도 닫지만, 읽기 초점을 연 버튼으로 돌려보내지 않는 것은 주소로만 안다
 test("창 안의 링크로 이동하면 창이 닫혀 있고, 읽기 초점이 앞 화면의 버튼으로 돌아가지 않는다", async () => {
-  await openAt("/");
+  await open("/");
   await press("button", "전체 보기");
   await act(async () => jest.runOnlyPendingTimers());
   const focus = jest.mocked(AccessibilityInfo.sendAccessibilityEvent).mockClear();
@@ -129,26 +112,26 @@ test("창 안의 링크로 이동하면 창이 닫혀 있고, 읽기 초점이 �
 
 test("상태 줄의 글자는 밝다", async () => {
   const push = jest.spyOn(StatusBar, "pushStackEntry");
-  await openAt("/");
+  await open("/");
   expect(push.mock.calls.map(([{ barStyle }]) => barStyle)).toEqual(["light-content"]);
 });
 
 test("상세로 바로 들어와도 아래에 홈이 있다", async () => {
   jest.replaceProperty(Platform, "OS", "android");
-  await openAt("/brawlers/16000001");
+  await open("/brawlers/16000001");
   expect(await goBack()).toBe(true);
   expect(router.getPathname()).toBe("/");
 });
 
 test("상세에서 켜진 메뉴를 누르면 그 목록이다", async () => {
-  await openAt("/brawlers/16000001");
+  await open("/brawlers/16000001");
   await press("link", "브롤러");
   expect(router.getPathname()).toBe("/brawlers");
 });
 
 test("로고는 쌓인 화면을 비우고 홈으로 간다", async () => {
   jest.replaceProperty(Platform, "OS", "android");
-  await openAt("/");
+  await open("/");
   await press("link", "랭킹");
   await press("link", "플레이어로");
   await press("link", "ImStarGG");
@@ -156,8 +139,40 @@ test("로고는 쌓인 화면을 비우고 홈으로 간다", async () => {
   expect(await goBack()).toBe(false);
 });
 
+test("로고를 한 박자에 두 번 눌러도 홈이다", async () => {
+  jest.replaceProperty(Platform, "OS", "android");
+  await open("/");
+  await press("link", "랭킹");
+  await press("link", "플레이어로");
+  await pressTwice("ImStarGG");
+  expect(router.getPathname()).toBe("/");
+  expect(await goBack()).toBe(false);
+});
+
+// 홈에서만 본다. 상세에서 누르면 `push` 로도 한 장이라 드러나지 않는다
+test("홈에서 메뉴를 한 박자에 두 번 눌러도 목록은 한 장이다", async () => {
+  jest.replaceProperty(Platform, "OS", "android");
+  await open("/");
+  await pressTwice("랭킹");
+  expect(router.getPathname()).toBe("/rankings");
+  expect(await goBack()).toBe(true);
+  expect(router.getPathname()).toBe("/");
+});
+
+test("플레이어에서 다른 플레이어로 가면 새로 쌓이고, 두 번 눌러도 한 장이다", async () => {
+  jest.replaceProperty(Platform, "OS", "android");
+  await open("/");
+  await press("link", "플레이어로");
+  await pressTwice("다른 플레이어로");
+  expect(router.getPathname()).toBe("/players/8GQU0RCJ");
+  expect(await goBack()).toBe(true);
+  expect(router.getPathname()).toBe("/players/2PQ9L8YV");
+  expect(await goBack()).toBe(true);
+  expect(router.getPathname()).toBe("/");
+});
+
 test("검색은 지금 화면 위에 쌓이고, iOS 의 뒤로 버튼은 앞 화면으로 간다", async () => {
-  await openAt("/");
+  await open("/");
   await press("link", "랭킹");
   await press("link", "통합 검색");
   expect(router.getPathname()).toBe("/search");
@@ -167,21 +182,16 @@ test("검색은 지금 화면 위에 쌓이고, iOS 의 뒤로 버튼은 앞 화
 
 test("검색을 두 번 이어 눌러도 한 장이고, 뒤로 한 번이면 앞 화면이다", async () => {
   jest.replaceProperty(Platform, "OS", "android");
-  await openAt("/");
+  await open("/");
   await press("link", "랭킹");
-  // 새 화면이 뜨기 전에 두 번째 손가락이 닿는다
-  const search = screen.getByRole("link", { name: "통합 검색" });
-  await act(async () => {
-    await fireEvent.press(search);
-    await fireEvent.press(search);
-  });
+  await pressTwice("통합 검색");
   expect(router.getPathname()).toBe("/search");
   expect(await goBack()).toBe(true);
   expect(router.getPathname()).toBe("/rankings");
 });
 
 test("움직임 줄이기면 화면을 옮길 때 미끄러지지 않는다", async () => {
-  await openAt("/");
+  await open("/");
   await press("link", "랭킹");
   const animations = () => router.container.queryAll(({ type }) => type === "RNSScreen").map(({ props }) => props.stackAnimation);
   await reduceMotion(true);
@@ -190,19 +200,19 @@ test("움직임 줄이기면 화면을 옮길 때 미끄러지지 않는다", as
   expect(animations()).toEqual(["default", "default"]);
 });
 
-/** 가려진 화면을 멈추는 뿌리. */
-function PausingLayout() {
+/** 바로 아래의 화면은 멈추지 않는 뿌리. 멈추지 않아도 `screenLayout` 이 앞 화면의 창을 막는다. */
+function KeepingLayout() {
   const [client] = useState(createQueryClient);
   return (
     <RootProviders client={client} location={usePathname()}>
-      <Stack activityEnabled={1} screenLayout={({ children }) => <ScreenProviders>{children}</ScreenProviders>} screenOptions={{ headerShown: false }} />
+      <Stack activityEnabled={2} screenLayout={({ children }) => <ScreenProviders>{children}</ScreenProviders>} screenOptions={{ headerShown: false }} />
     </RootProviders>
   );
 }
 
 describe.each([
-  ["지금의 뿌리", rootLayout],
-  ["가려진 화면을 멈추는 뿌리", { default: PausingLayout, unstable_settings: rootLayout.unstable_settings }],
+  ["진짜 뿌리", rootLayout],
+  ["바로 아래의 화면은 멈추지 않는 뿌리", { default: KeepingLayout, unstable_settings: rootLayout.unstable_settings }],
 ])("앞 화면에서 늦게 누른 창: %s", (_name, layout) => {
   const select = () => screen.getByRole("combobox", { name: "티어 구간, 트로피 1,000+" });
   const mark = () => screen.getByRole("button", { name: "픽률 설명" });
@@ -225,7 +235,7 @@ describe.each([
   }
 
   test("이동과 셀렉트를 한 박자에 눌러도 새 화면에도 돌아온 화면에도 목록이 없다", async () => {
-    await openAt("/", layout);
+    await open("/", layout);
     const [link, trigger] = [screen.getByRole("link", { name: "플레이어로" }), select()];
     await act(async () => {
       await fireEvent.press(link);
@@ -235,7 +245,7 @@ describe.each([
   });
 
   test.each([["셀렉트를", select], ["물음표를", mark]])("이동이 끝난 뒤 앞 화면의 %s 눌러도 새 화면에도 돌아온 화면에도 목록이 없고 오류가 없다", async (_part, find) => {
-    await openAt("/", layout);
+    await open("/", layout);
     const left = find();
     await press("link", "플레이어로");
     const dismiss = jest.spyOn(Keyboard, "dismiss");
@@ -246,7 +256,7 @@ describe.each([
   });
 
   test("이동이 끝난 뒤 앞 화면에서 연 대화상자는 새 화면에도 돌아온 화면에도 없다", async () => {
-    await openAt("/", layout);
+    await open("/", layout);
     const left = all();
     await press("link", "플레이어로");
     await act(async () => void (await fireEvent.press(left)));
@@ -254,7 +264,7 @@ describe.each([
   });
 
   test("상세로 바로 들어와 아래에 깔린 홈에서도 창이 열린다", async () => {
-    await openAt("/players/2PQ9L8YV", layout);
+    await open("/players/2PQ9L8YV", layout);
     expect(await goBack()).toBe(true);
     expect(router.getPathname()).toBe("/");
     await press("button", "픽률 설명");

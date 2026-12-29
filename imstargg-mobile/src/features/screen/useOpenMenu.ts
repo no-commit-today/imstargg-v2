@@ -7,7 +7,8 @@ export function useOpenMenu(): (href: Href) => void {
   return useCallback(
     (href) => {
       if (router.canDismiss()) router.dismissAll();
-      router.push(href);
+      // 홈에서 빠르게 두 번 눌러도 한 장이다
+      router.navigate(href);
     },
     [router],
   );
