@@ -2,13 +2,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, type ReactNode } from "react";
 import type { HostInstance } from "react-native";
 import type { Brawler, BrawlerItem, BrawlerItems } from "@/domains/brawler/model";
-import { brawlerQueries } from "@/domains/brawler/queries";
 import { Button } from "~/ds/Button";
 import { BrawlerInfoDialog } from "~/features/brawler-info/BrawlerInfoDialog";
+import { brawlerInfo } from "~/queries/brawler";
 
 const CDN = "https://cdn.imstargg.com";
 
-const brawlerOf = (id: number, name: string, role: Brawler["role"]): Brawler => ({
+export const brawlerOf = (id: number, name: string, role: Brawler["role"]): Brawler => ({
   id,
   name,
   rarity: "RARE",
@@ -18,7 +18,7 @@ const brawlerOf = (id: number, name: string, role: Brawler["role"]): Brawler => 
 });
 const itemOf = (type: "gadget" | "starpower" | "hypercharge", id: number, name: string): BrawlerItem => ({ id, name, imageUrl: `${CDN}/${type}/${id}.webp`, rarity: null });
 
-const NO_ITEMS: BrawlerItems = { gadgets: [], gears: [], starPowers: [], hyperCharge: null, buffies: null };
+export const NO_ITEMS: BrawlerItems = { gadgets: [], gears: [], starPowers: [], hyperCharge: null, buffies: null };
 const COLT_ITEMS: BrawlerItems = {
   ...NO_ITEMS,
   gadgets: [itemOf("gadget", 23000273, "쾌속 장전기"), itemOf("gadget", 23000319, "실버 불렛")],
@@ -110,7 +110,7 @@ function OpeningInfo({ brawler, items, document, atItems }: OpeningInfoProps) {
   const opener = useRef<HostInstance>(null);
   const [open, setOpen] = useState(false);
   const show = () => {
-    client.setQueryData(brawlerQueries.info(brawler.id).queryKey, document);
+    client.setQueryData(brawlerInfo(brawler.id).queryKey, document);
     setOpen(true);
   };
   return (

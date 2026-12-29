@@ -1033,6 +1033,41 @@ test("경쟁전 전투의 그림은 랭크 여섯의 높이만 시안과 다르�
   expect(differences(design, mobile)).toEqual(ranks.map(([i, y]) => `marks[${i}].y: 시안 ${y} · 앱 ${y + 2.5}`));
 });
 
+test("브롤러 머리의 색 면과 초상과 정보 버튼이 시안과 같은 자리다", async ({ page, context }) => {
+  const design = await (await openBoard(await context.newPage(), placeOf("brawler-hero/colt")!)).evaluate(measure);
+  const mobile = await (await openSpecimen(page, "brawler-hero/colt")).evaluate(measure);
+  const [portrait, icon] = design.marks;
+  const tone = design.fills[1]!;
+  expect(mobile.marks[0]).toMatchObject({ x: tone.x, y: tone.y, height: tone.height, color: `선 none · 채움 ${tone.color}` });
+  expect(mobile.marks[0]!.width).toBeCloseTo(tone.width, 1);
+  // 앱의 그림 요소는 창을 다 채우고 그 안의 왼쪽 아래에 그린다. 그려진 폭으로 견준다
+  const drawnPortrait = await page.getByTestId("brawler-hero/colt").locator("img").evaluate((img: HTMLImageElement) => {
+    const { objectFit, objectPosition } = getComputedStyle(img);
+    return { objectFit, objectPosition, width: (img.naturalWidth / img.naturalHeight) * img.clientHeight };
+  });
+  expect(drawnPortrait).toEqual({ objectFit: "contain", objectPosition: "0px 100%", width: expect.closeTo(portrait!.width, 0) });
+  expect(mobile.marks[1]).toMatchObject({ x: portrait!.x, y: portrait!.y, height: portrait!.height });
+  expect(mobile.marks[2]).toEqual(icon);
+});
+
+test("기다리는 지표 카드는 전투 수 덩어리의 높이만 시안과 다르다", async ({ page, context }) => {
+  const design = await openBoard(await context.newPage(), placeOf("key-card/waiting")!);
+  // 시안의 덩어리도 늦게 나타난다. 앱의 것을 기다린 뒤에 함께 잰다
+  const mobile = await openSpecimen(page, "key-card/waiting");
+  expect(differences(await design.evaluate(measure), await mobile.evaluate(measure))).toEqual(["fills[1].y: 시안 12 · 앱 14", "fills[1].height: 시안 16 · 앱 12"]);
+});
+
+test("받는 중이거나 값이 없어도 지표 카드의 높이가 같다", async ({ page }) => {
+  for (const [width, scale] of [[360, 1], [360, 1.3], [412, 1], [412, 1.3]] as const) {
+    await page.setViewportSize({ width, height: 915 });
+    await openGallery(page, `/key-card?font-scale=${scale}`);
+    const height = await heightOf(page, "key-card/trophy");
+    for (const state of ["waiting", "insufficient", "preparing", "failed"]) {
+      expect.soft(await heightOf(page, `key-card/${state}`), `${width} · ${scale}배 · ${state}`).toBeCloseTo(height, 0);
+    }
+  }
+});
+
 test("자리가 모자라면 맵만 줄고 모드 이름은 온전하다", async ({ page }) => {
   const row = await openSpecimen(page, "battle-row/longest");
   // 이 폭에서 줄어드는 글은 견본을 모두 보아도 이것 하나다

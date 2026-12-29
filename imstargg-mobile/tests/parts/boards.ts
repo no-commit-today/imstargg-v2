@@ -40,6 +40,8 @@ const ANCHORED = "셀렉트의 목록과 지표 설명이 뜨는 바탕이다. �
 
 const NO_KEYS = "시안의 지표 카드에는 모두 값이 있다";
 
+const HERO_TONE = "앱은 색 면을 svg 로, 시안은 가짜 요소로 칠한다. 색 면 · 초상 · 버튼의 자리는 parts.spec.ts 가 견준다";
+
 const NO_SUCH_RESULT = "시안에 이벤트 묶음과 실패가 없다";
 
 const RENEWAL_BESIDE = "앱은 버튼을 이름 옆에, 문구를 태그 옆에 두고 읽는 차례도 그대로다. 시안은 버튼과 문구를 한 묶음으로 뒤에 둔다";
@@ -356,6 +358,17 @@ export const PLACES: Record<string, Place> = {
   "brawler-info/top": { board: "AppBrawlerInfo", at: ".isg-dialog", press: "콜트 정보", find: "dialog" },
   "brawler-info/items": { none: "같은 창을 가젯 · 버피까지 밀어 연 것이다. 놓인 자리를 parts.spec.ts 가 본다", press: "콜트 정보", find: "dialog" },
   "brawler-info/failed": { board: "AppBrawlerInfo?state=failed", at: ".isg-dialog", press: "콜트 정보", find: "dialog" },
+
+  "brawler-hero/colt": { board: "AppBrawler", at: ".isg-hero__card", skip: { fills: HERO_TONE, marks: HERO_TONE, weight: ONE_WEIGHT } },
+  "brawler-hero/ultra": { none: "시안에 울트라 전설 브롤러가 없다" },
+  "brawler-hero/long": { none: "시안의 이름은 줄이지 않아도 들어간다. 줄어드는 것은 폭 360 의 머리다" },
+  "brawler-hero/waiting": { none: "시안은 이름을 아는 채로 기다린다" },
+  "key-card/trophy": { board: "AppBrawler", at: ".isg-keycard" },
+  "key-card/ranked": { board: "AppBrawler?range=ranked", at: ".isg-keycard" },
+  "key-card/waiting": { board: "AppLoadingBrawler", at: ".isg-keycard", skip: { fills: "전투 수의 덩어리만 앱의 다른 글 자리처럼 12 로 낮다. 나머지는 parts.spec.ts 가 견준다" } },
+  "key-card/insufficient": { none: NO_KEYS },
+  "key-card/preparing": { none: NO_KEYS },
+  "key-card/failed": { none: NO_KEYS },
 
   "trophy-distribution/middle": { board: "AppClub?view=dist", at: ".l-view-dist", skip: { fills: "시안의 점선은 가짜 요소라 재지 않는다" } },
   "trophy-distribution/top": { none: ONE_LINE },

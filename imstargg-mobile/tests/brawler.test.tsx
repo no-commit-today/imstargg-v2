@@ -1,0 +1,394 @@
+import brawlers from "@fixtures/brawlers.json";
+import info from "@fixtures/brawler-info.json";
+import colt from "@fixtures/brawlers/16000001.json";
+import bull from "@fixtures/brawlers/16000002.json";
+import patches from "@fixtures/statistics/patches.json";
+import result from "@fixtures/statistics/result-all.json";
+import { onlineManager, useQuery } from "@tanstack/react-query";
+import { act, fireEvent, screen } from "@testing-library/react-native";
+import { router } from "expo-router";
+import { StyleSheet } from "react-native";
+import { brawlerQueries } from "@/domains/brawler/queries";
+import type { StatsTierRange } from "@/domains/statistics/ranges";
+import { buildQuery } from "@/lib/http/client";
+import { routes } from "@/lib/routes";
+import BrawlerRoute from "~/app/brawlers/[id]";
+import { Text } from "~/ds/Text";
+import { colors } from "~/ds/tokens";
+import { ScreenScroll } from "~/features/screen/ScreenScroll";
+import { addRecent, clearRecents, getRecents } from "~/platform/recents";
+import { mockApi, requestsOf } from "./setup/api";
+import { goBack, openAt, press, wait } from "./setup/router";
+
+const { id: ID, portraitImageUrl: PORTRAIT } = colt.brawler;
+const DETAIL = `GET /v1/brawlers/${ID}`;
+const INFO = `${DETAIL}/info`;
+const LIST = "GET /v1/brawlers";
+const PATCHES = "GET /v1/statistics/patches";
+const [LATEST, PREVIOUS] = patches.content.map(({ patchDate }) => patchDate) as [string, string];
+const statsOf = (tierRange: StatsTierRange = "TROPHY_1000_PLUS", patchDate = LATEST) => `GET /v1/statistics/brawler/result${buildQuery({ tierRange, patchDate })}`;
+const FIRST = [PATCHES, INFO, DETAIL, statsOf()];
+
+const NO_BRAWLER = "브롤러를 찾을 수 없어요";
+const ERROR = "문제가 발생했어요";
+const OFFLINE = "인터넷에 연결되지 않았어요";
+const NOT_LOADED = "통계를 불러오지 못했어요";
+const PREPARING = "통계를 준비하고 있어요";
+const INSUFFICIENT = "데이터가 부족해요";
+const SECTIONS = ["이기는 법", "잘 맞는 이벤트", "빌드"];
+const MINUTE = 60_000;
+
+const status = (code: number) => new Response(null, { status: code });
+/** 답을 문으로 막아 둔다. */
+function gate(reply: () => Response) {
+  let open!: () => void;
+  const opened = new Promise<void>((resolve) => (open = resolve));
+  return { reply: () => opened.then(reply), open: () => act(async () => open()) };
+}
+
+/** 이 브롤러의 줄만 바꾼 1인 통계. */
+const statsWith = (change: object) => ({ ...result, items: result.items.map((item) => (item.brawler.id === ID ? { ...item, ...change } : item)) });
+const server = (): Record<string, object> => ({
+  [DETAIL]: colt,
+  [INFO]: info,
+  [LIST]: brawlers,
+  [PATCHES]: patches,
+  [statsOf()]: result,
+  [statsOf("TROPHY_1500_PLUS")]: statsWith({ winRate: 0.515 }),
+  [statsOf("RANKED_MYTHIC_PLUS")]: statsWith({ winRate: 0.601, banRate: 0.041 }),
+  [statsOf("TROPHY_1000_PLUS", PREVIOUS)]: statsWith({ winRate: 0.444 }),
+  [statsOf("RANKED_MYTHIC_PLUS", PREVIOUS)]: statsWith({ winRate: 0.555, banRate: 0.038 }),
+});
+
+/** 다른 화면을 대신한다. 뿌리 레이아웃과 상세의 경로 파일은 진짜다. */
+const Page = () => <ScreenScroll menu={null} head={<Text type="title-2" role="heading">다른 화면</Text>} />;
+/** 홈처럼 브롤러 목록을 받아 둔 화면. */
+const Listed = () => {
+  useQuery(brawlerQueries.list());
+  return <Page />;
+};
+const ROUTES = { index: Page, search: Page, "brawlers/index": Page, "brawlers/[id]": BrawlerRoute };
+
+let replies: ReturnType<typeof server>;
+let api: ReturnType<typeof mockApi>;
+let view: Awaited<ReturnType<typeof openAt>>;
+async function open(initialUrl: string = routes.brawler(ID), change: Record<string, object> = {}, pages: Partial<typeof ROUTES> = {}) {
+  replies = { ...server(), ...change };
+  api = mockApi(replies);
+  view = await openAt({ ...ROUTES, ...pages }, initialUrl);
+  await wait(100);
+}
+const go = async (href: string) => {
+  await act(async () => router.navigate(href));
+  await wait(100);
+};
+const back = async () => {
+  expect(await goBack()).toBe(true);
+  await wait(100);
+};
+/** 그 일로 새로 보낸 요청. */
+async function asked(work: () => Promise<unknown>) {
+  const before = requestsOf(api).length;
+  await work();
+  await wait(100);
+  return requestsOf(api).slice(before);
+}
+/** 몇 분을 한 번에 보낸다. */
+const pass = (ms: number) => act(async () => void (await jest.advanceTimersByTimeAsync(ms)));
+const connect = (on: boolean) => act(async () => onlineManager.setOnline(on));
+const scroll = () => screen.getByTestId("scroll");
+/** 당긴다. 답이 막혀 있어도 돌아온다. */
+const pull = () => act(async () => void scroll().props.refreshControl.props.onRefresh());
+const pick = async (label: string, option: string) => {
+  await act(async () => void (await fireEvent.press(screen.getByRole("combobox", { name: new RegExp(`^${label}, `) }))));
+  await press("radio", option);
+};
+
+const heading = (name: string) => screen.queryByRole("heading", { name });
+const infoButton = () => screen.queryByRole("button", { name: "콜트 정보" });
+const picked = () => screen.queryAllByRole("combobox").map(({ props }) => props.accessibilityLabel);
+const card = () => screen.getByTestId("key-card");
+const shows = (text: string) => expect(card()).toHaveTextContent(new RegExp(text.replace(/[+.]/g, "\\$&")));
+/** 이 안의 덩어리마다의 색. 아직 보이지 않으면 undefined 다. */
+const blocks = (inside = card()) =>
+  inside
+    .queryAll(({ type, props, children }) => type === "View" && !children.length && props["aria-hidden"] === true)
+    .map(({ props }) => StyleSheet.flatten(props.style).backgroundColor);
+const portraits = () => scroll().queryAll(({ type, props }) => type.includes("ExpoImage") && props.recyclingKey === PORTRAIT);
+
+beforeEach(clearRecents);
+
+describe("주소", () => {
+  test.each(["abc", "16000001a", "-1", "1.5"])("숫자가 아닌 주소는 묻지 않고 없는 화면이다: %s", async (id) => {
+    await open(`/brawlers/${id}`);
+    expect(heading(NO_BRAWLER)).toBeOnTheScreen();
+    expect(screen.queryByRole("link", { selected: true })).toBeNull();
+    expect(scroll().props.refreshControl).toBeUndefined();
+    expect(requestsOf(api)).toEqual([]);
+    await press("link", "브롤러 목록");
+    expect(view.getPathname()).toBe("/brawlers");
+  });
+
+  test("없는 브롤러는 다시 받는 동안에도 없는 화면이다", async () => {
+    await open(undefined, { [DETAIL]: () => status(404), [INFO]: () => status(404) });
+    expect(heading(NO_BRAWLER)).toBeOnTheScreen();
+    const answer = gate(() => status(404));
+    replies[DETAIL] = answer.reply;
+    await pull();
+    await wait(1_000);
+    expect(requestsOf(api).filter((line) => line === DETAIL)).toHaveLength(2);
+    expect(heading(NO_BRAWLER)).toBeOnTheScreen();
+    await answer.open();
+    await wait(100);
+    expect(heading(NO_BRAWLER)).toBeOnTheScreen();
+    // 그사이 등록됐으면 보인다
+    replies[DETAIL] = colt;
+    await pull();
+    await wait(100);
+    expect(heading("콜트")).toBeOnTheScreen();
+  });
+
+  test("같은 화면의 주소만 바뀌면 고른 구간이 남지 않는다", async () => {
+    await open(undefined, { [`GET /v1/brawlers/${bull.brawler.id}`]: bull, [`GET /v1/brawlers/${bull.brawler.id}/info`]: info });
+    await pick("티어 구간", "신화+");
+    await act(async () => router.setParams({ id: String(bull.brawler.id) }));
+    await wait(100);
+    expect(heading("불")).toBeOnTheScreen();
+    expect(picked()).toEqual(["티어 구간, 트로피 1,000+", "패치, 11월 11일 패치"]);
+  });
+});
+
+describe("받기", () => {
+  test("처음 열면 넷을 묻고 통계만 패치를 기다린다. 당기면 모두 다시 받는다", async () => {
+    await open();
+    expect(requestsOf(api)).toEqual(FIRST);
+    expect(heading("콜트")).toBeOnTheScreen();
+    expect(screen.getByText("대미지 딜러 · 희귀")).toBeOnTheScreen();
+    shows("2,851,681전투 · 최근 업데이트: ");
+    shows("46점");
+    shows("46.2%");
+    expect(SECTIONS.map((name) => heading(name) !== null)).toEqual([true, true, true]);
+    expect(screen.getByRole("link", { name: "브롤러", selected: true })).toBeOnTheScreen();
+    expect((await asked(pull)).toSorted()).toEqual(FIRST.toSorted());
+  });
+
+  test("목록을 받아 두었으면 이름과 초상이 처음부터 보인다", async () => {
+    const detail = gate(() => Response.json(colt));
+    await open("/", { [DETAIL]: detail.reply }, { index: Listed });
+    await go(routes.brawler(ID));
+    expect(heading("콜트")).toBeOnTheScreen();
+    expect(portraits()).toHaveLength(1);
+    expect(heading("빌드")).toBeOnTheScreen();
+    shows("46.2%");
+    // 정보 창에 줄 아이템은 아직 모른다
+    expect(infoButton()).toBeNull();
+    await detail.open();
+    await wait(100);
+    expect(infoButton()).toBeOnTheScreen();
+    expect(requestsOf(api).filter((line) => line === LIST)).toHaveLength(1);
+  });
+
+  test("이름을 모르는 동안에는 머리가 덩어리이고 절이 비어 있다", async () => {
+    const detail = gate(() => Response.json(colt));
+    await open(undefined, { [DETAIL]: detail.reply });
+    expect(screen.getByTestId("brawler-hero")).toBeBusy();
+    expect(screen.queryAllByRole("heading")).toEqual([]);
+    expect(screen.getAllByRole("tab")).toHaveLength(4);
+    await detail.open();
+    await wait(100);
+    expect(heading("콜트")).toBeOnTheScreen();
+  });
+
+  test("정보 문서가 없으면 정보 버튼이 없고 돌아와도 나타나지 않는다", async () => {
+    await open(undefined, { [INFO]: () => status(404) });
+    expect(heading("콜트")).toBeOnTheScreen();
+    expect(infoButton()).toBeNull();
+    await pass(30 * MINUTE);
+    await go(routes.search());
+    await pass(31 * MINUTE);
+    const answer = gate(() => status(404));
+    replies[INFO] = answer.reply;
+    expect(await asked(back)).toContain(INFO);
+    expect(infoButton()).toBeNull();
+    await answer.open();
+    await wait(100);
+    expect(infoButton()).toBeNull();
+  });
+
+  test("정보 문서를 받지 못한 것은 없는 것이 아니다", async () => {
+    await open(undefined, { [INFO]: () => status(500) });
+    await wait(1_100);
+    expect(infoButton()).toBeOnTheScreen();
+  });
+
+  test("최근 검색에 있으면 고치고 없으면 더하지 않는다", async () => {
+    await open();
+    expect(getRecents()).toEqual([]);
+    await screen.unmount();
+    addRecent({ type: "brawler", key: String(ID), name: "옛 이름", imageUrl: null, sub: "옛 역할" });
+    addRecent({ type: "brawler", key: String(bull.brawler.id), name: "불", imageUrl: null, sub: "탱커" });
+    await open();
+    expect(getRecents().map(({ name, imageUrl, sub }) => [name, imageUrl, sub])).toEqual([["불", null, "탱커"], ["콜트", PORTRAIT, "대미지 딜러"]]);
+  });
+});
+
+describe("거르기", () => {
+  test("구간과 패치를 바꾸면 통계만 다시 받고, 다른 화면에 다녀와도 남는다", async () => {
+    await open();
+    expect(picked()).toEqual(["티어 구간, 트로피 1,000+", "패치, 11월 11일 패치"]);
+    expect(await asked(() => pick("티어 구간", "신화+"))).toEqual([statsOf("RANKED_MYTHIC_PLUS")]);
+    shows("60.1%");
+    shows("4.1%");
+    await go(routes.search());
+    await back();
+    expect(picked()).toEqual(["티어 구간, 신화+", "패치, 11월 11일 패치"]);
+    shows("60.1%");
+    expect(await asked(() => pick("패치", "11월 3일 패치"))).toEqual([statsOf("RANKED_MYTHIC_PLUS", PREVIOUS)]);
+    shows("55.5%");
+  });
+
+  test("새 패치가 등록되면 고르지 않은 사람은 새 패치로 옮겨 가고, 고른 사람은 남는다", async () => {
+    const next = "2026-12-16";
+    const newPatches = { content: [{ patchDate: next, lastBattleAt: "2026-12-17T00:00:00Z" }, ...patches.content] };
+    const NEW = statsOf("TROPHY_1000_PLUS", next);
+    for (const [choose, name, winRate] of [
+      [async () => undefined, "패치, 12월 16일 패치", "33.3%"],
+      [() => pick("패치", "11월 3일 패치"), "패치, 11월 3일 패치", "44.4%"],
+    ] as const) {
+      await open(undefined, { [NEW]: statsWith({ winRate: 0.333 }) });
+      await choose();
+      replies[PATCHES] = newPatches;
+      await go(routes.search());
+      await pass(MINUTE);
+      await back();
+      expect(picked()[1]).toBe(name);
+      shows(winRate);
+      await screen.unmount();
+    }
+  });
+
+  test("경쟁전 구간은 받는 동안에도 칸이 넷이다", async () => {
+    // 패치를 알기 전에 골라도 그렇다
+    const list = gate(() => Response.json(patches));
+    await open(undefined, { [PATCHES]: list.reply });
+    expect(blocks()).toHaveLength(4);
+    const ranked = gate(() => Response.json(statsWith({ banRate: 0.041 })));
+    replies[statsOf("RANKED_MYTHIC_PLUS")] = ranked.reply;
+    await pick("티어 구간", "신화+");
+    // 전투 수 한 줄과 칸 넷
+    expect(blocks()).toHaveLength(5);
+    await list.open();
+    await wait(100);
+    expect(blocks()).toHaveLength(5);
+    await ranked.open();
+    await wait(100);
+    shows("밴률4.1%");
+  });
+
+  test("보이던 값을 다시 받을 때만 바로 덩어리다", async () => {
+    const never = () => new Promise<Response>(() => undefined);
+    const first = gate(() => Response.json(result));
+    await open(undefined, {
+      [statsOf()]: first.reply,
+      [statsOf("TROPHY_1500_PLUS")]: never,
+      [statsOf("TROPHY_2000_PLUS")]: statsWith({ tier: null }),
+      [statsOf("TROPHY_2500_PLUS")]: never,
+    });
+    expect(blocks()).toEqual(Array(4).fill(undefined));
+    await first.open();
+    await wait(100);
+    shows("46.2%");
+    await pick("티어 구간", "트로피 1,500+");
+    expect(blocks()).toEqual(Array(4).fill(colors.line));
+    await pick("티어 구간", "트로피 2,000+");
+    await wait(100);
+    shows(INSUFFICIENT);
+    await pick("티어 구간", "트로피 2,500+");
+    expect(blocks()).toEqual(Array(4).fill(undefined));
+  });
+});
+
+describe("상태", () => {
+  test.each([
+    ["티어가 없으면", statsWith({ tier: null })],
+    ["줄이 없으면", { ...result, items: [] }],
+  ])("%s 부족하다고 한다", async (_when, stats) => {
+    await open(undefined, { [statsOf()]: stats });
+    expect(card()).toHaveTextContent(INSUFFICIENT);
+    expect(heading("콜트")).toBeOnTheScreen();
+    expect(picked()).toHaveLength(2);
+  });
+
+  test("패치가 없으면 준비 중이고 연결이 끊겨도 그대로다", async () => {
+    await open(undefined, { [PATCHES]: { content: [] } });
+    expect(card()).toHaveTextContent(PREPARING);
+    expect(picked()).toEqual([]);
+    await connect(false);
+    expect(card()).toHaveTextContent(PREPARING);
+    expect(requestsOf(api)).toEqual([PATCHES, INFO, DETAIL]);
+  });
+
+  test("패치를 받지 못하면 통계의 자리만 실패다", async () => {
+    await open(undefined, { [PATCHES]: () => status(500) });
+    await wait(1_100);
+    expect(heading("콜트")).toBeOnTheScreen();
+    expect(SECTIONS.map((name) => heading(name) !== null)).toEqual([true, true, true]);
+    shows(NOT_LOADED);
+    // 패치 셀렉트의 자리도 덩어리로 남지 않는다
+    expect(picked()).toEqual(["티어 구간, 트로피 1,000+"]);
+    expect(blocks(scroll())).toEqual([]);
+    // 고른 구간은 되살아난 뒤에도 남는다
+    await pick("티어 구간", "신화+");
+    const list = gate(() => Response.json(patches));
+    replies[PATCHES] = list.reply;
+    await press("button", "다시 시도");
+    shows(NOT_LOADED);
+    expect(screen.getByRole("button", { name: "다시 시도" })).toBeBusy();
+    await list.open();
+    await wait(100);
+    shows("60.1%");
+    expect(picked()).toEqual(["티어 구간, 신화+", "패치, 11월 11일 패치"]);
+  });
+
+  test("통계를 받지 못하면 그 카드만 실패이고 다시 시도는 통계만 다시 받는다", async () => {
+    await open(undefined, { [statsOf()]: () => status(500) });
+    await wait(1_100);
+    shows(NOT_LOADED);
+    expect(picked()).toHaveLength(2);
+    replies[statsOf()] = result;
+    expect(await asked(() => press("button", "다시 시도"))).toEqual([statsOf()]);
+    shows("46.2%");
+  });
+
+  test("연결 없이 구간을 바꾸면 카드에 알리고 이어지면 스스로 받는다", async () => {
+    await open();
+    await connect(false);
+    shows("46.2%");
+    await pick("티어 구간", "트로피 1,500+");
+    expect(card()).toHaveTextContent(new RegExp(OFFLINE));
+    await connect(true);
+    await wait(100);
+    shows("51.5%");
+  });
+
+  test("브롤러를 받지 못하면 화면 전체가 오류이고 다시 시도로 이어진다", async () => {
+    await open(undefined, { [DETAIL]: () => status(500) });
+    await wait(1_100);
+    expect(heading(ERROR)).toBeOnTheScreen();
+    replies[DETAIL] = colt;
+    await press("button", "다시 시도");
+    await wait(100);
+    expect(heading("콜트")).toBeOnTheScreen();
+  });
+
+  test("연결 없이 열면 연결 없음이고 이어지면 받는다", async () => {
+    await open("/", {}, { index: Listed });
+    await connect(false);
+    await go(routes.brawler(ID));
+    expect(heading(OFFLINE)).toBeOnTheScreen();
+    await connect(true);
+    await wait(100);
+    expect(heading("콜트")).toBeOnTheScreen();
+    shows("46.2%");
+  });
+});

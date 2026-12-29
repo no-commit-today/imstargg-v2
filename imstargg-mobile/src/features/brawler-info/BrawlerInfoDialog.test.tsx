@@ -16,6 +16,8 @@ const REQUEST = `GET ${INFO}`;
 const NOT_LOADED = "정보를 불러오지 못했어요";
 const OFFLINE = "인터넷에 연결되지 않았어요";
 const notFound = () => new Response(null, { status: 404 });
+/** 서버 오류와 달리 기다리지 않고 바로 실패한다. */
+const refused = () => new Response(null, { status: 403 });
 
 function Example({ atItems }: { atItems?: boolean }) {
   const opener = useRef<HostInstance>(null);
@@ -92,7 +94,8 @@ test("`atItems` 면 가젯 · 버피의 자리로 밀고, 아니면 밀지 않�
 });
 
 test.each([
-  ["404", notFound],
+  ["없는 문서", notFound],
+  ["실패", refused],
   ["모르는 판", () => Response.json({ ...info, documentVersion: 2 })],
 ])("못 받으면 문구만 있고 창이 줄고 'Lv.' 의 자리도 없다: %s", async (_name, reply) => {
   mockApi({ [INFO]: reply });
@@ -105,7 +108,7 @@ test.each([
 });
 
 test("닫고 다시 열면, 못 받은 것은 다시 받고 받은 것은 다시 받지 않는다", async () => {
-  let reply = notFound;
+  let reply = refused;
   const api = mockApi({ [INFO]: () => reply() });
   await renderScreen(<Example />);
   await open();
@@ -120,6 +123,17 @@ test("닫고 다시 열면, 못 받은 것은 다시 받고 받은 것은 다시
   await open();
   expect(screen.getByText("Lv.11")).toBeOnTheScreen();
   expect(requestsOf(api)).toHaveLength(2);
+});
+
+test("없는 문서는 다시 열어도 묻지 않는다", async () => {
+  const api = mockApi({ [INFO]: notFound });
+  await renderScreen(<Example />);
+  await open();
+  await screen.findByText(NOT_LOADED);
+  await close();
+  await open();
+  expect(screen.getByText(NOT_LOADED)).toBeOnTheScreen();
+  expect(requestsOf(api)).toEqual([REQUEST]);
 });
 
 test("연결이 없으면 그렇다고 알리고 이어지면 스스로 받는다", async () => {
@@ -146,7 +160,7 @@ test("받아 둔 것은 다시 받지 못하거나 연결이 끊겨도 그대로
   await screen.findByText("Lv.11");
   await close();
   jest.spyOn(Date, "now").mockReturnValue(Date.now() + HOUR + 1);
-  reply = notFound;
+  reply = refused;
   await open();
   await waitFor(() => expect(requestsOf(api)).toHaveLength(2));
   await act(async () => onlineManager.setOnline(false));

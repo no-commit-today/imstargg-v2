@@ -36,6 +36,7 @@ import { TagCopyButton } from "~/features/tag-copy/TagCopyButton";
 import { TagGuideButton } from "~/features/tag-guide/TagGuideButton";
 import { TrophyDistribution, WaitingDistribution } from "~/screens/club/TrophyDistribution";
 import { BATTLE_ROW, LOADING_BATTLES, MODE_WIN_RATES, RECENT_SUMMARY } from "./battles";
+import { BRAWLER_HERO, KEY_CARD } from "./brawler";
 import { BRAWLER_INFO } from "./brawlerInfo";
 import { minutesAgo, PLAYER_HEAD, PROFILE_HERO } from "./heads";
 import { HOME as HOME_PARTS } from "./home";
@@ -735,6 +736,8 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
   "item-slots": ITEM_SLOTS,
   "role-filter": ROLE_FILTER,
   "brawler-info": BRAWLER_INFO,
+  "brawler-hero": BRAWLER_HERO,
+  "key-card": KEY_CARD,
   "trophy-distribution": {
     middle: <Line><TrophyDistribution rows={DISTRIBUTION} requiredAt={5} requiredTrophies={30_000} /></Line>,
     top: <Line><TrophyDistribution rows={DISTRIBUTION} requiredAt={0} requiredTrophies={60_000} /></Line>,

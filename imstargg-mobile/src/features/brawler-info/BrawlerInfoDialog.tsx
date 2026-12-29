@@ -3,7 +3,6 @@ import { useMemo, useRef, type RefObject } from "react";
 import { View, type HostInstance, type ScrollViewInstance } from "react-native";
 import { toBrawlerInfo } from "@/domains/brawler/info";
 import type { Brawler, BrawlerItems } from "@/domains/brawler/model";
-import { brawlerQueries } from "@/domains/brawler/queries";
 import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 import { BrawlerAvatar } from "~/ds/BrawlerAvatar";
 import { Dialog } from "~/ds/Dialog";
@@ -12,6 +11,7 @@ import { Skeleton } from "~/ds/Skeleton";
 import { Text } from "~/ds/Text";
 import { space } from "~/ds/tokens";
 import { useRetry } from "~/platform/useRetry";
+import { brawlerInfo } from "~/queries/brawler";
 import { InfoBody } from "./InfoBody";
 
 type Props = {
@@ -28,10 +28,10 @@ type Props = {
 /** 브롤러의 설명과 수치를 담은 창. 그리는 동안 열려 있다. */
 export function BrawlerInfoDialog({ brawler, items, atItems = false, onClose, opener }: Props) {
   const scroller = useRef<ScrollViewInstance>(null);
-  const query = useQuery(brawlerQueries.info(brawler.id));
+  const query = useQuery(brawlerInfo(brawler.id));
   const { offline, failed } = useRetry(query);
-  // 모르는 판의 문서는 null 이다
-  const info = useMemo(() => (query.data === undefined ? undefined : toBrawlerInfo(query.data)), [query.data]);
+  // 문서가 없거나 모르는 판이면 null 이다
+  const info = useMemo(() => query.data && toBrawlerInfo(query.data), [query.data]);
   const problem = offline ? "인터넷에 연결되지 않았어요" : failed || info === null ? "정보를 불러오지 못했어요" : null;
   // 본문이 커지기 전에 부르면 밀리지 않으므로 자리를 안 뒤에 부른다
   const scrollToItems = (y: number) => scroller.current?.scrollTo({ y, animated: false });
