@@ -130,6 +130,6 @@
 
 | 단계 | 무엇 |
 |---|---|
-| 6 | 이벤트 상세의 주소에 `tier` · `patch` 가 실려 온다(Task 8 의 `eventHref`). `StatsFilterBar` · `StatsMetaLine` · `RankCell` 을 이벤트 상세와 랭킹이 쓴다. 이벤트의 404 를 `null` 로 두면 `screens/search/refreshRecents.ts` 도 함께 바꾼다. 순위형 표 머리의 물음표, 폭 320 · 1.3배에서 줄어드는 국가 셀렉트 |
+| 6 | 이벤트 상세의 주소에 `tier` · `patch` 가 실려 온다(Task 8 의 `eventHref`). `StatsFilterBar` 는 이벤트 상세가, `RankCell` 은 랭킹 셋이 쓴다. 이벤트 머리의 전투 수 줄은 글이 다르고(`290,962전투 · 2시간 전`, 순위형은 전투 수가 없다) `StatsMetaLine` 을 넓힐지 스스로 그릴지 그때 정한다. 이벤트의 404 를 `null` 로 두면 `screens/search/refreshRecents.ts` 도 함께 바꾼다. 순위형 표 머리의 물음표, 폭 320 · 1.3배에서 줄어드는 국가 셀렉트 |
 | 8 | 앱 링크로 받은 웹 주소의 `?tier=` 들을 읽을지 정한다 |
 | 휴대폰에서 본 뒤 | 게임 결 글자의 외곽선이 뾰족하면 안드로이드에만 `strokeMiterlimit={4 / PixelRatio.get()}` 를 준다 |
