@@ -33,6 +33,7 @@ export const queryKeys = {
     detail: (tag: string) => [...queryKeys.player.byTag(tag), "detail"] as const,
     battles: (tag: string) => [...queryKeys.player.byTag(tag), "battles"] as const,
     brawlers: (tag: string) => [...queryKeys.player.byTag(tag), "brawlers"] as const,
+    percentile: (tag: string) => [...queryKeys.player.byTag(tag), "percentile"] as const,
     seasonStats: (tag: string, type: "trophy" | "ranked", season: string) =>
       [...queryKeys.player.byTag(tag), "season-stats", type, season] as const,
     renewal: (tag: string) => [...queryKeys.player.byTag(tag), "renewal"] as const,

@@ -69,6 +69,12 @@ describe("recentSearchStorage", () => {
     expect(after[1].addedAt).toBe(before[1].addedAt);
   });
 
+  // 값을 받는 동안 목록을 지웠을 때 빈 목록이 다시 저장되지 않게 한다
+  it("없는 항목을 고치면 아무것도 저장하지 않는다", () => {
+    updateRecent("player", "#P1", { name: "바뀜" });
+    expect(window.localStorage.getItem(RECENTS_KEY)).toBeNull();
+  });
+
   it("deleteRecent 는 그 항목만 지운다", () => {
     addRecent(entry(1));
     addRecent({ ...entry(1), type: "club" });
