@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { brawlerQueries } from "@/domains/brawler/queries";
 import { hasBanRate } from "@/domains/statistics/banRate";
@@ -43,26 +43,29 @@ export function useBrawlerStats(tierRange: StatsTierRange, pickedPatch: string |
   const patches = useRetry(useQuery(statsQueries.patches()));
   const patchDate = resolvePatchDate(patches.data ?? NONE, pickedPatch);
   const filter = toStatsFilter({ tierRange, patchDate });
-  const query = useQuery({ ...statsQueries.brawlerResult(null, filter), placeholderData: keepPreviousData });
+  const query = useQuery(statsQueries.brawlerResult(null, filter));
   const stats = useRetry(query);
 
-  const [shownFilter, setShownFilter] = useState<StatsFilter | null>(null);
-  if (query.data && !query.isPlaceholderData && !sameStatsFilter(shownFilter, filter)) setShownFilter(filter);
+  // keepPreviousData 는 화면에 알리지 않은 답까지 앞의 것으로 쳐서, 어느 조건의 값인지 따로 적으면 어긋난다
+  const { data } = query;
+  const [kept, setKept] = useState<{ filter: StatsFilter; data: BrawlerResultStats } | null>(null);
+  const isKept = kept !== null && sameStatsFilter(kept.filter, filter);
+  if (filter && data && !(isKept && kept.data === data)) setKept({ filter: isKept ? kept.filter : filter, data });
 
-  const { items, totalBattleCount } = stats.data ?? {};
+  const items = kept?.data.items;
   const rows = useMemo(() => joinBrawlerRows(brawlers, items ?? NONE), [brawlers, items]);
   // 패치가 모두 사라져도 앞 조건의 값은 남아 있다
   const shown =
-    filter && shownFilter && totalBattleCount !== undefined
+    filter && kept && !stats.offline && !stats.failed
       ? {
-          filter: shownFilter,
+          filter: kept.filter,
           rows,
           showBan: hasBanRate(rows),
-          battles: totalBattleCount,
-          lastBattleAt: patches.data?.find((patch) => patch.patchDate === shownFilter.patchDate)?.lastBattleAt ?? null,
+          battles: kept.data.totalBattleCount,
+          lastBattleAt: patches.data?.find((patch) => patch.patchDate === kept.filter.patchDate)?.lastBattleAt ?? null,
         }
       : null;
-  const busy = shown !== null && query.isPlaceholderData;
+  const busy = shown !== null && !isKept;
   const empty = shown !== null && !busy && rows.length === 0;
   return {
     patches,

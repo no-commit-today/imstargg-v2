@@ -54,6 +54,12 @@ function held(reply: () => Response) {
   const opened = new Promise<void>((resolve) => (open = resolve));
   return {
     reply: () => opened.then(reply),
+    /** 답만 오고, 화면은 아직 모른다. 화면에는 다음 박자에 알린다. */
+    arrive: () =>
+      act(async () => {
+        open();
+        for (let turn = 0; turn < 50; turn++) await Promise.resolve();
+      }),
     open: async () => {
       await act(async () => open());
       await pass(100);
@@ -180,7 +186,8 @@ describe("조회", () => {
   test("당기면 모두 다시 받는다", async () => {
     await open();
     await press("선더 프로그 더 보기");
-    expect(pins()).toEqual(ENEMIES.recent);
+    // 트로피 구간에는 밴이 없다
+    expect([pins(), screen.queryByText("밴률")]).toEqual([ENEMIES.recent, null]);
     const before = requestsOf(api).length;
     await pull();
     expect(requestsOf(api).slice(before).toSorted()).toEqual([BRAWLERS, PATCHES, BASIC, enemiesOf("TROPHY_1000_PLUS")].map(get).toSorted());
@@ -282,6 +289,20 @@ describe("상태", () => {
     await before.open();
     expect([hasBand(), isDim("선더 프로그")]).toEqual([false, false]);
     expect([look(), pins()]).toEqual([FROM.before, ENEMIES.before]);
+  });
+
+  test("답이 온 박자에 또 고르면 보이던 표가 그대로 남는다", async () => {
+    const [before, masters] = [BASIC_BEFORE, MASTERS].map((path) => held(json(brawlersReplies()[path]!)));
+    await open({ [BASIC_BEFORE]: before!.reply, [statsOf("RANKED_MASTERS_PLUS", BEFORE)]: masters!.reply });
+    await press("선더 프로그 더 보기");
+    await choose("패치", "11월 3일 패치");
+    await fireEvent.press(screen.getByRole("combobox", { name: /^티어 구간, / }));
+    await before!.arrive();
+    await fireEvent.press(within(screen.getByTestId("float")).getByRole("radio", { name: "마스터+" }));
+    await pass(300);
+    expect(chosen()).toEqual(filters("마스터+", "전체 역할", "11월 3일 패치"));
+    // 스쳐 간 11월 3일의 승률에 최신 패치의 시각과 상대가 붙지 않는다
+    expect([look(), pins()]).toEqual([FROM.recent, ENEMIES.recent]);
   });
 
   test("실패한 조건을 거쳐 다른 조건으로 가면 마지막으로 받은 표가 남는다", async () => {
@@ -392,6 +413,16 @@ describe("상태", () => {
     await pull();
     await choose("역할", "투척수");
     expect(messages()).toEqual([NOTHING]);
+    // 처음 받는 기본 조건은 올 때까지 준비 중이라고 하지 않는다
+    await choose("티어 구간", "마스터+");
+    const next = held(json(NEXT_STATS));
+    Object.assign(replies, { [PATCHES]: NEXT_PATCH, [statsOf("RANKED_MASTERS_PLUS", NEXT)]: UNTIERED, [statsOf("TROPHY_1000_PLUS", NEXT)]: next.reply });
+    await pull();
+    await press("초기화");
+    await pass(100);
+    expect([messages(), waiting()]).toEqual([[], true]);
+    await next.open();
+    expect(names()).toEqual(["콜트"]);
   });
 
   test("패치를 받지 못하면 화면 전체가 오류이고, 되살아나면 고른 티어 구간이 남아 있다", async () => {
