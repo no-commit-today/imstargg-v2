@@ -80,18 +80,23 @@ export async function overflowing(): Promise<string[]> {
 
 /**
  * 이 안에서 서로 겹친 글 · 그림 · 덩어리와, 채운 버튼의 상자에 걸친 것. `overflowing` 은 제 칸만 보아 겹침을 놓친다.
- * 글은 글자가 차지한 만큼만, … 로 줄인 글은 제 칸까지만 잰다. 그림뿐인 버튼은 상자를 그리지 않으므로 그림만 본다.
+ * 글은 글자가 차지한 만큼만, 넘친 것을 자르는 상자 안에서는 보이는 만큼만 잰다. 그림뿐인 버튼은 상자를 그리지 않으므로 그림만 본다.
+ * `badges`(선택자)는 칸 위에 그림을 얹은 것이다. 그 안의 것끼리는 견주지 않는다.
  * 브라우저 안에서 돈다(`locator.evaluate`). 바깥 이름을 쓰지 않는다.
  */
-export async function overlapping(root: Element): Promise<string[]> {
+export async function overlapping(root: Element, badges?: string): Promise<string[]> {
   await document.fonts.ready;
   type Box = Pick<DOMRect, "left" | "top" | "right" | "bottom">;
   const letters = (el: Element): Box => {
     const line = document.createRange();
     line.selectNodeContents(el);
-    const [text, box] = [line.getBoundingClientRect(), el.getBoundingClientRect()];
-    if (getComputedStyle(el).overflowX === "visible") return text;
-    return { left: Math.max(text.left, box.left), top: Math.max(text.top, box.top), right: Math.min(text.right, box.right), bottom: Math.min(text.bottom, box.bottom) };
+    let { left, top, right, bottom }: Box = line.getBoundingClientRect();
+    for (let up: Element | null = el; up && root.contains(up); up = up.parentElement) {
+      if (getComputedStyle(up).overflowX === "visible") continue;
+      const clip = up.getBoundingClientRect();
+      [left, top, right, bottom] = [Math.max(left, clip.left), Math.max(top, clip.top), Math.min(right, clip.right), Math.min(bottom, clip.bottom)];
+    }
+    return { left, top, right, bottom };
   };
   const found: { el: Element; name: string; box: Box }[] = [];
   for (const el of root.querySelectorAll("*")) {
@@ -107,6 +112,7 @@ export async function overlapping(root: Element): Promise<string[]> {
   return found.flatMap((one, i) =>
     found.slice(i + 1).flatMap((other) => {
       if (one.el.contains(other.el) || other.el.contains(one.el)) return [];
+      if (badges && one.el.closest(badges)?.contains(other.el)) return [];
       const [aside, down] = [Math.min(one.box.right, other.box.right) - Math.max(one.box.left, other.box.left), Math.min(one.box.bottom, other.box.bottom) - Math.max(one.box.top, other.box.top)];
       return aside > 0.5 && down > 0.5 ? [`${one.name} × ${other.name} ${aside.toFixed(1)} × ${down.toFixed(1)}`] : [];
     }),

@@ -760,7 +760,7 @@ for (const part of ["profile-hero", "player-head"] as const) {
         await openHeads(page, width, scale, part);
         const lines = await page.evaluate(overflowing);
         expect.soft(lines.filter((line) => !(line.startsWith("말줄임") && allowed.some((text) => line.endsWith(text)))), device).toEqual([]);
-        for (const id of heads) expect.soft(await page.getByTestId(id).evaluate(overlapping), `${device} · ${id}`).toEqual([]);
+        for (const id of heads) expect.soft(await page.getByTestId(id).evaluate(overlapping, undefined), `${device} · ${id}`).toEqual([]);
         await showAll(page, width);
         const targets = await page.evaluate(touchTargets);
         expect.soft(targets, device).toHaveLength(HEADS[part]);
@@ -850,6 +850,30 @@ test("탭의 개수를 기다리거나 받지 못해도 높이가 같다", async
       expect.soft(await heightOf(page, `tabs/${state}`), `${scale}배 · ${state}`).toBeCloseTo(height, 1);
     }
   }
+});
+
+test("전투 줄의 글과 그림이 겹치지 않는다", async ({ page }) => {
+  for (const [width, scale] of [[360, 1], [360, 1.3], [412, 1], [412, 1.3]] as const) {
+    await page.setViewportSize({ width, height: 915 });
+    await openGallery(page, `/battle-row?font-scale=${scale}`);
+    for (const id of ids.filter((one) => partOf(one) === "battle-row")) {
+      expect.soft(await page.getByTestId(id).evaluate(overlapping, '[data-testid="star-player"]'), `${width} · ${scale}배 · ${id}`).toEqual([]);
+    }
+  }
+});
+
+test("경쟁전 전투의 그림은 랭크 여섯의 높이만 시안과 다르다", async ({ page, context }) => {
+  const design = await (await openBoard(await context.newPage(), placeOf("battle-row/ranked-open")!)).evaluate(measure);
+  const mobile = await (await openSpecimen(page, "battle-row/ranked-open")).evaluate(measure);
+  const ranks = [[8, 164.5], [11, 212.5], [13, 260.5], [18, 416.5], [20, 464.5], [22, 512.5]] as const;
+  expect(differences(design, mobile)).toEqual(ranks.map(([i, y]) => `marks[${i}].y: 시안 ${y} · 앱 ${y + 2.5}`));
+});
+
+test("자리가 모자라면 맵만 줄고 모드 이름은 온전하다", async ({ page }) => {
+  const row = await openSpecimen(page, "battle-row/longest");
+  // 이 폭에서 줄어드는 글은 견본을 모두 보아도 이것 하나다
+  expect(await page.evaluate(overflowing)).toEqual(['말줄임 battle "플라잉 판타지"']);
+  expect(await row.getByText("플라잉 판타지").evaluate((name) => name.scrollWidth > name.clientWidth)).toBe(true);
 });
 
 // 눈으로 보는 그림. 부품마다 한 장: 이름 · 시안 · 앱

@@ -44,6 +44,8 @@ const NO_RENEWAL_STATE = "갱신의 상태는 시안에 없다. 높이와 겹침
 
 const LONGEST = "시안에 없는 가장 긴 값이다";
 
+const battle = (name: string) => ({ board: "AppPlayer", at: `.l-battle:has([aria-label="${name} 팀 상세"])` });
+
 const NO_PREVIEW = "시안에 미리보기가 없다. 웹에서 잰 치수를 parts.spec.ts 가 본다";
 
 export const ROW_FILLS = "시안은 표를 감싼 카드와 머리칸이, 앱은 머리와 줄이 저마다 바탕을 칠한다";
@@ -297,6 +299,13 @@ export const PLACES: Record<string, Place> = {
   "player-head/percentile-waiting": { none: "잠깐만 보인다. 높이를 parts.spec.ts 가 본다" },
   "player-head/long": { none: LONGEST },
 
+  "battle-row/victory": battle("하이스트 12분 전"),
+  "battle-row/defeat-open": battle("젬그랩 18분 전"),
+  "battle-row/ranked-open": { ...battle("브롤볼 25분 전"), skip: { marks: "시안의 랭크 그림은 글자의 밑줄에 얹혀 2.5 위에 있다. 앱은 줄 가운데에 둔다" } },
+  "battle-row/solo-open": battle("솔로 쇼다운 31분 전"),
+  "battle-row/duo-open": { none: "시안에 듀오가 없다" },
+  "battle-row/duel-open": { none: "시안에 듀얼이 없다. 전투 수치가 없는 팀 카드다" },
+  "battle-row/longest": { none: "가장 긴 값을 한 줄에 모았다" },
   "recent-summary/all": { board: "AppPlayer", at: '[aria-label="최근 25전투 요약"]' },
   "recent-summary/draws": { none: "시안의 요약에는 무승부가 없다" },
   "mode-win-rates/all": { board: "AppPlayer", at: ".isg-card--fold", press: "모드별 승률" },
@@ -341,6 +350,11 @@ export const ELLIPSIZED: Record<string, string> = {
   "#Q0YL8P2GC": "위와 같다",
   "가나다라마바사아자차카타": "가장 긴 이름은 버튼 옆이나 얼굴 옆에서 끝이 줄어든다",
   "가나다라마바사아자차카타파하": "플레이어 머리의 클럽은 승리의 수 뒤에 남는 자리에서 끝이 줄어든다",
+  "플라잉 판타지": "첫 줄이 좁으면 맵 이름부터 줄어든다",
+  "핀볼 드림": "위와 같다",
+  "바스켓 브롤": "폭 360 에 글자를 키우면 맵 이름의 자리가 없어지고 모드 이름까지 줄어든다",
+  "HelloWorld": "폭 360 의 순위 카드는 두 칸 그대로라 긴 이름이 줄어든다",
+  "NightOwl": "위와 같다",
   "P11 · 1,248": "폭 360 에 글자를 키우면 시안의 보유 브롤러도 작은 줄이 잘린다. 화면을 만들 때 정한다",
   "P10 · 918": "위와 같다",
 };
