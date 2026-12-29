@@ -43,6 +43,30 @@ test("이름은 「티어 구간, 트로피 1,000+」 로 읽힌다", async () =
   expect(trigger).toBeCollapsed();
 });
 
+describe("짧은 글", () => {
+  const ROLES = [
+    { value: "all", label: "전체 역할", closedLabel: "역할" },
+    { value: "tank", label: "탱커" },
+  ];
+  /** 닫힌 셀렉트에 보이는 글. */
+  const shown = () => select().queryAll(({ type }) => type === "Text").map(({ children }) => children.join(""));
+
+  test("닫히면 짧은 글이 보이고, 이름과 목록은 온전한 글이다", async () => {
+    await renderScreen(range({ label: "역할", value: "all", options: ROLES }));
+    expect(select()).toHaveAccessibleName("역할, 전체 역할");
+    expect(shown()).toEqual(["역할"]);
+    await fireEvent.press(select());
+    expect(row("전체 역할")).toBeChecked();
+    expect(row("전체 역할")).toHaveTextContent("전체 역할");
+  });
+
+  test("짧은 글이 없는 것을 고르면 그 글이 보인다", async () => {
+    await renderScreen(range({ label: "역할", value: "tank", options: ROLES }));
+    expect(select()).toHaveAccessibleName("역할, 탱커");
+    expect(shown()).toEqual(["탱커"]);
+  });
+});
+
 test("누르면 목록이 뜨고 고른 줄만 켜져 있다", async () => {
   await open();
   expect(row("트로피 1,000+")).toBeChecked();

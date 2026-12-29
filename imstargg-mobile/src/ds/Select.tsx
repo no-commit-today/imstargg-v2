@@ -19,6 +19,8 @@ const MIN_WIDTH = 200;
 export type SelectOption<V extends string> = {
   value: V;
   label: string;
+  /** 닫힌 셀렉트에 보이는 짧은 글. 없으면 label 이다. 읽는 이름은 늘 label 이다. */
+  closedLabel?: string;
   /** 글자 앞의 게임 그림. */
   image?: string | null;
 };
@@ -60,7 +62,7 @@ export function Select<V extends string>({ label, value, options, onValueChange,
         {({ pressed }) => (
           <PressScale pressed={pressed} style={[styles.face, styles[size], { backgroundColor: colors[pressed ? "fill-hover" : "control-bg"] }]}>
             <GameImage src={current?.image} style={styles.image} />
-            <Text type="body-compact-strong" lines={1} style={styles.text}>{current?.label}</Text>
+            <Text type="body-compact-strong" lines={1} style={styles.text}>{current?.closedLabel ?? current?.label}</Text>
             <Turn on={anchor !== null}>
               <Icon name="chevron-down" size={size === "bar" ? 16 : 20} color={colors["ink-2"]} />
             </Turn>

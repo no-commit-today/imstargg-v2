@@ -23,16 +23,19 @@ type Props = {
   width?: DimensionValue;
   height?: number;
   corner?: keyof typeof radius;
+  /** 보이던 값을 다시 받을 때. 숫자 · 빈칸 · 덩어리로 끊기지 않게 300ms 를 기다리지 않는다. */
+  now?: boolean;
 };
 
 /** 불러오는 동안 값이 올 자리를 채우는 덩어리. 자리는 처음부터 잡는다. */
-export function Skeleton({ shape = "line", width, height, corner }: Props) {
+export function Skeleton({ shape = "line", width, height, corner, now = false }: Props) {
   const usual = SHAPES[shape];
   const tall = height ?? usual.height;
   const rounded = corner ?? usual.corner;
   const scale = useFontScale();
   const line = useColors().line;
-  const shown = useDelayed(true, DELAY_MS);
+  const waited = useDelayed(true, DELAY_MS);
+  const shown = now || waited;
   return (
     <View
       aria-hidden

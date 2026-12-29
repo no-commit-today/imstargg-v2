@@ -1,5 +1,7 @@
 import { useRef, useState, type ReactNode, type Ref } from "react";
 import { Pressable, View, type HostInstance } from "react-native";
+import type { StatsPatch } from "@/domains/statistics/patch";
+import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { BrawlerAvatar } from "~/ds/BrawlerAvatar";
 import { Button, IconButton } from "~/ds/Button";
 import { Card, FoldCard } from "~/ds/Card";
@@ -7,7 +9,6 @@ import { Chip } from "~/ds/Chip";
 import { FilterChips, SegmentedControl } from "~/ds/choices";
 import { Delta } from "~/ds/Delta";
 import { Dialog } from "~/ds/Dialog";
-import { FilterBar } from "~/ds/FilterBar";
 import { GameImage } from "~/ds/GameImage";
 import { GameText } from "~/ds/GameText";
 import { HighlightText } from "~/ds/HighlightText";
@@ -28,12 +29,14 @@ import { TierBadge } from "~/ds/TierBadge";
 import { colors, space, surfaceColors, tierColors } from "~/ds/tokens";
 import { TOUCH_MIN } from "~/ds/touch";
 import { Footer } from "~/features/screen/Footer";
+import { StatsFilterBar } from "~/features/stats-filter/StatsFilterBar";
+import { StatsMetaLine, WaitingStatsMetaLine } from "~/features/stats-meta/StatsMetaLine";
 import { TagCopyButton } from "~/features/tag-copy/TagCopyButton";
 import { TagGuideButton } from "~/features/tag-guide/TagGuideButton";
 import { TrophyDistribution, WaitingDistribution } from "~/screens/club/TrophyDistribution";
 import { BATTLE_ROW, LOADING_BATTLES, MODE_WIN_RATES, RECENT_SUMMARY } from "./battles";
 import { BRAWLER_INFO } from "./brawlerInfo";
-import { PLAYER_HEAD, PROFILE_HERO } from "./heads";
+import { minutesAgo, PLAYER_HEAD, PROFILE_HERO } from "./heads";
 import { HOME as HOME_PARTS } from "./home";
 import { ITEM_SLOTS, ROLE_FILTER } from "./ownedBrawlers";
 import { SEARCH_RESULT } from "./search";
@@ -177,6 +180,30 @@ export const BRAWLERS = ["쉘리", "콜트", "불", "브록", "리코", "스파�
   image: `${PIN}/${16000000 + i}.webp`,
 }));
 const ALL_MODES = <Select label="모드" value="all" options={[{ value: "all", label: "전체 모드" }]} onValueChange={ignore} />;
+
+const PATCHES: readonly StatsPatch[] = ["2026-11-11", "2026-11-03"].map((patchDate) => ({ patchDate, lastBattleAt: `${patchDate}T00:00:00Z` }));
+
+/** 브롤러 목록의 거르기 줄. 화면의 좌우 여백 밖으로 뻗는다. */
+function BrawlerFilter({ patches }: { patches?: readonly StatsPatch[] }) {
+  const [tierRange, setTierRange] = useState(DEFAULT_TIER_RANGE);
+  const [patchDate, setPatchDate] = useState("2026-11-11");
+  return (
+    <View style={{ alignSelf: "stretch", marginHorizontal: -space[16], paddingHorizontal: space[16] }}>
+      <StatsFilterBar tierRange={tierRange} onTierRangeChange={setTierRange} patches={patches} patchDate={patchDate} onPatchDateChange={setPatchDate}>
+        <Choosing start="all">
+          {(value, choose) => (
+            <Select
+              label="역할"
+              value={value}
+              options={[{ value: "all", label: "전체 역할", closedLabel: "역할" }, { value: "tank", label: "탱커" }]}
+              onValueChange={choose}
+            />
+          )}
+        </Choosing>
+      </StatsFilterBar>
+    </View>
+  );
+}
 
 /** 지표의 이름과 바로 뒤의 물음표. */
 const Metric = ({ name, text }: { name: string; text: string }) => (
@@ -491,30 +518,13 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
       </View>
     ),
   },
-  "filter-bar": {
-    // 줄은 화면의 좌우 여백 밖으로 뻗는다
-    brawlers: (
-      <View style={{ alignSelf: "stretch", marginHorizontal: -space[16], paddingHorizontal: space[16] }}>
-        <FilterBar>
-          {TIER_RANGE}
-          <Choosing start="all">
-            {(value, choose) => (
-              <Select label="역할" value={value} options={[{ value: "all", label: "역할" }, { value: "tank", label: "탱커" }]} onValueChange={choose} />
-            )}
-          </Choosing>
-          <Choosing start="11-11">
-            {(value, choose) => (
-              <Select
-                label="패치"
-                value={value}
-                options={[{ value: "11-11", label: "11월 11일 패치" }, { value: "11-03", label: "11월 3일 패치" }]}
-                onValueChange={choose}
-              />
-            )}
-          </Choosing>
-        </FilterBar>
-      </View>
-    ),
+  "stats-filter": {
+    list: <BrawlerFilter patches={PATCHES} />,
+    waiting: <BrawlerFilter />,
+  },
+  "stats-meta": {
+    line: <StatsMetaLine battles={1_284_302} lastBattleAt={minutesAgo(130)} />,
+    waiting: <WaitingStatsMetaLine width={208} />,
   },
   "metric-description": {
     label: PICK_RATE,

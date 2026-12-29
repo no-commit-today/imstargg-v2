@@ -203,7 +203,11 @@ export const PLACES: Record<string, Place> = {
   "select/long": { board: "AppSelectLong", at: ".isg-menu", press: "브롤러", find: "float" },
   "select/long-last": { none: "시안의 긴 목록은 첫 줄을 고른 모습뿐이다", press: "브롤러", find: "float" },
 
-  "filter-bar/brawlers": { board: "AppMeta", at: ".isg-filterbar" },
+  "stats-filter/list": { board: "AppMeta", at: ".isg-filterbar" },
+  "stats-filter/waiting": { board: "AppLoadingMeta", at: ".isg-filterbar" },
+  "stats-meta/line": { board: "AppMeta", at: '.l-main-mobile > .caption:has-text("최근 업데이트")' },
+  // 시안의 여백은 덩어리의 바깥이라 덩어리만 견준다
+  "stats-meta/waiting": { board: "AppLoadingMeta", at: '.l-main-mobile > .isg-skeleton', inside: "> * > *" },
 
   "metric-description/label": { board: "AppBrawler", at: ".isg-keys__label:has(> .isg-metric-btn)", skip: { box: "시안의 이름은 칸의 폭을 다 쓴다" } },
   "metric-description/open": { board: "AppBrawler", at: ".isg-metric-desc", focus: ".isg-metric-btn", press: "픽률 설명", find: "float" },
@@ -369,7 +373,7 @@ export const PLACES: Record<string, Place> = {
 };
 
 /** 누르는 것이 없는 부품. 적지 않은 부품에서 누르는 것을 하나도 찾지 못하면 실패한다. */
-export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar", "tier-badge", "delta", "chip", "mode-tile", "game-image", "game-text", "highlight-text", "skeleton", "loading-battles", "recent-summary", "trophy-distribution"]);
+export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar", "tier-badge", "delta", "chip", "mode-tile", "game-image", "game-text", "highlight-text", "skeleton", "stats-meta", "loading-battles", "recent-summary", "trophy-distribution"]);
 
 /** … 로 줄어들어도 되는 글과 까닭. 부품이 아니라 글로 적어 다른 글의 말줄임은 잡는다. 두 글자 이름은 적지 않는다. */
 export const ELLIPSIZED: Record<string, string> = {

@@ -23,6 +23,11 @@ test("덩어리는 300ms 전에 자리만 있고 높이에 배율을 곱한다",
   expect(looks()).toMatchObject(sizes.map((size) => ({ ...size, backgroundColor: colors.line })));
 });
 
+test("`now` 면 덩어리가 300ms 전에도 보인다", async () => {
+  await render(<Skeleton now />);
+  expect(looks()).toMatchObject([{ backgroundColor: colors.line }]);
+});
+
 test("얼굴이 올 자리는 얼굴과 크기가 같고, 얼굴처럼 배율을 곱하지 않는다", async () => {
   Dimensions.set({ window: { ...Dimensions.get("window"), fontScale: 1.3 } });
   await render(
