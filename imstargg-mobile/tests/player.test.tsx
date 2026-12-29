@@ -4,7 +4,7 @@ import { focusManager, onlineManager } from "@tanstack/react-query";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { Profiler, type ComponentType } from "react";
-import { AccessibilityInfo, Platform } from "react-native";
+import { AccessibilityInfo, FlatList, Platform } from "react-native";
 import type { RenewalResponse, RenewalStatus } from "@/domains/renewal/dto";
 import { markListOpen, takeListOpen } from "@/features/renewal/listOpen";
 import { routes } from "@/lib/routes";
@@ -32,10 +32,12 @@ const REQUEST = `POST ${PATH}/renewal`;
 const OWNED = `GET ${PATH}/brawlers`;
 const PERCENTILE = `GET /v1/statistics/players/${toUrlPath(TAG)}/percentile`;
 const BRAWLERS = "GET /v1/brawlers";
-/** 어느 탭으로 열어도 묻는 것. */
-const SHARED = [PROFILE, ASK, OWNED, PERCENTILE, BRAWLERS];
+const SEASONS = ["GET /v1/seasons/brawl-pass", "GET /v1/seasons/ranked"];
+const SEASON_STATS = `GET /v1/statistics/players/${toUrlPath(TAG)}/brawler/ranked?seasonNumber=31`;
 /** 배틀 탭으로 처음 열 때 묻는 것. */
-const FIRST = [BATTLES, ...SHARED];
+const FIRST = [BATTLES, PROFILE, ASK, OWNED, PERCENTILE, BRAWLERS];
+/** 브롤러 탭으로 처음 열 때 묻는 것. 시즌의 통계는 시즌 목록을 기다린다. */
+const FIRST_BRAWLERS = [OWNED, ...SEASONS, PERCENTILE, PROFILE, ASK, BRAWLERS, SEASON_STATS];
 /** 갱신이 끝나거나 화면을 새로 열 때 다시 묻는 것. 브롤러 목록은 한 시간 동안 새것이다. */
 const AGAIN = [BATTLES, PROFILE, ASK, OWNED, PERCENTILE];
 
@@ -99,7 +101,7 @@ let drawn: string[][];
 let opened: boolean;
 const textsOf = (one = screen.container) => one.queryAll(({ type }) => type === "Text").map(({ children }) => children.join(""));
 /** 지금 화면의 글. 가려진 화면의 것은 빼고 센다. */
-const look = () => screen.getAllByTestId("scroll").flatMap((one) => textsOf(one));
+const look = () => screen.queryAllByTestId("scroll").flatMap((one) => textsOf(one));
 const seen = (text: string) => drawn.some((texts) => texts.includes(text));
 const recorded = (Route: ComponentType) =>
   function Recorded() {
@@ -115,6 +117,7 @@ const ROUTES = {
   index: Page,
   search: Page,
   "clubs/[tag]": Page,
+  "brawlers/[id]": Page,
   "players/[tag]/index": recorded(PlayerRoute),
   "players/[tag]/brawlers": recorded(PlayerBrawlersRoute),
 };
@@ -199,7 +202,7 @@ describe("받기", () => {
 
   test.each([`/players/${stripHash(TAG)}`, `/players/${stripHash(TAG).toLowerCase()}`, `/players/%23${stripHash(TAG).toLowerCase()}`, `/players/${stripHash(TAG).toLowerCase()}/brawlers`])("소문자이거나 `#` 이 없는 주소도 같은 플레이어다: %s", async (url) => {
     await open(url);
-    expect(requestsOf(api)).toEqual(url.endsWith("/brawlers") ? SHARED : FIRST);
+    expect(requestsOf(api)).toEqual(url.endsWith("/brawlers") ? FIRST_BRAWLERS : FIRST);
     expect(screen.getByText(TAG)).toBeOnTheScreen();
   });
 
@@ -485,6 +488,27 @@ describe("없음", () => {
     expect(waitingBlocks()).toBe(0);
   });
 
+  // 저장되기 전에 받은 빈 목록이 남아 있다
+  test("불러온 뒤 보유 브롤러가 늦거나 실패해도 브롤러 탭이 없다고 하지 않는다", async () => {
+    const owned = gate(() => status(500));
+    await open(undefined, { [OWNED]: () => (saved ? owned.reply() : status(404)) });
+    await press("button", LOAD);
+    finish();
+    await wait(700);
+    await press("tab", "브롤러");
+    await wait(700);
+    const empty = () => screen.queryByText(/통계 데이터가 없어요/);
+    expect([empty(), screen.queryByTestId("loading-brawlers") !== null]).toEqual([null, true]);
+    await owned.open();
+    await wait(1_700);
+    expect(screen.getByText("보유 브롤러를 불러오지 못했어요")).toBeOnTheScreen();
+    expect(empty()).toBeNull();
+    replies[OWNED] = () => Response.json(playerReplies(TAG)[`${PATH}/brawlers`]!);
+    await press("button", "다시 시도");
+    await wait(300);
+    expect(screen.getByRole("link", { name: /^모티스, / })).toBeOnTheScreen();
+  });
+
   test("거절된 뒤 불러와도 머리가 '갱신하지 못했어요' 로 시작하지 않는다", async () => {
     await open(undefined, { [REQUEST]: refuse });
     await press("button", LOAD);
@@ -544,12 +568,42 @@ describe("이동", () => {
     expect(view.getPathname()).toBe("/");
   });
 
-  test("탭을 옮겨도 머리와 스크롤이 새로 붙지 않는다", async () => {
+  test("탭을 옮겨도 머리와 스크롤이 새로 붙지 않고, 읽기 초점과 자리를 옮기지 않으며, 표의 머리줄은 브롤러 탭에만 붙는다", async () => {
+    const toOffset = jest.spyOn(FlatList.prototype, "scrollToOffset");
     await open();
     const parts = () => [scroll(), heading(PLAYER.name), screen.getByRole("tab", { name: /^브롤러/ })];
+    const stuck = () => screen.queryByTestId("sticky", { includeHiddenElements: true }) !== null;
     const before = parts();
-    await press("tab", /^브롤러/);
-    parts().forEach((part, i) => expect(part).toBe(before[i]));
+    expect(stuck()).toBe(false);
+    for (const [tab, sticks] of [[/^브롤러/, true], ["배틀", false], [/^브롤러/, true]] as const) {
+      await press("tab", tab);
+      await wait(100);
+      parts().forEach((part, i) => expect(part).toBe(before[i]));
+      expect(stuck()).toBe(sticks);
+    }
+    expect(toOffset).not.toHaveBeenCalled();
+    expect(AccessibilityInfo.sendAccessibilityEvent).not.toHaveBeenCalled();
+  });
+
+  test("줄을 누르면 그 브롤러로 가고, 펼침과 빌드 단추는 이동하지 않는다", async () => {
+    await open(routes.playerBrawlers(TAG));
+    await press("button", "콜트 더 보기");
+    await press("button", "콜트 빌드 정보");
+    expect(screen.getByTestId("dialog")).toBeOnTheScreen();
+    expect(view.getPathname()).toBe(`/players/${TAG}/brawlers`);
+    await back();
+    expect(view.getPathname()).toBe(`/players/${TAG}/brawlers`);
+
+    const row = screen.getByRole("link", { name: /^콜트, / });
+    await act(async () => {
+      await fireEvent.press(row);
+      await fireEvent.press(row);
+    });
+    expect(view.getPathname()).toBe("/brawlers/16000001");
+    await back();
+    // 펼친 줄이 그대로다
+    expect(screen.getByRole("button", { name: "콜트 더 보기" })).toBeExpanded();
+    expect(screen.queryByTestId("dialog")).toBeNull();
   });
 
   test("바로 다녀오면 갱신 상태만 묻는다", async () => {
@@ -560,11 +614,13 @@ describe("이동", () => {
 
   test("탭을 오가도 다시 받지 않는다", async () => {
     await open();
+    expect(await asked(() => press("tab", /^브롤러/))).toEqual([...SEASONS, SEASON_STATS]);
     expect(
       await asked(async () => {
-        await press("tab", /^브롤러/);
-        await wait(100);
-        await press("tab", "배틀");
+        for (const tab of ["배틀", /^브롤러/, "배틀"]) {
+          await press("tab", tab);
+          await wait(100);
+        }
       }),
     ).toEqual([]);
   });

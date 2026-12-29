@@ -1,6 +1,8 @@
 import { createContext, use, useLayoutEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { View } from "react-native";
 import { ScreenList } from "~/features/screen/ScreenList";
 
+/** `keepAt` 과 `reachable` 은 탭의 머리 안에서 잰다. */
 type RowsProps<Item> = Omit<ComponentProps<typeof ScreenList<Item>>, "menu" | "onRefresh">;
 
 const EMPTY: RowsProps<unknown> = { data: [], keyExtractor: String, renderItem: () => null };
@@ -20,10 +22,14 @@ type Props = {
  */
 export function TabScreen({ head, onRefresh, children }: Props): ReactNode {
   const [rows, setRows] = useState(EMPTY);
+  /** 탭의 머리가 놓인 자리. 화면의 머리만큼 아래다. */
+  const [y, setY] = useState(0);
+  const { keepAt, reachable = 0 } = rows;
+  const tabHead = <View collapsable={false} onLayout={({ nativeEvent }) => setY(nativeEvent.layout.y)}>{rows.head}</View>;
   return (
     <>
       <PublishContext value={setRows}>{children}</PublishContext>
-      <ScreenList menu={null} {...rows} head={<>{head}{rows.head}</>} onRefresh={onRefresh} />
+      <ScreenList menu={null} {...rows} head={<>{head}{tabHead}</>} keepAt={keepAt == null ? null : y + keepAt} reachable={y + reachable} onRefresh={onRefresh} />
     </>
   );
 }

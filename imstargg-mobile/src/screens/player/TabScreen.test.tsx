@@ -1,6 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react-native";
 import { useState } from "react";
-import { FlatList } from "react-native";
+import { FlatList, StyleSheet, View } from "react-native";
 import { Button } from "~/ds/Button";
 import { Text } from "~/ds/Text";
 import { renderScreen } from "../../../tests/setup/render";
@@ -47,4 +47,30 @@ test("탭을 옮기면 줄만 바뀌고 머리와 스크롤은 그대로다", as
   expect(screen.getByRole("button", { name: "브롤러" })).toBe(tab);
   expect(screen.getByTestId("scroll")).toBe(scroll);
   expect(toOffset).not.toHaveBeenCalled();
+});
+
+/** 탭의 머리를 화면의 머리 380 아래에 놓은 때의 내용의 최소 높이. */
+async function minHeightWith(spots: { keepAt?: number; reachable?: number }) {
+  await renderScreen(
+    <TabScreen head={line("프로필")} onRefresh={async () => undefined}>
+      <TabRows data={[]} keyExtractor={String} renderItem={() => null} head={<View testID="tab-head" />} {...spots} />
+    </TabScreen>,
+  );
+  const head = screen.getByTestId("tab-head").parent!;
+  expect(head).toHaveProp("collapsable", false);
+  await fireEvent(head, "layout", { nativeEvent: { layout: { x: 0, y: 380, width: 412, height: 200 } } });
+  return StyleSheet.flatten(screen.getByTestId("scroll").props.contentContainerStyle).minHeight;
+}
+
+test("탭이 붙잡는 자리에 화면의 머리 높이를 더한다", async () => {
+  // 헤더의 자리 48 과 보이는 높이 875 까지다
+  expect(await minHeightWith({ keepAt: 72 })).toBe(48 + 380 + 72 + 875);
+});
+
+// 내용이 짧은 탭으로 옮기면 스크롤이 위로 당겨져, 누른 탭이 손가락 아래에서 달아난다
+test("탭의 내용이 짧아도 탭이 맨 위에 닿을 때까지 내려간 자리가 남는다", async () => {
+  expect(await minHeightWith({})).toBe(48 + 380 + 875);
+  await screen.unmount();
+  // 탭이 더 아래를 바라면 거기까지다
+  expect(await minHeightWith({ reachable: 72 })).toBe(48 + 380 + 72 + 875);
 });

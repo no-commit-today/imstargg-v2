@@ -136,14 +136,15 @@ test("배틀과 브롤러 탭을 오가도 전투를 다시 받지 않고, 화�
   await wait(100);
   expect(screen.getByText("더 이상 기록이 없어요")).toBeOnTheScreen();
   await fireEvent.press(row(0));
-  const before = requestsOf(api);
+  const asked = () => requestsOf(api).filter((line) => line.includes("/battles?"));
+  const before = asked();
   await press("tab", /^브롤러/);
   await wait(100);
   expect(screen.queryAllByTestId("battle")).toEqual([]);
   expect(screen.queryByText("더 이상 기록이 없어요")).toBeNull();
   await press("tab", "배틀");
   await wait(100);
-  expect(requestsOf(api)).toEqual(before);
+  expect(asked()).toEqual(before);
   // 웹처럼 더 본 줄은 남고 펼친 줄은 접힌다
   expect(screen.getByText("더 이상 기록이 없어요")).toBeOnTheScreen();
   expect(row(0)).toBeCollapsed();

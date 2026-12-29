@@ -33,7 +33,15 @@ export function useScreenScroll() {
     transform: [{ translateY: scrollY.get() + HEADER_HEIGHT + headerY.get() > stickyY.get() ? 0 : AWAY }],
   }));
   const onHeadLayout = useCallback(({ nativeEvent }: LayoutChangeEvent) => stickyY.set(HEADER_HEIGHT + nativeEvent.layout.height), [stickyY]);
-  return { onScroll, onHeadLayout, headerStyle, stickyStyle };
+  /** 코드로 y 까지 밀 때 헤더를 숨긴다. 조금 내리거나 올린 것으로 읽히면 헤더가 나와 밀어 둔 자리를 덮는다. */
+  const hideHeader = useCallback(
+    (y: number) => {
+      header.set({ hidden: true, goingDown: true, y, turn: y });
+      headerY.set(still ? -HEADER_HEIGHT : withTiming(-HEADER_HEIGHT, MOVE));
+    },
+    [header, headerY, still],
+  );
+  return { onScroll, onHeadLayout, hideHeader, headerStyle, stickyStyle };
 }
 
 /**

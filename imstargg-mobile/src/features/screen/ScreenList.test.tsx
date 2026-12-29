@@ -1,6 +1,6 @@
 import { onlineManager, useQuery } from "@tanstack/react-query";
 import { act, fireEvent, screen } from "@testing-library/react-native";
-import { useCallback, useState } from "react";
+import { Activity, useCallback, useEffect, useState } from "react";
 import { AccessibilityInfo, DeviceEventEmitter, FlatList, StyleSheet } from "react-native";
 import { queryKeys } from "@/domains/queryKeys";
 import { Button } from "~/ds/Button";
@@ -192,4 +192,93 @@ test("당기기를 시작하고 끝내도 줄을 다시 그리지 않고, `rende
 
   await fireEvent.press(screen.getByRole("button", { name: "단위" }));
   expect(screen.getAllByText(/등$/)).toHaveLength(3);
+});
+
+describe("keepAt", () => {
+  type Kept = { keepAt?: number | null; data?: number[]; covered?: boolean };
+  let change: (next: Kept) => Promise<void>;
+  /** 붙잡을 자리와 줄의 수, 다른 화면에 덮였는지를 바꿀 수 있는 화면. */
+  function Brawlers() {
+    const [{ keepAt = null, data = rows.data, covered = false }, set] = useState<Kept>({});
+    useEffect(() => void (change = (next) => act(async () => set(next))), []);
+    return <Activity mode={covered ? "hidden" : "visible"}><ScreenList menu={null} {...rows} head={head} data={data} keepAt={keepAt} /></Activity>;
+  }
+  let toOffset: jest.SpiedFunction<FlatList["scrollToOffset"]>;
+  const pushes = () => toOffset.mock.calls.map(([to]) => to);
+  const minHeight = () => StyleSheet.flatten(screen.getByTestId("scroll").props.contentContainerStyle).minHeight;
+  /** 최소 높이가 화면에 선 다음 그림까지 보낸다. */
+  const nextFrame = () => act(async () => jest.advanceTimersByTime(20));
+  const showKeyboard = () => act(async () => DeviceEventEmitter.emit("keyboardDidShow", { endCoordinates: { height: 300 } }));
+
+  beforeEach(async () => {
+    toOffset = jest.spyOn(FlatList.prototype, "scrollToOffset");
+    await renderScreen(<Brawlers />);
+  });
+
+  test("`keepAt` 을 주면 그 자리로 밀고 내용이 짧아져도 거기 머물며, 빼면 최소 높이가 없다", async () => {
+    await nextFrame();
+    expect([pushes(), minHeight()]).toEqual([[], undefined]);
+    await change({ keepAt: 300 });
+    // 최소 높이가 서기 전에 밀면 짧은 내용이 그만큼 가지 못한다
+    expect(pushes()).toEqual([]);
+    await nextFrame();
+    // 헤더의 자리 48 을 더한 348 이 상태 줄 띠 아래 12 에 온다
+    expect(pushes()).toEqual([{ offset: 336, animated: false }]);
+    // 화면 915 에서 상태 줄 40 을 뺀 만큼 보인다
+    expect(minHeight()).toBe(348 + 875);
+    await change({ keepAt: 300, data: [] });
+    await nextFrame();
+    expect(minHeight()).toBe(348 + 875);
+    await change({ keepAt: null, data: [] });
+    await nextFrame();
+    expect([pushes().length, minHeight()]).toEqual([1, undefined]);
+    // 놓았다가 다시 붙잡으면 또 민다
+    await change({ keepAt: 300 });
+    await nextFrame();
+    expect(pushes()).toHaveLength(2);
+  });
+
+  test("붙잡은 채 자리가 바뀌거나 다른 화면에 다녀와도 다시 밀지 않는다", async () => {
+    await change({ keepAt: 300 });
+    await nextFrame();
+    await change({ keepAt: 320 });
+    await nextFrame();
+    expect(minHeight()).toBe(368 + 875);
+    await change({ keepAt: 320, covered: true });
+    await nextFrame();
+    await change({ keepAt: 320 });
+    await nextFrame();
+    expect(pushes()).toHaveLength(1);
+  });
+
+  // 적은 글이 남아 있으면 놓지 않은 채 다른 줄을 보다가 다시 눌러 적는다
+  test("붙잡은 동안 키보드가 뜨면 다시 밀고, 키보드의 높이는 최소 높이에 넣지 않으며, 놓은 뒤에는 밀지 않는다", async () => {
+    await change({ keepAt: 300 });
+    await nextFrame();
+    await showKeyboard();
+    expect(pushes()).toEqual([{ offset: 336, animated: false }, { offset: 336, animated: false }]);
+    expect(minHeight()).toBe(348 + 875);
+    await change({ keepAt: null });
+    await showKeyboard();
+    expect(pushes()).toHaveLength(2);
+  });
+
+  test("글자를 키워 자리가 소수여도 바로 윗줄이 띠 아래에 비치지 않는다", async () => {
+    await change({ keepAt: 300.4 });
+    await nextFrame();
+    expect(pushes()).toEqual([{ offset: 337, animated: false }]);
+  });
+
+  // 조금만 내리거나 위로 밀면 헤더가 나와 있어 그 자리를 덮는다
+  test("어디서 밀어도 헤더가 숨어 그 자리를 덮지 않는다", async () => {
+    await scrollTo(400);
+    await scrollTo(310);
+    expect(headerShift()).toBe(0);
+    await change({ keepAt: 300 });
+    await nextFrame();
+    await scrollTo(336);
+    expect(headerShift()).toBe(-48);
+    await scrollTo(320);
+    expect(headerShift()).toBe(0);
+  });
 });

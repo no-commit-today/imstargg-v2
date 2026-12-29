@@ -23,8 +23,9 @@ import { useIsOnline } from "~/platform/useIsOnline";
 import { useRetry } from "~/platform/useRetry";
 import { ownedBrawlers, playerPercentile, playerProfile } from "~/queries/player";
 import { BattlesTab } from "./BattlesTab";
+import { BrawlersTab } from "./BrawlersTab";
 import { PlayerHead } from "./PlayerHead";
-import { TabRows, TabScreen } from "./TabScreen";
+import { TabScreen } from "./TabScreen";
 
 type Tab = "battles" | "brawlers";
 type Props = {
@@ -87,10 +88,10 @@ function useRecentPlayer(tag: string, player: Player | null | undefined): () => 
   return () => void requested.add(tag);
 }
 
-type TabProps = { tag: string; staleTime: ReturnType<typeof useFreshOnOpen> };
+type ContentProps = Props & { staleTime: ReturnType<typeof useFreshOnOpen>; onRefresh: () => Promise<unknown> };
 
 /** 저장된 플레이어. 받는 동안에는 같은 틀에 덩어리다. */
-function PlayerContent({ tag, tab: first, staleTime, onRefresh }: Props & TabProps & { onRefresh: () => Promise<unknown> }) {
+function PlayerContent({ tag, tab: first, staleTime, onRefresh }: ContentProps) {
   const router = useRouter();
   const online = useIsOnline();
   const [tab, setTab] = useState(first);
@@ -122,12 +123,9 @@ function PlayerContent({ tag, tab: first, staleTime, onRefresh }: Props & TabPro
       </Gutter>
     </>
   );
-  const TabContent = tab === "battles" ? BattlesTab : EmptyTab;
+  const TabContent = tab === "battles" ? BattlesTab : BrawlersTab;
   return <TabScreen head={head} onRefresh={onRefresh}><TabContent key={tab} tag={tag} staleTime={staleTime} /></TabScreen>;
 }
-
-/** 브롤러 탭의 내용이 올 자리. */
-const EmptyTab = (_: TabProps) => <TabRows data={[]} keyExtractor={String} renderItem={() => null} />;
 
 type NotFoundProps = { tag: string; onRequest?: () => void; onRefresh?: () => Promise<unknown> };
 
