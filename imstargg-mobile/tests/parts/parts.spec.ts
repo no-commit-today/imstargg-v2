@@ -842,6 +842,16 @@ test("값이 와도 플레이어 머리의 높이가 같다", async ({ page }) =
   }
 });
 
+test("탭의 개수를 기다리거나 받지 못해도 높이가 같다", async ({ page }) => {
+  for (const scale of [1, 1.3]) {
+    await openGallery(page, `/tabs?font-scale=${scale}`);
+    const height = await heightOf(page, "tabs/count");
+    for (const state of ["count-waiting", "count-unknown"]) {
+      expect.soft(await heightOf(page, `tabs/${state}`), `${scale}배 · ${state}`).toBeCloseTo(height, 1);
+    }
+  }
+});
+
 // 눈으로 보는 그림. 부품마다 한 장: 이름 · 시안 · 앱
 for (const part of parts) {
   test(`${part} 를 나란히 찍는다`, async ({ page, context }) => {

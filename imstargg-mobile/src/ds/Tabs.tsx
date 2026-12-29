@@ -15,7 +15,7 @@ const SLOP = { ...touchSlop({ width: HEIGHT, height: HEIGHT }), bottom: TOUCH_MI
 type Props<K extends string> = {
   /** 탭 묶음의 이름. 화면에는 쓰지 않고 읽어 준다. */
   label: string;
-  /** count 는 이름 아래 작은 줄의 덧붙임이다. null 은 개수를 기다리는 중이다. */
+  /** count 는 이름 아래 작은 줄의 덧붙임이다. null 은 개수를 기다리는 중이고, 빈 글은 모르는 것이라 줄의 자리만 비운다. */
   items: readonly { key: K; label: string; count?: string | null }[];
   current: K;
   onPress: (key: K) => void;
@@ -45,8 +45,8 @@ export function Tabs<K extends string>({ label, items, current, onPress, layout 
             {({ pressed }) => (
               <>
                 <Text type={selected ? "tab-strong" : "tab"} color={selected || pressed ? "ink" : "ink-3"}>{name}</Text>
-                {count ? <Text type="caption" color="ink-3">{count}</Text> : null}
                 {count === null ? <CountWait /> : null}
+                {typeof count === "string" ? <Text type="caption" color="ink-3">{count || " "}</Text> : null}
               </>
             )}
           </Pressable>

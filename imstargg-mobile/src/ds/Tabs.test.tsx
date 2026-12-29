@@ -35,6 +35,21 @@ test.each([1, 1.3])("개수를 기다리는 동안 이름만 읽히고, 값이 �
   expect(shapes()).toEqual(waiting);
 });
 
+test.each([1, 1.3])("개수가 빈 글이면 자리만 남고 높이가 같다: 글자 %s배", async (fontScale) => {
+  Dimensions.set({ window: { ...Dimensions.get("window"), fontScale } });
+  const tabs = (count: string) => (
+    <Tabs label="플레이어 보기" items={[ITEMS[0], { ...ITEMS[1], count }]} current="battles" onPress={jest.fn()} />
+  );
+  const lines = () => screen.getByRole("tab", { name: /^브롤러/ }).queryAll(({ type }) => type === "Text").map(({ props }) => StyleSheet.flatten(props.style).lineHeight);
+  const shapes = () => screen.getAllByRole("tab").map(({ props }) => StyleSheet.flatten(props.style));
+  await render(tabs("107/108"), { wrapper: FontScaleProvider });
+  const counted = { lines: lines(), shapes: shapes() };
+  await screen.rerender(tabs(""));
+  expect(screen.getByRole("tab", { name: "브롤러" })).toBeOnTheScreen();
+  expect(screen.container.queryAll(({ props }) => props["aria-hidden"] === true)).toEqual([]);
+  expect({ lines: lines(), shapes: shapes() }).toEqual(counted);
+});
+
 test("개수를 쓰지 않는 탭은 한 줄 모양 그대로다", async () => {
   await render(<Tabs label="목차" items={[{ key: "overview", label: "개요" }, { key: "build", label: "빌드" }]} current="overview" onPress={jest.fn()} />);
   for (const { props } of screen.getAllByRole("tab")) {

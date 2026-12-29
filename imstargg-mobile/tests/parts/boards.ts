@@ -175,6 +175,7 @@ export const PLACES: Record<string, Place> = {
   "tabs/count": { board: "AppPlayer", at: ".isg-tabs", press: "배틀" },
   "tabs/count-current": { board: "AppPlayerBrawlers", at: ".isg-tabs", press: "브롤러" },
   "tabs/count-waiting": { board: "AppLoadingPlayer", at: ".isg-tabs", press: "배틀" },
+  "tabs/count-unknown": { none: "개수를 받지 못한 모습은 시안에 없다. 높이를 parts.spec.ts 가 본다" },
   "tabs/four": { board: "AppBrawler", at: ".isg-tabs", press: "개요" },
   "tabs/start": { board: "AppRanking", at: ".isg-tabs", press: "플레이어" },
   "tabs/start-last": { board: "AppSelectLong", at: ".isg-tabs", press: "브롤러별" },

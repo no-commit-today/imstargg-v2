@@ -194,6 +194,7 @@ const PLAYER_TABS = [
   { key: "brawlers", label: "브롤러", count: "107/108" },
 ] as const;
 const WAITING_PLAYER_TABS = [PLAYER_TABS[0], { ...PLAYER_TABS[1], count: null }] as const;
+const UNKNOWN_PLAYER_TABS = [PLAYER_TABS[0], { ...PLAYER_TABS[1], count: "" }] as const;
 const RANKING_TABS = [
   { key: "players", label: "플레이어" },
   { key: "clubs", label: "클럽" },
@@ -387,6 +388,13 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
             {(current, choose) => <Tabs label="플레이어 보기" items={WAITING_PLAYER_TABS} current={current} onPress={choose} />}
           </Choosing>
         </Loading>
+      </Line>
+    ),
+    "count-unknown": (
+      <Line>
+        <Choosing start="brawlers">
+          {(current, choose) => <Tabs label="플레이어 보기" items={UNKNOWN_PLAYER_TABS} current={current} onPress={choose} />}
+        </Choosing>
       </Line>
     ),
     // 목차는 화면 끝까지 뻗은 띠 안에 있다
