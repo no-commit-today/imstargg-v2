@@ -1,5 +1,6 @@
 import { onlineManager, useQuery } from "@tanstack/react-query";
 import { act, fireEvent, screen } from "@testing-library/react-native";
+import { useCallback, useState } from "react";
 import { AccessibilityInfo, FlatList, StyleSheet } from "react-native";
 import { queryKeys } from "@/domains/queryKeys";
 import { Button } from "~/ds/Button";
@@ -152,8 +153,29 @@ test("끝에 둔 것은 줄 뒤에 오고, 그 아래에 32 와 제스처 막대
   expect(StyleSheet.flatten(screen.getByTestId("scroll").props.contentContainerStyle).paddingBottom).toBe(32 + 24);
 });
 
-test("data 밖의 값을 목록에 넘긴다", async () => {
-  const opened = new Set(["콜트"]);
-  await renderScreen(<ScreenList menu="rankings" {...rows} extraData={opened} />);
-  expect(screen.getByTestId("scroll").props.extraData).toBe(opened);
+test("당기기를 시작하고 끝내도 줄을 다시 그리지 않고, `renderItem` 이 바뀌면 다시 그린다", async () => {
+  let end!: () => void;
+  const onRefresh = () => new Promise<void>((resolve) => (end = resolve));
+  const drawn = jest.fn();
+  function Ranking() {
+    const [unit, setUnit] = useState("위");
+    const renderItem = useCallback(
+      ({ item }: { item: number }) => {
+        drawn();
+        return <Text type="body-compact">{`${item}${unit}`}</Text>;
+      },
+      [unit],
+    );
+    return <ScreenList menu="rankings" {...rows} renderItem={renderItem} onRefresh={onRefresh} head={<Button variant="text" onPress={() => setUnit("등")}>단위</Button>} />;
+  }
+  await renderScreen(<Ranking />);
+  drawn.mockClear();
+  await act(async () => pull().onRefresh());
+  expect(pull().refreshing).toBe(true);
+  await act(async () => end());
+  expect(pull().refreshing).toBe(false);
+  expect(drawn).not.toHaveBeenCalled();
+
+  await fireEvent.press(screen.getByRole("button", { name: "단위" }));
+  expect(screen.getAllByText(/등$/)).toHaveLength(3);
 });

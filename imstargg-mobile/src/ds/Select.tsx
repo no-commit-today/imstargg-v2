@@ -1,11 +1,10 @@
-import { useRef, useState, type RefObject } from "react";
+import { useRef, type RefObject } from "react";
 import { FlatList, Pressable, StyleSheet, View, type HostInstance } from "react-native";
 import { GameImage } from "./GameImage";
 import { Icon } from "./Icon";
 import { PressScale, Turn } from "./motion";
 import { AnchoredOverlay } from "./overlay/AnchoredOverlay";
-import { useOverlayRoot } from "./overlay/OverlayRoot";
-import type { Anchor } from "./overlay/place";
+import { useAnchor } from "./overlay/useAnchor";
 import { BORDER, firstRow, listHeight, PAD } from "./selectList";
 import { useColors } from "./Surface";
 import { Text } from "./Text";
@@ -37,14 +36,12 @@ type Props<V extends string> = {
 
 /** 지금 값을 보이고, 누르면 뜨는 목록에서 하나를 고르는 칸. */
 export function Select<V extends string>({ label, value, options, onValueChange, size = "bar" }: Props<V>) {
-  const { measure } = useOverlayRoot();
   const colors = useColors();
   const trigger = useRef<HostInstance>(null);
   const selectedRow = useRef<HostInstance>(null);
-  const [anchor, setAnchor] = useState<Anchor | null>(null);
+  const { anchor, open, close } = useAnchor(trigger);
   const current = options.find((option) => option.value === value);
   const width = Math.max(MIN_WIDTH, anchor?.box.width ?? 0);
-  const close = () => setAnchor(null);
   const choose = (next: V) => {
     close();
     if (next !== value) onValueChange(next);
@@ -56,7 +53,7 @@ export function Select<V extends string>({ label, value, options, onValueChange,
         role="combobox"
         aria-label={current ? `${label}, ${current.label}` : label}
         aria-expanded={anchor !== null}
-        onPress={() => setAnchor(measure(trigger.current!))}
+        onPress={open}
         hitSlop={touchSlop({ height: HEIGHT })}
         style={[styles.trigger, size === "bar" && styles.barTrigger]}
       >
@@ -108,31 +105,33 @@ function Options<V extends string>({ value, options, onSelect, selectedRow, minW
   const colors = useColors();
   const selected = options.findIndex((option) => option.value === value);
   return (
-    <FlatList
-      role="radiogroup"
-      data={options}
-      keyExtractor={(option) => option.value}
-      getItemLayout={(_, index) => ({ length: ROW, offset: PAD + ROW * index, index })}
-      initialScrollIndex={firstRow(selected, options.length, ROW, height)}
-      // 안드로이드는 화면 밖의 줄을 떼어 놓는다. 목록이 고른 줄로 밀리기 전에 보낸 읽기 초점이 떼어 놓은 줄에서 사라진다
-      removeClippedSubviews={false}
-      keyboardShouldPersistTaps="handled"
-      style={[styles.list, { minWidth: minWidth - BORDER, height: height - BORDER }]}
-      contentContainerStyle={styles.rows}
-      renderItem={({ item, index }) => (
-        <Pressable
-          ref={index === selected ? selectedRow : undefined}
-          role="radio"
-          aria-checked={index === selected}
-          onPress={() => onSelect(item.value)}
-          style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors["fill-hover"] }]}
-        >
-          <View style={styles.check}>{index === selected ? <Icon name="check" size={16} color={colors.ink} /> : null}</View>
-          <GameImage src={item.image} style={styles.image} />
-          <Text type={index === selected ? "body-compact-strong" : "body-compact"} lines={1} style={styles.text}>{item.label}</Text>
-        </Pressable>
-      )}
-    />
+    <View role="radiogroup" collapsable={false}>
+      {/* 역할을 스크롤 뷰에 주면 안드로이드의 읽기 도구가 목록을 밀지 못한다 */}
+      <FlatList
+        data={options}
+        keyExtractor={(option) => option.value}
+        getItemLayout={(_, index) => ({ length: ROW, offset: PAD + ROW * index, index })}
+        initialScrollIndex={firstRow(selected, options.length, ROW, height)}
+        // 안드로이드는 화면 밖의 줄을 떼어 놓는다. 목록이 고른 줄로 밀리기 전에 보낸 읽기 초점이 떼어 놓은 줄에서 사라진다
+        removeClippedSubviews={false}
+        keyboardShouldPersistTaps="handled"
+        style={[styles.list, { minWidth: minWidth - BORDER, height: height - BORDER }]}
+        contentContainerStyle={styles.rows}
+        renderItem={({ item, index }) => (
+          <Pressable
+            ref={index === selected ? selectedRow : undefined}
+            role="radio"
+            aria-checked={index === selected}
+            onPress={() => onSelect(item.value)}
+            style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors["fill-hover"] }]}
+          >
+            <View style={styles.check}>{index === selected ? <Icon name="check" size={16} color={colors.ink} /> : null}</View>
+            <GameImage src={item.image} style={styles.image} />
+            <Text type={index === selected ? "body-compact-strong" : "body-compact"} lines={1} style={styles.text}>{item.label}</Text>
+          </Pressable>
+        )}
+      />
+    </View>
   );
 }
 

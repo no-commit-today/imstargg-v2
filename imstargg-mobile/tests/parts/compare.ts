@@ -21,14 +21,14 @@ export function differences(design: Measured, mobile: Measured, skip: Skip = {})
     compare("", "width", design.width, mobile.width);
     compare("", "height", design.height, mobile.height);
   }
-  for (const kind of ["fills", "texts", "marks"] as const) {
-    if (kind !== "texts" && skip[kind]) continue;
-    const [want, got] = [design[kind], mobile[kind]];
-    if (want.length !== got.length) out.push(`${kind}: 시안 ${want.length}개 · 앱 ${got.length}개`);
+  for (const type of ["fills", "texts", "marks"] as const) {
+    if (type !== "texts" && skip[type]) continue;
+    const [want, got] = [design[type], mobile[type]];
+    if (want.length !== got.length) out.push(`${type}: 시안 ${want.length}개 · 앱 ${got.length}개`);
     want.slice(0, got.length).forEach((item, i) => {
       const label = "text" in item ? ` "${item.text}"` : "";
       const other: Record<string, unknown> = got[i]!;
-      for (const [name, value] of Object.entries(item)) compare(`${kind}[${i}]${label}.`, name, value, other[name]);
+      for (const [name, value] of Object.entries(item)) compare(`${type}[${i}]${label}.`, name, value, other[name]);
     });
   }
   return out;

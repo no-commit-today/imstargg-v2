@@ -1,8 +1,11 @@
-import { useId, useLayoutEffect, type ReactNode, type RefObject } from "react";
+import { createContext, use, useEffect, useId, useLayoutEffect, type ReactNode, type RefObject } from "react";
 import { Pressable, StyleSheet, type HostInstance, type ViewStyle } from "react-native";
 import { Surface } from "~/ds/Surface";
 import { colors, shadows } from "~/ds/tokens";
 import { useOverlayRoot } from "./OverlayRoot";
+
+/** 창을 여는 화면이 지금 맨 위에 보이는가. 화면마다 알려 준다. */
+export const ScreenShownContext = createContext(true);
 
 /** 떠 있는 면. 모서리와 자리는 창마다 다르다. */
 export const FLOAT: ViewStyle = {
@@ -32,7 +35,13 @@ export type OverlayProps = {
 export function Overlay({ onClose, opener, start, scrim = false, children }: OverlayProps) {
   const id = useId();
   const { put, remove } = useOverlayRoot();
+  const screenShown = use(ScreenShownContext);
+  // 이동한 뒤에 앞 화면에서 연 창은 새 화면 위에 올리지 않고 닫는다
+  useEffect(() => {
+    if (!screenShown) onClose();
+  }, [screenShown, onClose]);
   useLayoutEffect(() => {
+    if (!screenShown) return;
     put({
       id,
       onClose,

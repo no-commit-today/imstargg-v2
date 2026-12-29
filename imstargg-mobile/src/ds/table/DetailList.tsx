@@ -21,7 +21,7 @@ export function DetailList({ items }: { items: readonly DetailItem[] }) {
   return (
     <View style={styles.list}>
       {items.map(({ term, description, full, value }) => (
-        <View key={term} style={full ? styles.full : styles.half}>
+        <View key={term} collapsable={false} style={full ? styles.full : styles.half}>
           <View style={styles.term}>
             <Text type="label" color="ink-2">{term}</Text>
             {description ? <MetricDescription metric={term} text={description} /> : null}

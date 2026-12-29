@@ -45,11 +45,19 @@ test("이름은 「티어 구간, 트로피 1,000+」 로 읽힌다", async () =
 
 test("누르면 목록이 뜨고 고른 줄만 켜져 있다", async () => {
   await open();
-  expect(list()).toHaveProp("role", "radiogroup");
   expect(row("트로피 1,000+")).toBeChecked();
   expect(row("신화+")).not.toBeChecked();
   expect(screen.getByText("트로피 1,000+")).toHaveStyle({ fontWeight: 600 });
   expect(screen.getByText("신화+")).toHaveStyle({ fontWeight: 400 });
+});
+
+// 안드로이드의 읽기 도구는 역할이 적힌 스크롤 뷰를 저절로 밀지 못한다
+test("묶음의 역할은 바깥에 있고 스크롤되는 목록에는 역할이 없다", async () => {
+  await open();
+  expect(list().props.role).toBeUndefined();
+  expect(list().props.accessibilityRole).toBeUndefined();
+  expect(list().parent).toHaveProp("role", "radiogroup");
+  expect(list().parent).toHaveProp("collapsable", false);
 });
 
 test("고르면 부르고 닫힌다, 같은 값은 부르지 않고 닫힌다", async () => {

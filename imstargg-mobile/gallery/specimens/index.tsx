@@ -26,7 +26,7 @@ import { TierBadge } from "~/ds/TierBadge";
 import { colors, radius, space, surfaceColors, tierColors } from "~/ds/tokens";
 import { TOUCH_MIN } from "~/ds/touch";
 import { Footer } from "~/features/screen/Footer";
-import { OPPONENT_TABLE, TABLES } from "./table";
+import { ENEMY_TABLE, TABLES } from "./table";
 
 /** 글자 묶음마다 시안의 색과 글. 게임 결 글자는 이 부품으로 그리지 않는다. */
 const TEXTS: Record<Exclude<TextType, "game-name" | "game-mode">, readonly [color: ColorName, text: string]> = {
@@ -124,7 +124,7 @@ function OpeningAnchored({ label, text }: { label: string; text: string }) {
   );
 }
 
-const TAG_KINDS = (
+const TAG_TYPES = (
   <Choosing start="player">
     {(value, choose) => (
       <SegmentedControl
@@ -306,7 +306,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     float: (
       <Surface name="float">
         <Line maxWidth={346}>
-          {TAG_KINDS}
+          {TAG_TYPES}
         </Line>
       </Surface>
     ),
@@ -621,8 +621,8 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
   },
   table: TABLES,
   dialog: {
-    "tag-guide": <OpeningDialog label="태그 찾는 법" icon="circle-question-mark" title="태그 찾는 법">{TAG_KINDS}</OpeningDialog>,
-    table: <OpeningDialog label="전체 보기" title="콜트에게 어려운 상대" table>{OPPONENT_TABLE}</OpeningDialog>,
+    "tag-guide": <OpeningDialog label="태그 찾는 법" icon="circle-question-mark" title="태그 찾는 법">{TAG_TYPES}</OpeningDialog>,
+    table: <OpeningDialog label="전체 보기" title="콜트에게 어려운 상대" table>{ENEMY_TABLE}</OpeningDialog>,
   },
   "anchored-overlay": {
     start: <OpeningAnchored label="트로피 1,000+" text="트로피 1,000+" />,

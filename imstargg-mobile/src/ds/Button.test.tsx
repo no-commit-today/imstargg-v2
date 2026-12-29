@@ -35,6 +35,12 @@ test("`busy` 면 눌러도 부르지 않고 진행 중으로 읽힌다. 채움�
   expect(face("갱신 중…")).toHaveStyle({ backgroundColor: colors.ink });
 });
 
+// 안드로이드는 진행 중이면 안의 글자를 읽지 않는다. 시험의 이름 계산은 글자까지 읽어 드러나지 않으므로 넘긴 값을 본다
+test("진행 중에도 이름이 함께 넘어간다", async () => {
+  await render(<Button variant="primary" icon="refresh-cw" busy onPress={jest.fn()}>갱신 중…</Button>);
+  expect(screen.getByRole("button")).toHaveProp("accessibilityLabel", "갱신 중…");
+});
+
 test("아이콘이 없는 버튼의 대기 표시는 150ms 전에 보이지 않는다", async () => {
   jest.useFakeTimers();
   await render(<Button variant="secondary" busy onPress={jest.fn()}>더 보기</Button>);

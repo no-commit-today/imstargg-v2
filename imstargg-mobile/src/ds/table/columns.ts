@@ -28,6 +28,8 @@ export const RATE_WIDTH: TextColumnWidth = { base: 56, text: 42, gap: 10 };
 export const RATE_AFTER_NUMBER_WIDTH: TextColumnWidth = { base: 56, text: 54, gap: 2 };
 /** 끝 열에 선 승률. 오른쪽 여백만큼 넓다. */
 export const LAST_RATE_WIDTH: TextColumnWidth = { base: 64, text: 42, gap: 18 };
+/** 끝 열에 선 전투 수. 일곱 자리가 앞 숫자와 겹치지 않는다. */
+export const LAST_BATTLES_WIDTH: TextColumnWidth = { base: 88, text: 68, gap: 12 };
 /** 끝 열에 선 클럽의 일곱 자리 트로피. */
 export const TROPHY_WIDTH: TextColumnWidth = { base: 92, text: 71, gap: 16 };
 

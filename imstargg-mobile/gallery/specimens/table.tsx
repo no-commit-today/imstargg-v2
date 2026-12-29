@@ -4,7 +4,7 @@ import { formatNumber } from "@/lib/format";
 import { BrawlerAvatar, type Rarity } from "~/ds/BrawlerAvatar";
 import { GameImage, type GameArtPath } from "~/ds/GameImage";
 import { NameCell, NoValue, NumberCell } from "~/ds/table/cells";
-import { RATE_AFTER_NUMBER_WIDTH, RATE_WIDTH, TROPHY_WIDTH, type TableColumn } from "~/ds/table/columns";
+import { LAST_BATTLES_WIDTH, RATE_AFTER_NUMBER_WIDTH, RATE_WIDTH, TROPHY_WIDTH, type TableColumn } from "~/ds/table/columns";
 import { DetailList } from "~/ds/table/DetailList";
 import { TableHead } from "~/ds/table/TableHead";
 import { TableRow } from "~/ds/table/TableRow";
@@ -142,18 +142,18 @@ export const MEMBER_COLUMNS = [
 const AVERAGE_RANK_COLUMNS = [
   { key: "name", title: "브롤러", width: "fill" },
   { key: "averageRank", title: "평균 순위", width: 80, sortable: true, description: "전투를 마친 순위의 평균이에요. 작을수록 좋아요." },
-  { key: "battles", title: "전투", width: 88, sortable: true },
+  { key: "battles", title: "전투", width: LAST_BATTLES_WIDTH, sortable: true },
 ] as const satisfies readonly TableColumn[];
 
-const OPPONENT_COLUMNS = [
+const ENEMY_COLUMNS = [
   { key: "name", title: "상대", width: "fill" },
   { key: "winRate", title: "승률", width: RATE_WIDTH, description: "이 브롤러를 상대한 콜트의 승률이에요." },
-  { key: "battles", title: "전투", width: 88 },
+  { key: "battles", title: "전투", width: LAST_BATTLES_WIDTH },
 ] as const satisfies readonly TableColumn[];
 
-type Opponent = { id: number; name: string; rarity: Rarity; winRate: string; battles: string };
-const THUNDER_FROG: Opponent = { id: 16000111, name: "선더 프로그", rarity: "legendary", winRate: "27.7%", battles: "39,660" };
-const OPPONENTS: readonly Opponent[] = [
+type Enemy = { id: number; name: string; rarity: Rarity; winRate: string; battles: string };
+const THUNDER_FROG: Enemy = { id: 16000111, name: "선더 프로그", rarity: "legendary", winRate: "27.7%", battles: "39,660" };
+const ENEMIES: readonly Enemy[] = [
   THUNDER_FROG,
   { id: 16000110, name: "빈스", rarity: "mythic", winRate: "32.9%", battles: "40,913" },
   { id: 16000069, name: "행크", rarity: "epic", winRate: "35.5%", battles: "28,682" },
@@ -165,9 +165,9 @@ const OPPONENTS: readonly Opponent[] = [
   { id: 16000100, name: "지지", rarity: "mythic", winRate: "39.5%", battles: "30,475" },
   { id: 16000031, name: "미스터 P", rarity: "mythic", winRate: "39.7%", battles: "66,510" },
 ];
-const OpponentRow = ({ id, name, rarity, winRate, battles }: Opponent) => (
+const EnemyRow = ({ id, name, rarity, winRate, battles }: Enemy) => (
   <TableRow
-    columns={OPPONENT_COLUMNS}
+    columns={ENEMY_COLUMNS}
     label={`${name}, 승률 ${winRate}, 전투 ${battles}`}
     onPress={ignore}
     cells={{
@@ -179,10 +179,10 @@ const OpponentRow = ({ id, name, rarity, winRate, battles }: Opponent) => (
 );
 
 /** 대화상자에 담는 표. 머리는 밀리는 자리 밖에 두어 남긴다. */
-export const OPPONENT_TABLE = (
+export const ENEMY_TABLE = (
   <>
-    <TableHead columns={OPPONENT_COLUMNS} />
-    <FlatList data={OPPONENTS} keyExtractor={({ name }) => name} renderItem={({ item }) => <OpponentRow {...item} />} style={{ flexGrow: 0 }} />
+    <TableHead columns={ENEMY_COLUMNS} />
+    <FlatList data={ENEMIES} keyExtractor={({ name }) => name} renderItem={({ item }) => <EnemyRow {...item} />} style={{ flexGrow: 0 }} />
   </>
 );
 
@@ -259,7 +259,8 @@ export const TABLES = {
       />
     </Wide>
   ),
-  "opponent-head": <Wide><TableHead columns={OPPONENT_COLUMNS} /></Wide>,
-  "opponent-row": <Wide><OpponentRow {...THUNDER_FROG} /></Wide>,
+  "enemy-head": <Wide><TableHead columns={ENEMY_COLUMNS} /></Wide>,
+  "enemy-row": <Wide><EnemyRow {...THUNDER_FROG} /></Wide>,
+  "enemy-seven-digits": <Wide><EnemyRow {...THUNDER_FROG} battles="1,234,567" /></Wide>,
   "average-rank-head": <Wide><TableHead columns={AVERAGE_RANK_COLUMNS} sort={{ key: "averageRank", order: "ascending" }} onSort={ignore} /></Wide>,
 } satisfies Record<string, ReactNode>;

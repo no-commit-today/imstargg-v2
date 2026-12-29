@@ -1,9 +1,8 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Pressable, StyleSheet, type HostInstance } from "react-native";
 import { Icon } from "./Icon";
 import { AnchoredOverlay } from "./overlay/AnchoredOverlay";
-import { useOverlayRoot } from "./overlay/OverlayRoot";
-import type { Anchor } from "./overlay/place";
+import { useAnchor } from "./overlay/useAnchor";
 import { useColors } from "./Surface";
 import { Text } from "./Text";
 import { sizes, space } from "./tokens";
@@ -35,11 +34,10 @@ const SLOPS = {
 
 /** 지표 이름 바로 뒤의 물음표. 누르면 뜻이 뜬다. */
 export function MetricDescription({ metric, text, place = "inline" }: Props) {
-  const { measure } = useOverlayRoot();
   const colors = useColors();
   const mark = useRef<HostInstance>(null);
   const description = useRef<HostInstance>(null);
-  const [anchor, setAnchor] = useState<Anchor | null>(null);
+  const { anchor, open, close } = useAnchor(mark);
   return (
     <>
       <Pressable
@@ -47,14 +45,14 @@ export function MetricDescription({ metric, text, place = "inline" }: Props) {
         role="button"
         aria-label={`${metric} 설명`}
         aria-expanded={anchor !== null}
-        onPress={() => setAnchor(measure(mark.current!))}
+        onPress={open}
         hitSlop={SLOPS[place]}
         style={[styles.mark, place === "head-sort" && styles.afterSort]}
       >
         <Icon name="circle-question-mark" size={ICON} color={colors[anchor ? "ink" : "ink-3"]} />
       </Pressable>
       {anchor ? (
-        <AnchoredOverlay anchor={anchor} width={MAX_WIDTH} height={TALLEST} onClose={() => setAnchor(null)} opener={mark} start={description}>
+        <AnchoredOverlay anchor={anchor} width={MAX_WIDTH} height={TALLEST} onClose={close} opener={mark} start={description}>
           {() => <Text ref={description} type="data" style={styles.text}>{text}</Text>}
         </AnchoredOverlay>
       ) : null}

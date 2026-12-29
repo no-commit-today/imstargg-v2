@@ -37,7 +37,7 @@ const PLAYERS: readonly Player[] = Array.from({ length: 200 }, (_, i) => ({
   ...(TOP[i] ?? { name: NAMES[i % NAMES.length]!, club: "초록 언덕", trophies: 95_770 - (i - 4) * 211, imageUrl: null }),
 }));
 
-const KINDS = [
+const RANKING_TYPES = [
   { key: "player", label: "플레이어" },
   { key: "club", label: "클럽" },
   { key: "brawler", label: "브롤러별" },
@@ -46,7 +46,7 @@ const COUNTRIES = ["글로벌", "한국", "중국", "일본", "독일", "미국"
 
 /** 제목 · 탭 · 거르기. 셀렉트가 하나면 탭의 오른쪽에, 둘이면 탭 아래의 줄에 놓는다. */
 function Head() {
-  const [kind, setKind] = useState<(typeof KINDS)[number]["key"]>("player");
+  const [type, setType] = useState<(typeof RANKING_TYPES)[number]["key"]>("player");
   const [country, setCountry] = useState("글로벌");
   const [brawler, setBrawler] = useState("쉘리");
   const byCountry = <Select label="국가" value={country} options={COUNTRIES} onValueChange={setCountry} />;
@@ -57,10 +57,10 @@ function Head() {
         <Text type="data" color="ink-2">트로피가 가장 많은 플레이어 200명이에요</Text>
       </View>
       <View style={styles.tabs}>
-        <Tabs label="랭킹 종류" layout="start" items={KINDS} current={kind} onPress={setKind} />
-        {kind === "brawler" ? null : <View style={styles.beside}>{byCountry}</View>}
+        <Tabs label="랭킹 종류" layout="start" items={RANKING_TYPES} current={type} onPress={setType} />
+        {type === "brawler" ? null : <View style={styles.beside}>{byCountry}</View>}
       </View>
-      {kind === "brawler" ? (
+      {type === "brawler" ? (
         <FilterBar>
           {byCountry}
           <Select label="브롤러" value={brawler} options={BRAWLERS} onValueChange={setBrawler} />

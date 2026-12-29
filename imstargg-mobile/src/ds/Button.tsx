@@ -39,7 +39,16 @@ export function Button({ variant, children, onPress, icon, busy = false, disable
   const shownIcon = icon ?? (waiting ? "loader-circle" : null);
   const look = LOOKS[variant];
   return (
-    <Pressable ref={ref} role={role} aria-busy={busy} disabled={disabled || busy} onPress={onPress} hitSlop={touchSlop({ height: SIZE })}>
+    <Pressable
+      ref={ref}
+      role={role}
+      // 안드로이드는 진행 중이면 안의 글자를 읽지 않는다
+      aria-label={children}
+      aria-busy={busy}
+      disabled={disabled || busy}
+      onPress={onPress}
+      hitSlop={touchSlop({ height: SIZE })}
+    >
       {({ pressed }) => {
         const { bg, ink } = disabled ? DISABLED : pressed ? { bg: look.pressedBg, ink: look.pressedInk } : look;
         const drawnIcon = shownIcon ? <Icon name={shownIcon} color={colors[ink]} /> : null;

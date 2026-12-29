@@ -1,20 +1,32 @@
 import { act, fireEvent, screen } from "@testing-library/react-native";
-import { useRouter } from "expo-router";
+import { Stack, usePathname, useRouter } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 import { useRef, useState } from "react";
-import { BackHandler, Platform, type HostInstance } from "react-native";
+import { AccessibilityInfo, BackHandler, Keyboard, Platform, type HostInstance } from "react-native";
 import * as rootLayout from "~/app/_layout";
 import { Button } from "~/ds/Button";
 import { Dialog } from "~/ds/Dialog";
+import { MetricDescription } from "~/ds/MetricDescription";
+import { Select } from "~/ds/Select";
 import { Text } from "~/ds/Text";
+import { RootProviders } from "~/features/root/RootProviders";
+import { ScreenProviders } from "~/features/root/ScreenProviders";
 import type { HeaderProps } from "~/features/screen/Header";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
+import { createQueryClient } from "~/platform/queryClient";
 
 jest.mock("expo-network", () => ({
   ...jest.requireActual("expo-network"),
   addNetworkStateListener: () => ({ remove: () => undefined }),
   getNetworkStateAsync: async () => ({ type: "WIFI", isConnected: true }),
 }));
+
+// ds/motion 은 읽힐 때 한 번만 듣기 시작한다. 시험 사이에 mock 의 기록이 비워져도 되게 여기서 받아 둔다
+const [, listener] = jest.mocked(AccessibilityInfo.addEventListener).mock.calls.find(([event]) => event === "reduceMotionChanged")!;
+const reduceMotion = (on: boolean) => act(async () => (listener as (on: boolean) => void)(on));
+
+const RANGES = [{ value: "t1000", label: "트로피 1,000+" }, { value: "mythic", label: "신화+" }];
+const PICK_RATE = "전투 100판에 이 브롤러가 나온 횟수예요.";
 
 /** 아직 없는 화면을 대신한다. 뿌리 레이아웃과 화면 틀은 진짜다. */
 const page = (header: Omit<HeaderProps, "onPressCurrent">) =>
@@ -25,6 +37,8 @@ const page = (header: Omit<HeaderProps, "onPressCurrent">) =>
     return (
       <ScreenScroll {...header}>
         <Button variant="secondary" role="link" onPress={() => router.push("/players/2PQ9L8YV")}>플레이어로</Button>
+        <Select label="티어 구간" value="t1000" options={RANGES} onValueChange={() => undefined} />
+        <MetricDescription metric="픽률" text={PICK_RATE} />
         <Button variant="secondary" ref={opener} onPress={() => setOpen(true)}>전체 보기</Button>
         {open ? <Dialog title="어려운 상대" opener={opener} onClose={() => setOpen(false)}><Text type="data">콜트</Text></Dialog> : null}
       </ScreenScroll>
@@ -60,8 +74,8 @@ async function goBack() {
 }
 
 let router: Awaited<ReturnType<typeof renderRouter>>;
-async function openAt(initialUrl: string) {
-  router = await renderRouter(ROUTES, { initialUrl });
+async function openAt(initialUrl: string, _layout: unknown = rootLayout) {
+  router = await renderRouter({ ...ROUTES, _layout } as typeof ROUTES, { initialUrl });
 }
 const press = (role: "link" | "button", name: string) => act(async () => void (await fireEvent.press(screen.getByRole(role, { name }))));
 
@@ -142,4 +156,76 @@ test("검색을 두 번 이어 눌러도 한 장이고, 뒤로 한 번이면 앞
   expect(router.getPathname()).toBe("/search");
   expect(await goBack()).toBe(true);
   expect(router.getPathname()).toBe("/rankings");
+});
+
+test("움직임 줄이기면 화면을 옮길 때 미끄러지지 않는다", async () => {
+  await openAt("/");
+  await press("link", "랭킹");
+  const animations = () => router.container.queryAll(({ type }) => type === "RNSScreen").map(({ props }) => props.stackAnimation);
+  await reduceMotion(true);
+  expect(animations()).toEqual(["none", "none"]);
+  await reduceMotion(false);
+  expect(animations()).toEqual(["default", "default"]);
+});
+
+/** 가려진 화면을 멈추는 뿌리. */
+function PausingLayout() {
+  const [client] = useState(createQueryClient);
+  return (
+    <RootProviders client={client} location={usePathname()}>
+      <Stack activityEnabled={1} screenLayout={({ children }) => <ScreenProviders>{children}</ScreenProviders>} screenOptions={{ headerShown: false }} />
+    </RootProviders>
+  );
+}
+
+describe.each([
+  ["지금의 뿌리", rootLayout],
+  ["가려진 화면을 멈추는 뿌리", { default: PausingLayout, unstable_settings: rootLayout.unstable_settings }],
+])("앞 화면에서 늦게 누른 창: %s", (_name, layout) => {
+  const select = () => screen.getByRole("combobox", { name: "티어 구간, 트로피 1,000+" });
+  const mark = () => screen.getByRole("button", { name: "픽률 설명" });
+  /** 떠 있는 목록의 줄과 지표 설명의 수. 가려진 화면의 것도 센다. */
+  const shown = () =>
+    screen.queryAllByRole("radio", { includeHiddenElements: true }).length + screen.queryAllByText(PICK_RATE, { includeHiddenElements: true }).length;
+  beforeEach(() => jest.replaceProperty(Platform, "OS", "android"));
+
+  /** 새 화면에도 돌아온 화면에도 창이 없고, 돌아온 화면에서는 다시 열린다. */
+  async function expectNoWindow() {
+    expect(router.getPathname()).toBe("/players/2PQ9L8YV");
+    expect(shown()).toBe(0);
+    expect(await goBack()).toBe(true);
+    expect(router.getPathname()).toBe("/");
+    expect(shown()).toBe(0);
+    await act(async () => void (await fireEvent.press(select())));
+    expect(shown()).toBe(RANGES.length);
+  }
+
+  test("이동과 셀렉트를 한 박자에 눌러도 새 화면에도 돌아온 화면에도 목록이 없다", async () => {
+    await openAt("/", layout);
+    const [link, trigger] = [screen.getByRole("link", { name: "플레이어로" }), select()];
+    await act(async () => {
+      await fireEvent.press(link);
+      await fireEvent.press(trigger);
+    });
+    await expectNoWindow();
+  });
+
+  test.each([["셀렉트를", select], ["물음표를", mark]])("이동이 끝난 뒤 앞 화면의 %s 눌러도 새 화면에도 돌아온 화면에도 목록이 없고 오류가 없다", async (_part, find) => {
+    await openAt("/", layout);
+    const left = find();
+    await press("link", "플레이어로");
+    const dismiss = jest.spyOn(Keyboard, "dismiss");
+    await act(async () => void (await fireEvent.press(left)));
+    // 창은 뜨면 키보드를 내린다. 잠깐도 뜨지 않아야 새 화면의 키보드가 남는다
+    expect(dismiss).not.toHaveBeenCalled();
+    await expectNoWindow();
+  });
+
+  test("상세로 바로 들어와 아래에 깔린 홈에서도 창이 열린다", async () => {
+    await openAt("/players/2PQ9L8YV", layout);
+    expect(await goBack()).toBe(true);
+    expect(router.getPathname()).toBe("/");
+    await press("button", "픽률 설명");
+    expect(shown()).toBe(1);
+  });
 });

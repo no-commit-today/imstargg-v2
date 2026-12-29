@@ -32,7 +32,7 @@ node scripts/check-fonts.mjs   # 웹의 글꼴이 앱의 글꼴을 만든 뒤 �
 
 에뮬레이터를 쓰지 않는다. 만드는 동안은 브라우저 미리보기로 보고, 아래는 **실제 휴대폰에서만** 믿는다: 뒤로 가기, 누르는 범위(`hitSlop`), 아래로 당기기, 키보드, 상태 줄, 스크롤, 글꼴의 굵기, `Alert`.
 
-화면의 기준은 앱 시안이다. 안드로이드는 `design-mockups/project/App<화면>.dc.html`, iOS 는 `App<화면>Ios.dc.html` 이고 따로 관리한다. 코드는 함께 쓰고, 달라지는 부품만 `.ios.tsx` 로 나눈다.
+화면의 기준은 앱 시안이다. 안드로이드는 `design-mockups/project/App<화면>.dc.html`, iOS 는 `App<화면>Ios.dc.html` 이고 따로 관리한다. 코드는 함께 쓰고, 달라지는 자리는 `Platform.OS` 로 가른다.
 
 - 갤러리의 주소: `/` 는 모든 부품, `/<부품>` 은 하나, `/screen/<이름>` 은 화면 틀이다. `test:parts` 는 견본과 시안을 나란히 찍어 `test-results/parts/<부품>.png` 에 남긴다. 다음 Playwright 시험이 지운다.
 - 글자를 키운 기기는 미리보기와 갤러리를 여는 주소에 `?font-scale=1.3` 을 붙여 본다. 폭 360 에서 함께 본다.
@@ -59,8 +59,8 @@ UI 라이브러리 없이 직접 만든다. 까닭은 [결정 기록](../docs/su
 - 글자는 `~/ds/Text` 와 `~/ds/GameText`, 입력은 `~/ds/SearchField` 로만 그린다. 기기의 자동 확대는 끄고 앱이 1 ~ 1.3 배를 곱한다. 글자를 담는 폭과 높이도 `useFontScale()` 로 셈한다.
 - 누르는 범위는 안드로이드 48 · iOS 44 이상이다. 보이는 크기는 두고 `hitSlop` 으로 넓힌다(`~/ds/touch`).
 - `hitSlop` 이 듣지 않는 자리: 자르는 부모(`overflow: hidden` · 스크롤) 안에서는 부모를, 안드로이드의 입력 칸은 칸을 키운다. 헤더 밑에 붙는 줄은 위가 덮이므로 아래로 다 넓힌다. 표의 머리칸은 첫 줄이 아래도 덮으므로 `headSlop` 으로 위아래를 모두 넓힌다.
-- 안드로이드는 자리만 잡는 `View` 를 만들지 않는다. 역할 · 이름 · `aria-hidden` 을 주거나 자리를 재는 `View` 에는 `collapsable={false}` 를 붙인다. 미리보기에서는 드러나지 않는다.
-- 접근성은 `role` 과 `aria-*` 로 적는다. RN 이 모르는 역할(`dialog` · `table` · `row` · `listbox` · `option` 등)은 조용히 사라지므로 쓰지 않는다.
+- 안드로이드는 자리만 잡는 `View` 를 만들지 않는다. 역할 · 이름 · `aria-hidden` 을 주거나 자리를 재는 `View`, 이름과 값을 위아래로 두고 옆으로 늘어놓는 칸에는 `collapsable={false}` 를 붙인다. 미리보기에서는 드러나지 않는다.
+- 접근성은 `role` 과 `aria-*` 로 적는다. RN 이 모르는 역할(`dialog` · `table` · `row` · `listbox` · `option` 등)은 조용히 사라지므로 쓰지 않는다. 스크롤되는 것(`FlatList` · `ScrollView`)에는 `role` 을 주지 않는다.
 - 떠 있는 창은 앱 뿌리의 `OverlayRoot` 하나에 그린다(`~/ds/overlay`). `Modal` 을 쓰지 않는다. 주소가 바뀌면 닫힌다.
 - 화면은 `~/features/screen` 의 `ScreenScroll` 이나 `ScreenList`(긴 목록)로 짓는다. 헤더 아래에 붙는 줄은 `renderSticky` 로 준다. 내용 안과 붙은 사본으로 두 번 그려진다.
 - 부품을 더하거나 고치면 갤러리의 견본(`gallery/specimens/`)과 견줄 자리(`tests/parts/boards.ts`)를 함께 고친다. `pnpm test:parts` 가 통과해야 끝난 것이다.

@@ -15,8 +15,8 @@ type OverlayEntry = {
 type OverlayRootValue = {
   put: (entry: OverlayEntry) => void;
   remove: (id: string) => void;
-  /** 뿌리 안에서 이 요소가 놓인 자리. */
-  measure: (target: HostInstance) => Anchor;
+  /** 뿌리 안에서 이 요소가 놓인 자리. 멈춘 화면의 요소는 자리가 없다. */
+  measure: (target: HostInstance | null) => Anchor | null;
 };
 
 const OverlayRootContext = createContext<OverlayRootValue | null>(null);
@@ -54,6 +54,7 @@ export function OverlayRoot({ location, children }: OverlayRootProps) {
         setEntries((before) => (before.some(({ id }) => id === entry.id) ? before.map((old) => (old.id === entry.id ? entry : old)) : [...before, entry])),
       remove: (id) => setEntries((before) => before.filter((entry) => entry.id !== id)),
       measure: (target) => {
+        if (!target) return null;
         const area = root.current!.getBoundingClientRect();
         const box = target.getBoundingClientRect();
         return {

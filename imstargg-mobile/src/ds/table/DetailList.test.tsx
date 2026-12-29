@@ -28,6 +28,13 @@ test("두 칸씩 놓고 `full` 은 한 줄을 다 쓴다", async () => {
   expect(counters).toMatchObject({ flexBasis: "100%" });
 });
 
+// 묶지 않으면 안드로이드는 자리로 줄을 세워 '이름, 이름, 값, 값' 으로 읽는다
+test("항목마다 한 묶음이다", async () => {
+  await renderScreen(<DetailList items={ITEMS} />);
+  const list = screen.getByTestId("pins").parent!.parent!;
+  expect((list.children as { props: ViewProps }[]).map(({ props }) => props.collapsable)).toEqual([false, false, false]);
+});
+
 test("설명이 있는 이름에만 물음표가 서고, 누르면 뜻이 뜬다", async () => {
   await renderScreen(<DetailList items={ITEMS} />);
   expect(screen.getAllByRole("button")).toHaveLength(1);

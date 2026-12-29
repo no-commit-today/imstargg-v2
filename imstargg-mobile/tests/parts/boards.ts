@@ -212,8 +212,9 @@ export const PLACES: Record<string, Place> = {
   "table/ranking-club": { none: "시안의 랭킹은 플레이어다. 클럽의 트로피는 일곱 자리다" },
   "table/member-head": head("AppClub"),
   "table/member-row": row("AppClub", ':has-text("별빛토끼")'),
-  "table/opponent-head": head("AppBrawler", '.isg-table:has(.isg-metric-btn)'),
-  "table/opponent-row": row("AppBrawler", ':has-text("선더 프로그")'),
+  "table/enemy-head": head("AppBrawler", '.isg-table:has(.isg-metric-btn)'),
+  "table/enemy-row": row("AppBrawler", ':has-text("선더 프로그")'),
+  "table/enemy-seven-digits": { none: "시안에 없는 일곱 자리 전투 수를 둔다. 글자를 키우면 앞 숫자와 겹치기 쉽다" },
   "table/average-rank-head": head("AppMap?kind=rank"),
 
   // 고지 글은 parts.spec.ts 가 따로 견준다

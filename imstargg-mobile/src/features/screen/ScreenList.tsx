@@ -11,9 +11,8 @@ import { useRefresh, useScreenScroll } from "./useScreenScroll";
 interface Props<Item> extends ScreenProps {
   data: readonly Item[];
   keyExtractor: (item: Item) => string;
+  /** data 와 이 함수가 바뀔 때만 줄을 다시 그린다. */
   renderItem: ListRenderItem<Item>;
-  /** data 밖에서 줄의 모습을 바꾸는 값. 바뀌면 줄을 다시 그린다. */
-  extraData?: unknown;
   /** 줄 높이가 모두 같은 목록에만 준다. 그리지 않은 줄의 자리도 잡혀 세게 밀어도 중간에 멈추지 않는다. */
   rowHeight?: number;
   /** 줄 뒤에 오는 것(더 보기). 화면 폭을 다 쓴다. */
@@ -21,7 +20,7 @@ interface Props<Item> extends ScreenProps {
 }
 
 /** 보이는 줄만 그리는 목록의 화면. 줄과 붙는 머리줄은 여백 안에 선다. */
-export function ScreenList<Item>({ head, renderSticky, onRefresh, data, keyExtractor, renderItem, extraData, rowHeight, foot, ...header }: Props<Item>): ReactNode {
+export function ScreenList<Item>({ head, renderSticky, onRefresh, data, keyExtractor, renderItem, rowHeight, foot, ...header }: Props<Item>): ReactNode {
   const list = useRef<FlatList>(null);
   const { bottom } = useSafeAreaInsets();
   const { onScroll, onHeadLayout, ...moved } = useScreenScroll();
@@ -36,7 +35,7 @@ export function ScreenList<Item>({ head, renderSticky, onRefresh, data, keyExtra
         data={data}
         keyExtractor={keyExtractor}
         renderItem={renderRow}
-        extraData={extraData}
+        strictMode
         getItemLayout={rowHeight ? (_, index) => ({ index, length: rowHeight, offset: rowHeight * index }) : undefined}
         ListHeaderComponent={
           <>

@@ -228,6 +228,15 @@ test("보유 브롤러의 100.0% 가 앞의 전투 수에 붙지 않는다", asy
   }
 });
 
+test("일곱 자리 전투 수가 앞 숫자와 겹치지 않는다", async ({ page }) => {
+  for (const scale of [1, 1.15, 1.3]) {
+    const row = await openSpecimen(page, "table/enemy-seven-digits", `?font-scale=${scale}`);
+    const winRate = (await row.getByText("27.7%", { exact: true }).boundingBox())!;
+    const battles = (await row.getByText("1,234,567", { exact: true }).boundingBox())!;
+    expect.soft(battles.x - (winRate.x + winRate.width), `${scale}배`).toBeGreaterThan(2);
+  }
+});
+
 test("머리는 헤더 바로 아래에서 화면 폭을 다 쓰고, 표는 시안처럼 좌우 16 을 비운다", async ({ page, context }) => {
   const across = async (one: Locator) => {
     const { x, width } = (await one.boundingBox())!;
@@ -515,11 +524,11 @@ test("랭킹은 좁은 화면과 큰 글자에서도 넘치지 않고 누르는 
       const lines = await page.evaluate(overflowing);
       expect.soft(lines.filter((line) => !allowed?.test(line)), `${width} · ${scale}배 · ${where}`).toEqual([]);
     };
-    for (const kind of ["플레이어", "브롤러별"]) {
-      await page.getByRole("tab", { name: kind }).tap();
-      await check(kind);
+    for (const type of ["플레이어", "브롤러별"]) {
+      await page.getByRole("tab", { name: type }).tap();
+      await check(type);
       const small = (await page.evaluate(touchTargets)).filter((target) => target.width < 48 || target.height < 48);
-      expect.soft(small, `${width} · ${scale}배 · ${kind}`).toEqual([]);
+      expect.soft(small, `${width} · ${scale}배 · ${type}`).toEqual([]);
     }
     await moveTo(page, 1_000_000);
     await expect(rankingRow(page, 200)).toBeInViewport({ ratio: 1 });
