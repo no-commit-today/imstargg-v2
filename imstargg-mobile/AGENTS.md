@@ -107,6 +107,29 @@ node scripts/check-bundle.mjs android/app/build/generated/assets   # 갤러리�
 
 환경 변수를 바꾸면 프리빌드부터 다시 한다. Gradle 은 바뀐 것을 모르고 앞의 번들을 그대로 쓴다.
 
+받는 크기는 arm64 에서 15.3MB 다(2026-12-30). AAB 의 크기(71.5MB)가 아니라 bundletool 의 `get-size total --dimensions=ABI,SDK` 에서 `32-,arm64-v8a` 줄로 견준다. 1MB 넘게 늘면 무엇이 늘었는지 찾는다.
+
+### 휴대폰에 깔기
+
+휴대폰의 개발자 옵션에서 USB 디버깅을 켜고 선을 꽂아 '허용' 을 누른다. 지금은 릴리즈도 디버그 열쇠로 서명해 바로 깔린다. 아래 명령으로 휴대폰에 깔아 본 적은 아직 없다.
+
+```bash
+export PATH=$ANDROID_HOME/platform-tools:$PATH
+adb devices   # 한 대가 device 로 보여야 한다. unauthorized 면 휴대폰에서 허용한다
+
+# 릴리즈 APK + 운영 API: 속도와 움직임은 이것으로만 본다. 프리빌드는 위와 같다
+(cd android && EXPO_PUBLIC_API_BASE_URL=https://api.imstargg.com ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a)
+node scripts/check-bundle.mjs android/app/build/generated/assets
+adb install -r android/app/build/outputs/apk/release/app-release.apk
+
+# 디버그 빌드 + 픽스처 API: 갱신 · 없음 · 실패를 마음대로 볼 때. 릴리즈는 http 를 막아 쓸 수 없다
+EXPO_PUBLIC_API_BASE_URL=http://127.0.0.1:4020 pnpm prebuild:android
+adb reverse tcp:4020 tcp:4020 && adb reverse tcp:8081 tcp:8081   # 선을 뽑으면 다시 한다
+EXPO_PUBLIC_API_BASE_URL=http://127.0.0.1:4020 node scripts/with-mock-api.mjs --port 4020 pnpm exec expo run:android --device
+
+adb logcat -s ReactNativeJS AndroidRuntime   # 꺼지거나 멈춘 까닭
+```
+
 ## 금지
 
 - 저장소 루트에 `package.json` · `pnpm-workspace.yaml` · lockfile 을 만들지 않는다. 웹의 빌드가 루트를 작업 폴더로 잡는다.
