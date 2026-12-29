@@ -10,5 +10,7 @@ if (!/^https?:\/\/[^/]/.test(process.env.EXPO_PUBLIC_API_BASE_URL ?? "")) {
 // Expo 가 tsconfig.json 의 paths 를 읽어 한다.
 const config = getDefaultConfig(__dirname);
 config.watchFolders = [...config.watchFolders, path.resolve(__dirname, "../imstargg-frontend/src")];
+// 앱의 설정과 버전은 웹 미리보기의 번들에 박히는데 변환 캐시는 그 변화를 모른다
+config.cacheVersion += JSON.stringify([require("./app.json"), require("./package.json").version]);
 
 module.exports = config;

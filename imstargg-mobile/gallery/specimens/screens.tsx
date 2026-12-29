@@ -13,6 +13,7 @@ import { Text } from "~/ds/Text";
 import { colors, space } from "~/ds/tokens";
 import { Footer } from "~/features/screen/Footer";
 import { Gutter } from "~/features/screen/Gutter";
+import { ScreenFailure } from "~/features/screen/ScreenFailure";
 import { ScreenList } from "~/features/screen/ScreenList";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
 import { Ranking } from "./ranking";
@@ -94,4 +95,5 @@ export const SCREENS: Record<string, ReactNode> = {
   ranking: <Ranking />,
   club: <Club />,
   brawler: <Brawler />,
+  failure: <ScreenFailure retrying={false} onRetry={ignore} />,
 };

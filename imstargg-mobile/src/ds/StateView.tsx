@@ -53,8 +53,14 @@ export function StateView({ type, message, action }: StateViewProps) {
 type PageStateProps = {
   type: keyof typeof PAGE_PINS;
   title: string;
+  /** 제목이 한 화면에서 바뀌는 상태. 바뀌면 읽힌다. */
+  live?: boolean;
+  /** 제목이 이미 말하는 번호("404"). 읽지 않는다. */
+  code?: string;
   /** 찾던 플레이어나 클럽의 태그. */
   tag?: string;
+  /** 제목과 버튼 줄 사이의 검색 칸. */
+  search?: ReactNode;
   /** 버튼 아래에 붉게 알리는 한 줄. */
   status?: string;
   /** 한 줄에 늘어놓는 버튼. */
@@ -64,15 +70,18 @@ type PageStateProps = {
 };
 
 /** 화면 전체가 상태인 자리. 바탕 위에 바로 둔다. */
-export function PageState({ type, title, tag, status, actions, children }: PageStateProps) {
+export function PageState({ type, title, live = false, code, tag, search, status, actions, children }: PageStateProps) {
   const colors = useColors();
+  const heading = <Text type="title-2" role="heading" align="center">{title}</Text>;
   return (
     <View style={styles.page}>
       <View style={[styles.art, { backgroundColor: colors.surface }]}>
         <GameImage src={PAGE_PINS[type]} style={styles.pagePin} />
       </View>
+      {code ? <Text type="label" color="ink-3" aria-hidden>{code}</Text> : null}
       {tag ? <Text type="body-compact-strong" color="ink-2">{tag}</Text> : null}
-      <Text type="title-2" role="heading" align="center">{title}</Text>
+      {live ? <View {...LIVE}>{heading}</View> : heading}
+      {search ? <View style={styles.search}>{search}</View> : null}
       {actions ? <View style={styles.actions}>{actions}</View> : null}
       {status ? (
         <View {...LIVE} style={styles.status}>
@@ -91,6 +100,7 @@ const styles = StyleSheet.create({
   page: { alignItems: "center", gap: space[12], paddingVertical: space[48] },
   art: { alignItems: "center", justifyContent: "center", width: 128, height: 128, borderRadius: radius.pill },
   pagePin: { width: 96, height: 96 },
+  search: { flexDirection: "row", gap: space[8], width: "100%", maxWidth: 400 },
   actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: space[8] },
   status: { flexDirection: "row", alignItems: "center", gap: space[4] },
 });

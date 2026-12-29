@@ -230,6 +230,7 @@ export const PLACES: Record<string, Place> = {
   "screen/club": { board: "AppClub", at: ".isg-header", find: "header" },
   // 숨은 헤더의 자리는 parts.spec.ts 가 따로 잰다. 여기서는 그 아래에 붙은 목차를 견준다
   "screen/brawler": { board: "AppScrolled", at: ".l-toc", find: "sticky", scroll: 612 },
+  "screen/failure": { none: "상태는 `page-state/error` 에서, 놓인 자리는 parts.spec.ts 가 따로 견준다" },
 
   "anchored-overlay/start": { none: ANCHORED, press: "트로피 1,000+", find: "float" },
   "anchored-overlay/end": { none: ANCHORED, press: "승률", find: "float" },

@@ -6,14 +6,18 @@ import { useStill } from "~/ds/motion";
 import { colors } from "~/ds/tokens";
 import { RootProviders } from "~/features/root/RootProviders";
 import { ScreenProviders } from "~/features/root/ScreenProviders";
+import { ScreenCrash } from "~/features/screen/ScreenCrash";
 import { createQueryClient } from "~/platform/queryClient";
 import { setUpQueryManagers } from "~/platform/queryManagers";
 
 setUpQueryManagers();
 loadFonts();
 
-/** 다른 화면으로 바로 들어와도 그 아래에 홈을 깐다. */
-export const unstable_settings = { anchor: "index" };
+/** 다른 화면으로 바로 들어와도 그 아래에 홈을 깐다. 화면 하나가 멈추면 그 화면만 오류가 된다. */
+export const unstable_settings = { anchor: "index", screenErrorBoundary: ScreenCrash };
+
+/** 뿌리와 떠 있는 창 안의 오류. */
+export { RootCrash as ErrorBoundary } from "~/features/root/RootCrash";
 
 export default function RootLayout() {
   const [client] = useState(createQueryClient);

@@ -62,27 +62,54 @@ describe("화면 전체의 상태", () => {
     expect(live()).toHaveLength(0);
   });
 
-  test("위에서부터 태그 · 제목 · 버튼 · 상태 줄 · 나머지 차례이고, 상태 줄이 `aria-live` 다", async () => {
+  test("404 · 태그 · 제목 · 검색 칸 · 버튼 · 상태 줄 · 나머지 차례다", async () => {
     await render(
       <PageState
         type="load-failed"
+        code="404"
         tag="#2PQ9L8YV"
         title="플레이어 기록이 아직 없어요"
+        search={<Text type="field">검색 칸</Text>}
         status="불러오지 못했어요"
         actions={<Button variant="primary" onPress={jest.fn()}>다시 시도</Button>}
       >
         <Text type="caption">태그 찾는 법</Text>
       </PageState>,
     );
-    expect(screen.getAllByText(/./).map((node) => node.props.children)).toEqual([
+    expect(screen.getAllByText(/./, { includeHiddenElements: true }).map((node) => node.props.children)).toEqual([
+      "404",
       "#2PQ9L8YV",
       "플레이어 기록이 아직 없어요",
+      "검색 칸",
       "다시 시도",
       "불러오지 못했어요",
       "태그 찾는 법",
     ]);
+  });
+
+  test("상태 줄이 `aria-live` 다", async () => {
+    await render(<PageState type="load-failed" title="플레이어 기록이 아직 없어요" status="불러오지 못했어요" />);
     expect(live()).toHaveLength(1);
     expect(live()[0]).toHaveTextContent("불러오지 못했어요");
     expect(screen.getByText("불러오지 못했어요")).toHaveStyle({ color: colors.down });
+  });
+
+  test("`live` 인 제목만 바뀔 때 읽힌다", async () => {
+    await render(<PageState type="missing" live title="게임에 없는 플레이어 태그예요" />);
+    expect(live()).toHaveLength(1);
+    expect(live()[0]).toContainElement(screen.getByRole("heading", { name: "게임에 없는 플레이어 태그예요" }));
+    await render(<PageState type="error" title="문제가 발생했어요" />);
+    expect(live()).toHaveLength(0);
+  });
+
+  test("404 는 읽지 않는다", async () => {
+    await render(<PageState type="not-found" code="404" title="페이지를 찾을 수 없어요" />);
+    expect(screen.queryByText("404")).toBeNull();
+    expect(screen.getByText("404", { includeHiddenElements: true })).toHaveStyle({ fontSize: 12, fontWeight: 600, color: colors["ink-3"] });
+  });
+
+  test("검색 칸은 폭을 채우되 400 까지다", async () => {
+    await render(<PageState type="missing" title="게임에 없는 플레이어 태그예요" search={<Text type="field">검색 칸</Text>} />);
+    expect(screen.getByText("검색 칸").parent).toHaveStyle({ flexDirection: "row", gap: 8, width: "100%", maxWidth: 400 });
   });
 });

@@ -384,6 +384,13 @@ test("켜진 메뉴를 다시 누르면 맨 위로 올라가고 헤더가 보인
   await expect(page.getByTestId("header")).toBeInViewport({ ratio: 1 });
 });
 
+test("오류 화면의 제목이 시안과 같은 높이에 선다", async ({ page, context }) => {
+  const design = await openBoard(await context.newPage(), { board: "AppError", at: ".isg-state__title" });
+  await openSpecimen(page, "screen/failure");
+  const title = await drawn(page.getByRole("heading", { name: "문제가 발생했어요" }));
+  expect((await title.boundingBox())!.y).toBe((await design.boundingBox())!.y);
+});
+
 /** 랭킹 견본의 표 머리줄. 붙은 사본이 아니라 내용 안의 것이다. */
 const rankingHead = (page: Page) => page.locator('[data-testid="screen-head"] + * > *');
 /** 랭킹 견본의 한 줄. */

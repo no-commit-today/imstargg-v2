@@ -572,11 +572,21 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
         <PageState type="update" title="업데이트가 필요해요" actions={<Button variant="primary" onPress={ignore}>업데이트</Button>} />
       </Line>
     ),
-    "not-found": <Line><PageState type="not-found" title="브롤러를 찾을 수 없어요" actions={HOME} /></Line>,
+    "not-found": (
+      <Line>
+        <PageState
+          type="not-found"
+          code="404"
+          title="페이지를 찾을 수 없어요"
+          actions={<Button variant="primary" role="link" onPress={ignore}>홈으로</Button>}
+        />
+      </Line>
+    ),
     "no-record": (
       <Line>
         <PageState
           type="no-record"
+          live
           tag="#2PQ9L8YV"
           title="플레이어 기록이 아직 없어요"
           actions={<><Button variant="primary" icon="refresh-cw" onPress={ignore}>불러오기</Button>{HOME}</>}
@@ -589,6 +599,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
       <Line>
         <PageState
           type="load-failed"
+          live
           tag="#2PQ9L8YV"
           title="플레이어 기록이 아직 없어요"
           status="불러오지 못했어요"
@@ -600,16 +611,22 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     ),
     missing: (
       <Line>
-        <PageState type="missing" title="게임에 없는 플레이어 태그예요">
-          <View style={{ flexDirection: "row", alignSelf: "stretch", gap: space[8] }}>
-            <View style={{ flex: 1 }}>
-              <Choosing start="#2PQ9L8YV">
-                {(value, write) => <SearchField label="플레이어 태그" placeholder="" clearable={false} value={value} onValueChange={write} onSubmit={ignore} />}
-              </Choosing>
-            </View>
-            <Button variant="primary" onPress={ignore}>다시 검색</Button>
-          </View>
-          {HOME}
+        <PageState
+          type="missing"
+          live
+          title="게임에 없는 플레이어 태그예요"
+          search={
+            <>
+              <View style={{ flex: 1 }}>
+                <Choosing start="#2PQ9L8YV">
+                  {(value, write) => <SearchField label="플레이어 태그" placeholder="" clearable={false} value={value} onValueChange={write} onSubmit={ignore} />}
+                </Choosing>
+              </View>
+              <Button variant="primary" onPress={ignore}>다시 검색</Button>
+            </>
+          }
+          actions={HOME}
+        >
           {TAG_GUIDE}
         </PageState>
       </Line>
