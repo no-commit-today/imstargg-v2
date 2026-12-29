@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import type { ReactNode, Ref } from "react";
+import { Pressable, StyleSheet, View, type HostInstance } from "react-native";
 import { useFontScale } from "~/ds/fontScale";
 import { Icon } from "~/ds/Icon";
 import { Reveal, Turn } from "~/ds/motion";
@@ -35,10 +35,12 @@ type Props<K extends string> = {
   /** 표의 끝 줄이라 아래 모서리가 둥글다. */
   last?: boolean;
   expand?: Expand;
+  /** 줄을 덮는 누르는 면. 읽기 초점을 이 줄로 옮길 때 쓴다. onPress 가 있는 줄에만 있다. */
+  ref?: Ref<HostInstance>;
 };
 
 /** 표의 한 줄. 누르는 면이 줄을 덮고, 펼침 단추는 그 위의 형제다. 면 안에 넣으면 읽기 도구가 단추를 고르지 못한다. */
-export function TableRow<K extends string>({ columns, cells, label, onPress, dim = false, last = false, expand }: Props<K>): ReactNode {
+export function TableRow<K extends string>({ columns, cells, label, onPress, dim = false, last = false, expand, ref }: Props<K>): ReactNode {
   const scale = useFontScale();
   const pressedBg = useColors()["surface-hover"];
   const covered = onPress !== undefined;
@@ -50,6 +52,7 @@ export function TableRow<K extends string>({ columns, cells, label, onPress, dim
           <View style={[styles.row, { height: rowHeight(scale) }]}>
             {covered ? (
               <Pressable
+                ref={ref}
                 role="link"
                 aria-label={label}
                 onPress={onPress}

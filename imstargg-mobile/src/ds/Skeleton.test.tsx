@@ -39,6 +39,12 @@ test("얼굴이 올 자리는 얼굴과 크기가 같고, 얼굴처럼 배율을
   expect(playerWait).toEqual(player);
 });
 
+test("`fill` 은 칸을 다 채우고, 모서리가 없고, 배율을 곱하지 않는다", async () => {
+  Dimensions.set({ window: { ...Dimensions.get("window"), fontScale: 1.3 } });
+  await render(<Skeleton shape="fill" />, { wrapper: FontScaleProvider });
+  expect(looks()).toMatchObject([{ width: "100%", height: "100%", borderRadius: 0 }]);
+});
+
 test("모서리는 글자 줄이 4, 나머지가 6 이고 바꿀 수 있다", async () => {
   await render(
     <>

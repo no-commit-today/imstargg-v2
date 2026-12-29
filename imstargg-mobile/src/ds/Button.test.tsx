@@ -19,6 +19,12 @@ test("누르면 부르고 보이는 글자가 이름이다", async () => {
   expect(onPress).toHaveBeenCalledTimes(1);
 });
 
+test("`label` 을 주면 그 이름으로 읽히고 보이는 글자는 그대로다", async () => {
+  await render(<Button variant="primary" label="#2PQ9L8YV 플레이어 불러오기" onPress={jest.fn()}>불러오기</Button>);
+  expect(screen.getByRole("button", { name: "#2PQ9L8YV 플레이어 불러오기" })).toBeOnTheScreen();
+  expect(screen.getByText("불러오기")).toBeOnTheScreen();
+});
+
 test("이동하는 버튼은 링크로 읽힌다", async () => {
   await render(<Button variant="secondary" role="link" onPress={jest.fn()}>홈으로</Button>);
   expect(screen.getByRole("link", { name: "홈으로" })).toBeOnTheScreen();
@@ -107,6 +113,15 @@ test("그림뿐인 버튼도 이동하면 링크로 읽히고, 색을 정할 수
   await render(<IconButton icon="search" label="통합 검색" role="link" color="ink" onPress={jest.fn()} />);
   expect(screen.getByRole("link", { name: "통합 검색" })).toBeOnTheScreen();
   expect(screen.container.queryAll((node) => node.type === "RNSVGPath")[0]!.props.stroke.payload).toBe(processColor(colors.ink));
+});
+
+test("`down` 은 놓인 면의 하락 색이다", async () => {
+  await render(
+    <Surface name="profile">
+      <IconButton icon="circle-alert" iconSize={16} label="태그 #2YQ8L0CC 복사" color="down" onPress={jest.fn()} />
+    </Surface>,
+  );
+  expect(screen.container.queryAll((node) => node.type === "RNSVGPath")[0]!.props.stroke.payload).toBe(processColor(surfaceColors.profile.down));
 });
 
 // 창을 닫으면 이 ref 로 읽기 초점이 돌아온다

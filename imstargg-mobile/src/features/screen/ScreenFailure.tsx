@@ -3,11 +3,11 @@ import { useState, type ReactNode } from "react";
 import { StyleSheet } from "react-native";
 import { routes } from "@/lib/routes";
 import { Button } from "~/ds/Button";
+import { Gutter } from "~/ds/Gutter";
 import { PageState } from "~/ds/StateView";
 import { space } from "~/ds/tokens";
 import { recheckOnline } from "~/platform/queryManagers";
 import { useIsOnline } from "~/platform/useIsOnline";
-import { Gutter } from "./Gutter";
 import { ScreenScroll } from "./ScreenScroll";
 
 type Props = { retrying: boolean; onRetry: () => void };

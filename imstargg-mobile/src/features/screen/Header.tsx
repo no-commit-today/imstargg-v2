@@ -4,11 +4,11 @@ import { routes } from "@/lib/routes";
 import { siteConfig } from "@/lib/site";
 import { IconButton } from "~/ds/Button";
 import { GameImage } from "~/ds/GameImage";
+import { CONTENT_MAX } from "~/ds/Gutter";
 import { Surface } from "~/ds/Surface";
 import { Text } from "~/ds/Text";
 import { colors, sizes, space } from "~/ds/tokens";
 import { TOUCH_MIN } from "~/ds/touch";
-import { CONTENT_MAX } from "./Gutter";
 import { HEADER_HEIGHT } from "./headerState";
 import { useOpenMenu } from "./useOpenMenu";
 

@@ -41,3 +41,13 @@ test("설명이 있는 이름에만 물음표가 서고, 누르면 뜻이 뜬다
   await fireEvent.press(screen.getByRole("button", { name: "밴률 설명" }));
   expect(screen.getByText(DESCRIPTION)).toBeOnTheScreen();
 });
+
+// 정보 창에는 이름을 모르는 수치(`?`)가 한 묶음에 둘 있다
+test("이름이 같은 항목 둘을 모두 그리고 React 가 경고하지 않는다", async () => {
+  const error = jest.spyOn(console, "error").mockImplementation(() => undefined);
+  await renderScreen(<DetailList items={[{ term: "?", value: "1,120" }, { term: "?", value: "2,240" }]} />);
+  expect(screen.getAllByText("?")).toHaveLength(2);
+  expect(screen.getByText("1,120")).toBeOnTheScreen();
+  expect(screen.getByText("2,240")).toBeOnTheScreen();
+  expect(error).not.toHaveBeenCalled();
+});

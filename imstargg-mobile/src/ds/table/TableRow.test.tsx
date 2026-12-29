@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { useState } from "react";
-import { Dimensions, Pressable, StyleSheet } from "react-native";
+import { createRef, useState } from "react";
+import { AccessibilityInfo, Dimensions, Pressable, StyleSheet, type HostInstance } from "react-native";
 import { Chip } from "~/ds/Chip";
 import { FontScaleProvider } from "~/ds/fontScale";
+import { moveReader } from "~/ds/moveReader";
 import { Surface } from "~/ds/Surface";
 import { TierBadge } from "~/ds/TierBadge";
 import { colors, motion, surfaceColors, tierColors } from "~/ds/tokens";
@@ -131,6 +132,18 @@ test("`onPress` 가 없는 줄에서는 칸 안의 버튼이 눌리고 읽힌다
   expect(screen.getAllByRole("link")).toHaveLength(1);
   expect(screen.getByText("55.8%")).toBeOnTheScreen();
   expect(screen.getByRole("img", { name: "티어 S" })).toBeOnTheScreen();
+});
+
+test("`ref` 는 줄을 덮는 면에 닿고, 읽기 초점이 그 줄로 간다", async () => {
+  jest.useFakeTimers();
+  const target = createRef<HostInstance>();
+  await render(<TableRow ref={target} columns={COLUMNS} cells={CELLS} label={LABEL} onPress={jest.fn()} expand={expand} />);
+  moveReader(target);
+  const sent = jest.mocked(AccessibilityInfo.sendAccessibilityEvent).mock.calls;
+  expect(sent).toHaveLength(0);
+  jest.runOnlyPendingTimers();
+  expect(sent).toEqual([[expect.objectContaining({ props: expect.objectContaining({ accessibilityLabel: LABEL }) }), "focus"]]);
+  jest.useRealTimers();
 });
 
 test("`dim` 이면 이름과 숫자가 `ink-3` 이다", async () => {

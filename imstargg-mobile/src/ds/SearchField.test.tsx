@@ -53,6 +53,12 @@ test("보낼 곳이 없으면 엔터가 아무 일도 하지 않는다", async (
   expect(input()).toHaveDisplayValue("콜트");
 });
 
+test("`autoFocus` 를 준 칸만 스스로 초점을 받는다", async () => {
+  await render(<><SearchField {...base} autoFocus /><SearchField {...base} label="플레이어 태그" /></>);
+  expect(input()).toHaveProp("autoFocus", true);
+  expect(screen.getByRole("searchbox", { name: "플레이어 태그" }).props.autoFocus).toBeFalsy();
+});
+
 test("글자 배율이 1.3 에서 멈춘다", async () => {
   Dimensions.set({ window: { ...Dimensions.get("window"), fontScale: 2 } });
   await render(<Typing />, { wrapper: FontScaleProvider });
@@ -65,14 +71,12 @@ test("이름과 태그를 적는 칸이라 기기가 글을 고치거나 채우�
   expect(input().props).toMatchObject({ autoCorrect: false, autoCapitalize: "none", autoComplete: "off", enterKeyHint: "search" });
 });
 
-test("놓인 면의 채움을 쓰고, `plain` 이면 바탕이 없다", async () => {
+test("놓인 면의 채움을 쓴다", async () => {
   const boxColor = () => StyleSheet.flatten(input().parent!.props.style).backgroundColor;
   await render(<SearchField {...base} />);
   expect(boxColor()).toBe(surfaceColors.canvas["control-bg"]);
   await screen.rerender(<Surface name="float"><SearchField {...base} /></Surface>);
   expect(boxColor()).toBe(surfaceColors.float["control-bg"]);
-  await screen.rerender(<SearchField {...base} plain />);
-  expect(boxColor()).toBeUndefined();
 });
 
 test("돋보기를 눌러도 뒤의 칸이 눌린다", async () => {

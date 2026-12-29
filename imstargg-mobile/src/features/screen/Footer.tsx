@@ -2,11 +2,11 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { routes } from "@/lib/routes";
 import { siteConfig } from "@/lib/site";
+import { Gutter } from "~/ds/Gutter";
 import { Text } from "~/ds/Text";
 import { colors, space } from "~/ds/tokens";
 import { TOUCH_MIN, touchSlop } from "~/ds/touch";
 import { openLink, WEB_ORIGIN } from "~/platform/openLink";
-import { Gutter } from "./Gutter";
 
 const POLICY = "Supercell's Fan Content Policy";
 const POLICY_URL = "https://www.supercell.com/fan-content-policy";

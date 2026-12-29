@@ -13,10 +13,12 @@ const SHAPES = {
   /** 폭은 브롤러 초상 32 와 같다. */
   portrait: { width: 52, height: FACE, corner: 6 },
   avatar: { width: FACE, height: FACE, corner: 6 },
+  /** 크기와 비율은 감싼 칸이 정한다. */
+  fill: { width: "100%", height: "100%", corner: null },
 } as const;
 
 type Props = {
-  /** line 은 글자 자리라 글자 배율을 따라 높아진다. portrait 와 avatar 는 얼굴 · 버튼처럼 배율을 따르지 않는 자리다. */
+  /** line 은 글자 자리라 글자 배율을 따라 높아진다. portrait 와 avatar 는 얼굴 · 버튼처럼 배율을 따르지 않는 자리다. fill 은 칸을 다 채운다. */
   shape?: keyof typeof SHAPES;
   width?: DimensionValue;
   height?: number;
@@ -26,6 +28,8 @@ type Props = {
 /** 불러오는 동안 값이 올 자리를 채우는 덩어리. 자리는 처음부터 잡는다. */
 export function Skeleton({ shape = "line", width, height, corner }: Props) {
   const usual = SHAPES[shape];
+  const tall = height ?? usual.height;
+  const rounded = corner ?? usual.corner;
   const scale = useFontScale();
   const line = useColors().line;
   const shown = useDelayed(true, DELAY_MS);
@@ -34,8 +38,8 @@ export function Skeleton({ shape = "line", width, height, corner }: Props) {
       aria-hidden
       style={{
         width: width ?? usual.width,
-        height: (height ?? usual.height) * (shape === "line" ? scale : 1),
-        borderRadius: radius[corner ?? usual.corner],
+        height: shape === "line" && typeof tall === "number" ? tall * scale : tall,
+        borderRadius: rounded === null ? 0 : radius[rounded],
         backgroundColor: shown ? line : undefined,
       }}
     />

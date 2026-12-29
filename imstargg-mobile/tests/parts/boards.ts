@@ -111,6 +111,7 @@ export const PLACES: Record<string, Place> = {
   "delta/up": { board: "AppPlayer", at: '.isg-delta--up:text-is("+8")' },
   "delta/down": { board: "AppPlayer", at: '.isg-delta--down:text-is("−6")' },
   "delta/flat": { none: "시안의 전투는 모두 트로피가 오르거나 내린다" },
+  "delta/label": { board: "AppPlayer", at: ".isg-recent__title > .isg-delta" },
 
   "chip/text": { board: "AppPlayer", at: '.l-tag:text-is("챌린지")' },
   "chip/image": { board: "AppBrawler", at: ".isg-tag" },
@@ -137,6 +138,7 @@ export const PLACES: Record<string, Place> = {
 
   "icon-button/20": { board: "AppMatchups", at: ".isg-dialog__head > .isg-btn" },
   "icon-button/16": { board: "AppClub", at: ".isg-profile__tagline > .isg-btn" },
+  "icon-button/failed": { none: "복사에 실패한 2초 동안만 보인다. 시안에 없다" },
 
   "segmented-control/fill": { board: "AppClub", at: ".isg-seg", press: "멤버" },
   "segmented-control/canvas": { board: "AppBrawler", at: '.isg-seg[aria-label="상대 목록"]', press: "어려운 상대" },
@@ -146,6 +148,7 @@ export const PLACES: Record<string, Place> = {
 
   "tabs/count": { board: "AppPlayer", at: ".isg-tabs", press: "배틀" },
   "tabs/count-current": { board: "AppPlayerBrawlers", at: ".isg-tabs", press: "브롤러" },
+  "tabs/count-waiting": { board: "AppLoadingPlayer", at: ".isg-tabs", press: "배틀" },
   "tabs/four": { board: "AppBrawler", at: ".isg-tabs", press: "개요" },
   "tabs/start": { board: "AppRanking", at: ".isg-tabs", press: "플레이어" },
   "tabs/start-last": { board: "AppSelectLong", at: ".isg-tabs", press: "브롤러별" },
@@ -153,7 +156,6 @@ export const PLACES: Record<string, Place> = {
   "search-field/filled": { board: "AppSearch", at: ".isg-search" },
   "search-field/tag": { board: "AppSearch?state=tag", at: ".isg-search" },
   "search-field/empty": { board: "AppMeta", at: ".isg-search" },
-  "search-field/plain": { board: "AppHome", at: ".isg-home__form" },
 
   "select/canvas": { board: "AppMeta", at: ".isg-select" },
   "select/card": { board: "AppPlayer", at: ".isg-card__head > .isg-select" },
@@ -179,6 +181,7 @@ export const PLACES: Record<string, Place> = {
   "skeleton/line": { board: "AppLoadingPlayer", at: '.l-battle__line > .isg-skeleton[style="width: 112px"]' },
   "skeleton/portrait": { board: "AppLoadingMeta", at: ".isg-skeleton--portrait" },
   "skeleton/avatar": { board: "AppLoadingRanking", at: ".isg-skeleton--avatar" },
+  "skeleton/fill": { board: "AppLoadingHome", at: ".isg-best__card > .isg-skeleton" },
   "skeleton/button": { board: "AppLoadingPlayer", at: ".isg-refresh > .isg-skeleton" },
 
   "state-view/offline": { board: "AppOfflineHome", at: ".isg-card" },

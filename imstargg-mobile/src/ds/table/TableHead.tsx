@@ -14,10 +14,11 @@ import { alignOf, cellStyle, type TableColumn } from "./columns";
 const SIZE = sizes["control-h"];
 const ORDER_NAMES = { descending: "내림차순", ascending: "오름차순" } as const;
 
-type Props<K extends string> = {
+type Props<K extends string, S extends K> = {
   columns: readonly TableColumn<K>[];
-  sort?: TableSort<K>;
-  onSort?: (next: TableSort<K>) => void;
+  /** 정렬하는 열(S)만 담은 상태. sortable 인 열은 모두 S 에 든다. */
+  sort?: TableSort<S>;
+  onSort?: (next: TableSort<S>) => void;
   /** 거르기를 바꿔 새 값을 기다리는 동안 머리 아래에 띠가 선다. */
   busy?: boolean;
   /** 위 한 줄 아래에 붙은 모습. 모서리가 각지다. */
@@ -25,7 +26,7 @@ type Props<K extends string> = {
 };
 
 /** 표의 머리줄. 표를 통째로 그리는 부품은 없고, 머리와 줄이 같은 열을 읽는다. */
-export function TableHead<K extends string>({ columns, sort, onSort, busy = false, stuck = false }: Props<K>): ReactNode {
+export function TableHead<K extends string, S extends K = K>({ columns, sort, onSort, busy = false, stuck = false }: Props<K, S>): ReactNode {
   const scale = useFontScale();
   const waiting = useDelayed(busy, motion["delay-busy"]);
   return (
@@ -42,7 +43,7 @@ export function TableHead<K extends string>({ columns, sort, onSort, busy = fals
                     align={alignOf(column)}
                     last={i === columns.length - 1}
                     order={sort?.key === column.key ? sort.order : null}
-                    onSort={(order) => onSort?.({ key: column.key, order })}
+                    onSort={(order) => onSort?.({ key: column.key as S, order })}
                   />
                 ) : (
                   <Text type="label" color="ink-3" lines={1}>{column.title}</Text>

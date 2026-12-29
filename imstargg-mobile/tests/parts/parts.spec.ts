@@ -119,6 +119,8 @@ async function openBoard(page: Page, { board, at, focus, press }: Placed) {
   if (focus) await page.locator(focus).filter({ visible: true }).first().focus();
   const found = page.locator(at).filter({ visible: true }).first();
   if (press) await found.evaluate((el) => el instanceof HTMLDetailsElement && el.setAttribute("open", ""));
+  // 글 속의 조각은 상자가 글자의 높이다. 앱의 글자처럼 줄의 높이로 잰다
+  await found.evaluate((el: HTMLElement) => getComputedStyle(el).display === "inline" && (el.style.display = "inline-block"));
   return drawn(found);
 }
 

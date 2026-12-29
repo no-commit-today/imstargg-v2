@@ -2,9 +2,9 @@ import { useRouter } from "expo-router";
 import { StyleSheet } from "react-native";
 import { routes } from "@/lib/routes";
 import { Button } from "~/ds/Button";
+import { Gutter } from "~/ds/Gutter";
 import { PageState } from "~/ds/StateView";
 import { space } from "~/ds/tokens";
-import { Gutter } from "~/features/screen/Gutter";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
 
 /** 없는 주소로 왔다. */

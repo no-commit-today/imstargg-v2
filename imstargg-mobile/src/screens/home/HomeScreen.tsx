@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { eventQueries } from "@/domains/event/queries";
+import { Gutter } from "~/ds/Gutter";
 import { Text } from "~/ds/Text";
 import { Footer } from "~/features/screen/Footer";
-import { Gutter } from "~/features/screen/Gutter";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
 import { useIsOnline } from "~/platform/useIsOnline";
 

@@ -4,7 +4,7 @@ import appJson from "../../app.json";
 import { FontScaleProvider } from "./fontScale";
 import { Surface } from "./Surface";
 import { Text } from "./Text";
-import { surfaceColors, tierColors } from "./tokens";
+import { surfaceColors, textStyles, tierColors } from "./tokens";
 
 beforeEach(() => Dimensions.set({ window: { ...Dimensions.get("window"), fontScale: 1.15 } }));
 
@@ -16,6 +16,21 @@ test("크기 · 줄 높이 · 자간에 배율을 곱한다", async () => {
 test("fixed 는 곱하지 않는다", async () => {
   await render(<Text type="metric-md" fixed>52%</Text>, { wrapper: FontScaleProvider });
   expect(screen.getByText("52%")).toHaveStyle({ fontSize: 22, lineHeight: 28, letterSpacing: -0.44 });
+});
+
+test("`maxScale` 보다 커지지 않고, 1 보다 작게 주어도 1배 아래로 줄지 않는다", async () => {
+  await render(
+    <>
+      <Text type="data" maxScale={1.1}>좁은 칸</Text>
+      <Text type="data" maxScale={0.8}>더 좁은 칸</Text>
+      <Text type="data" maxScale={1.3}>넉넉한 칸</Text>
+    </>,
+    { wrapper: FontScaleProvider },
+  );
+  const { fontSize, lineHeight } = textStyles.data;
+  for (const [text, scale] of [["좁은 칸", 1.1], ["더 좁은 칸", 1], ["넉넉한 칸", 1.15]] as const) {
+    expect(screen.getByText(text)).toHaveStyle({ fontSize: fontSize * scale, lineHeight: lineHeight * scale });
+  }
 });
 
 test("lines 는 줄 수와 말줄임을 준다", async () => {

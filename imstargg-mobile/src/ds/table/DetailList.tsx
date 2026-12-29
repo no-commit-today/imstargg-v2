@@ -20,8 +20,9 @@ export function DetailList({ items }: { items: readonly DetailItem[] }) {
   const color = useValueColor();
   return (
     <View style={styles.list}>
-      {items.map(({ term, description, full, value }) => (
-        <View key={term} collapsable={false} style={full ? styles.full : styles.half}>
+      {items.map(({ term, description, full, value }, i) => (
+        // 이름은 겹칠 수 있다
+        <View key={i} collapsable={false} style={full ? styles.full : styles.half}>
           <View style={styles.term}>
             <Text type="label" color="ink-2">{term}</Text>
             {description ? <MetricDescription metric={term} text={description} /> : null}

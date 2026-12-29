@@ -23,7 +23,7 @@ import { Surface, type ColorName } from "~/ds/Surface";
 import { Tabs } from "~/ds/Tabs";
 import { Text, type TextType } from "~/ds/Text";
 import { TierBadge } from "~/ds/TierBadge";
-import { colors, radius, space, surfaceColors, tierColors } from "~/ds/tokens";
+import { colors, space, surfaceColors, tierColors } from "~/ds/tokens";
 import { TOUCH_MIN } from "~/ds/touch";
 import { Footer } from "~/features/screen/Footer";
 import { ENEMY_TABLE, TABLES } from "./table";
@@ -178,10 +178,14 @@ const PICK_RATE = <Metric name="픽률" text="전투 100판에 이 브롤러가 
 const HOME = <Button variant="secondary" role="link" onPress={ignore}>홈으로</Button>;
 const TAG_GUIDE = <Button variant="text" icon="circle-question-mark" onPress={ignore}>태그 찾는 법</Button>;
 
+/** 홈의 카드 셋이 380 을 사이 8 로 나눈 폭. */
+const BEST_CARD = (380 - space[8] * 2) / 3;
+
 const PLAYER_TABS = [
   { key: "battles", label: "배틀" },
   { key: "brawlers", label: "브롤러", count: "107/108" },
 ] as const;
+const WAITING_PLAYER_TABS = [PLAYER_TABS[0], { ...PLAYER_TABS[1], count: null }] as const;
 const RANKING_TABS = [
   { key: "players", label: "플레이어" },
   { key: "clubs", label: "클럽" },
@@ -217,8 +221,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     ultra: <BrawlerAvatar name="카제" rarity="ultra" imageUrl={null} />,
     initial: <BrawlerAvatar name="콜트" rarity="rare" imageUrl={null} />,
     "24": <BrawlerAvatar name="콜트" rarity="rare" size={24} imageUrl={COLT} />,
-    // 홈의 카드 셋이 380 을 사이 8 로 나눈 폭
-    fill: <View style={{ width: (380 - space[8] * 2) / 3 }}><BrawlerAvatar name="콜트" rarity="rare" size="fill" imageUrl={COLT} /></View>,
+    fill: <View style={{ width: BEST_CARD }}><BrawlerAvatar name="콜트" rarity="rare" size="fill" imageUrl={COLT} /></View>,
     pin: <BrawlerAvatar name="불" type="pin" size={24} imageUrl={`${PIN}/16000002.webp`} />,
     "pin-initial": <BrawlerAvatar name="스튜" type="pin" size={24} imageUrl={null} />,
     player: <BrawlerAvatar name="Moonlight" type="player" imageUrl="https://cdn.imstargg.com/player/icon/28000624.png" />,
@@ -242,6 +245,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     up: <Delta value={8} />,
     down: <Delta value={-6} />,
     flat: <Delta value={0} />,
+    label: <Delta value={84} type="label" />,
   },
   chip: {
     text: <Chip>챌린지</Chip>,
@@ -274,6 +278,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
   "icon-button": {
     "20": <Surface name="float"><IconButton icon="x" label="닫기" onPress={ignore} /></Surface>,
     "16": <Surface name="profile"><IconButton icon="copy" iconSize={16} label="태그 #2YQ8L0CC 복사" onPress={ignore} /></Surface>,
+    failed: <Surface name="profile"><IconButton icon="circle-alert" iconSize={16} color="down" label="태그 #2YQ8L0CC 복사" onPress={ignore} /></Surface>,
   },
   "segmented-control": {
     fill: (
@@ -348,6 +353,15 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
         </Choosing>
       </Line>
     ),
+    "count-waiting": (
+      <Line>
+        <Loading>
+          <Choosing start="brawlers">
+            {(current, choose) => <Tabs label="플레이어 보기" items={WAITING_PLAYER_TABS} current={current} onPress={choose} />}
+          </Choosing>
+        </Loading>
+      </Line>
+    ),
     // 목차는 화면 끝까지 뻗은 띠 안에 있다
     four: (
       <View style={{ alignSelf: "stretch", marginHorizontal: -space[16], paddingHorizontal: space[16], backgroundColor: colors.canvas }}>
@@ -399,18 +413,6 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
         <Choosing start="">
           {(value, write) => <SearchField label="브롤러 이름 검색" placeholder="브롤러 이름" value={value} onValueChange={write} />}
         </Choosing>
-      </Line>
-    ),
-    plain: (
-      <Line>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: space[8], padding: space[6], borderRadius: radius[16], backgroundColor: colors.surface }}>
-          <View style={{ flex: 1 }}>
-            <Choosing start="">
-              {(value, write) => <SearchField plain label="통합 검색" placeholder="#태그 또는 이름" value={value} onValueChange={write} onSubmit={ignore} />}
-            </Choosing>
-          </View>
-          <Button variant="primary" onPress={ignore}>검색</Button>
-        </View>
       </Line>
     ),
   },
@@ -523,6 +525,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     line: <Loading><Skeleton width={112} /></Loading>,
     portrait: <Loading><Skeleton shape="portrait" /></Loading>,
     avatar: <Loading><Skeleton shape="avatar" /></Loading>,
+    fill: <Loading><View style={{ width: BEST_CARD, aspectRatio: 1000 / 617 }}><Skeleton shape="fill" /></View></Loading>,
     button: <Surface name="profile"><Loading><Skeleton shape="avatar" width={112} height={44} corner={12} /></Loading></Surface>,
   },
   "state-view": {

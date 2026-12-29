@@ -8,9 +8,15 @@ function changeOf(value: number) {
   return { sign: "", tone: "ink-3" } as const;
 }
 
+type Props = {
+  value: number | null;
+  /** 최근 전투 요약의 제목 줄에서는 label 이다. */
+  type?: "data-strong" | "label";
+};
+
 /** 전투로 오르내린 트로피. 값이 없으면 그리지 않는다. */
-export function Delta({ value }: { value: number | null }) {
+export function Delta({ value, type = "data-strong" }: Props) {
   if (value === null) return null;
   const { sign, tone } = changeOf(value);
-  return <Text type="data-strong" color={tone}>{`${sign}${formatNumber(Math.abs(value))}`}</Text>;
+  return <Text type={type} color={tone}>{`${sign}${formatNumber(Math.abs(value))}`}</Text>;
 }

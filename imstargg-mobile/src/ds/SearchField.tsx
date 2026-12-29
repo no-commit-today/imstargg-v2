@@ -22,14 +22,14 @@ type Props = {
   onSubmit?: (value: string) => void;
   /** 값이 있을 때 지우기 버튼을 보인다. */
   clearable?: boolean;
-  /** 이미 바탕이 있는 상자 안에 놓여 자기 바탕을 칠하지 않는다. */
-  plain?: boolean;
+  /** 처음 나타날 때 스스로 초점을 받는다. */
+  autoFocus?: boolean;
   /** 글을 적는 칸. 화면이 초점을 옮길 때 쓴다. */
   ref?: Ref<HostInstance>;
 };
 
 /** 검색어를 적는 칸. */
-export function SearchField({ label, placeholder, value, onValueChange, onSubmit, clearable = true, plain = false, ref }: Props) {
+export function SearchField({ label, placeholder, value, onValueChange, onSubmit, clearable = true, autoFocus = false, ref }: Props) {
   const input = useRef<TextInputInstance>(null);
   useImperativeHandle(ref, () => input.current!, []);
   const colors = useColors();
@@ -39,7 +39,7 @@ export function SearchField({ label, placeholder, value, onValueChange, onSubmit
     input.current?.focus();
   };
   return (
-    <View style={[styles.box, !plain && { backgroundColor: colors["control-bg"] }]}>
+    <View style={[styles.box, { backgroundColor: colors["control-bg"] }]}>
       <View style={styles.icon}>
         <Icon name="search" size={ICON} color={colors["ink-3"]} />
       </View>
@@ -49,6 +49,7 @@ export function SearchField({ label, placeholder, value, onValueChange, onSubmit
         aria-label={label}
         placeholder={placeholder}
         value={value}
+        autoFocus={autoFocus}
         onChangeText={onValueChange}
         onSubmitEditing={onSubmit && (({ nativeEvent }) => onSubmit(nativeEvent.text))}
         autoCorrect={false}

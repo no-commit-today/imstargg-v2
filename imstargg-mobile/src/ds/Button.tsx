@@ -20,6 +20,8 @@ type ButtonProps = {
   variant: keyof typeof LOOKS;
   /** 동사 하나. */
   children: string;
+  /** 읽을 이름. 보이는 글자보다 자세히 읽을 때만 준다. */
+  label?: string;
   onPress: () => void;
   icon?: IconName;
   /** 진행 중. 채움은 그대로 두고 아이콘만 돌고 누름을 받지 않는다. */
@@ -32,7 +34,7 @@ type ButtonProps = {
 };
 
 /** 할 일을 거는 버튼. */
-export function Button({ variant, children, onPress, icon, busy = false, disabled = false, role = "button", ref }: ButtonProps) {
+export function Button({ variant, children, label, onPress, icon, busy = false, disabled = false, role = "button", ref }: ButtonProps) {
   const colors = useColors();
   // 아이콘이 없던 버튼은 진행 아이콘이 생기며 넓어지므로 금방 끝나는 일에는 넣지 않는다
   const waiting = useDelayed(busy && !icon, motion["delay-busy"]);
@@ -43,7 +45,7 @@ export function Button({ variant, children, onPress, icon, busy = false, disable
       ref={ref}
       role={role}
       // 안드로이드는 진행 중이면 안의 글자를 읽지 않는다
-      aria-label={children}
+      aria-label={label ?? children}
       aria-busy={busy}
       disabled={disabled || busy}
       onPress={onPress}
@@ -69,7 +71,7 @@ type IconButtonProps = {
   label: string;
   onPress: () => void;
   iconSize?: 16 | 20;
-  color?: "ink" | "ink-2";
+  color?: "ink" | "ink-2" | "down";
   /** 다른 화면으로 이동하면 link. */
   role?: "button" | "link";
   /** 창을 여는 버튼이면 그 창의 opener 로 넘긴다. */

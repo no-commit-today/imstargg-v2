@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import type { ReactElement } from "react";
-import type { PressableProps } from "react-native";
+import { Dimensions, StyleSheet, type PressableProps } from "react-native";
+import { FontScaleProvider } from "./fontScale";
 import { Tabs } from "./Tabs";
 import { colors, textStyles } from "./tokens";
 
@@ -13,6 +14,33 @@ test("탭의 덧붙임이 이름에 읽힌다", async () => {
   await render(<Tabs label="플레이어 보기" items={ITEMS} current="battles" onPress={jest.fn()} />);
   expect(screen.getByRole("tab", { name: "브롤러 107/108" })).toBeOnTheScreen();
   expect(screen.getByRole("tab", { name: "배틀" })).toBeOnTheScreen();
+});
+
+test.each([1, 1.3])("개수를 기다리는 동안 이름만 읽히고, 값이 와도 높이가 같다: 글자 %s배", async (fontScale) => {
+  Dimensions.set({ window: { ...Dimensions.get("window"), fontScale } });
+  const tabs = (count: string | null) => (
+    <Tabs label="플레이어 보기" items={[ITEMS[0], { ...ITEMS[1], count }]} current="battles" onPress={jest.fn()} />
+  );
+  const shapes = () => screen.getAllByRole("tab").map(({ props }) => StyleSheet.flatten(props.style));
+  const countHeight = textStyles.caption.lineHeight * fontScale;
+  await render(tabs(null), { wrapper: FontScaleProvider });
+  expect(screen.getByRole("tab", { name: "브롤러" })).toBeOnTheScreen();
+  const [block] = screen.container.queryAll(({ props }) => props["aria-hidden"] === true);
+  const { width, height } = StyleSheet.flatten(block!.props.style);
+  expect(width).toBe(44);
+  expect(height + StyleSheet.flatten(block!.parent!.props.style).paddingVertical * 2).toBeCloseTo(countHeight);
+  const waiting = shapes();
+  await screen.rerender(tabs("107/108"));
+  expect(screen.getByText("107/108")).toHaveStyle({ lineHeight: countHeight });
+  expect(shapes()).toEqual(waiting);
+});
+
+test("개수를 쓰지 않는 탭은 한 줄 모양 그대로다", async () => {
+  await render(<Tabs label="목차" items={[{ key: "overview", label: "개요" }, { key: "build", label: "빌드" }]} current="overview" onPress={jest.fn()} />);
+  for (const { props } of screen.getAllByRole("tab")) {
+    expect(StyleSheet.flatten(props.style)).toMatchObject({ justifyContent: "center", minHeight: 44 });
+    expect(StyleSheet.flatten(props.style).paddingVertical).toBeUndefined();
+  }
 });
 
 // 안드로이드는 바탕이 없는 View 를 만들지 않아 역할과 이름이 사라진다

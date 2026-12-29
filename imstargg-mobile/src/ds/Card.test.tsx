@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 import { Button } from "./Button";
-import { Card, FoldCard } from "./Card";
+import { Card, CardHead, FoldCard } from "./Card";
 import { Chip } from "./Chip";
 import { Surface } from "./Surface";
 import { Text } from "./Text";
@@ -24,6 +24,18 @@ test("제목이 머리글로 읽히고 옆의 표시와 버튼은 따로 있다"
   expect(onPress).toHaveBeenCalledTimes(1);
   expect(body()).toMatchObject({ paddingHorizontal: 16, paddingBottom: 16 });
   expect(body().paddingTop).toBeUndefined();
+});
+
+test("`CardHead` 는 카드 밖에서도 제목이 머리글이고 버튼이 따로 눌린다", async () => {
+  const onPress = jest.fn();
+  await render(<CardHead title="최근 전투" titleAfter={<Chip>챌린지</Chip>} action={<Button variant="text" onPress={onPress}>전체 보기</Button>} />);
+  const title = screen.getByRole("heading", { name: "최근 전투" });
+  expect(screen.getByText("챌린지")).toBeOnTheScreen();
+  await userEvent.press(screen.getByRole("button", { name: "전체 보기" }));
+  expect(onPress).toHaveBeenCalledTimes(1);
+  // 면은 부르는 쪽이 칠한다
+  const head = StyleSheet.flatten(title.parent!.parent!.props.style);
+  expect([head.backgroundColor, head.borderRadius]).toEqual([undefined, undefined]);
 });
 
 test("제목이 없으면 머리가 없다. 몸통의 위 여백이 그 자리를 채운다", async () => {

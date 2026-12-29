@@ -20,6 +20,8 @@ type Props = Omit<TextProps, "style" | "numberOfLines" | "ellipsizeMode" | "allo
   lines?: number;
   /** 배지와 얼굴의 첫 글자처럼 칸이 고정이라 배율을 곱하지 않는다. */
   fixed?: boolean;
+  /** 칸이 좁아 이 배율까지만 커진다. 1 보다 작아지지는 않는다. */
+  maxScale?: number;
   ref?: Ref<HostInstance>;
   /** 자리(여백 · 늘어나기)만 준다. 글자 모양은 type 이 정한다. */
   style?: StyleProp<ViewStyle>;
@@ -41,7 +43,7 @@ export function textStyle(type: TextType, scale: number): TextStyle {
 }
 
 /** 기기의 자동 확대는 크기마다 비율이 달라 끄고, 숫자 열의 폭과 같은 배율을 곱한다. */
-export function Text({ type, color = "ink", ink, align, underline, lines, fixed, style, ...rest }: Props) {
+export function Text({ type, color = "ink", ink, align, underline, lines, fixed, maxScale = Infinity, style, ...rest }: Props) {
   const scale = useFontScale();
   const colors = useColors();
   return (
@@ -50,7 +52,7 @@ export function Text({ type, color = "ink", ink, align, underline, lines, fixed,
       allowFontScaling={false}
       numberOfLines={lines}
       ellipsizeMode="tail"
-      style={[textStyle(type, fixed ? 1 : scale), { color: ink ?? colors[color], textAlign: align, textDecorationLine: underline ? "underline" : undefined }, style]}
+      style={[textStyle(type, fixed ? 1 : Math.min(scale, Math.max(1, maxScale))), { color: ink ?? colors[color], textAlign: align, textDecorationLine: underline ? "underline" : undefined }, style]}
     />
   );
 }

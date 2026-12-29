@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { useState } from "react";
 import { processColor, StyleSheet, type ViewProps } from "react-native";
 import type { TableSort } from "@/lib/sort";
 import { colors, motion } from "~/ds/tokens";
@@ -42,6 +43,22 @@ test.each([
   await renderScreen(<TableHead columns={COLUMNS} sort={sort} onSort={onSort} />);
   await fireEvent.press(button(name));
   expect(onSort.mock.calls).toEqual([[next]]);
+});
+
+test("정렬하는 열만 담은 상태의 `setSort` 를 그대로 받는다", async () => {
+  const columns: readonly TableColumn<"name" | "role" | "trophies">[] = [
+    { key: "name", title: "플레이어", width: "fill" },
+    { key: "role", title: "역할", width: 60, sortable: true },
+    { key: "trophies", title: "트로피", width: 88, sortable: true },
+  ];
+  function Members() {
+    const [sort, setSort] = useState<TableSort<"role" | "trophies">>({ key: "trophies", order: "descending" });
+    return <TableHead columns={columns} sort={sort} onSort={setSort} />;
+  }
+  await render(<Members />);
+  await fireEvent.press(button("역할 정렬"));
+  expect(button("역할 정렬, 내림차순")).toBeOnTheScreen();
+  expect(button("트로피 정렬")).toBeOnTheScreen();
 });
 
 test("정렬 중인 열만 진하고, 화살표가 오름차순이면 반 바퀴 돌아 위를 향한다", async () => {
