@@ -1,8 +1,10 @@
 import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { createRef } from "react";
+import { AccessibilityInfo, StyleSheet, type HostInstance } from "react-native";
 import { Button } from "./Button";
 import { Card, CardHead, FoldCard } from "./Card";
 import { Chip } from "./Chip";
+import { moveReader } from "./moveReader";
 import { Surface } from "./Surface";
 import { Text } from "./Text";
 import { colors, motion, surfaceColors } from "./tokens";
@@ -36,6 +38,17 @@ test("`CardHead` 는 카드 밖에서도 제목이 머리글이고 버튼이 따
   // 면은 부르는 쪽이 칠한다
   const head = StyleSheet.flatten(title.parent!.parent!.props.style);
   expect([head.backgroundColor, head.borderRadius]).toEqual([undefined, undefined]);
+});
+
+test("`titleRef` 는 제목에 닿고, 읽기 초점이 그 제목으로 간다", async () => {
+  jest.useFakeTimers();
+  const [card, head] = [createRef<HostInstance>(), createRef<HostInstance>()];
+  await render(<><Card title="빌드" titleRef={card}>{inside}</Card><CardHead title="최근 전투" titleRef={head} /></>);
+  for (const target of [card, head]) moveReader(target);
+  jest.runOnlyPendingTimers();
+  const titled = (children: string) => [expect.objectContaining({ props: expect.objectContaining({ role: "heading", children }) }), "focus"];
+  expect(jest.mocked(AccessibilityInfo.sendAccessibilityEvent).mock.calls).toEqual([titled("빌드"), titled("최근 전투")]);
+  jest.useRealTimers();
 });
 
 test("제목이 없으면 머리가 없다. 몸통의 위 여백이 그 자리를 채운다", async () => {

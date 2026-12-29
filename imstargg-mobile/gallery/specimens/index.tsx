@@ -23,6 +23,7 @@ import { Select } from "~/ds/Select";
 import { Skeleton } from "~/ds/Skeleton";
 import { PageState, StateView } from "~/ds/StateView";
 import { Surface, type ColorName } from "~/ds/Surface";
+import { RankCell } from "~/ds/table/RankCell";
 import { Tabs } from "~/ds/Tabs";
 import { Text, type TextType } from "~/ds/Text";
 import { TierBadge } from "~/ds/TierBadge";
@@ -251,9 +252,12 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     "chevron-right": <Icon name="chevron-right" size={16} color={colors["ink-2"]} />,
     "chevrons-up-down": <Icon name="chevrons-up-down" size={14} color={colors["ink-3"]} />,
     "circle-alert": <Icon name="circle-alert" size={16} color={colors.down} />,
+    "circle-dashed": <Icon name="circle-dashed" size={16} color={colors["ink-2"]} />,
     "circle-question-mark": <Icon name="circle-question-mark" size={14} color={colors["ink-3"]} />,
     copy: <Icon name="copy" size={16} color={surfaceColors.profile["ink-2"]} />,
     flame: <Icon name="flame" size={14} color={colors["ink-3"]} />,
+    hourglass: <Icon name="hourglass" size={16} color={colors["ink-2"]} />,
+    info: <Icon name="info" color={colors.ink} />,
     "loader-circle": <Icon name="loader-circle" color={colors["on-ink"]} />,
     "refresh-cw": <Icon name="refresh-cw" color={surfaceColors.profile["on-ink"]} />,
     search: <Icon name="search" color={colors["ink-3"]} />,
@@ -300,6 +304,12 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     flat: <Delta value={0} />,
     label: <Delta value={84} type="label" />,
   },
+  "rank-cell": {
+    first: <RankCell rank={1} change={0} />,
+    up: <RankCell rank={2} change={2} />,
+    down: <RankCell rank={4} change={-1} />,
+    new: <RankCell rank={11} change="new" />,
+  },
   chip: {
     text: <Chip>챌린지</Chip>,
     image: <Surface name="card"><Chip image="/assets/icon_trophy.webp">현재 진행 중</Chip></Surface>,
@@ -318,6 +328,8 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
   },
   "game-text": {
     name: <GameText size="name">콜트</GameText>,
+    // 폭 360 인 화면의 머리에서 초상과 정보 버튼을 뺀 자리
+    "name-long": <GameText size="name" width={80}>다이너마이크</GameText>,
     band: <GameText size="band">젬그랩</GameText>,
     // 폭 360 인 화면의 이벤트 카드(104)에서 그림과 여백을 뺀 자리
     "band-long": <View style={{ width: 70 }}><GameText size="band">5대5 클린 아웃</GameText></View>,

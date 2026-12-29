@@ -172,6 +172,13 @@ test("글자를 1.3배로 키우면 줄이 52 로 높아진다", async () => {
   expect(row().parent).toHaveStyle({ height: 52 });
 });
 
+test("줄의 높이를 준 만큼 선다", async () => {
+  Dimensions.set({ window: { ...Dimensions.get("window"), fontScale: 1.3 } });
+  // 부르는 쪽이 배율을 곱해 준 값이라 다시 곱하지 않는다
+  await render(<TableRow columns={COLUMNS} cells={CELLS} label={LABEL} onPress={jest.fn()} height={66} />, { wrapper: FontScaleProvider });
+  expect(row().parent).toHaveStyle({ height: 66 });
+});
+
 describe("누르는 동안", () => {
   const last = (open: boolean) => <TableRow columns={COLUMNS} cells={CELLS} label={LABEL} onPress={jest.fn()} last expand={{ ...expand, open }} />;
 

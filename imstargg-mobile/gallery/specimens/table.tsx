@@ -3,10 +3,9 @@ import { FlatList, View } from "react-native";
 import { BrawlerAvatar, type Rarity } from "~/ds/BrawlerAvatar";
 import { NameCell, NumberCell } from "~/ds/table/cells";
 import { LAST_BATTLES_WIDTH, RATE_WIDTH, TROPHY_WIDTH, type TableColumn } from "~/ds/table/columns";
+import { RankCell } from "~/ds/table/RankCell";
 import { TableHead } from "~/ds/table/TableHead";
 import { TableRow } from "~/ds/table/TableRow";
-import { Text } from "~/ds/Text";
-import { TierBadge } from "~/ds/TierBadge";
 import { MEMBER_COLUMNS } from "~/screens/club/clubView";
 import { MemberRow, WaitingRow } from "~/screens/club/MemberRow";
 import { BRAWLER_TABLES } from "./brawlers";
@@ -95,7 +94,7 @@ export const TABLES = {
         label="1위, Moonlight, 별빛 클럽, 트로피 98,412"
         onPress={ignore}
         cells={{
-          rank: <TierBadge rank={1} />,
+          rank: <RankCell rank={1} change={0} />,
           name: <NameCell leading={<PlayerIcon id={28000624} name="Moonlight" />} name="Moonlight" sub="별빛 클럽" />,
           trophies: <NumberCell strong>98,412</NumberCell>,
         }}
@@ -109,7 +108,7 @@ export const TABLES = {
         label="5위, Nova, 별빛 클럽, 트로피 95,770"
         onPress={ignore}
         cells={{
-          rank: <Text type="body-compact" color="ink-2">5</Text>,
+          rank: <RankCell rank={5} change={0} />,
           name: <NameCell leading={<PlayerIcon id={28000175} name="Nova" />} name="Nova" sub="별빛 클럽" />,
           trophies: <NumberCell strong>95,770</NumberCell>,
         }}
@@ -123,7 +122,7 @@ export const TABLES = {
         label="5위, 브롤 연구소, 트로피 1,024,330"
         onPress={ignore}
         cells={{
-          rank: <Text type="body-compact" color="ink-2">5</Text>,
+          rank: <RankCell rank={5} change={0} />,
           name: <NameCell leading={<BrawlerAvatar decorative type="club" name="브롤 연구소" imageUrl={`${CDN}/club/badge/8000021.png`} />} name="브롤 연구소" />,
           trophies: <NumberCell strong>1,024,330</NumberCell>,
         }}

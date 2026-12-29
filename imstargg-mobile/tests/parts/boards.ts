@@ -38,6 +38,8 @@ const HEAD_ONLY = "카드의 내용이 화면마다 달라 머리만 견준다. 
 
 const ANCHORED = "셀렉트의 목록과 지표 설명이 뜨는 바탕이다. 내용이 든 창은 그 부품의 견본에서 견준다";
 
+const NO_KEYS = "시안의 지표 카드에는 모두 값이 있다";
+
 const NO_SUCH_RESULT = "시안에 이벤트 묶음과 실패가 없다";
 
 const RENEWAL_BESIDE = "앱은 버튼을 이름 옆에, 문구를 태그 옆에 두고 읽는 차례도 그대로다. 시안은 버튼과 문구를 한 묶음으로 뒤에 둔다";
@@ -99,9 +101,12 @@ export const PLACES: Record<string, Place> = {
   "icon/chevron-right": { board: "AppSearch?state=tag", at: ".l-go > svg" },
   "icon/chevrons-up-down": { board: "AppClub", at: ".isg-table__sort-idle" },
   "icon/circle-alert": { board: "AppPlayerNotFound?state=failed", at: '[role="status"] > svg' },
+  "icon/circle-dashed": { none: NO_KEYS },
   "icon/circle-question-mark": { board: "AppBrawler", at: ".isg-metric-btn > svg" },
   "icon/copy": { board: "AppClub", at: ".isg-profile__tagline svg" },
   "icon/flame": { board: "AppPlayer", at: '.l-stat > .l-ico:has(path[d^="M8.5"])' },
+  "icon/hourglass": { none: NO_KEYS },
+  "icon/info": { board: "AppBrawler", at: ".isg-hero__title > .isg-btn > svg" },
   "icon/loader-circle": { board: "AppPlayerNotFound?state=running", at: '[aria-busy="true"] > svg' },
   "icon/refresh-cw": { board: "AppClub", at: ".isg-refresh svg" },
   "icon/search": { board: "AppHome", at: ".isg-iconswap > svg" },
@@ -145,6 +150,11 @@ export const PLACES: Record<string, Place> = {
   "delta/flat": { none: "시안의 전투는 모두 트로피가 오르거나 내린다" },
   "delta/label": { board: "AppPlayer", at: ".isg-recent__title > .isg-delta" },
 
+  "rank-cell/first": { board: "AppRanking", at: ".isg-table__row:nth-child(1) .isg-rank" },
+  "rank-cell/up": { board: "AppRanking", at: ".isg-table__row:nth-child(2) .isg-rank" },
+  "rank-cell/down": { board: "AppRanking", at: ".isg-table__row:nth-child(4) .isg-rank" },
+  "rank-cell/new": { board: "AppRanking", at: ".isg-table__row:nth-child(11) .isg-rank" },
+
   "chip/text": { board: "AppPlayer", at: '.l-tag:text-is("챌린지")' },
   "chip/image": { board: "AppBrawler", at: ".isg-tag" },
 
@@ -155,6 +165,7 @@ export const PLACES: Record<string, Place> = {
   "game-image/tint": { none: "시안에서 고른 칸은 그림이 없는 '전체' 다" },
 
   "game-text/name": { board: "AppBrawler", at: ".isg-hero__name", skip: { box: "앱은 외곽선이 차지할 폭을 정수로 올린다", weight: ONE_WEIGHT } },
+  "game-text/name-long": { none: "시안의 이름은 줄이지 않아도 들어간다. 줄어드는 것은 폭 360 의 머리다" },
   "game-text/band": { board: "AppMaps", at: '.isg-mode--band > .label:text-is("젬그랩")', skip: { box: "시안의 이름은 띠에 남는 폭을 다 쓴다", weight: ONE_WEIGHT } },
   "game-text/band-long": { none: "시안의 폭 412 에서는 다 들어간다. 줄어드는 것은 폭 360 의 이벤트 카드다" },
 
@@ -377,7 +388,7 @@ export const PLACES: Record<string, Place> = {
 };
 
 /** 누르는 것이 없는 부품. 적지 않은 부품에서 누르는 것을 하나도 찾지 못하면 실패한다. */
-export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar", "tier-badge", "delta", "chip", "mode-tile", "game-image", "game-text", "highlight-text", "skeleton", "stats-meta", "loading-battles", "recent-summary", "trophy-distribution"]);
+export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar", "tier-badge", "delta", "rank-cell", "chip", "mode-tile", "game-image", "game-text", "highlight-text", "skeleton", "stats-meta", "loading-battles", "recent-summary", "trophy-distribution"]);
 
 /** … 로 줄어들어도 되는 글과 까닭. 부품이 아니라 글로 적어 다른 글의 말줄임은 잡는다. 두 글자 이름은 적지 않는다. */
 export const ELLIPSIZED: Record<string, string> = {

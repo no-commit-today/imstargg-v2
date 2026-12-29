@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { useState, type ReactNode, type Ref } from "react";
+import { Pressable, StyleSheet, View, type HostInstance } from "react-native";
 import { Icon } from "./Icon";
 import { Reveal, Turn } from "./motion";
 import { Surface } from "./Surface";
@@ -8,6 +8,8 @@ import { colors, radius, sizes, space } from "./tokens";
 
 type CardHeadProps = {
   title: string;
+  /** 읽기 초점을 이 카드의 제목으로 옮길 때 쓴다. */
+  titleRef?: Ref<HostInstance>;
   /** 제목 바로 뒤의 작은 표시. */
   titleAfter?: ReactNode;
   /** 머리 오른쪽의 버튼이나 셀렉트 하나. */
@@ -15,11 +17,11 @@ type CardHeadProps = {
 };
 
 /** 카드의 머리. 줄이 목록의 칸이라 `Card` 로 감싸지 못하는 묶음은 이것만 쓰고 바탕과 모서리는 스스로 칠한다. */
-export function CardHead({ title, titleAfter, action }: CardHeadProps) {
+export function CardHead({ title, titleRef, titleAfter, action }: CardHeadProps) {
   return (
     <View style={styles.head}>
       <View style={styles.title}>
-        <Text type="title-section" role="heading">{title}</Text>
+        <Text ref={titleRef} type="title-section" role="heading">{title}</Text>
         {titleAfter}
       </View>
       {action}
@@ -34,11 +36,11 @@ type CardProps = Partial<CardHeadProps> & {
 };
 
 /** 묶음 하나를 담는 면. 제목이 없으면 머리를 그리지 않는다. */
-export function Card({ title, titleAfter, action, flush = false, children }: CardProps) {
+export function Card({ title, titleRef, titleAfter, action, flush = false, children }: CardProps) {
   return (
     <View style={styles.card}>
       <Surface name="card">
-        {title ? <CardHead title={title} titleAfter={titleAfter} action={action} /> : null}
+        {title ? <CardHead title={title} titleRef={titleRef} titleAfter={titleAfter} action={action} /> : null}
         {flush ? children : <View style={[styles.body, !title && styles.headless]}>{children}</View>}
       </Surface>
     </View>

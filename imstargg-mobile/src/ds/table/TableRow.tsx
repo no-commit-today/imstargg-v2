@@ -34,13 +34,15 @@ type Props<K extends string> = {
   dim?: boolean;
   /** 표의 끝 줄이라 아래 모서리가 둥글다. */
   last?: boolean;
+  /** 줄의 높이. 글자 배율을 곱한 값이다. 없으면 이름과 작은 줄이 드는 높이다. */
+  height?: number;
   expand?: Expand;
   /** 줄을 덮는 누르는 면. 읽기 초점을 이 줄로 옮길 때 쓴다. onPress 가 있는 줄에만 있다. */
   ref?: Ref<HostInstance>;
 };
 
 /** 표의 한 줄. 누르는 면이 줄을 덮고, 펼침 단추는 그 위의 형제다. 면 안에 넣으면 읽기 도구가 단추를 고르지 못한다. */
-export function TableRow<K extends string>({ columns, cells, label, onPress, dim = false, last = false, expand, ref }: Props<K>): ReactNode {
+export function TableRow<K extends string>({ columns, cells, label, onPress, dim = false, last = false, height, expand, ref }: Props<K>): ReactNode {
   const scale = useFontScale();
   const pressedBg = useColors()["surface-hover"];
   const covered = onPress !== undefined;
@@ -49,7 +51,7 @@ export function TableRow<K extends string>({ columns, cells, label, onPress, dim
     <Surface name="card">
       <DimContext value={dim}>
         <View style={[styles.surface, last && styles.last]}>
-          <View style={[styles.row, { height: rowHeight(scale) }]}>
+          <View style={[styles.row, { height: height ?? rowHeight(scale) }]}>
             {covered ? (
               <Pressable
                 ref={ref}

@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { cellStyle, columnWidth, LAST_BATTLES_WIDTH, LAST_RATE_WIDTH, RATE_AFTER_NUMBER_WIDTH, RATE_WIDTH, rowHeight, TROPHY_WIDTH, type TableColumn } from "./columns";
+import { cellStyle, columnWidth, LAST_BATTLES_WIDTH, LAST_RATE_DIFF_WIDTH, LAST_RATE_WIDTH, RATE_AFTER_NUMBER_WIDTH, RATE_WIDTH, rowHeight, TROPHY_WIDTH, type TableColumn } from "./columns";
 
 const COLUMNS: readonly TableColumn[] = [
   { key: "name", title: "브롤러", width: "fill" },
@@ -21,6 +21,10 @@ test("숫자 뒤에 선 승률 열은 1배에서 56 그대로고, 1.3배에서 1
 
 test("끝에 선 승률 열은 1배에서 64, 1.3배에서 73", () => {
   expect([columnWidth(LAST_RATE_WIDTH, 1), columnWidth(LAST_RATE_WIDTH, 1.3)]).toEqual([64, 73]);
+});
+
+test("끝에 선 승률과 전체 대비 열은 1배에서 122, 1.3배에서 155", () => {
+  expect([columnWidth(LAST_RATE_DIFF_WIDTH, 1), columnWidth(LAST_RATE_DIFF_WIDTH, 1.3)]).toEqual([122, 155]);
 });
 
 test("끝에 선 전투 수 열은 1배에서 88, 1.3배에서 101", () => {

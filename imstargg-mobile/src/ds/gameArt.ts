@@ -58,6 +58,7 @@ export const GAME_ART = {
   "/assets/shelly_default.webp": require("../../assets/game/shelly_default.webp"),
   "/assets/spike_default.webp": require("../../assets/game/spike_default.webp"),
   "/assets/icon_leaderboards.png": require("../../assets/game/icon_leaderboards.png"),
+  "/assets/icon_ranked_front.png": require("../../assets/game/icon_ranked_front.png"),
   "/assets/tag-guide-player-1.webp": require("../../assets/game/tag-guide-player-1.webp"),
   "/assets/tag-guide-player-2.webp": require("../../assets/game/tag-guide-player-2.webp"),
   "/assets/tag-guide-club-1.webp": require("../../assets/game/tag-guide-club-1.webp"),

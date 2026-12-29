@@ -24,6 +24,13 @@ test("자르지 않고 담는다", async () => {
   expect(picture().contentFit).toBe("contain");
 });
 
+test("붙이는 쪽을 주면 칸의 왼쪽 아래에 붙고, 없으면 가운데다", async () => {
+  await render(<GameImage src={COLT} position="left bottom" />);
+  expect(picture().contentPosition).toEqual({ left: 0, bottom: 0 });
+  await screen.rerender(<GameImage src={COLT} />);
+  expect(picture().contentPosition).toEqual({ left: "50%", top: "50%" });
+});
+
 test("`tint` 를 주면 그 색을 입히고, 없으면 그림 그대로다", async () => {
   await render(<GameImage src="/assets/icon_class_tank.svg" tint={colors["on-ink"]} />);
   expect(picture().tintColor).toBe(processColor(colors["on-ink"]));
