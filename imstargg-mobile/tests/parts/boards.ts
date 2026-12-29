@@ -50,6 +50,8 @@ const NO_PREVIEW = "시안에 미리보기가 없다. 웹에서 잰 치수를 pa
 
 const NO_INFO_DIALOG = "앱 시안에 정보 창이 없다. 웹은 화면 아래에 붙는 창이다";
 
+const ONE_LINE = "시안은 점선이 사이에 있는 모습뿐이다";
+
 export const ROW_FILLS = "시안은 표를 감싼 카드와 머리칸이, 앱은 머리와 줄이 저마다 바탕을 칠한다";
 
 const head = (board: string, table = ".isg-table"): Place => ({ board, at: `${table} thead > tr`, skip: { fills: ROW_FILLS } });
@@ -254,6 +256,7 @@ export const PLACES: Record<string, Place> = {
   "table/ranking-club": { none: "시안의 랭킹은 플레이어다. 클럽의 트로피는 일곱 자리다" },
   "table/member-head": head("AppClub"),
   "table/member-row": row("AppClub", ':has-text("별빛토끼")'),
+  "table/member-waiting": row("AppLoadingClub", ":nth-child(1)"),
   "table/enemy-head": head("AppBrawler", '.isg-table:has(.isg-metric-btn)'),
   "table/enemy-row": row("AppBrawler", ':has-text("선더 프로그")'),
   "table/enemy-seven-digits": { none: "시안에 없는 일곱 자리 전투 수를 둔다. 글자를 키우면 앞 숫자와 겹치기 쉽다" },
@@ -328,6 +331,11 @@ export const PLACES: Record<string, Place> = {
   "brawler-info/items": { none: NO_INFO_DIALOG, press: "콜트 정보", find: "dialog" },
   "brawler-info/failed": { none: NO_INFO_DIALOG, press: "불 정보", find: "dialog" },
 
+  "trophy-distribution/middle": { board: "AppClub?view=dist", at: ".l-view-dist", skip: { fills: "시안의 점선은 가짜 요소라 재지 않는다" } },
+  "trophy-distribution/top": { none: ONE_LINE },
+  "trophy-distribution/bottom": { none: ONE_LINE },
+  "trophy-distribution/waiting": { none: ONE_LINE },
+
   "tag-guide/player": { board: "AppTagGuide", at: ".isg-dialog", press: "태그 찾는 법", find: "dialog" },
   "tag-guide/club": { board: "AppTagGuide?kind=club", at: ".isg-dialog", press: "태그 찾는 법", find: "dialog" },
   // 복사한 뒤의 그림은 2초만 보여 TagCopyButton.test.tsx 가 본다
@@ -341,7 +349,10 @@ export const PLACES: Record<string, Place> = {
   "screen/search-waiting": { none: NO_PREVIEW },
   "screen/search-result": { none: "자리는 parts.spec.ts 가 견준다" },
   "screen/ranking": { board: "AppRanking", at: ".isg-header", find: "header" },
+  // 헤더 아래의 자리는 parts.spec.ts 가 따로 견준다
   "screen/club": { board: "AppClub", at: ".isg-header", find: "header" },
+  "screen/club-waiting": { board: "AppLoadingClub", at: ".isg-header", find: "header" },
+  "screen/club-empty": { none: "시안의 클럽에는 멤버가 있다" },
   // 숨은 헤더의 자리는 parts.spec.ts 가 따로 잰다. 여기서는 그 아래에 붙은 목차를 견준다
   "screen/brawler": { board: "AppScrolled", at: ".l-toc", find: "sticky", scroll: 612 },
   "screen/failure": { none: "상태는 `page-state/error` 에서, 놓인 자리는 parts.spec.ts 가 따로 견준다" },
@@ -351,7 +362,7 @@ export const PLACES: Record<string, Place> = {
 };
 
 /** 누르는 것이 없는 부품. 적지 않은 부품에서 누르는 것을 하나도 찾지 못하면 실패한다. */
-export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar", "tier-badge", "delta", "chip", "mode-tile", "game-image", "game-text", "highlight-text", "skeleton", "loading-battles", "recent-summary"]);
+export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar", "tier-badge", "delta", "chip", "mode-tile", "game-image", "game-text", "highlight-text", "skeleton", "loading-battles", "recent-summary", "trophy-distribution"]);
 
 /** … 로 줄어들어도 되는 글과 까닭. 부품이 아니라 글로 적어 다른 글의 말줄임은 잡는다. 두 글자 이름은 적지 않는다. */
 export const ELLIPSIZED: Record<string, string> = {

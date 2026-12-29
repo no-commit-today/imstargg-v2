@@ -1,74 +1,39 @@
 import type { ReactNode } from "react";
-import { StyleSheet, View, type ListRenderItemInfo } from "react-native";
+import { StyleSheet, View } from "react-native";
+import type { Club } from "@/domains/club/model";
 import { searchGroupEmptyText, searchGroupFailedText } from "@/features/search/groupText";
-import { formatNumber } from "@/lib/format";
 import type { RecentEntry } from "@/lib/recentEntry";
-import { BrawlerAvatar } from "~/ds/BrawlerAvatar";
-import { Button } from "~/ds/Button";
-import { useFontScale } from "~/ds/fontScale";
 import { Gutter } from "~/ds/Gutter";
-import { NameCell, NumberCell } from "~/ds/table/cells";
-import { rowHeight } from "~/ds/table/columns";
-import { TableHead } from "~/ds/table/TableHead";
-import { TableRow } from "~/ds/table/TableRow";
 import { Tabs } from "~/ds/Tabs";
-import { Text } from "~/ds/Text";
-import { colors, space } from "~/ds/tokens";
+import { colors } from "~/ds/tokens";
 import { Footer } from "~/features/screen/Footer";
 import { ScreenFailure } from "~/features/screen/ScreenFailure";
 import { ScreenList } from "~/features/screen/ScreenList";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
+import { ClubDetail } from "~/screens/club/ClubDetail";
 import { recentGroup, waitingGroups, type PanelGroup } from "~/screens/search/panelGroups";
 import { SearchHead } from "~/screens/search/SearchHead";
 import { SearchPanel } from "~/screens/search/SearchPanel";
+import { CLUB, minutesAgo, viewOf } from "./heads";
 import { Ranking } from "./ranking";
 import { SearchResultScreen } from "./search";
-import { MEMBER_COLUMNS } from "./table";
 
 const ignore = () => undefined;
 
 const styles = StyleSheet.create({
-  title: { paddingVertical: space[12] },
   // 목차 위의 머리와 아래의 절이 놓일 자리
   brawlerHead: { height: 248, backgroundColor: colors["header-bg"] },
   brawlerBody: { height: 1600 },
   contents: { backgroundColor: colors.canvas },
 });
 
-type Member = { name: string; trophies: number };
-const MEMBERS: readonly Member[] = Array.from({ length: 30 }, (_, i) => ({ name: `플레이어 ${i + 1}`, trophies: 98_412 - i * 211 }));
-const keyOf = ({ name }: Member) => name;
-
-const Title = ({ children }: { children: string }) => (
-  <Gutter style={styles.title}>
-    <Text type="title-2" role="heading">{children}</Text>
-  </Gutter>
-);
-
-const memberRow = ({ item: { name, trophies } }: ListRenderItemInfo<Member>) => (
-  <TableRow
-    columns={MEMBER_COLUMNS}
-    label={`${name}, 부회장, 트로피 ${formatNumber(trophies)}`}
-    onPress={ignore}
-    cells={{
-      name: <NameCell leading={<BrawlerAvatar decorative type="player" name={name} imageUrl={null} />} name={name} />,
-      role: <Text type="body-compact" color="ink-2" lines={1}>부회장</Text>,
-      trophies: <NumberCell>{formatNumber(trophies)}</NumberCell>,
-    }}
-  />
-);
-
-const Club = () => (
-  <ScreenList
-    menu="rankings"
-    parent
-    data={MEMBERS}
-    keyExtractor={keyOf}
-    renderItem={memberRow}
-    rowHeight={rowHeight(useFontScale())}
-    head={<Title>별빛 클럽</Title>}
-    renderSticky={(stuck) => <TableHead columns={MEMBER_COLUMNS} sort={{ key: "trophies", order: "descending" }} onSort={ignore} stuck={stuck} />}
-    foot={<Gutter><Button variant="text" onPress={ignore}>더 보기</Button></Gutter>}
+const ClubScreen = ({ club }: { club?: Club }) => (
+  <ClubDetail
+    tag={CLUB.tag}
+    club={club}
+    renewal={club ? viewOf("ready", minutesAgo(10)) : viewOf("waiting", null)}
+    onRefresh={async () => undefined}
+    onPressMember={ignore}
   />
 );
 
@@ -149,7 +114,9 @@ export const SCREENS: Record<string, ReactNode> = {
   "search-waiting": <Search value="콜트" panel={<SearchPanel waiting groups={waitingGroups("콜트")} onPick={ignore} />} />,
   "search-result": <SearchResultScreen />,
   ranking: <Ranking />,
-  club: <Club />,
+  club: <ClubScreen club={CLUB} />,
+  "club-waiting": <ClubScreen />,
+  "club-empty": <ClubScreen club={{ ...CLUB, trophies: 0, members: [] }} />,
   brawler: <Brawler />,
   failure: <ScreenFailure retrying={false} onRetry={ignore} />,
 };

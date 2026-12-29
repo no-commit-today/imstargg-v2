@@ -30,6 +30,7 @@ import { TOUCH_MIN } from "~/ds/touch";
 import { Footer } from "~/features/screen/Footer";
 import { TagCopyButton } from "~/features/tag-copy/TagCopyButton";
 import { TagGuideButton } from "~/features/tag-guide/TagGuideButton";
+import { TrophyDistribution, WaitingDistribution } from "~/screens/club/TrophyDistribution";
 import { BATTLE_ROW, LOADING_BATTLES, MODE_WIN_RATES, RECENT_SUMMARY } from "./battles";
 import { BRAWLER_INFO } from "./brawlerInfo";
 import { PLAYER_HEAD, PROFILE_HERO } from "./heads";
@@ -203,6 +204,11 @@ const RANKING_TABS = [
   { key: "clubs", label: "클럽" },
   { key: "brawlers", label: "브롤러별" },
 ] as const;
+
+/** 시안의 여덟 구간. 앱의 구간은 2만 간격이다. */
+const DISTRIBUTION = ([["5만+", 1], ["4.5–5만", 2], ["4–4.5만", 5], ["3.5–4만", 9], ["3–3.5만", 7], ["2.5–3만", 3], ["2–2.5만", 1], ["2만 미만", 0]] as const).map(
+  ([label, count]) => ({ label, count, share: count / 9 }),
+);
 
 /** 부품 → 상태 → 견본. 화면에서는 `<부품>/<상태>` 가 testID 다. 글과 값은 시안과 같게 둔다. */
 export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
@@ -706,6 +712,12 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
   "item-slots": ITEM_SLOTS,
   "role-filter": ROLE_FILTER,
   "brawler-info": BRAWLER_INFO,
+  "trophy-distribution": {
+    middle: <Line><TrophyDistribution rows={DISTRIBUTION} requiredAt={5} requiredTrophies={30_000} /></Line>,
+    top: <Line><TrophyDistribution rows={DISTRIBUTION} requiredAt={0} requiredTrophies={60_000} /></Line>,
+    bottom: <Line><TrophyDistribution rows={DISTRIBUTION.slice(0, -1)} requiredAt={7} requiredTrophies={10_000} /></Line>,
+    waiting: <Line><WaitingDistribution /></Line>,
+  },
   "tag-guide": {
     player: <TagGuideButton />,
     club: <TagGuideButton initialType="club" />,

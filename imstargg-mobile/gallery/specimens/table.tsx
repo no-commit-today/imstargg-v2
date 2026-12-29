@@ -11,6 +11,9 @@ import { useExpandedRows } from "~/ds/table/useExpandedRows";
 import { Text } from "~/ds/Text";
 import { TierBadge } from "~/ds/TierBadge";
 import { space } from "~/ds/tokens";
+import { MEMBER_COLUMNS } from "~/screens/club/clubView";
+import { MemberRow, WaitingRow } from "~/screens/club/MemberRow";
+import { CLUB } from "./heads";
 import { OWNED_TABLES } from "./ownedBrawlers";
 
 const CDN = "https://cdn.imstargg.com";
@@ -97,12 +100,6 @@ const CLUB_RANKING_COLUMNS = [
   { key: "rank", title: "순위", width: 56, align: "center" },
   { key: "name", title: "클럽", width: "fill" },
   { key: "trophies", title: "트로피", width: TROPHY_WIDTH },
-] as const satisfies readonly TableColumn[];
-
-export const MEMBER_COLUMNS = [
-  { key: "name", title: "멤버", width: "fill" },
-  { key: "role", title: "역할", width: 64, align: "start", sortable: true },
-  { key: "trophies", title: "트로피", width: 88, sortable: true },
 ] as const satisfies readonly TableColumn[];
 
 const AVERAGE_RANK_COLUMNS = [
@@ -208,20 +205,8 @@ export const TABLES = {
     </Wide>
   ),
   "member-head": <Wide><TableHead columns={MEMBER_COLUMNS} sort={{ key: "trophies", order: "descending" }} onSort={ignore} /></Wide>,
-  "member-row": (
-    <Wide>
-      <TableRow
-        columns={MEMBER_COLUMNS}
-        label="별빛토끼, 부회장, 트로피 52,410"
-        onPress={ignore}
-        cells={{
-          name: <NameCell leading={<PlayerIcon id={28000175} name="별빛토끼" />} name="별빛토끼" sub="#9QV2L8PYR" />,
-          role: <Text type="body-compact" color="ink-2" lines={1}>부회장</Text>,
-          trophies: <NumberCell>52,410</NumberCell>,
-        }}
-      />
-    </Wide>
-  ),
+  "member-row": <Wide><MemberRow member={CLUB.members[0]!} last={false} onPress={ignore} /></Wide>,
+  "member-waiting": <Wide busy><WaitingRow width={72} last={false} /></Wide>,
   "enemy-head": <Wide><TableHead columns={ENEMY_COLUMNS} /></Wide>,
   "enemy-row": <Wide><EnemyRow {...THUNDER_FROG} /></Wide>,
   "enemy-seven-digits": <Wide><EnemyRow {...THUNDER_FROG} battles="1,234,567" /></Wide>,

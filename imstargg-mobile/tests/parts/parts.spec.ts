@@ -2,7 +2,8 @@ import { expect, test as base, type CDPSession, type Locator, type Page } from "
 import { space, textStyles } from "~/ds/tokens";
 import { serveImages } from "../support/images";
 import { overflowing, overlapping, touchTargets } from "../support/layout";
-import { ELLIPSIZED, NOT_PRESSABLE, PLACES, ROW_FILLS, type Place } from "./boards";
+import { drawRowsByTimer } from "../support/lists";
+import { ELLIPSIZED, NOT_PRESSABLE, PLACES, ROW_FILLS, type Place, type Skip } from "./boards";
 import { differences } from "./compare";
 import { measure } from "./measure";
 
@@ -22,6 +23,7 @@ const test = base.extend<{ device: CDPSession }>({
   ],
   page: async ({ page }, run) => {
     await serveImages(page);
+    await drawRowsByTimer(page);
     await run(page);
   },
 });
@@ -342,7 +344,7 @@ test("붙은 머리줄은 내용의 머리줄과 옆으로 같은 자리에 서�
   await openSpecimen(page, "screen/club");
   const sticky = page.getByTestId("sticky");
   const title = (testID: string) => page.getByTestId(testID).getByText("트로피", { exact: true });
-  for (const [y, top] of [[300, 40], [290, 88]] as const) {
+  for (const [y, top] of [[420, 40], [410, 88]] as const) {
     await scrollTo(page, y);
     await expect.poll(async () => (await sticky.boundingBox())!.y).toBe(top);
     expect((await title("sticky").boundingBox())!.x).toBe((await title("scroll").boundingBox())!.x);
@@ -355,7 +357,7 @@ test("붙은 머리줄은 내용의 머리줄과 옆으로 같은 자리에 서�
 test("헤더 아래에 붙은 줄의 누르는 범위가 48 이상이다", async ({ page }) => {
   for (const [id, down, names] of [
     ["screen/brawler", 612, ["개요", "이기는 법", "이벤트", "빌드"]],
-    ["screen/club", 300, ["역할 정렬", "트로피 정렬, 내림차순"]],
+    ["screen/club", 420, ["역할 정렬", "트로피 정렬, 내림차순"]],
   ] as const) {
     await openSpecimen(page, id);
     // 내리면 상태 줄의 띠 아래에, 올리면 나온 헤더 아래에 붙는다
@@ -595,8 +597,8 @@ test("폭 360 에서 태그는 온전하고 클럽부터 줄어든다", async ({
   expect((await boxOf(members)).height).toBeCloseTo(textStyles.data.lineHeight * 1.3, 1);
 });
 
-/** 랭킹 견본의 표 머리줄. 붙은 사본이 아니라 내용 안의 것이다. */
-const rankingHead = (page: Page) => page.locator('[data-testid="screen-head"] + * > *');
+/** 화면 견본의 표 머리줄. 붙은 사본이 아니라 내용 안의 것이다. */
+const tableHead = (page: Page) => page.locator('[data-testid="screen-head"] + * > *');
 /** 랭킹 견본의 한 줄. */
 const rankingRow = (page: Page, rank: number) => page.getByRole("link", { name: new RegExp(`^${rank}위`) }).locator("..");
 const headerTop = async (page: Page) => (await page.getByTestId("header").boundingBox())!.y;
@@ -620,7 +622,7 @@ test("랭킹의 제목 · 탭 · 셀렉트 · 표가 시안과 같은 자리에 
     [".isg-pagehead__text", page.getByRole("heading", { name: "트로피 랭킹" }).locator("..")],
     [".isg-tabs", page.getByRole("tablist")],
     [".isg-select", page.getByRole("combobox")],
-    ["thead > tr", rankingHead(page)],
+    ["thead > tr", tableHead(page)],
     [".isg-table__row:nth-child(1)", rankingRow(page, 1)],
     [".isg-table__row:nth-child(5)", rankingRow(page, 5)],
   ] as const) {
@@ -640,7 +642,7 @@ test("브롤러별 랭킹은 거르기 줄과 열린 목록의 자리가 시안�
     [".isg-tabs", page.getByRole("tablist")],
     [".isg-filterbar > .isg-select", page.getByRole("combobox", { name: "국가, 글로벌" })],
     [".isg-select-wrap > .isg-select", brawler],
-    ["thead > tr", rankingHead(page)],
+    ["thead > tr", tableHead(page)],
     [".isg-table__row:nth-child(5)", rankingRow(page, 5)],
   ] as const) {
     const design = await openBoard(board, { board: "AppSelectLong", at });
@@ -760,6 +762,108 @@ test("줄을 누르면 열리고, 줄에서 밀기 시작하면 밀리기만 한
   await expect(page).toHaveURL(/ranking$/);
   await rankingRow(page, 8).tap();
   await expect(page).toHaveURL(/club$/);
+});
+
+test("클럽의 보기 전환 · 제목 · 표 · 더 보기 · 소개가 시안과 같은 자리에 같은 모양으로 선다", async ({ page, context }) => {
+  // 보드를 자리마다 새로 연다
+  test.setTimeout(90_000);
+  const board = await context.newPage();
+  // 소개까지 한 화면에 든다. 밀지 않아야 자리를 견줄 수 있다
+  for (const one of [page, board]) await one.setViewportSize({ width: 412, height: 1500 });
+  const compare = async (name: string, places: readonly (readonly [at: string, mobile: Locator, skip?: Skip])[]) => {
+    for (const [at, mobile, skip] of places) {
+      const design = await openBoard(board, { board: name, at });
+      // 시안의 덩어리도 300ms 뒤에 나타난다
+      if (await design.locator(".isg-skeleton").count()) await board.waitForTimeout(600);
+      expect.soft(await mobile.boundingBox(), `${name} ${at}`).toEqual(await design.boundingBox());
+      expect.soft(differences(await design.evaluate(measure), await mobile.evaluate(measure), skip), `${name} ${at}`).toEqual([]);
+    }
+  };
+  const views = page.getByRole("radiogroup", { name: "보기 전환" });
+  const member = (name: string) => page.getByRole("link", { name: new RegExp(`^${name}, `) }).locator("..");
+  await openSpecimen(page, "screen/club");
+  await expect(member("Moonlit")).toBeVisible();
+  await drawn(page.getByTestId("scroll"));
+  await compare("AppClub", [
+    [".isg-seg", views],
+    ["#members-title", page.getByRole("heading", { name: "멤버" }).locator("..")],
+    ["thead > tr", tableHead(page), { fills: ROW_FILLS }],
+    [".isg-table__row:nth-child(1)", member("별빛토끼")],
+    [".isg-table__row:nth-child(15)", member("Moonlit")],
+    [".l-more", page.getByRole("button", { name: "더 보기" }).locator(".."), { fills: ROW_FILLS }],
+    [".l-more > .isg-btn", page.getByRole("button", { name: "더 보기" })],
+    [".isg-card--fold", page.getByRole("button", { name: "클럽 소개" }).locator("..")],
+  ]);
+
+  // 구간이 시안과 달라 화면에서는 카드의 자리만, 줄의 모양은 견본에서 견준다
+  await page.getByRole("radio", { name: "트로피 분포" }).tap();
+  const cardTop = async (one: Locator) => {
+    const { x, y, width } = (await one.boundingBox())!;
+    return { x, y, width };
+  };
+  const card = page.getByRole("heading", { name: "트로피 분포" }).locator("../../..");
+  expect.soft(await cardTop(card)).toEqual(await cardTop(await openBoard(board, { board: "AppClub?view=dist", at: ".l-view-dist" })));
+  const distribution = await openSpecimen(page, "trophy-distribution/middle");
+  for (const [n, label] of [[1, "5만+, 1명"], [4, "3.5–4만, 9명"]] as const) {
+    const design = await openBoard(board, { board: "AppClub?view=dist", at: `.l-dist__row:nth-child(${n})` });
+    expect.soft(differences(await design.evaluate(measure), await distribution.getByLabel(label).evaluate(measure)), label).toEqual([]);
+  }
+
+  await openSpecimen(page, "screen/club-waiting");
+  // 덩어리뿐인 줄이라 바탕을 끄면 견줄 것이 없다. 흰 면이 아니라 그 안의 줄을 견준다
+  const waitingRow = (n: number) => page.locator('[aria-busy="true"]').last().locator("> *").nth(n - 1).locator("> *");
+  await compare("AppLoadingClub", [
+    [".isg-seg", views],
+    ["thead > tr", tableHead(page), { fills: ROW_FILLS }],
+    [".isg-table__row:nth-child(1)", waitingRow(1)],
+    [".isg-table__row:nth-child(8)", waitingRow(8)],
+  ]);
+});
+
+test("클럽은 넘치지 않고 누르는 범위가 48 이상이다", async ({ page }) => {
+  test.setTimeout(90_000);
+  const allowed = Object.keys(ELLIPSIZED).map((text) => `"${text}"`);
+  for (const [width, scale] of [[360, 1], [360, 1.3], [412, 1], [412, 1.3]] as const) {
+    // 잘린 것은 재지 않으므로 모두 편 표와 펼친 소개가 한 화면에 들게 한다
+    await page.setViewportSize({ width, height: 2600 });
+    await openSpecimen(page, "screen/club", `?font-scale=${scale}`);
+    const check = async (state: string, count: number) => {
+      const lines = await page.evaluate(overflowing);
+      expect.soft(lines.filter((line) => !(line.startsWith("말줄임") && allowed.some((text) => line.endsWith(text)))), `${width} · ${scale}배 · ${state}`).toEqual([]);
+      const targets = await page.evaluate(touchTargets);
+      expect.soft(targets.filter(({ name }) => / 트로피 [\d,]+$/.test(name)), `${width} · ${scale}배 · ${state}: 멤버`).toHaveLength(count);
+      expect.soft(targets.filter((target) => target.width < 48 || target.height < 48), `${width} · ${scale}배 · ${state}`).toEqual([]);
+    };
+    await expect(page.getByRole("link", { name: /^Moonlit, / })).toBeVisible();
+    await check("처음", 15);
+    await page.getByRole("button", { name: "더 보기" }).tap();
+    await expect(page.getByRole("link", { name: /^종이비행기, / })).toBeVisible();
+    await check("모두 편 것", 28);
+    await page.getByRole("button", { name: "클럽 소개" }).tap();
+    await expect(page.getByText(/^매일 저녁 9시/)).toBeVisible();
+    await check("펼친 소개", 28);
+    await page.getByRole("radio", { name: "트로피 분포" }).tap();
+    await expect(page.getByText("필요 트로피 30,000")).toBeVisible();
+    await check("분포", 0);
+  }
+});
+
+// 분포는 멤버보다 짧다. 스크롤이 위로 당겨지면 누른 칸이 달아난다
+test("내린 채 보기를 바꿔도 누른 칸이 그 자리에 있다", async ({ page }) => {
+  await openSpecimen(page, "screen/club");
+  const views = page.getByRole("radiogroup", { name: "보기 전환" });
+  // 가운데와, 상태 줄 띠에 위쪽 반이 가린 자리다
+  for (const y of [150, 328]) {
+    await moveTo(page, y);
+    const { x, y: top, width } = (await views.boundingBox())!;
+    const press = (at: number) => page.touchscreen.tap(x + width * at, top + 34);
+    await press(0.75);
+    await expect(page.getByRole("heading", { name: "트로피 분포" })).toBeVisible();
+    expect((await views.boundingBox())!.y, `${y} 을 내린 자리`).toBe(top);
+    await press(0.25);
+    await expect(page.getByRole("heading", { name: "멤버" })).toBeVisible();
+    expect((await views.boundingBox())!.y, `${y} 을 내린 자리`).toBe(top);
+  }
 });
 
 /** 머리의 부품과 그 견본들에 있는 누를 것의 수. 기다리는 견본에는 없다. */
