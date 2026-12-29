@@ -1,7 +1,7 @@
 import { expect, test as base, type CDPSession, type Locator, type Page } from "@playwright/test";
 import { space, textStyles } from "~/ds/tokens";
 import { serveImages } from "../support/images";
-import { overflowing, touchTargets } from "../support/layout";
+import { overflowing, overlapping, touchTargets } from "../support/layout";
 import { ELLIPSIZED, NOT_PRESSABLE, PLACES, ROW_FILLS, type Place } from "./boards";
 import { differences } from "./compare";
 import { measure } from "./measure";
@@ -119,7 +119,7 @@ for (const id of ids) {
   test(`${id} 가 시안과 같다`, async ({ page, context }) => {
     const design = await openBoard(await context.newPage(), place);
     const mobile = await openSpecimen(page, id);
-    expect(differences(await design.evaluate(measure), await mobile.evaluate(measure), place.skip)).toEqual([]);
+    expect(differences(await design.evaluate(measure), await mobile.evaluate(measure), place.skip, !!place.byPlace)).toEqual([]);
   });
 }
 
@@ -726,6 +726,80 @@ test("줄을 누르면 열리고, 줄에서 밀기 시작하면 밀리기만 한
   await expect(page).toHaveURL(/ranking$/);
   await rankingRow(page, 8).tap();
   await expect(page).toHaveURL(/club$/);
+});
+
+/** 머리의 견본을 이 기기에서 모두 연다. */
+async function openHeads(page: Page, width: number, scale: number) {
+  await page.setViewportSize({ width, height: 915 });
+  await openGallery(page, `/profile-hero?font-scale=${scale}`);
+  // 덩어리(300ms)는 늦게 나타난다
+  await page.waitForTimeout(600);
+}
+const heightOf = async (page: Page, state: string) => (await page.getByTestId(`profile-hero/${state}`).boundingBox())!.height;
+
+test("머리의 글 · 그림 · 버튼이 겹치지 않고, 넘치지 않고, 누르는 범위가 48 이상이다", async ({ page }) => {
+  test.setTimeout(90_000);
+  const heads = ids.filter((id) => partOf(id) === "profile-hero");
+  const allowed = Object.keys(ELLIPSIZED).map((text) => `"${text}"`);
+  for (const width of [360, 375, 412]) {
+    for (const scale of [1, 1.15, 1.3]) {
+      const device = `${width} · ${scale}배`;
+      await openHeads(page, width, scale);
+      const lines = await page.evaluate(overflowing);
+      expect.soft(lines.filter((line) => !(line.startsWith("말줄임") && allowed.some((text) => line.endsWith(text)))), device).toEqual([]);
+      for (const id of heads) expect.soft(await page.getByTestId(id).evaluate(overlapping), `${device} · ${id}`).toEqual([]);
+      // 화면에 잘린 것은 재지 않으므로 다 보이게 늘린다
+      const height = await page.getByTestId("parts-gallery").evaluate((el) => el.scrollHeight);
+      await page.setViewportSize({ width, height: height + 915 });
+      const targets = await page.evaluate(touchTargets);
+      // 복사 열, 갱신 열. 기다리는 둘에는 누를 것이 없다
+      expect.soft(targets, device).toHaveLength(20);
+      expect.soft(targets.filter((target) => target.width < 48 || target.height < 48), device).toEqual([]);
+    }
+  }
+});
+
+test("좁고 글자가 크면 이름 묶음은 얼굴의 가운데에, 버튼과 문구는 그 12 아래 한 줄에 선다", async ({ page }) => {
+  await openHeads(page, 360, 1.3);
+  for (const [state, last] of [["ready", "#88J8Q9RPV"], ["failed", "#88J8Q9RPV"], ["club", "가입 신청 필요"]] as const) {
+    const head = page.getByTestId(`profile-hero/${state}`);
+    const [face, name, bottom] = await Promise.all([head.locator("img").first(), head.getByRole("heading"), head.getByText(last)].map(boxOf));
+    const button = await boxOf(head.getByRole("button", { name: /갱신|다시 시도/ }));
+    const status = await boxOf(head.getByText(/^최근 업데이트/).locator(".."));
+    // 칩은 글자보다 위아래로 2 × 배율씩 크다
+    const whoBottom = bottom!.bottom + (state === "club" ? 2 * 1.3 : 0);
+    const middle = ({ top, bottom: end }: { top: number; bottom: number }) => (top + end) / 2;
+    expect.soft((name!.top + whoBottom) / 2, `${state}: 얼굴의 가운데`).toBeCloseTo(middle(face!), 0);
+    expect.soft(button.left, state).toBe(16);
+    expect.soft(button.top - Math.max(face!.bottom, whoBottom), `${state}: 얼굴 줄과의 사이`).toBeCloseTo(12, 0);
+    expect.soft(status.left - button.right, `${state}: 버튼과 문구의 사이`).toBeCloseTo(12, 0);
+    // 걸치는 카드가 버튼을 덮지 않는다. 카드의 안쪽 여백 12 까지다
+    const label = await boxOf(head.getByText(/^(총 )?트로피$/));
+    expect.soft(label.top - button.bottom, `${state}: 버튼과 카드 안의 글 사이`).toBeCloseTo(24, 0);
+    expect.soft(middle(status), `${state}: 버튼의 가운데`).toBeCloseTo(middle(button), 0);
+  }
+});
+
+test("갱신의 상태가 바뀌어도 머리의 높이가 같다", async ({ page }) => {
+  const states = ["ready", "running", "done", "delayed", "none", "unknown", "waiting"];
+  // 버튼 옆에서는 실패만 두 줄이라 문구 한 줄과 틈 2 만큼 높다. 얼굴 아래에서는 버튼이 두 줄보다 높다
+  for (const [width, scale, taller] of [[360, 1, 18], [412, 1, 18], [412, 1.3, 16 * 1.3 + 2], [360, 1.15, 0], [360, 1.3, 0], [375, 1.3, 0]] as const) {
+    await openHeads(page, width, scale);
+    const [ready, ...others] = await Promise.all(states.map((state) => heightOf(page, state)));
+    others.forEach((height, i) => expect.soft(height, `${width} · ${scale}배 · ${states[i + 1]}`).toBeCloseTo(ready!, 0));
+    expect.soft(await heightOf(page, "failed"), `${width} · ${scale}배 · failed`).toBeCloseTo(ready! + taller, 0);
+  }
+});
+
+test("값이 와도 머리의 높이가 같다", async ({ page }) => {
+  for (const width of [360, 412]) {
+    for (const scale of [1, 1.15, 1.3]) {
+      await openHeads(page, width, scale);
+      const height = await heightOf(page, "club");
+      expect.soft(await heightOf(page, "club-waiting"), `${width} · ${scale}배`).toBeCloseTo(height, 0);
+      if (width === 412 && scale === 1) expect(height).toBe(242);
+    }
+  }
 });
 
 // 눈으로 보는 그림. 부품마다 한 장: 이름 · 시안 · 앱

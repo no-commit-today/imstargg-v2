@@ -5,8 +5,16 @@ import type { Measured } from "./measure";
 const TOLERANCE = 0.5;
 const LENGTHS = new Set(["x", "y", "width", "height", "room", "baseline", "radius"]);
 
-/** 다른 것을 한 줄씩 낸다. 없으면 빈 배열. */
-export function differences(design: Measured, mobile: Measured, skip: Skip = {}): string[] {
+/** 위에서 아래로, 같은 높이면 왼쪽에서 오른쪽으로 늘어놓는다. 반 픽셀이 안 되는 높이의 차이로 차례가 바뀌지 않게 반올림한다. */
+function inPlace({ fills, texts, marks, ...size }: Measured): Measured {
+  const order = <T extends { x: number }>(items: T[], topOf: (item: T) => number) =>
+    items.toSorted((one, other) => Math.round(topOf(one)) - Math.round(topOf(other)) || one.x - other.x);
+  return { ...size, fills: order(fills, ({ y }) => y), texts: order(texts, ({ baseline }) => baseline), marks: order(marks, ({ y }) => y) };
+}
+
+/** 다른 것을 한 줄씩 낸다. 없으면 빈 배열. `byPlace` 면 그린 차례를 보지 않고 자리대로 늘어놓고 견준다. */
+export function differences(design: Measured, mobile: Measured, skip: Skip = {}, byPlace = false): string[] {
+  if (byPlace) return differences(inPlace(design), inPlace(mobile), skip);
   const out: string[] = [];
   const show = (value: unknown): unknown => (Array.isArray(value) ? value.map(show).join(" ") : typeof value === "number" ? Math.round(value * 100) / 100 : value);
   const near = (want: unknown, got: unknown): boolean =>

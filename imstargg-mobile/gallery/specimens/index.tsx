@@ -30,6 +30,7 @@ import { TOUCH_MIN } from "~/ds/touch";
 import { Footer } from "~/features/screen/Footer";
 import { TagCopyButton } from "~/features/tag-copy/TagCopyButton";
 import { TagGuideButton } from "~/features/tag-guide/TagGuideButton";
+import { PROFILE_HERO } from "./heads";
 import { HOME as HOME_PARTS } from "./home";
 import { SEARCH_RESULT } from "./search";
 import { ENEMY_TABLE, TABLES } from "./table";
@@ -671,6 +672,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
   },
   home: HOME_PARTS,
   "search-result": SEARCH_RESULT,
+  "profile-hero": PROFILE_HERO,
   "tag-guide": {
     player: <TagGuideButton />,
     club: <TagGuideButton initialType="club" />,

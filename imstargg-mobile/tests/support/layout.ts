@@ -78,6 +78,41 @@ export async function overflowing(): Promise<string[]> {
   return [...out];
 }
 
+/**
+ * 이 안에서 서로 겹친 글 · 그림 · 덩어리와, 채운 버튼의 상자에 걸친 것. `overflowing` 은 제 칸만 보아 겹침을 놓친다.
+ * 글은 글자가 차지한 만큼만, … 로 줄인 글은 제 칸까지만 잰다. 그림뿐인 버튼은 상자를 그리지 않으므로 그림만 본다.
+ * 브라우저 안에서 돈다(`locator.evaluate`). 바깥 이름을 쓰지 않는다.
+ */
+export async function overlapping(root: Element): Promise<string[]> {
+  await document.fonts.ready;
+  type Box = Pick<DOMRect, "left" | "top" | "right" | "bottom">;
+  const letters = (el: Element): Box => {
+    const line = document.createRange();
+    line.selectNodeContents(el);
+    const [text, box] = [line.getBoundingClientRect(), el.getBoundingClientRect()];
+    if (getComputedStyle(el).overflowX === "visible") return text;
+    return { left: Math.max(text.left, box.left), top: Math.max(text.top, box.top), right: Math.min(text.right, box.right), bottom: Math.min(text.bottom, box.bottom) };
+  };
+  const found: { el: Element; name: string; box: Box }[] = [];
+  for (const el of root.querySelectorAll("*")) {
+    if (!el.checkVisibility({ visibilityProperty: true }) || el.parentElement!.closest("svg")) continue;
+    const painted = !/, 0\)$/.test(getComputedStyle(el).backgroundColor);
+    const button = el.closest('[role="button"], [role="link"]');
+    const add = (name: string, box: Box = el.getBoundingClientRect()) => found.push({ el, name, box });
+    if (el instanceof SVGElement || el instanceof HTMLImageElement) add("그림");
+    else if ([...el.childNodes].some((node) => node instanceof Text && node.data.trim())) add(`"${el.textContent}"`, letters(el));
+    else if (painted && button) add(`버튼 "${button.textContent}"`);
+    else if (painted && !el.childElementCount) add("덩어리");
+  }
+  return found.flatMap((one, i) =>
+    found.slice(i + 1).flatMap((other) => {
+      if (one.el.contains(other.el) || other.el.contains(one.el)) return [];
+      const [aside, down] = [Math.min(one.box.right, other.box.right) - Math.max(one.box.left, other.box.left), Math.min(one.box.bottom, other.box.bottom) - Math.max(one.box.top, other.box.top)];
+      return aside > 0.5 && down > 0.5 ? [`${one.name} × ${other.name} ${aside.toFixed(1)} × ${down.toFixed(1)}`] : [];
+    }),
+  );
+}
+
 type Side = "top" | "right" | "bottom" | "left";
 type Fiber = { tag: number; return: Fiber | null; memoizedProps: { hitSlop?: number | Partial<Record<Side, number>> | null } | null };
 

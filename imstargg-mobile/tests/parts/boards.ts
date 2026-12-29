@@ -22,6 +22,8 @@ export type Place = Shown &
         at: string;
         /** 먼저 초점을 둘 것의 선택자. 시안의 지표 설명은 물음표에 초점이 있는 동안 보인다. */
         focus?: string;
+        /** 그리는 차례가 시안과 다른 까닭. 적으면 차례 대신 놓인 자리대로 늘어놓고 견준다. */
+        byPlace?: string;
         skip?: Skip;
       }
     /** 시안에 없는 견본의 까닭. */
@@ -35,6 +37,12 @@ const HEAD_ONLY = "카드의 내용이 화면마다 달라 머리만 견준다. 
 const ANCHORED = "셀렉트의 목록과 지표 설명이 뜨는 바탕이다. 내용이 든 창은 그 부품의 견본에서 견준다";
 
 const NO_SUCH_RESULT = "시안에 이벤트 묶음과 실패가 없다";
+
+const RENEWAL_BESIDE = "앱은 버튼을 이름 옆에, 문구를 태그 옆에 두고 읽는 차례도 그대로다. 시안은 버튼과 문구를 한 묶음으로 뒤에 둔다";
+
+const NO_RENEWAL_STATE = "갱신의 상태는 시안에 없다. 높이와 겹침을 parts.spec.ts 가 본다";
+
+const LONGEST = "시안에 없는 가장 긴 값이다";
 
 const NO_PREVIEW = "시안에 미리보기가 없다. 웹에서 잰 치수를 parts.spec.ts 가 본다";
 
@@ -266,6 +274,19 @@ export const PLACES: Record<string, Place> = {
   "search-result/more": { board: "AppSearch", at: ".l-more", skip: { fills: ROW_FILLS } },
   "search-result/more-failed": { none: "시안에 없다" },
 
+  "profile-hero/club": { board: "AppClub", at: ".isg-profile", byPlace: RENEWAL_BESIDE, skip: { weight: "시안의 유형 칩은 보통 굵기고 웹과 앱의 칩은 600 이다" } },
+  "profile-hero/club-waiting": { board: "AppLoadingClub", at: ".isg-profile", byPlace: RENEWAL_BESIDE },
+  "profile-hero/ready": { none: NO_RENEWAL_STATE },
+  "profile-hero/running": { none: NO_RENEWAL_STATE },
+  "profile-hero/done": { none: NO_RENEWAL_STATE },
+  "profile-hero/delayed": { none: NO_RENEWAL_STATE },
+  "profile-hero/failed": { none: NO_RENEWAL_STATE },
+  "profile-hero/none": { none: NO_RENEWAL_STATE },
+  "profile-hero/unknown": { none: NO_RENEWAL_STATE },
+  "profile-hero/waiting": { none: NO_RENEWAL_STATE },
+  "profile-hero/long": { none: LONGEST },
+  "profile-hero/club-long": { none: LONGEST },
+
   "tag-guide/player": { board: "AppTagGuide", at: ".isg-dialog", press: "태그 찾는 법", find: "dialog" },
   "tag-guide/club": { board: "AppTagGuide?kind=club", at: ".isg-dialog", press: "태그 찾는 법", find: "dialog" },
   // 복사한 뒤의 그림은 2초만 보여 TagCopyButton.test.tsx 가 본다
@@ -304,6 +325,7 @@ export const ELLIPSIZED: Record<string, string> = {
   "#2PQ9L8YV": "폭 360 에 글자를 키우면 검색 결과의 클럽은 태그가 줄고 멤버 수가 남는다",
   "#8LQY2P0RG": "위와 같다",
   "#Q0YL8P2GC": "위와 같다",
+  "가나다라마바사아자차카타": "가장 긴 이름은 버튼 옆이나 얼굴 옆에서 끝이 줄어든다",
   "P11 · 1,248": "폭 360 에 글자를 키우면 시안의 보유 브롤러도 작은 줄이 잘린다. 화면을 만들 때 정한다",
   "P10 · 918": "위와 같다",
 };
