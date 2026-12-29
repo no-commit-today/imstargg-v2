@@ -67,7 +67,9 @@
     "preset": "jest-expo",
     "resolver": "react-native-reanimated/jest/resolver",
     "setupFiles": [
-      "<rootDir>/tests/setup/env.js"
+      "<rootDir>/tests/setup/env.js",
+      "<rootDir>/tests/setup/gestures.js",
+      "react-native-gesture-handler/jestSetup"
     ],
     "setupFilesAfterEnv": [
       "<rootDir>/tests/setup/layout.js",

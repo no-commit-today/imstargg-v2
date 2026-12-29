@@ -13,7 +13,7 @@ import { touchSlop } from "~/ds/touch";
 import { useNow } from "~/platform/useNow";
 
 const HEIGHT = 44;
-/** 맵 이름의 가장 긴 폭. 카드로는 176 이다. */
+/** 한 줄로 늘어놓은 카드에서 맵 이름의 가장 긴 폭. 카드로는 176 이다. */
 const NAME_MAX = 128;
 /** 맵 이름 20 과 작은 줄 16. */
 const WORDS_HEIGHT = 36;
@@ -28,18 +28,32 @@ const Face = ({ pressed = false, modeBg, mode, children }: FaceProps) => (
   </View>
 );
 
+type Props = {
+  rotation: RotationEvent;
+  /** 폭을 칸이 정한다. 아니면 글자만큼이다. */
+  fill?: boolean;
+  /** 미끄러지는 줄을 잡은 손인가. 멈추려고 누른 것이라 이벤트로 가지 않는다. */
+  isCaught?: () => boolean;
+};
+
 /** 지금 진행 중인 이벤트 하나. 끝난 것은 남은 시간의 자리에 모드 이름을 보인다. */
-export function RotationCard({ rotation: { event, endTime } }: { rotation: RotationEvent }) {
+export function RotationCard({ rotation: { event, endTime }, fill, isCaught }: Props) {
   const router = useRouter();
   const scale = useFontScale();
   const left = remainingLabel(endTime, useNow());
   const mode = event.mode?.name ?? "이벤트";
+  const open = () => {
+    if (!isCaught?.()) router.navigate(routes.event(event.id));
+  };
   return (
     <Pressable
       role="link"
       aria-label={[event.mapName, mode, left].filter(Boolean).join(", ")}
       hitSlop={touchSlop({ height: HEIGHT })}
-      onPress={() => router.navigate(routes.event(event.id))}
+      onPress={open}
+      // 오래 누른 것은 멈춰 보려는 것이다. 이것이 있어야 0.5초 넘게 누른 손을 떼도 onPress 가 불리지 않는다
+      onLongPress={() => undefined}
+      style={styles.grow}
     >
       {({ pressed }) => (
         <Face
@@ -47,7 +61,7 @@ export function RotationCard({ rotation: { event, endTime } }: { rotation: Rotat
           modeBg={modeColors[event.mode?.colorKey ?? "other"].bg}
           mode={<GameImage src={event.mode?.iconImageUrl} style={styles.icon} />}
         >
-          <Text type="body-compact-strong" lines={1} style={{ maxWidth: NAME_MAX * scale }}>{event.mapName}</Text>
+          <Text type="body-compact-strong" lines={1} style={!fill && { maxWidth: NAME_MAX * scale }}>{event.mapName}</Text>
           <Text type="caption" color="ink-2" lines={1}>{left ?? mode}</Text>
         </Face>
       )}
@@ -70,6 +84,8 @@ export function RotationCardSkeleton() {
 }
 
 const styles = StyleSheet.create({
+  // 한 벌이 줄보다 짧으면 늘어나 채운다
+  grow: { flexGrow: 1 },
   card: {
     flexDirection: "row",
     alignItems: "center",

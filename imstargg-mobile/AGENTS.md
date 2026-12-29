@@ -26,7 +26,7 @@ node scripts/check-fonts.mjs   # 앱의 글꼴이 지금 웹의 글꼴에서 만
 - 앱의 글꼴은 웹의 글꼴에서 만든다: `uv run --with fonttools==4.60.1 --with brotli==1.1.0 python scripts/make_fonts.py`.
 - 포트: 미리보기 8090(API 4020), E2E 3200(API 4021), 갤러리 8091, `test:parts` 3201 · 3202. 웹의 3100 · 4010 과 겹치지 않는다.
 - 미리보기를 스크립트에서 끌 때는 pnpm 이 아니라 `node scripts/with-mock-api.mjs` 의 PID 에 TERM 을 보낸다.
-- 라이브러리는 `pnpm exec expo install <이름>` 으로 더한다. SDK 58 에 맞는 판을 고른다. 부르는 곳이 없는 worklets · gesture-handler · system-ui 를 지우지 않는다(맞지 않는 판이 깔리거나 밝은 테마 고정이 풀린다).
+- 라이브러리는 `pnpm exec expo install <이름>` 으로 더한다. SDK 58 에 맞는 판을 고른다. 부르는 곳이 없는 worklets · system-ui 를 지우지 않는다(맞지 않는 판이 깔리거나 밝은 테마 고정이 풀린다).
 
 ## 화면 확인
 

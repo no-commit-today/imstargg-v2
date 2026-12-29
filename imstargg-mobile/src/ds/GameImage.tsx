@@ -39,6 +39,8 @@ export function GameImage({ src, alt, style, tint, onLoad, onError }: Props) {
       contentFit="contain"
       cachePolicy="memory-disk"
       recyclingKey={src}
+      // 미리보기만의 값이다. 기기처럼 미리 받지 않으면 흐르는 줄에 들어오는 카드의 그림이 비어 있다
+      loading="eager"
       tintColor={tint}
       onLoad={onLoad}
       onError={onError}

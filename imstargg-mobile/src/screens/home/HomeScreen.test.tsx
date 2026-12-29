@@ -1,7 +1,7 @@
 import rotation from "@fixtures/events/rotation.json";
 import patches from "@fixtures/statistics/patches.json";
 import { onlineManager } from "@tanstack/react-query";
-import { act, fireEvent, screen, within } from "@testing-library/react-native";
+import { act, fireEvent, isHiddenFromAccessibility, screen, within } from "@testing-library/react-native";
 import { getNetworkStateAsync, NetworkStateType, type NetworkState } from "expo-network";
 import { mockApi, requestsOf } from "../../../tests/setup/api";
 import { renderScreen } from "../../../tests/setup/render";
@@ -54,7 +54,7 @@ const heading = (name: string) => screen.queryByRole("heading", { name });
 /** 읽는 차례의 제목 · 링크 · 버튼. 카드는 첫 이름만 적는다. */
 const read = (roles = ["heading", "link", "button"]): string[] =>
   screen.container
-    .queryAll(({ props }) => roles.includes(props.role))
+    .queryAll((one) => roles.includes(one.props.role) && !isHiddenFromAccessibility(one))
     .map((one) => {
       const name: string = one.props.accessibilityLabel ?? (one.type === "Text" ? one : within(one).getByText(/./)).props.children;
       return name.split(", ")[0]!;

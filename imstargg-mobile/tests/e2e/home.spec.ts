@@ -32,9 +32,9 @@ test("홈이 픽스처를 그리고 콘솔 오류가 없다", async ({ page }) =
   await open(page);
   await expect(link(page, / 남음$/)).toHaveCount(rotation.content.length);
   await expect(link(page, /, 승률 /)).toHaveText([/선더 프로그.*67\.6%/, /빈스.*62\.0%/, /루.*59\.4%/]);
-  // 머리의 셋과 티어 상위의 초상 셋, 이벤트마다 하나
+  // 머리의 셋과 티어 상위의 초상 셋, 흐르는 줄은 카드가 두 벌이라 이벤트마다 둘
   const images = page.locator("img");
-  await expect(images).toHaveCount(6 + rotation.content.length);
+  await expect(images).toHaveCount(6 + 2 * rotation.content.length);
   const waiting = () => images.evaluateAll((all: HTMLImageElement[]) => all.filter((one) => !one.naturalWidth).map(({ src }) => src));
   await expect.poll(waiting, "받지 못한 그림").toEqual([]);
   expect(errors).toEqual([]);
