@@ -5,7 +5,7 @@
 export type Skip = Partial<Record<"box" | "color" | "weight" | "room" | "fills" | "marks", string>>;
 
 type Shown = {
-  /** 견본 안에서 누를 것의 이름. 견주기 · 넘침 · 누르는 범위 · 찍기를 누른 채로 한다. at 이 접는 카드면 시안도 펼친다. */
+  /** 견본 안에서 누를 것의 이름. 견주기 · 넘침 · 누르는 범위 · 찍기를 누른 채로 한다. at 이나 그 안에 접는 것(details)이 있으면 시안도 펼친다. */
   press?: string;
   /** 견본 대신 잴 것의 testID. 뿌리에 그리는 떠 있는 창은 견본 안에 없다. */
   find?: string;
@@ -169,6 +169,7 @@ export const PLACES: Record<string, Place> = {
   "icon-button/20": { board: "AppMatchups", at: ".isg-dialog__head > .isg-btn" },
   "icon-button/16": { board: "AppClub", at: ".isg-profile__tagline > .isg-btn" },
   "icon-button/failed": { none: "복사에 실패한 2초 동안만 보인다. 시안에 없다" },
+  "icon-button/filled": { board: "AppPlayerBrawlers", at: ".isg-filters__dir" },
 
   "segmented-control/fill": { board: "AppClub", at: ".isg-seg", press: "멤버" },
   "segmented-control/canvas": { board: "AppBrawler", at: '.isg-seg[aria-label="상대 목록"]', press: "어려운 상대" },
@@ -241,6 +242,12 @@ export const PLACES: Record<string, Place> = {
   "table/owned-row": row("AppPlayerBrawlers", ':has-text("콜트")'),
   "table/owned-all-wins": { none: "시안에 없는 100.0% 를 둔다. 앞 칸이 숫자라 붙어 읽히기 쉽다" },
   "table/owned-dim": row("AppPlayerBrawlers", "[data-dim]"),
+  "table/owned-detail": {
+    none: "빌드 줄이 누르는 높이라 시안보다 19 높다. 값의 모양은 table/brawler-detail 이, 칸은 item-slots 가 견준다",
+    press: "콜트 더 보기",
+    find: "row-detail",
+  },
+  "table/owned-gears": { none: "시안은 기어가 셋이다. 응답은 그 브롤러의 기어를 모두 준다", press: "콜트 더 보기", find: "row-detail" },
   "table/ranking-head": head("AppRanking"),
   "table/ranking-first": row("AppRanking", ":nth-child(1)"),
   "table/ranking-fifth": row("AppRanking", ":nth-child(5)"),
@@ -313,6 +320,10 @@ export const PLACES: Record<string, Place> = {
   "recent-summary/draws": { none: "시안의 요약에는 무승부가 없다" },
   "mode-win-rates/all": { board: "AppPlayer", at: ".isg-card--fold", press: "모드별 승률" },
 
+  "item-slots/colt": { board: "AppPlayerBrawlers", at: ".isg-items", find: "item-slots", skip: { box: "시안의 줄은 칸의 폭을 다 쓴다" } },
+  "role-filter/closed": { board: "AppPlayerBrawlers", at: ".isg-rolefold" },
+  "role-filter/open": { board: "AppPlayerBrawlers", at: ".isg-rolefold", press: "전체 역할" },
+
   "brawler-info/top": { none: NO_INFO_DIALOG, press: "콜트 정보", find: "dialog" },
   "brawler-info/items": { none: NO_INFO_DIALOG, press: "콜트 정보", find: "dialog" },
   "brawler-info/failed": { none: NO_INFO_DIALOG, press: "불 정보", find: "dialog" },
@@ -362,6 +373,4 @@ export const ELLIPSIZED: Record<string, string> = {
   "바스켓 브롤": "폭 360 에 글자를 키우면 맵 이름의 자리가 없어지고 모드 이름까지 줄어든다",
   "HelloWorld": "폭 360 의 순위 카드는 두 칸 그대로라 긴 이름이 줄어든다",
   "NightOwl": "위와 같다",
-  "P11 · 1,248": "폭 360 에 글자를 키우면 시안의 보유 브롤러도 작은 줄이 잘린다. 화면을 만들 때 정한다",
-  "P10 · 918": "위와 같다",
 };

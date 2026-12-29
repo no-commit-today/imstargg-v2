@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import { FlatList, Pressable, View } from "react-native";
-import { formatNumber } from "@/lib/format";
 import { BrawlerAvatar, type Rarity } from "~/ds/BrawlerAvatar";
 import { GameImage, type GameArtPath } from "~/ds/GameImage";
-import { NameCell, NoValue, NumberCell } from "~/ds/table/cells";
-import { LAST_BATTLES_WIDTH, RATE_AFTER_NUMBER_WIDTH, RATE_WIDTH, TROPHY_WIDTH, type TableColumn } from "~/ds/table/columns";
+import { NameCell, NumberCell } from "~/ds/table/cells";
+import { LAST_BATTLES_WIDTH, RATE_WIDTH, TROPHY_WIDTH, type TableColumn } from "~/ds/table/columns";
 import { DetailList } from "~/ds/table/DetailList";
 import { TableHead } from "~/ds/table/TableHead";
 import { TableRow } from "~/ds/table/TableRow";
@@ -12,6 +11,7 @@ import { useExpandedRows } from "~/ds/table/useExpandedRows";
 import { Text } from "~/ds/Text";
 import { TierBadge } from "~/ds/TierBadge";
 import { space } from "~/ds/tokens";
+import { OWNED_TABLES } from "./ownedBrawlers";
 
 const CDN = "https://cdn.imstargg.com";
 const ignore = () => undefined;
@@ -29,7 +29,7 @@ const PlayerIcon = ({ id, name }: { id: number; name: string }) => (
 const DAMAGE = "/assets/icon_class_damage.svg";
 const TANK = "/assets/icon_class_tank.svg";
 /** 역할 그림. 높이 16 에 그림마다 폭이 조금 다르다. */
-const Role = ({ src, opacity }: { src: GameArtPath; opacity?: number }) => <GameImage src={src} style={{ width: src === DAMAGE ? 17 : 16, height: 16, opacity }} />;
+const Role = ({ src }: { src: GameArtPath }) => <GameImage src={src} style={{ width: src === DAMAGE ? 17 : 16, height: 16 }} />;
 
 const BRAWLER_COLUMNS = [
   { key: "name", title: "브롤러", width: "fill" },
@@ -87,40 +87,6 @@ function Brawlers({ brawlers, last }: { brawlers: readonly Brawler[]; last?: boo
     />
   ));
 }
-
-const OWNED_COLUMNS = [
-  { key: "name", title: "브롤러", width: "fill", sortable: true },
-  { key: "battles", title: "전투", width: RATE_WIDTH, sortable: true },
-  { key: "winRate", title: "승률", width: RATE_AFTER_NUMBER_WIDTH, sortable: true },
-  { key: "toggle", title: "", width: 44 },
-] as const satisfies readonly TableColumn[];
-
-type Owned = { id: number; name: string; role: GameArtPath; power: number; trophies: number; battles: number; winRate: string | null };
-const OwnedBrawler = ({ id, name, role, power, trophies, battles, winRate }: Owned) => (
-  <TableRow
-    columns={OWNED_COLUMNS}
-    label={`${name}, 파워 ${power}, 트로피 ${formatNumber(trophies)}, 전투 ${battles}, 승률 ${winRate ?? "기록 없음"}`}
-    onPress={ignore}
-    dim={battles === 0}
-    cells={{
-      name: (
-        <NameCell
-          leading={<Portrait id={id} name={name} rarity="rare" />}
-          name={name}
-          sub={
-            <View style={{ flexDirection: "row", gap: space[4] }}>
-              <Role src={role} opacity={battles === 0 ? 0.45 : 1} />
-              <Text type="data" color="ink-3" lines={1} style={{ flexShrink: 1 }}>{`P${power}`}{` · ${formatNumber(trophies)}`}</Text>
-            </View>
-          }
-        />
-      ),
-      battles: <NumberCell>{String(battles)}</NumberCell>,
-      winRate: winRate ? <NumberCell strong>{winRate}</NumberCell> : <NoValue />,
-    }}
-    expand={{ open: false, label: `${name} 더 보기`, onToggle: ignore, detail: null }}
-  />
-);
 
 export const RANKING_COLUMNS = [
   { key: "rank", title: "순위", width: 56, align: "center" },
@@ -197,10 +163,7 @@ export const TABLES = {
       <Brawlers brawlers={[COLT, EL_PRIMO]} last />
     </Wide>
   ),
-  "owned-head": <Wide><TableHead columns={OWNED_COLUMNS} sort={{ key: "battles", order: "descending" }} onSort={ignore} /></Wide>,
-  "owned-row": <Wide><OwnedBrawler id={16000001} name="콜트" role={DAMAGE} power={11} trophies={1248} battles={142} winRate="62.0%" /></Wide>,
-  "owned-all-wins": <Wide><OwnedBrawler id={16000001} name="콜트" role={DAMAGE} power={11} trophies={1248} battles={3} winRate="100.0%" /></Wide>,
-  "owned-dim": <Wide><OwnedBrawler id={16000002} name="불" role={TANK} power={10} trophies={918} battles={0} winRate={null} /></Wide>,
+  ...OWNED_TABLES,
   "ranking-head": <Wide><TableHead columns={RANKING_COLUMNS} /></Wide>,
   "ranking-first": (
     <Wide>

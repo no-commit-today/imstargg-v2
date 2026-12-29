@@ -34,6 +34,7 @@ import { BATTLE_ROW, LOADING_BATTLES, MODE_WIN_RATES, RECENT_SUMMARY } from "./b
 import { BRAWLER_INFO } from "./brawlerInfo";
 import { PLAYER_HEAD, PROFILE_HERO } from "./heads";
 import { HOME as HOME_PARTS } from "./home";
+import { ITEM_SLOTS, ROLE_FILTER } from "./ownedBrawlers";
 import { SEARCH_RESULT } from "./search";
 import { ENEMY_TABLE, TABLES } from "./table";
 
@@ -309,6 +310,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     "20": <Surface name="float"><IconButton icon="x" label="닫기" onPress={ignore} /></Surface>,
     "16": <Surface name="profile"><IconButton icon="copy" iconSize={16} label="태그 #2YQ8L0CC 복사" onPress={ignore} /></Surface>,
     failed: <Surface name="profile"><IconButton icon="circle-alert" iconSize={16} color="down" label="태그 #2YQ8L0CC 복사" onPress={ignore} /></Surface>,
+    filled: <IconButton icon="arrow-down-wide-narrow" color="ink" filled label="정렬 방향, 내림차순" onPress={ignore} />,
   },
   "segmented-control": {
     fill: (
@@ -701,6 +703,8 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
   "battle-row": BATTLE_ROW,
   "recent-summary": RECENT_SUMMARY,
   "mode-win-rates": MODE_WIN_RATES,
+  "item-slots": ITEM_SLOTS,
+  "role-filter": ROLE_FILTER,
   "brawler-info": BRAWLER_INFO,
   "tag-guide": {
     player: <TagGuideButton />,

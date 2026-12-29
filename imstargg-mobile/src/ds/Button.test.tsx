@@ -124,6 +124,14 @@ test("`down` 은 놓인 면의 하락 색이다", async () => {
   expect(screen.container.queryAll((node) => node.type === "RNSVGPath")[0]!.props.stroke.payload).toBe(processColor(surfaceColors.profile.down));
 });
 
+test("`filled` 면 그림의 안이 채워진다", async () => {
+  const fills = () => screen.container.queryAll((node) => node.type === "RNSVGPath").map(({ props }) => props.fill?.payload);
+  await render(<IconButton icon="arrow-down-wide-narrow" label="정렬 방향, 내림차순" color="ink" onPress={jest.fn()} />);
+  expect(fills()).toEqual([undefined]);
+  await screen.rerender(<IconButton icon="arrow-down-wide-narrow" label="정렬 방향, 내림차순" color="ink" filled onPress={jest.fn()} />);
+  expect(fills()).toEqual([processColor(colors.ink)]);
+});
+
 // 창을 닫으면 이 ref 로 읽기 초점이 돌아온다
 test("`ref` 는 누르는 칸에 닿는다", async () => {
   const text = createRef<HostInstance>();

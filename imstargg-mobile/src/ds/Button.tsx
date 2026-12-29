@@ -72,6 +72,8 @@ type IconButtonProps = {
   onPress: () => void;
   iconSize?: 16 | 20;
   color?: "ink" | "ink-2" | "down";
+  /** 누른 상태의 버튼처럼 그림을 채운다. */
+  filled?: boolean;
   /** 다른 화면으로 이동하면 link. */
   role?: "button" | "link";
   /** 창을 여는 버튼이면 그 창의 opener 로 넘긴다. */
@@ -79,14 +81,14 @@ type IconButtonProps = {
 };
 
 /** 그림뿐인 버튼. */
-export function IconButton({ icon, label, onPress, iconSize = 20, color = LOOKS.text.ink, role = "button", ref }: IconButtonProps) {
+export function IconButton({ icon, label, onPress, iconSize = 20, color = LOOKS.text.ink, filled, role = "button", ref }: IconButtonProps) {
   const colors = useColors();
   const { pressedBg, pressedInk } = LOOKS.text;
   return (
     <Pressable ref={ref} role={role} aria-label={label} onPress={onPress} hitSlop={touchSlop({ width: SIZE, height: SIZE })}>
       {({ pressed }) => (
         <PressScale pressed={pressed} style={[styles.icon, pressed && { backgroundColor: colors[pressedBg] }]}>
-          <Icon name={icon} size={iconSize} color={colors[pressed ? pressedInk : color]} />
+          <Icon name={icon} size={iconSize} color={colors[pressed ? pressedInk : color]} filled={filled} />
         </PressScale>
       )}
     </Pressable>
