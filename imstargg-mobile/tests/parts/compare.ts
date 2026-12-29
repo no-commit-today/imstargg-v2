@@ -26,6 +26,16 @@ function joinTexts(texts: Measured["texts"], gap: number): Measured["texts"] {
   return out;
 }
 
+/** 시안의 섞은 색(color-mix)은 `color(srgb …)` 로 나온다. 크로미움이 여섯 자리에서 잘라 적어, 247.5 가 247 이 되지 않게 조금 올려 반올림한다. */
+const toRgb = (color: string) =>
+  color.replace(/color\(srgb ([\d. ]+)\)/g, (_, parts: string) => `rgb(${parts.split(" ").map((part) => Math.round(Number(part) * 255 + 0.01)).join(", ")})`);
+
+/** 같은 모습을 다르게 적은 것을 맞춘다. 시안은 한 글의 사이에 읽기 전용 글자를 끼워 둘로 가른다. */
+function normalize({ fills, texts, marks, ...size }: Measured): Measured {
+  const paint = <T extends { color: string }>(items: T[]) => items.map((item) => ({ ...item, color: toRgb(item.color) }));
+  return { ...size, fills: paint(fills), texts: joinTexts(paint(texts), 1), marks: paint(marks) };
+}
+
 /** 위에서 아래로, 같은 높이면 왼쪽에서 오른쪽으로 늘어놓는다. 반 픽셀이 안 되는 높이의 차이로 차례가 바뀌지 않게 반올림한다. */
 function inPlace({ fills, texts, marks, ...size }: Measured): Measured {
   const order = <T extends { x: number }>(items: T[], topOf: (item: T) => number) =>
@@ -35,6 +45,7 @@ function inPlace({ fills, texts, marks, ...size }: Measured): Measured {
 
 /** 다른 것을 한 줄씩 낸다. 없으면 빈 배열. `byPlace` 면 그린 차례를 보지 않고 자리대로 늘어놓고 견준다. */
 export function differences(design: Measured, mobile: Measured, skip: Skip = {}, byPlace = false): string[] {
+  [design, mobile] = [normalize(design), normalize(mobile)];
   if (byPlace) [design, mobile] = [inPlace(design), inPlace(mobile)];
   const out: string[] = [];
   const show = (value: unknown): unknown => (Array.isArray(value) ? value.map(show).join(" ") : typeof value === "number" ? Math.round(value * 100) / 100 : value);
