@@ -42,6 +42,12 @@ const EL_PRIMO = brawlerOf(16000010, "엘 프리모", "RARE", "TANK");
 const COLT_ROW = rowOf(brawlerOf(16000001, "콜트", "RARE", "DAMAGE_DEALER"), 0.558, 0.094);
 const EL_PRIMO_ROW = rowOf(EL_PRIMO, 1, 0.001);
 const ENEMIES = [brawlerOf(16000002, "불", "RARE", "TANK"), brawlerOf(16000018, "대릴", "SUPER_RARE", "TANK"), EL_PRIMO];
+/** 이름이 긴 셋. 폭 360 에서 글자를 조금만 키워도 두 줄이 된다. */
+const LONG_ENEMIES = [
+  brawlerOf(16000009, "다이너마이크", "SUPER_RARE", "ARTILLERY"),
+  brawlerOf(16000111, "선더 프로그", "LEGENDARY", "ARTILLERY"),
+  EL_PRIMO,
+];
 
 /** 화면처럼 폭과 배율로 픽률의 열을 정한다. */
 function Fitting({ busy, children }: { busy?: boolean; children: (showPickRate: boolean) => ReactNode }) {
@@ -105,5 +111,6 @@ export const BRAWLER_TABLES = {
   brawlers: <Fitting>{(fits) => <Table showPickRate={fits} />}</Fitting>,
   "brawler-narrow": <Wide><Table showPickRate={false} /></Wide>,
   "brawler-narrow-detail": <Detail showPickRate={false} />,
+  "brawler-long-enemies": <View style={{ width: 240 }}><EnemyPins enemies={LONG_ENEMIES} onPress={ignore} /></View>,
   "brawler-waiting": <Wide><LoadingRows showPickRate /></Wide>,
 } satisfies Record<string, ReactNode>;

@@ -7,6 +7,7 @@ import type { BrawlerResponse, BrawlerRole } from "@/domains/brawler/dto";
 import { roleIconUrl } from "@/domains/brawler/labels";
 import { toBrawler } from "@/domains/brawler/model";
 import type { BrawlerStatsRow } from "@/domains/statistics/brawlerRows";
+import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
 import { useExpandedRows } from "~/ds/table/useExpandedRows";
 import { colors } from "~/ds/tokens";
 import { mockApi, requestsOf } from "../../../tests/setup/api";
@@ -99,6 +100,16 @@ test("픽률 열이 없으면 펼친 내용의 첫 항목이고 문장에는 그
   const wide = await detailOf({ showPickRate: true, showBan: true });
   expect(wide.texts).toEqual(narrow.texts.slice(2));
   expect(wide.label).toBe(LABEL);
+});
+
+test("펼친 픽률과 밴률의 물음표는 저마다의 설명을 연다", async () => {
+  mockApi({ [ENEMIES]: { content: [] } });
+  await show({ showPickRate: false, showBan: true, open: true });
+  for (const [name, text] of [["픽률 설명", METRIC_DESCRIPTION.pickRate], ["밴률 설명", METRIC_DESCRIPTION.banRate]] as const) {
+    await fireEvent.press(screen.getByRole("button", { name }));
+    expect(screen.getByText(text)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "닫기" }));
+  }
 });
 
 test("밴률이 있는 표에서만 밴률 항목이 있고, 한 칸만 비면 기록 없음이다", async () => {

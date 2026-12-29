@@ -2,6 +2,7 @@ import enemies from "@fixtures/statistics/enemy/16000001.json";
 import { onlineManager } from "@tanstack/react-query";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { StyleSheet, View } from "react-native";
+import { colors } from "~/ds/tokens";
 import { mockApi } from "../../../tests/setup/api";
 import { renderScreen } from "../../../tests/setup/render";
 import { HardEnemies } from "./HardEnemies";
@@ -46,6 +47,16 @@ test("상대는 승률이 낮은 셋이고 전투 2,000 미만은 빠진다", as
   expect(names()).toEqual(["행크", "빈스", "올리"]);
   // 핀은 따로 읽히지 않는다
   expect(screen.queryAllByRole("img")).toEqual([]);
+});
+
+test("누르는 동안 이름이 진해진다", async () => {
+  mockApi({ [PATH]: enemies });
+  await show();
+  const pin = await screen.findByRole("link", { name: "빈스" });
+  const color = () => StyleSheet.flatten(screen.getByText("빈스", { includeHiddenElements: true }).props.style).color;
+  expect(color()).toBe(colors["ink-2"]);
+  await fireEvent(pin, "responderGrant", { persist: () => undefined, nativeEvent: {} });
+  expect(color()).toBe(colors.ink);
 });
 
 test("받는 중 · 없음 · 실패 · 연결 없음의 높이가 핀 줄과 같다", async () => {

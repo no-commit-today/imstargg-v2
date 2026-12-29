@@ -46,8 +46,12 @@ export function EnemyPins({ enemies, onPress }: { enemies: readonly Brawler[]; o
     <View style={[styles.line, styles.pins]}>
       {enemies.map(({ id, name, pinImageUrl }) => (
         <Pressable key={id} role="link" aria-label={name} onPress={() => onPress(id)} hitSlop={touchSlop({ width: SIZE, height: SIZE })} style={styles.pin}>
-          <BrawlerAvatar decorative type="pin" size={24} name={name} imageUrl={pinImageUrl} />
-          <Text type="caption" color="ink-2">{name}</Text>
+          {({ pressed }) => (
+            <>
+              <BrawlerAvatar decorative type="pin" size={24} name={name} imageUrl={pinImageUrl} />
+              <Text type="caption" color={pressed ? "ink" : "ink-2"}>{name}</Text>
+            </>
+          )}
         </Pressable>
       ))}
     </View>
@@ -58,6 +62,7 @@ const styles = StyleSheet.create({
   // 무엇이 서도 핀 줄의 높이라, 값이 올 때 아래의 줄이 밀리지 않는다
   line: { flexDirection: "row", alignItems: "center", gap: space[8], minHeight: SIZE },
   message: { flexShrink: 1 },
-  pins: { flexWrap: "wrap", rowGap: 0, columnGap: space[16] },
+  // 두 줄로 꺾여도 아랫줄의 넓힌 자리가 윗줄을 덮지 않는다
+  pins: { flexWrap: "wrap", rowGap: space[4], columnGap: space[16] },
   pin: { flexDirection: "row", alignItems: "center", gap: space[4], minWidth: SIZE, height: SIZE },
 });
