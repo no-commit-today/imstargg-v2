@@ -1,4 +1,4 @@
-/* source: design-system/project/components/bundle.css sha256:ce6a2301b7e9de31b2f305194dffed4420752ebe5c169fb9a24ac5c70883bda5 */
+/* source: design-system/project/components/bundle.css sha256:f2d53fbb37be38e172ce1f344be37a7bdc6b0a7d07157d065347c787d444a6a2 */
 /* ImStarGG 컴포넌트 스타일. 값은 tokens.json 의 CSS 변수(--이름)로만 쓴다. */
 
 /* 바탕: 글꼴, 숫자 자리 맞춤, 포커스, 공용 조각 */
@@ -1599,6 +1599,17 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
 
 /* 앱: 불러오는 중의 덩어리가 글자 줄과 같은 자리를 차지한다. 덩어리의 위아래 여백이 줄 밖으로 새지 않게 한다(12 + 2 + 2 = 글자 줄 16) */
 [data-platform] :is(.isg-profile__sub, .isg-profile__label):has(> .isg-skeleton) { display: flow-root; }
+
+/* 앱: 갱신에 실패해 문구가 두 줄이 되어도 얼굴 · 이름 · 버튼은 그 자리에 있고 띠만 아래로 높아진다. 둘째 줄(16 + 틈 2)을 가운데 맞춤에서 빼고 그만큼을 줄 아래에 둔다.
+   클럽은 이름 칸이 칩까지 68 이라 갱신 묶음(64)이 이미 2 아래에 있어 2 를 덜 둔다 */
+[data-platform] .isg-profile:not(.isg-profile--below) .isg-refresh:has(.isg-refresh__meta + .isg-refresh__meta) { margin-bottom: calc(-1 * (var(--lh-small) + var(--space-2))); }
+[data-platform] .isg-profile:not(.isg-profile--below) .isg-profile__row:has(.isg-refresh__meta + .isg-refresh__meta) { padding-bottom: calc(var(--lh-small) + var(--space-2)); }
+[data-platform] .isg-profile:not(.isg-profile--below) .isg-profile__row:has(.isg-refresh__meta + .isg-refresh__meta):has(.isg-profile__who > :nth-child(3)) { padding-bottom: var(--lh-small); }
+
+/* 앱: 폭이 좁거나 글자를 키운 기기에서는 루트에 isg-profile--below 를 단다. 갱신 버튼과 문구가 얼굴 아래 한 줄로 내려가 이름이 버튼에 밀려 잘리지 않고, 갱신하는 동안 버튼의 자리와 머리의 높이가 바뀌지 않는다 */
+[data-platform] .isg-profile--below .isg-profile__row { flex-wrap: wrap; }
+[data-platform] .isg-profile--below .isg-refresh--end { flex: 1 0 100%; flex-direction: row; align-items: center; gap: var(--space-12); text-align: left; }
+[data-platform] .isg-profile--below .isg-refresh--end .isg-refresh__meta { justify-content: flex-start; }
 
 /* ── MapHero ── */
 /* 이벤트 상세의 머리(사람 결정 2026-12-23: 가로 머리). 카드 하나에 맵 · 이름 · 평소보다 승률이 높은 브롤러 셋을 가로로 둔다.

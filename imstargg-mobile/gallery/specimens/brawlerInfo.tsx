@@ -127,5 +127,5 @@ export const BRAWLER_INFO: Record<string, ReactNode> = {
   top: <OpeningInfo {...COLT} />,
   items: <OpeningInfo {...COLT} atItems />,
   // 빈 문서는 모르는 판이다
-  failed: <OpeningInfo brawler={brawlerOf(16000002, "불", "TANK")} items={NO_ITEMS} document={{}} />,
+  failed: <OpeningInfo {...COLT} document={{}} />,
 };

@@ -109,6 +109,7 @@ const WAITING = viewOf("waiting", null);
 /** 플레이어와 클럽의 머리. 갱신의 상태마다 하나씩이다. */
 export const PROFILE_HERO: Record<string, ReactNode> = {
   club: <Bleed><ClubHead tag={CLUB.tag} club={CLUB} renewal={viewOf("ready", minutesAgo(10))} /></Bleed>,
+  "club-failed": <Bleed><ClubHead tag={CLUB.tag} club={CLUB} renewal={viewOf("failed", minutesAgo(10))} /></Bleed>,
   "club-waiting": <Bleed><ClubHead tag={CLUB.tag} club={undefined} renewal={WAITING} /></Bleed>,
   ready: <PlayerHero view={viewOf("ready", minutesAgo(3))} />,
   running: <PlayerHero view={viewOf("running", minutesAgo(3))} />,

@@ -93,13 +93,13 @@ const reachesBody = (page: Page, y: number) => page.evaluate((top) => !!document
 async function openSpecimen(page: Page, id: string, query = "") {
   await open(page, `/${partOf(id) === "screen" ? id : partOf(id)}${query}`);
   const specimen = page.getByTestId(id);
-  const { press, find, scroll } = PLACES[id]!;
+  const { press, find, inside = "> *", scroll } = PLACES[id]!;
   await expect(specimen).toBeVisible();
   if (scroll) await scrollTo(page, scroll);
   // 버튼의 진행 아이콘(150ms)과 덩어리(300ms)는 늦게 나타난다
   if (await specimen.locator('[aria-busy="true"]').count()) await page.waitForTimeout(600);
   if (press) await specimen.getByLabel(press).or(specimen.getByText(press)).first().click();
-  return drawn(find ? page.getByTestId(find) : specimen.locator("> *").first());
+  return drawn(find ? page.getByTestId(find) : specimen.locator(inside).first());
 }
 
 async function openBoard(page: Page, { board, at, focus, press }: Placed) {
@@ -202,7 +202,7 @@ test("빌드에서 연 창은 가젯 · 버피가 머리 바로 아래에 선다
 test("못 받은 창은 98 로 줄고 이름이 초상의 가운데에 선다", async ({ page }) => {
   const dialog = await openSpecimen(page, "brawler-info/failed");
   expect((await boxOf(dialog)).height).toBe(98);
-  const [face, name] = [await boxOf(dialog.locator("img").first()), await boxOf(dialog.getByRole("heading", { name: "불" }))];
+  const [face, name] = [await boxOf(dialog.locator("img").first()), await boxOf(dialog.getByRole("heading", { name: "콜트" }))];
   expect([face.width, face.height, name.left - face.right]).toEqual([52, 32, 12]);
   expect(name.top + name.bottom).toBe(face.top + face.bottom);
 });
@@ -522,7 +522,8 @@ test("미리보기의 머리는 32, 줄은 56, 묶음 사이는 13 이고 글은
   expect(await look(panel.getByText("#VP2GQ0LYC · 마스터 II"))).toBe("12px 16px 400");
   expect(await look(panel.getByText("42,096"))).toBe("12px 16px 400");
   // 끝: 그림 16 과 글의 사이는 트로피 8, 불러오기 2 이고 줄의 오른쪽 16 에서 끝난다
-  for (const [text, gap] of [["42,096", 8], ["불러오기", 2]] as const) {
+  for (const [id, text, gap] of [["screen/search-preview", "42,096", 8], ["screen/search-preview-tag", "불러오기", 2]] as const) {
+    await openSpecimen(page, id);
     const [words, icon] = [await boxOf(panel.getByText(text)), await boxOf(panel.getByText(text).locator("..").locator("svg"))];
     const [first, last] = words.left < icon.left ? [words, icon] : [icon, words];
     expect([icon.width, last.left - first.right, 412 - last.right], text).toEqual([16, gap, 16]);
@@ -534,7 +535,7 @@ test("미리보기는 폭 800 에서 면은 끝까지, 줄은 600 안의 가운�
   await openSpecimen(page, "screen/search-preview");
   expect(await boxOf(page.getByTestId("search-panel"))).toMatchObject({ left: 0, right: 800 });
   const rows = page.getByTestId("search-panel").getByRole("link");
-  expect(await rows.count()).toBe(3);
+  expect(await rows.count()).toBe(9);
   for (const row of await rows.all()) expect(await boxOf(row)).toMatchObject({ left: 100, right: 700 });
 });
 
@@ -868,8 +869,8 @@ test("내린 채 보기를 바꿔도 누른 칸이 그 자리에 있다", async 
 
 /** 머리의 부품과 그 견본들에 있는 누를 것의 수. 기다리는 견본에는 없다. */
 const HEADS = {
-  // 복사 열, 갱신 열
-  "profile-hero": 20,
+  // 복사 열하나, 갱신 열하나
+  "profile-hero": 22,
   // 복사 여섯, 갱신 여섯, 물음표 여섯, 클럽 여섯
   "player-head": 24,
 } as const;

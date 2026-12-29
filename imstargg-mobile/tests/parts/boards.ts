@@ -9,6 +9,8 @@ type Shown = {
   press?: string;
   /** 견본 대신 잴 것의 testID. 뿌리에 그리는 떠 있는 창은 견본 안에 없다. */
   find?: string;
+  /** 견본의 일부만 잴 때 그 자리의 선택자. 견본의 나머지 값이 시안과 다를 때 쓴다. */
+  inside?: string;
   /** 화면을 이만큼 내린 채로 한다. */
   scroll?: number;
 };
@@ -40,15 +42,18 @@ const NO_SUCH_RESULT = "시안에 이벤트 묶음과 실패가 없다";
 
 const RENEWAL_BESIDE = "앱은 버튼을 이름 옆에, 문구를 태그 옆에 두고 읽는 차례도 그대로다. 시안은 버튼과 문구를 한 묶음으로 뒤에 둔다";
 
-const NO_RENEWAL_STATE = "갱신의 상태는 시안에 없다. 높이와 겹침을 parts.spec.ts 가 본다";
+/** 이 견본들은 기록의 값이 시안과 달라 어두운 띠만 견준다. 여백의 틀과 머리의 뿌리를 지나 첫째다. */
+const renewal = (state: string): Place => ({ board: `AppPlayer?renewal=${state}`, at: ".isg-profile__band", inside: "> * > * > *", byPlace: RENEWAL_BESIDE });
+
+const clubHead = (board: string): Place => ({ board, at: ".isg-profile", byPlace: RENEWAL_BESIDE, skip: { weight: "시안의 유형 칩은 보통 굵기고 웹과 앱의 칩은 600 이다" } });
+
+const NOT_ON_BOARD = "시안에 없는 갱신의 모습이다. 높이와 겹침을 parts.spec.ts 가 본다";
 
 const LONGEST = "시안에 없는 가장 긴 값이다";
 
 const battle = (name: string) => ({ board: "AppPlayer", at: `.l-battle:has([aria-label="${name} 팀 상세"])` });
 
-const NO_PREVIEW = "시안에 미리보기가 없다. 웹에서 잰 치수를 parts.spec.ts 가 본다";
-
-const NO_INFO_DIALOG = "앱 시안에 정보 창이 없다. 웹은 화면 아래에 붙는 창이다";
+const PREVIEW_SIZES = "치수를 parts.spec.ts 가 본다";
 
 const ONE_LINE = "시안은 점선이 사이에 있는 모습뿐이다";
 
@@ -61,7 +66,7 @@ const row = (board: string, at: string): Place => ({ board, at: `.isg-table__row
 export const PLACES: Record<string, Place> = {
   "text/title-2": { board: "AppError", at: ".isg-state__title" },
   "text/title-section": { board: "AppBrawler", at: '.isg-card__title:text-is("빌드")' },
-  "text/title-4": { none: "정보 창의 이름이다. 앱 시안에 정보 창을 연 모습이 없다" },
+  "text/title-4": { board: "AppBrawlerInfo", at: ".isg-popover__name", skip: { box: "시안의 이름은 칸의 폭을 다 쓴다" } },
   "text/body-compact": { board: "AppOfflineHome", at: ".isg-state__msg" },
   "text/body-compact-strong": { board: "AppBrawler", at: ".isg-select__value" },
   "text/data": { board: "AppBrawler", at: '.isg-table__sub:text-is("브롤 하키 · 10시간 남음")' },
@@ -76,7 +81,7 @@ export const PLACES: Record<string, Place> = {
   "text/field": { none: "입력 칸 안에만 있는 글자다. 검색 칸의 견본에서 견준다" },
   "text/mark": { board: "AppPlayer", at: ".isg-donut__pct" },
   "text/data-mark": { board: "AppSearch?state=tag", at: ".isg-table__sub-text:has(> mark)" },
-  "text/caption-mark": { none: "검색의 미리보기에만 있고 시안에 없다" },
+  "text/caption-mark": { none: "태그를 친 미리보기에만 있고 시안에 없다" },
   "text/prose": { board: "AppAbout", at: ".isg-prose.l-muted" },
   "text/rank-delta": { board: "AppRanking", at: ".isg-rank > .isg-delta--up" },
   "text/home-win-rate": { board: "AppHome", at: '.isg-best__stat > span:not(.isg-tier):has-text("55.8%")' },
@@ -103,7 +108,7 @@ export const PLACES: Record<string, Place> = {
   "icon/shield": { none: "클럽 불러오기 줄은 시안에 없다" },
   "icon/star": { board: "AppPlayer", at: ".isg-star > svg" },
   "icon/swords": { board: "AppPlayer", at: ".l-stat > .l-ico:has(polyline)" },
-  "icon/trophy": { none: "검색의 미리보기에만 있고 시안에 없다" },
+  "icon/trophy": { board: "AppSearch?state=preview", at: ".isg-searchdrop__end > svg" },
   "icon/user": { board: "AppSearch?state=tag", at: ".isg-avatar--neutral > svg" },
   "icon/x": { board: "AppMatchups", at: ".isg-dialog__head svg" },
 
@@ -182,7 +187,7 @@ export const PLACES: Record<string, Place> = {
   "tabs/count": { board: "AppPlayer", at: ".isg-tabs", press: "배틀" },
   "tabs/count-current": { board: "AppPlayerBrawlers", at: ".isg-tabs", press: "브롤러" },
   "tabs/count-waiting": { board: "AppLoadingPlayer", at: ".isg-tabs", press: "배틀" },
-  "tabs/count-unknown": { none: "개수를 받지 못한 모습은 시안에 없다. 높이를 parts.spec.ts 가 본다" },
+  "tabs/count-unknown": { board: "AppPlayerBrawlers?statState=owned-error", at: ".isg-tabs", press: "브롤러" },
   "tabs/four": { board: "AppBrawler", at: ".isg-tabs", press: "개요" },
   "tabs/start": { board: "AppRanking", at: ".isg-tabs", press: "플레이어" },
   "tabs/start-last": { board: "AppSelectLong", at: ".isg-tabs", press: "브롤러별" },
@@ -290,16 +295,17 @@ export const PLACES: Record<string, Place> = {
   "search-result/more": { board: "AppSearch", at: ".l-more", skip: { fills: ROW_FILLS } },
   "search-result/more-failed": { none: "시안에 없다" },
 
-  "profile-hero/club": { board: "AppClub", at: ".isg-profile", byPlace: RENEWAL_BESIDE, skip: { weight: "시안의 유형 칩은 보통 굵기고 웹과 앱의 칩은 600 이다" } },
+  "profile-hero/club": clubHead("AppClub"),
+  "profile-hero/club-failed": clubHead("AppClub?renewal=failed"),
   "profile-hero/club-waiting": { board: "AppLoadingClub", at: ".isg-profile", byPlace: RENEWAL_BESIDE },
-  "profile-hero/ready": { none: NO_RENEWAL_STATE },
-  "profile-hero/running": { none: NO_RENEWAL_STATE },
-  "profile-hero/done": { none: NO_RENEWAL_STATE },
-  "profile-hero/delayed": { none: NO_RENEWAL_STATE },
-  "profile-hero/failed": { none: NO_RENEWAL_STATE },
-  "profile-hero/none": { none: NO_RENEWAL_STATE },
-  "profile-hero/unknown": { none: NO_RENEWAL_STATE },
-  "profile-hero/waiting": { none: NO_RENEWAL_STATE },
+  "profile-hero/ready": renewal("ready"),
+  "profile-hero/running": renewal("running"),
+  "profile-hero/done": renewal("done"),
+  "profile-hero/delayed": renewal("delayed"),
+  "profile-hero/failed": renewal("failed"),
+  "profile-hero/none": renewal("none"),
+  "profile-hero/unknown": { none: NOT_ON_BOARD },
+  "profile-hero/waiting": { none: NOT_ON_BOARD },
   "profile-hero/long": { none: LONGEST },
   "profile-hero/club-long": { none: LONGEST },
 
@@ -327,9 +333,9 @@ export const PLACES: Record<string, Place> = {
   "role-filter/closed": { board: "AppPlayerBrawlers", at: ".isg-rolefold" },
   "role-filter/open": { board: "AppPlayerBrawlers", at: ".isg-rolefold", press: "전체 역할" },
 
-  "brawler-info/top": { none: NO_INFO_DIALOG, press: "콜트 정보", find: "dialog" },
-  "brawler-info/items": { none: NO_INFO_DIALOG, press: "콜트 정보", find: "dialog" },
-  "brawler-info/failed": { none: NO_INFO_DIALOG, press: "불 정보", find: "dialog" },
+  "brawler-info/top": { board: "AppBrawlerInfo", at: ".isg-dialog", press: "콜트 정보", find: "dialog" },
+  "brawler-info/items": { none: "같은 창을 가젯 · 버피까지 밀어 연 것이다. 놓인 자리를 parts.spec.ts 가 본다", press: "콜트 정보", find: "dialog" },
+  "brawler-info/failed": { board: "AppBrawlerInfo?state=failed", at: ".isg-dialog", press: "콜트 정보", find: "dialog" },
 
   "trophy-distribution/middle": { board: "AppClub?view=dist", at: ".l-view-dist", skip: { fills: "시안의 점선은 가짜 요소라 재지 않는다" } },
   "trophy-distribution/top": { none: ONE_LINE },
@@ -345,8 +351,9 @@ export const PLACES: Record<string, Place> = {
   // 최근 검색의 줄은 parts.spec.ts 가 따로 견준다. 이벤트의 글과 초상 · 모드 칸의 색이 시안과 다르다
   "screen/search": { board: "AppSearchRecent", at: ".isg-header", find: "header" },
   "screen/search-empty": { board: "AppSearch?state=recent-empty", at: ".isg-searchdrop", find: "search-panel" },
-  "screen/search-preview": { none: NO_PREVIEW },
-  "screen/search-waiting": { none: NO_PREVIEW },
+  "screen/search-preview": { board: "AppSearch?state=preview", at: ".isg-searchdrop", find: "search-panel" },
+  "screen/search-preview-tag": { none: `시안의 미리보기는 이름을 친 것뿐이다. ${PREVIEW_SIZES}` },
+  "screen/search-waiting": { none: `기다리는 모습은 디자인 시스템에만 있다. ${PREVIEW_SIZES}` },
   "screen/search-result": { none: "자리는 parts.spec.ts 가 견준다" },
   "screen/ranking": { board: "AppRanking", at: ".isg-header", find: "header" },
   // 헤더 아래의 자리는 parts.spec.ts 가 따로 견준다

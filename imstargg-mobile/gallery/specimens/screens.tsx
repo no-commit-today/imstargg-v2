@@ -11,7 +11,7 @@ import { ScreenFailure } from "~/features/screen/ScreenFailure";
 import { ScreenList } from "~/features/screen/ScreenList";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
 import { ClubDetail } from "~/screens/club/ClubDetail";
-import { recentGroup, waitingGroups, type PanelGroup } from "~/screens/search/panelGroups";
+import { recentGroup, waitingGroups, type PanelGroup, type PanelRow } from "~/screens/search/panelGroups";
 import { SearchHead } from "~/screens/search/SearchHead";
 import { SearchPanel } from "~/screens/search/SearchPanel";
 import { CLUB, minutesAgo, viewOf } from "./heads";
@@ -67,27 +67,74 @@ const RECENTS: readonly RecentEntry[] = [
   { type: "club", key: "#2PQ9L8YV", name: "브롤 연구소", imageUrl: `${CDN}/club/badge/8000021.png`, sub: "#2PQ9L8YV", addedAt: 1 },
 ];
 
-const highlight = { name: "콜트", sub: "" };
-/** 줄 · 불러오기 · 0건 · 실패. 한 번의 검색에서는 함께 나오지 않는다. */
+const found = { href: "", highlight: { name: "콜트", sub: "" }, recent: null };
+type Found = readonly [name: string, sub: string, image: number, trophies: string];
+const foundRows = (type: "player" | "club", folder: string, rows: readonly Found[]): PanelRow[] =>
+  rows.map(([name, sub, image, text]) => ({
+    ...found,
+    key: sub,
+    type,
+    name,
+    sub,
+    imageUrl: `${CDN}/${folder}/${image}.png`,
+    end: { type: "trophies", text },
+    label: `${name}, ${sub.replace(" · ", ", ")}, 트로피 ${text}`,
+  }));
+/** 이름을 친 미리보기. 플레이어는 더 있어 수를 적지 않고, 이벤트는 0건이다. */
 const PREVIEW: readonly PanelGroup[] = [
   {
     key: "players",
     title: "플레이어",
-    count: "2명",
+    empty: "",
+    rows: foundRows("player", "player/icon", [
+      ["콜트", "#Y2R8QPL9C", 28000175, "27,360"],
+      ["콜트장인", "#VP2GQ0LYC · 마스터 II", 28000020, "42,096"],
+      ["콜트러버", "#2Q8YLJ0RP · 전설 III", 28000624, "38,410"],
+      ["콜트원툴", "#P8Q2LJC9Y · 신화 III", 28000210, "31,870"],
+      ["총은 콜트", "#20RYQG8UL", 28000402, "24,515"],
+    ]),
+  },
+  {
+    key: "clubs",
+    title: "클럽",
+    count: "3개",
+    empty: "",
+    rows: foundRows("club", "club/badge", [
+      ["콜트 연구회", "#2PQ9L8YV · 멤버 27/30", 8000029, "812,440"],
+      ["콜트 사랑", "#8LQY2P0RG · 멤버 19/30", 8000023, "402,115"],
+      ["우리는 콜트", "#Q0YL8P2GC · 멤버 8/30", 8000018, "96,300"],
+    ]),
+  },
+  {
+    key: "brawlers",
+    title: "브롤러",
+    count: "1개",
     empty: "",
     rows: [
-      { key: "1", type: "player", href: "", name: "콜트", sub: "#Y2R8QPL9C", imageUrl: `${CDN}/player/icon/28000175.png`, highlight, end: { type: "trophies", text: "27,360" }, label: "콜트, #Y2R8QPL9C, 콜트 연구회, 트로피 27,360", recent: null },
-      { key: "2", type: "player", href: "", name: "콜트장인", sub: "#VP2GQ0LYC · 마스터 II", imageUrl: `${CDN}/player/icon/28000020.png`, highlight, end: { type: "trophies", text: "42,096" }, label: "콜트장인, #VP2GQ0LYC, 마스터 II, 브롤 연구소, 트로피 42,096", recent: null },
+      {
+        ...found,
+        key: "16000001",
+        type: "brawler",
+        name: "콜트",
+        sub: "대미지 딜러",
+        imageUrl: `${CDN}/brawler/portrait/16000001.webp`,
+        rarity: "rare",
+        end: { type: "tier", tier: "S", winRate: "55.8%" },
+        label: "콜트, 대미지 딜러, 티어 S, 승률 55.8%",
+      },
     ],
   },
+  { key: "events", title: "이벤트", count: "0개", empty: searchGroupEmptyText("events", "콜트"), rows: [] },
+];
+/** 아직 모으지 않은 태그를 친 미리보기. 플레이어는 받지 못했다. */
+const TAG_PREVIEW: readonly PanelGroup[] = [
+  { key: "players", title: "플레이어", empty: searchGroupFailedText("players"), rows: [] },
   {
     key: "clubs",
     title: "클럽",
     empty: "",
     rows: [{ key: "load", type: "club", href: "", name: "#2PQ9L8YV", sub: null, imageUrl: null, end: { type: "load" }, label: "#2PQ9L8YV 클럽 불러오기", recent: null }],
   },
-  { key: "brawlers", title: "브롤러", count: "0개", empty: searchGroupEmptyText("brawlers", "콜트"), rows: [] },
-  { key: "events", title: "이벤트", empty: searchGroupFailedText("events"), rows: [] },
 ];
 
 /** 칸 아래에 목록을 편 검색 화면. */
@@ -111,6 +158,7 @@ export const SCREENS: Record<string, ReactNode> = {
   search: <Recents recents={RECENTS} />,
   "search-empty": <Recents recents={[]} />,
   "search-preview": <Search value="콜트" panel={<SearchPanel groups={PREVIEW} onPick={ignore} />} />,
+  "search-preview-tag": <Search value="#2PQ9L8YV" panel={<SearchPanel groups={TAG_PREVIEW} onPick={ignore} />} />,
   "search-waiting": <Search value="콜트" panel={<SearchPanel waiting groups={waitingGroups("콜트")} onPick={ignore} />} />,
   "search-result": <SearchResultScreen />,
   ranking: <Ranking />,

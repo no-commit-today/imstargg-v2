@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>브롤러 정보 — iOS</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+/* 창의 머리와 글은 디자인 시스템 BrawlerInfoPopover 의 것이고, 틀은 가운데 대화상자(Dialog)다(결정 기록 100장) */
+/* 위아래를 상태 줄과 16 만큼 똑같이 띄운다. 받는 중에도 이 높이를 다 써 값이 와도 창이 커지지 않는다. 받지 못하면 내용만큼 준다 */
+.l-info-area { padding-block: calc(var(--app-status-h) + var(--space-16)); }
+[data-state="ok"] .l-info, [data-state="loading"] .l-info { height: 100%; }
+.l-info-head { gap: var(--space-12); }
+.l-info-wait { display: grid; gap: var(--space-4); padding-block: var(--space-2); }
+</style>
+</helmet>
+<div class="l-page" data-platform="ios" data-theme="{{theme}}" data-state="{{state}}" style="height: 100vh; overflow: hidden">
+  <dc-import name="AppPlayerBrawlersIos" theme="{{theme}}" hint-size="100%,1599px"></dc-import>
+  <div class="isg-scrim l-info-area">
+    <section class="isg-dialog isg-float l-info" data-shape="mobile" role="dialog" aria-modal="true" aria-labelledby="info-title">
+      <header class="isg-dialog__head l-info-head">
+        <span class="isg-avatar" data-rarity="rare"><span class="isg-avatar__initial" aria-hidden="true">콜</span><img class="isg-avatar__img" src="/_blob/bd847ea44a5c4430ff2b78735eba6866" alt=""></span>
+        <div class="isg-popover__who"><h2 class="isg-popover__name" id="info-title">콜트</h2><sc-if value="{{hasLevel}}" hint-placeholder-val="{{true}}"><span class="isg-popover__lv">{{level}}</span></sc-if></div>
+        <button class="isg-btn isg-btn--icon" type="button" aria-label="닫기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+      </header>
+      <div class="isg-dialog__body" tabindex="0" role="region" aria-labelledby="info-title">
+        <!-- 캔버스는 상대 경로의 그림을 내주지 않는다. 공격 그림 둘은 올린 뒤의 번호(/_blob/…)로 바꿔 게시한다 -->
+        <sc-if value="{{isOk}}" hint-placeholder-val="{{true}}">
+          <p class="isg-popover__desc">스타 파크의 인기 스타 콜트는 출중한 외모와 카리스마, 그리고 화려한 쌍권총 돌리기 기술로 모든 이의 마음을 사로잡습니다. 단 한 명, 쉘리만 빼고요.</p>
+          <dl class="isg-popover__stats"><div><dt>체력</dt><dd>6,200</dd></div><div><dt>이동 속도</dt><dd>보통</dd></div></dl>
+          <section class="isg-popover__part">
+            <h3 class="isg-popover__label">일반 · 특수 공격</h3>
+            <div class="isg-popover__item"><img src="img/app/icon_info_attack_ink.png" alt=""><span class="isg-popover__item-name">6연발 리볼버</span></div>
+            <p class="isg-popover__desc">일직선으로 6발을 연속으로 발사합니다.</p>
+            <dl class="isg-popover__stats"><div><dt>탄당 피해량</dt><dd class="isg-popover__unknown"><span aria-hidden="true">–</span><span class="isg-sr">알 수 없음</span></dd></div><div><dt>재장전 속도</dt><dd class="isg-popover__unknown"><span aria-hidden="true">–</span><span class="isg-sr">알 수 없음</span></dd></div><div><dt>사정거리</dt><dd class="isg-popover__unknown"><span aria-hidden="true">–</span><span class="isg-sr">알 수 없음</span></dd></div></dl>
+            <div class="isg-popover__item"><img src="img/app/icon_info_super_ink.png" alt=""><span class="isg-popover__item-name">불렛 스톰</span></div>
+            <p class="isg-popover__desc">더 먼 거리까지 대량의 탄환을 발사해 피해를 주고 지형물을 파괴합니다.</p>
+            <dl class="isg-popover__stats"><div><dt>탄당 피해량</dt><dd class="isg-popover__unknown"><span aria-hidden="true">–</span><span class="isg-sr">알 수 없음</span></dd></div></dl>
+          </section>
+          <section class="isg-popover__part">
+            <h3 class="isg-popover__label">가젯 · 버피</h3>
+            <div class="isg-popover__item"><img src="/_blob/cec4dd24d346edfe163dde2db95d051f" alt=""><span class="isg-popover__item-name">쾌속 장전기</span></div>
+            <p class="isg-popover__desc">빠르게 두 번 사격해 목표물의 속도를 늦추고 <strong>640</strong>의 피해를 줍니다.</p>
+            <div class="isg-popover__item"><span class="isg-popover__item-name">버피</span><span class="isg-popover__meta">재사용 대기 15초</span></div>
+            <p class="isg-popover__desc">빠르게 두 번 사격해 목표물의 속도를 늦추고 <strong>640</strong>의 피해를 줍니다. 명중할 때마다 탄환 0.5개를 훔칩니다.</p>
+            <p class="isg-popover__desc">명중할 때마다 탄환 0.5개를 훔칩니다.</p>
+            <div class="isg-popover__item"><img src="/_blob/276fd526a81e9b1d985f387ce5ee8224" alt=""><span class="isg-popover__item-name">실버 불렛</span></div>
+            <p class="isg-popover__desc">주변을 파괴하고 브롤러를 관통하는 총알을 발사해 <strong>1200</strong>의 피해를 줍니다. 탄환이 소모됩니다.</p>
+            <div class="isg-popover__item"><span class="isg-popover__item-name">버피</span><span class="isg-popover__meta">재사용 대기 17초</span></div>
+            <p class="isg-popover__desc">주변을 파괴하고 브롤러를 관통하는 거대한 총알을 발사해 <strong>?</strong>의 피해를 줍니다. 탄환이 소모됩니다.</p>
+            <p class="isg-popover__desc">더 커진 총알을 발사해 더 많은 피해를 줍니다.</p>
+            <div class="isg-popover__item"><img src="/_blob/f67d1df1460d7ce4d2b09b8fbeec9e00" alt=""><span class="isg-popover__item-name">스피드 부츠</span></div>
+            <p class="isg-popover__desc">이동 속도가 <strong>?%</strong> 증가합니다.</p>
+            <div class="isg-popover__item"><span class="isg-popover__item-name">버피</span></div>
+            <p class="isg-popover__desc">이동 속도가 <strong>?%</strong>&nbsp;증가하며, 공격 시에는 <strong>?%</strong> 증가합니다.</p>
+            <p class="isg-popover__desc">피해를 줄 때 이동 속도가 증가합니다.</p>
+            <div class="isg-popover__item"><img src="/_blob/3e180b90e5b5bd7a918f7220915c5e34" alt=""><span class="isg-popover__item-name">매그넘 스페셜</span></div>
+            <p class="isg-popover__desc">일반 공격 사거리와 탄환 속도가 <strong>?%</strong> 증가합니다.</p>
+            <div class="isg-popover__item"><span class="isg-popover__item-name">버피</span></div>
+            <p class="isg-popover__desc">공격 범위와 탄환 속도가 <strong>?%</strong>&nbsp;증가하며, 멀리 있는 대상에게 추가 피해를 줍니다.</p>
+            <p class="isg-popover__desc">멀리 있는 대상에게 더 많은 피해를 입힙니다.</p>
+            <div class="isg-popover__item"><img src="/_blob/0afa1e748936433ddc93310a93928c36" alt=""><span class="isg-popover__item-name">쌍권총</span></div>
+            <p class="isg-popover__desc">불렛 스톰의 폭이 <strong>?</strong>% 더 넓어집니다.</p>
+            <div class="isg-popover__item"><span class="isg-popover__item-name">버피</span></div>
+            <p class="isg-popover__desc">불렛 스톰의 범위가 <strong>120%</strong> 더 넓어지며, 일반 공격의 탄환이 더욱 빠르게 발사됩니다.</p>
+            <p class="isg-popover__desc">하이퍼차지 동안 더 빠르게 총알을 발사합니다.</p>
+          </section>
+        </sc-if>
+        <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}">
+          <div class="l-info-wait" aria-busy="true"><span class="isg-skeleton"></span><span class="isg-skeleton"></span><span class="isg-skeleton" style="width: 60%"></span></div>
+        </sc-if>
+        <sc-if value="{{isFailed}}" hint-placeholder-val="{{false}}">
+          <p class="isg-popover__desc" role="status">정보를 불러오지 못했어요</p>
+        </sc-if>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["ok","loading","failed"],"default":"ok"},"$preview":{"width":402,"height":874}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { ...this.screenVals(), ...this.appVals() };
+  }
+  // 앱: 같은 기기의 보드끼리 잇는 링크
+  appVals() {
+    const to = (name) => 'App' + name + 'Ios.dc.html';
+    return {
+      go: {
+        home: to('Home'), search: to('SearchRecent'), player: to('Player'), playerBrawlers: to('PlayerBrawlers'),
+        playerNotFound: to('PlayerNotFound'), club: to('Club'), meta: to('Meta'), brawler: to('Brawler'),
+        maps: to('Maps'), map: to('Map'), ranking: to('Ranking'), about: to('About')
+      }
+    };
+  }
+  screenVals() {
+    // state: ok 연 모습 · loading 받는 중(레벨의 자리는 비워 둔다) · failed 받지 못함
+    const state = this.props.state ?? 'ok';
+    return { theme: this.props.theme ?? 'light', state, isOk: state === 'ok', isLoading: state === 'loading', isFailed: state === 'failed', hasLevel: state !== 'failed', level: state === 'ok' ? 'Lv.11' : '\u00a0' };
+  }
+}
+</script>
+</body>
+</html>

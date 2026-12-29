@@ -30,7 +30,7 @@ node scripts/check-fonts.mjs   # 앱의 글꼴이 지금 웹의 글꼴에서 만
 
 ## 화면 확인
 
-에뮬레이터를 쓰지 않는다. 만드는 동안은 브라우저 미리보기로 보고, 아래는 **실제 휴대폰에서만** 믿는다: 뒤로 가기, 누르는 범위(`hitSlop`), 아래로 당기기, 키보드, 상태 줄, 스크롤, 글꼴의 굵기, `Alert`.
+에뮬레이터를 쓰지 않는다. 만드는 동안은 브라우저 미리보기로 보고, 아래는 **실제 휴대폰에서만** 믿는다: 뒤로 가기, 누르는 범위(`hitSlop`), 아래로 당기기, 키보드, 상태 줄, 스크롤, 글꼴의 굵기, `Alert`. 휴대폰에서 볼 목록은 `docs/phone-check.md` 다. 만들다 더 찾으면 거기에 줄을 더한다.
 
 화면의 기준은 앱 시안이다. 안드로이드는 `design-mockups/project/App<화면>.dc.html`, iOS 는 `App<화면>Ios.dc.html` 이고 따로 관리한다. 코드는 함께 쓰고, 달라지는 자리는 `Platform.OS` 로 가른다.
 
@@ -65,6 +65,13 @@ UI 라이브러리 없이 직접 만든다. 까닭은 [결정 기록](../docs/su
 - 화면은 `~/features/screen` 의 `ScreenScroll` 이나 `ScreenList`(긴 목록)로 짓는다. 헤더 아래에 붙는 줄은 `renderSticky` 로 준다. 내용 안과 붙은 사본으로 두 번 그려진다.
 - 부품을 더하거나 고치면 갤러리의 견본(`gallery/specimens/`)과 견줄 자리(`tests/parts/boards.ts`)를 함께 고친다. `pnpm test:parts` 가 통과해야 끝난 것이다.
 
+## 조회와 이동
+
+- 가려진 화면의 조회 · 타이머 · 폴링은 뿌리의 `activityEnabled={1}` 이 멈춘다. 화면에서 따로 멈추지 않는다. 그래서 효과는 화면으로 돌아올 때마다 다시 돈다. 한 번만 할 일은 `useRef` 로 기억한다.
+- 프로필과 클럽의 404 는 오류가 아니라 `null` 이라는 값이다. 한 키를 두 모양으로 쓰지 않는다. 공유 `playerQueries.detail` · `clubQueries.detail` 대신 `~/queries` 의 `playerProfile` · `clubProfile` 을 부른다.
+- 이동은 `router.navigate(routes.…)` 다. 한 박자에 두 번 눌러도 한 장이다. 검색 화면에서 검색을 보낼 때만 `push`, 로고와 [홈으로]는 `dismissTo` 다.
+- 당기기는 `client.invalidateQueries()` 다. 보이는 것은 바로, 안 보이는 탭과 앞 화면은 볼 때 다시 받는다.
+
 ## 웹과 함께 쓰는 코드
 
 - `@/lib/*` 와 `@/domains/*` 는 `../imstargg-frontend/src` 의 파일이다. 고치면 웹도 바뀐다. 웹의 검사도 함께 돌린다.
@@ -79,6 +86,8 @@ UI 라이브러리 없이 직접 만든다. 까닭은 [결정 기록](../docs/su
 - `tests/` 에는 준비 파일, `src/app` 의 테스트, E2E, 부품 견주기를 둔다.
 - 네트워크 경계(`fetch`)만 `tests/setup/api.ts` 의 `mockApi` 로 막는다. 화면은 `tests/setup/render.tsx` 의 `renderScreen` 으로 그린다(`await` 한다).
 - 픽스처는 웹의 것을 `@fixtures/*` 로 읽는다.
+- 이동까지 보는 시험은 `tests/setup/router.tsx` 의 `openAt` 을 쓴다. 안의 `renderRouter` 가 가짜 시계를 켜므로 `setTimeout` 으로 기다리면 시간 초과다. 켜진 시계는 같은 파일의 다음 시험에도 남아 `renderScreen` 의 시험과 섞지 않는다.
+- E2E 는 `tests/support/e2e.ts` 의 `test` · `expect` 로 쓴다. 바깥 요청을 막고 그림을 저장소의 것으로 답한다. 갱신을 요청하는 시험은 픽스처 API 의 상태를 바꾸므로 종류마다 한 파일(플레이어 `journey.spec.ts`, 클럽 `club.spec.ts`)에만 둔다.
 - 표의 줄은 읽는 이름으로 찾는다. 칸은 `includeHiddenElements` 를 준다.
 - Jest 의 기기는 iOS 다. 기기마다 다른 값은 `Platform.OS` 로 가르고, 안드로이드는 `jest.replaceProperty(Platform, "OS", "android")` 로 본다. `Platform.select` 와 `.ios.tsx` 는 늘 iOS 의 것이 읽힌다.
 - 파일을 읽을 때 정해지는 값(`TOUCH_MIN`)은 `jest.isolateModules` 안에서 `Platform` 부터 바꾸고 다시 `require` 한다. `jest.resetModules()` 는 뒤의 시험에 React 를 두 벌 남긴다.
