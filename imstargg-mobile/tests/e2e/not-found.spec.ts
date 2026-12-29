@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/e2e";
 
 for (const path of ["/nope", "/_sitemap"]) {
   test(`${path} 는 '페이지를 찾을 수 없어요' 이고 홈으로는 홈이다`, async ({ page }) => {

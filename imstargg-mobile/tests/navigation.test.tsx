@@ -12,7 +12,10 @@ import { ScreenProviders } from "~/features/root/ScreenProviders";
 import type { HeaderProps } from "~/features/screen/Header";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
 import { createQueryClient } from "~/platform/queryClient";
-import { goBack, openAt, press } from "./setup/router";
+import { HomeScreen } from "~/screens/home/HomeScreen";
+import { mockApi } from "./setup/api";
+import { homeReplies } from "./setup/replies";
+import { goBack, openAt, press, wait } from "./setup/router";
 
 // ds/motion 은 읽힐 때 한 번만 듣기 시작한다. 시험 사이에 mock 의 기록이 비워져도 되게 여기서 받아 둔다
 const [, listener] = jest.mocked(AccessibilityInfo.addEventListener).mock.calls.find(([event]) => event === "reduceMotionChanged")!;
@@ -47,6 +50,8 @@ const ROUTES = {
   search: page({ menu: null, variant: "search" }),
   "brawlers/index": page({ menu: "brawlers" }),
   "brawlers/[id]": page({ menu: "brawlers", parent: true }),
+  "events/index": page({ menu: "events" }),
+  "events/[id]": page({ menu: "events", parent: true }),
   "rankings/index": page({ menu: "rankings" }),
   "players/[tag]": page({ menu: null }),
 };
@@ -56,8 +61,14 @@ let router: Awaited<ReturnType<typeof openAt>>;
 async function open(initialUrl: string, _layout: Layout = rootLayout) {
   router = await openAt({ ...ROUTES, _layout }, initialUrl);
 }
+/** 진짜 홈을 열고 카드가 올 때까지 기다린다. */
+async function openHome() {
+  mockApi(homeReplies());
+  router = await openAt({ ...ROUTES, index: HomeScreen }, "/");
+  await wait(100);
+}
 /** 새 화면이 뜨기 전에 두 번째 손가락이 닿는다. */
-async function pressTwice(name: string) {
+async function pressTwice(name: string | RegExp) {
   const link = screen.getByRole("link", { name });
   await act(async () => {
     await fireEvent.press(link);
@@ -157,6 +168,30 @@ test("홈에서 메뉴를 한 박자에 두 번 눌러도 목록은 한 장이�
   expect(router.getPathname()).toBe("/rankings");
   expect(await goBack()).toBe(true);
   expect(router.getPathname()).toBe("/");
+});
+
+test("홈의 카드를 한 박자에 두 번 눌러도 상세는 한 장이고, 뒤로 가면 홈이다", async () => {
+  jest.replaceProperty(Platform, "OS", "android");
+  await openHome();
+  for (const [card, detail] of [[/^인기 급증, /, "/events/15001330"], [/^선더 프로그, /, "/brawlers/16000111"]] as const) {
+    await pressTwice(card);
+    expect(router.getPathname()).toBe(detail);
+    expect(await goBack()).toBe(true);
+    expect(router.getPathname()).toBe("/");
+  }
+  expect(await goBack()).toBe(false);
+});
+
+test("이벤트 전체는 메뉴와 같은 목록이고 뒤로 가면 홈이다", async () => {
+  jest.replaceProperty(Platform, "OS", "android");
+  await openHome();
+  for (const name of ["이벤트", "이벤트 전체"]) {
+    await press("link", name);
+    expect(router.getPathname()).toBe("/events");
+    expect(await goBack()).toBe(true);
+    expect(router.getPathname()).toBe("/");
+  }
+  expect(await goBack()).toBe(false);
 });
 
 test("플레이어에서 다른 플레이어로 가면 새로 쌓이고, 두 번 눌러도 한 장이다", async () => {

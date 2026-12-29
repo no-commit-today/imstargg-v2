@@ -86,7 +86,7 @@
 - `useRouter` 의 가짜는 늘 같은 객체를 준다. 새로 만들면 모든 줄이 다시 그려진다.
 - 부품을 만들거나 고치면 `gallery/specimens/` 의 견본과 `tests/parts/boards.ts` 의 `PLACES`(시안의 자리, 없으면 `none` 과 까닭)를 함께 고친다. 글과 값은 시안과 같게 두고, 시안에 없는 값만 지어낸다. 누르는 것이 없는 부품은 `NOT_PRESSABLE` 에 더한다. 기다리는 견본은 `aria-busy` 로 감싼다(덩어리가 300ms 뒤에 나타난다). 조회를 부르는 부품은 갤러리에 두지 않는다.
 - `ELLIPSIZED` 에는 플레이어 · 클럽 · 맵 · 모드의 이름과 태스크가 줄어도 된다고 적은 것만, 돌려서 나온 글과 까닭으로 적는다. 숫자 · 태그 · 버튼 · 제목이 나오면 화면을 고친다.
-- E2E 는 Task 6b 부터 `tests/support/e2e.ts` 의 `test` · `expect` 로 쓴다. 미리보기는 글꼴을 뒤에서 받으므로 폭이나 자리를 재기 전에 `document.fonts.ready` 를 기다린다(`overflowing` 은 스스로 기다리고 `touchTargets` 는 기다리지 않는다). 갱신을 요청하는 시험은 종류마다 한 파일에만 두고(플레이어 `journey.spec.ts`, 클럽 `club.spec.ts`) 차례로 돌리며, 앞에서 픽스처 API 의 `POST /__control/reset?type=player|club` 을 부른다. 픽스처의 검색은 '들어 있으면' 이고 운영의 플레이어 · 클럽은 '앞이 같으면' 이다.
+- E2E 는 Task 6b 부터 `tests/support/e2e.ts` 의 `test` · `expect` 로 쓴다. 미리보기는 글꼴을 뒤에서 받으므로 폭이나 자리를 재기 전에 `document.fonts.ready` 를 기다린다(`overflowing` 은 스스로 기다리고 `touchTargets` 는 기다리지 않는다). 시험이 건 `page.route` 에서 이어 보낼 때는 `route.fallback()` 이다(`continue()` 는 바깥 요청 막기를 건너뛴다). `context.newPage()` 로 연 화면에는 `serveImages` 를 따로 부른다. 바깥 창을 여는 링크는 `context.route` 로 스스로 답한다. 갱신을 요청하는 시험은 종류마다 한 파일에만 두고(플레이어 `journey.spec.ts`, 클럽 `club.spec.ts`) 차례로 돌리며, 앞에서 픽스처 API 의 `POST /__control/reset?type=player|club` 을 부른다. 픽스처의 검색은 '들어 있으면' 이고 운영의 플레이어 · 클럽은 '앞이 같으면' 이다.
 - 자리를 지키는 시험은 틀린 코드에서 실패하는지 한 번 보고 믿는다.
 - knip 은 시험과 견본이 부르는 것을 쓰는 것으로 본다. 뒤 태스크에서 쓸 export 는 만든 태스크의 시험이나 견본이 부른다. `knip.json` 에 예외를 넣지 않는다.
 - 브라우저와 Jest 로 볼 수 없는 것은 Task 17d 의 목록에 있다. 만들다 더 찾으면 거기에 줄을 더한다.

@@ -12,8 +12,11 @@ import { mockApi, requestsOf } from "./setup/api";
 import { homeReplies } from "./setup/replies";
 import { goBack, openAt, wait } from "./setup/router";
 
-const HOME = "GET /v1/events/rotation";
 const MINUTE = 60_000;
+/** 홈이 묻는 넷. */
+const HOME = Object.keys(homeReplies()).map((path) => `GET ${path}`);
+/** 60초가 지나 돌아온 홈이 묻는 것. 브롤러 목록은 한 시간 동안 새것이다. */
+const HOME_AGAIN = HOME.filter((line) => line !== "GET /v1/brawlers");
 
 /** 그릴 때마다 그 화면과 글을 적는다. */
 const drawn = jest.fn<void, [id: string, text: string]>();
@@ -66,7 +69,7 @@ test("셋을 쌓고 61초 뒤 앱으로 돌아오면 맨 위의 조회만 다시
 test("상세로 바로 열면 아래의 홈은 묻지 않고, 뒤로 가면 그때 받는다", async () => {
   await open("/events/1");
   expect(requestsOf(api)).toEqual(["GET /v1/events/1"]);
-  expect(await asked(goBack)).toEqual([HOME]);
+  expect(await asked(goBack)).toEqual(HOME);
   expect(screen.getByRole("heading", { name: "지금 진행 중" })).toBeOnTheScreen();
 });
 
@@ -77,7 +80,7 @@ test("뒤로 왔을 때 60초 안이면 받지 않고 지났으면 받는다", a
   expect(await asked(goBack)).toEqual([]);
   await asked(() => go(1));
   await pass(11_000);
-  expect(await asked(goBack)).toEqual([HOME]);
+  expect(await asked(goBack)).toEqual(HOME_AGAIN);
 });
 
 test("6분 떠났다 와도 첫 그림에 값이 있다", async () => {
@@ -129,5 +132,5 @@ test("당기면 보이는 것을 다시 받고 가려진 앞 화면은 돌아왔
   await asked(() => go(1));
   const pull = () => act(async () => screen.getByTestId("scroll").props.refreshControl.props.onRefresh());
   expect(await asked(pull)).toEqual(["GET /v1/events/1"]);
-  expect(await asked(goBack)).toEqual([HOME]);
+  expect(await asked(goBack)).toEqual(HOME);
 });

@@ -1,20 +1,12 @@
 import { expect, test as base, type CDPSession, type Locator, type Page } from "@playwright/test";
 import { space, textStyles } from "~/ds/tokens";
+import { serveImages } from "../support/images";
 import { overflowing, touchTargets } from "../support/layout";
 import { ELLIPSIZED, NOT_PRESSABLE, PLACES, ROW_FILLS, type Place } from "./boards";
 import { differences } from "./compare";
 import { measure } from "./measure";
 
 type Placed = Exclude<Place, { none: string }>;
-
-/** 운영의 그림 주소 → 저장소의 그림(design-mockups/project/img). */
-const IMAGES: Record<string, string> = {
-  "brawler/portrait": "brawler/portrait",
-  "brawler/pin": "brawler/pin",
-  "player/icon": "player",
-  "club/badge": "club",
-  "event/mode/icon": "event/mode",
-};
 
 const setInsets = (device: CDPSession, bottom: number) => device.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 40, bottom } });
 
@@ -29,10 +21,7 @@ const test = base.extend<{ device: CDPSession }>({
     { auto: true },
   ],
   page: async ({ page }, run) => {
-    await page.route("https://cdn.imstargg.com/**", (route) => {
-      const [, folder, file] = /^\/(.+)\/([^/]+)$/.exec(new URL(route.request().url()).pathname)!;
-      return route.fulfill({ path: `../design-mockups/project/img/${IMAGES[folder!]}/${file}` });
-    });
+    await serveImages(page);
     await run(page);
   },
 });
