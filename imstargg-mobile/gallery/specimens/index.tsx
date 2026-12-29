@@ -40,9 +40,10 @@ import { BRAWLER_HERO, KEY_CARD } from "./brawler";
 import { BRAWLER_INFO } from "./brawlerInfo";
 import { minutesAgo, PLAYER_HEAD, PROFILE_HERO } from "./heads";
 import { HOME as HOME_PARTS } from "./home";
+import { ENEMY_TABLE, MATCHUPS } from "./matchups";
 import { ITEM_SLOTS, ROLE_FILTER } from "./ownedBrawlers";
 import { SEARCH_RESULT } from "./search";
-import { ENEMY_TABLE, TABLES } from "./table";
+import { TABLES } from "./table";
 
 /** 글자 묶음마다 시안의 색과 글. 게임 결 글자는 이 부품으로 그리지 않는다. */
 const TEXTS: Record<Exclude<TextType, "game-name" | "game-mode">, readonly [color: ColorName, text: string]> = {
@@ -738,6 +739,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
   "brawler-info": BRAWLER_INFO,
   "brawler-hero": BRAWLER_HERO,
   "key-card": KEY_CARD,
+  ...MATCHUPS,
   "trophy-distribution": {
     middle: <Line><TrophyDistribution rows={DISTRIBUTION} requiredAt={5} requiredTrophies={30_000} /></Line>,
     top: <Line><TrophyDistribution rows={DISTRIBUTION} requiredAt={0} requiredTrophies={60_000} /></Line>,

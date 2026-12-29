@@ -1068,6 +1068,28 @@ test("받는 중이거나 값이 없어도 지표 카드의 높이가 같다", a
   }
 });
 
+test("기다리는 상대의 다섯 줄이 시안과 같다", async ({ page, context }) => {
+  const board = await context.newPage();
+  await openSpecimen(page, "matchups/waiting");
+  for (const n of [1, 2, 3, 4, 5]) {
+    const design = await openBoard(board, { board: "AppLoadingBrawler", at: `.l-mcard .isg-table__row:nth-child(${n})` });
+    // 시안의 덩어리도 300ms 뒤에 나타난다
+    await board.waitForTimeout(600);
+    // 표 머리 다음의 줄에서 바탕을 칠하는 면의 안쪽
+    const mobile = page.getByTestId("waiting-matchups").locator("> *").nth(n).locator("> *");
+    expect.soft(differences(await design.evaluate(measure), await mobile.evaluate(measure)), `${n}째 줄`).toEqual([]);
+  }
+});
+
+test("값이 와도 상대와 조합의 카드 아래가 밀리지 않는다", async ({ page }) => {
+  for (const [width, scale] of [[360, 1], [360, 1.3], [412, 1], [412, 1.3]] as const) {
+    await page.setViewportSize({ width, height: 915 });
+    await openGallery(page, `/matchups?font-scale=${scale}`);
+    const height = await heightOf(page, "matchups/enemy");
+    for (const state of ["waiting", "trio"]) expect.soft(await heightOf(page, `matchups/${state}`), `${width} · ${scale}배 · ${state}`).toBeCloseTo(height, 0);
+  }
+});
+
 test("자리가 모자라면 맵만 줄고 모드 이름은 온전하다", async ({ page }) => {
   const row = await openSpecimen(page, "battle-row/longest");
   // 이 폭에서 줄어드는 글은 견본을 모두 보아도 이것 하나다

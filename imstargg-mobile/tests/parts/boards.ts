@@ -369,6 +369,12 @@ export const PLACES: Record<string, Place> = {
   "key-card/insufficient": { none: NO_KEYS },
   "key-card/preparing": { none: NO_KEYS },
   "key-card/failed": { none: NO_KEYS },
+  "matchups/enemy": { board: "AppBrawler", at: ".l-mcard", skip: { fills: ROW_FILLS } },
+  "matchups/trio": { board: "AppBrawler?combo=three", at: '.l-combo[data-c="three"] > .l-mcard', skip: { fills: ROW_FILLS } },
+  // 덩어리는 parts.spec.ts 가 줄마다 견준다
+  "matchups/waiting": { board: "AppLoadingBrawler", at: ".l-mcard", skip: { fills: ROW_FILLS } },
+  "matchups/insufficient": { none: "시안의 상대와 조합은 모두 다섯 줄이 넘는다" },
+  "matchup-dialog/trio": { none: "시안은 상대의 창뿐이다", press: "전체 보기", find: "dialog" },
 
   "trophy-distribution/middle": { board: "AppClub?view=dist", at: ".l-view-dist", skip: { fills: "시안의 점선은 가짜 요소라 재지 않는다" } },
   "trophy-distribution/top": { none: ONE_LINE },
@@ -409,6 +415,7 @@ export const ELLIPSIZED: Record<string, string> = {
   "5대5 클린 아웃": "폭 360 인 화면의 이벤트 카드보다 길다",
   "끝없이 펼쳐진 모래 언덕": "이벤트 카드는 폭 176 에서 멈춘다",
   "엘 프리모": "폭 360 에 글자를 키우면 펼친 전투의 네 글자 이름은 줄어든다",
+  "다이너마이크": "폭 360 에 글자를 키우면 3인 조합의 창에서 초상 아래의 긴 이름 둘은 함께 줄어든다",
   "· 브롤 연구소": "폭 360 에서 검색 결과의 플레이어는 클럽부터 줄어든다",
   "· 새벽 원정대": "위와 같다",
   "#Y2R8QPL9C · 콜트 연구회": "폭 360 에 글자를 키우면 랭크가 없는 플레이어도 클럽이 줄어든다",

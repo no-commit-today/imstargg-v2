@@ -2,14 +2,17 @@ import brawlers from "@fixtures/brawlers.json";
 import info from "@fixtures/brawler-info.json";
 import colt from "@fixtures/brawlers/16000001.json";
 import bull from "@fixtures/brawlers/16000002.json";
+import enemies from "@fixtures/statistics/enemy/16000001.json";
+import pairs from "@fixtures/statistics/pair/16000001.json";
 import patches from "@fixtures/statistics/patches.json";
 import result from "@fixtures/statistics/result-all.json";
+import trios from "@fixtures/statistics/trio/16000001.json";
 import { onlineManager, useQuery } from "@tanstack/react-query";
-import { act, fireEvent, screen } from "@testing-library/react-native";
+import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { StyleSheet } from "react-native";
 import { brawlerQueries } from "@/domains/brawler/queries";
-import type { StatsTierRange } from "@/domains/statistics/ranges";
+import { STATS_TIER_RANGES, type StatsTierRange } from "@/domains/statistics/ranges";
 import { buildQuery } from "@/lib/http/client";
 import { routes } from "@/lib/routes";
 import BrawlerRoute from "~/app/brawlers/[id]";
@@ -27,7 +30,19 @@ const LIST = "GET /v1/brawlers";
 const PATCHES = "GET /v1/statistics/patches";
 const [LATEST, PREVIOUS] = patches.content.map(({ patchDate }) => patchDate) as [string, string];
 const statsOf = (tierRange: StatsTierRange = "TROPHY_1000_PLUS", patchDate = LATEST) => `GET /v1/statistics/brawler/result${buildQuery({ tierRange, patchDate })}`;
-const FIRST = [PATCHES, INFO, DETAIL, statsOf()];
+/** 새로 등록될 패치. */
+const NEXT = "2026-12-16";
+const MATCHUPS = { enemy: enemies, pair: pairs, trio: trios };
+const matchupOf = (kind: keyof typeof MATCHUPS, tierRange: StatsTierRange = "TROPHY_1000_PLUS", patchDate = LATEST, brawlerId = ID) =>
+  `GET /v1/statistics/brawler/${kind}/result${buildQuery({ brawlerId, tierRange, patchDate })}`;
+/** 이기는 법의 답. 어느 구간과 패치에서나 같다. */
+const matchups = (id: number) =>
+  Object.fromEntries(
+    [LATEST, PREVIOUS, NEXT].flatMap((patchDate) =>
+      STATS_TIER_RANGES.flatMap((tierRange) => (["enemy", "pair", "trio"] as const).map((kind) => [matchupOf(kind, tierRange, patchDate, id), MATCHUPS[kind]])),
+    ),
+  );
+const FIRST = [PATCHES, INFO, DETAIL, statsOf(), matchupOf("enemy"), matchupOf("pair")];
 
 const NO_BRAWLER = "브롤러를 찾을 수 없어요";
 const ERROR = "문제가 발생했어요";
@@ -58,6 +73,7 @@ const server = (): Record<string, object> => ({
   [statsOf("RANKED_MYTHIC_PLUS")]: statsWith({ winRate: 0.601, banRate: 0.041 }),
   [statsOf("TROPHY_1000_PLUS", PREVIOUS)]: statsWith({ winRate: 0.444 }),
   [statsOf("RANKED_MYTHIC_PLUS", PREVIOUS)]: statsWith({ winRate: 0.555, banRate: 0.038 }),
+  ...matchups(ID),
 });
 
 /** 다른 화면을 대신한다. 뿌리 레이아웃과 상세의 경로 파일은 진짜다. */
@@ -109,6 +125,7 @@ const infoButton = () => screen.queryByRole("button", { name: "콜트 정보" })
 const picked = () => screen.queryAllByRole("combobox").map(({ props }) => props.accessibilityLabel);
 const card = () => screen.getByTestId("key-card");
 const shows = (text: string) => expect(card()).toHaveTextContent(new RegExp(text.replace(/[+.]/g, "\\$&")));
+const again = () => within(card()).getByRole("button", { name: "다시 시도" });
 /** 이 안의 덩어리마다의 색. 아직 보이지 않으면 undefined 다. */
 const blocks = (inside = card()) =>
   inside
@@ -149,7 +166,7 @@ describe("주소", () => {
   });
 
   test("같은 화면의 주소만 바뀌면 고른 구간이 남지 않는다", async () => {
-    await open(undefined, { [`GET /v1/brawlers/${bull.brawler.id}`]: bull, [`GET /v1/brawlers/${bull.brawler.id}/info`]: info });
+    await open(undefined, { [`GET /v1/brawlers/${bull.brawler.id}`]: bull, [`GET /v1/brawlers/${bull.brawler.id}/info`]: info, ...matchups(bull.brawler.id) });
     await pick("티어 구간", "신화+");
     await act(async () => router.setParams({ id: String(bull.brawler.id) }));
     await wait(100);
@@ -236,21 +253,20 @@ describe("거르기", () => {
   test("구간과 패치를 바꾸면 통계만 다시 받고, 다른 화면에 다녀와도 남는다", async () => {
     await open();
     expect(picked()).toEqual(["티어 구간, 트로피 1,000+", "패치, 11월 11일 패치"]);
-    expect(await asked(() => pick("티어 구간", "신화+"))).toEqual([statsOf("RANKED_MYTHIC_PLUS")]);
+    expect(await asked(() => pick("티어 구간", "신화+"))).toEqual([statsOf("RANKED_MYTHIC_PLUS"), matchupOf("enemy", "RANKED_MYTHIC_PLUS"), matchupOf("pair", "RANKED_MYTHIC_PLUS")]);
     shows("60.1%");
     shows("4.1%");
     await go(routes.search());
     await back();
     expect(picked()).toEqual(["티어 구간, 신화+", "패치, 11월 11일 패치"]);
     shows("60.1%");
-    expect(await asked(() => pick("패치", "11월 3일 패치"))).toEqual([statsOf("RANKED_MYTHIC_PLUS", PREVIOUS)]);
+    expect(await asked(() => pick("패치", "11월 3일 패치"))).toEqual([statsOf("RANKED_MYTHIC_PLUS", PREVIOUS), matchupOf("enemy", "RANKED_MYTHIC_PLUS", PREVIOUS), matchupOf("pair", "RANKED_MYTHIC_PLUS", PREVIOUS)]);
     shows("55.5%");
   });
 
   test("새 패치가 등록되면 고르지 않은 사람은 새 패치로 옮겨 가고, 고른 사람은 남는다", async () => {
-    const next = "2026-12-16";
-    const newPatches = { content: [{ patchDate: next, lastBattleAt: "2026-12-17T00:00:00Z" }, ...patches.content] };
-    const NEW = statsOf("TROPHY_1000_PLUS", next);
+    const newPatches = { content: [{ patchDate: NEXT, lastBattleAt: "2026-12-17T00:00:00Z" }, ...patches.content] };
+    const NEW = statsOf("TROPHY_1000_PLUS", NEXT);
     for (const [choose, name, winRate] of [
       [async () => undefined, "패치, 12월 16일 패치", "33.3%"],
       [() => pick("패치", "11월 3일 패치"), "패치, 11월 3일 패치", "44.4%"],
@@ -341,9 +357,9 @@ describe("상태", () => {
     await pick("티어 구간", "신화+");
     const list = gate(() => Response.json(patches));
     replies[PATCHES] = list.reply;
-    await press("button", "다시 시도");
+    await act(async () => void (await fireEvent.press(again())));
     shows(NOT_LOADED);
-    expect(screen.getByRole("button", { name: "다시 시도" })).toBeBusy();
+    expect(again()).toBeBusy();
     await list.open();
     await wait(100);
     shows("60.1%");
@@ -390,5 +406,65 @@ describe("상태", () => {
     await wait(100);
     expect(heading("콜트")).toBeOnTheScreen();
     shows("46.2%");
+  });
+});
+
+describe("이기는 법", () => {
+  const VINCE = 16000110;
+  const FROG = 16000111;
+  const missing = (id: number) => ({ [`GET /v1/brawlers/${id}`]: () => status(404), [`GET /v1/brawlers/${id}/info`]: () => status(404) });
+  const follow = async (link: ReturnType<typeof card>) => {
+    await act(async () => void (await fireEvent.press(link)));
+    await wait(100);
+  };
+
+  test("패치를 받는 동안 준비 중이라고 하지 않고, 그사이 고른 것이 남는다", async () => {
+    const list = gate(() => Response.json(patches));
+    await open(undefined, { [PATCHES]: list.reply });
+    expect(screen.queryByText(PREPARING)).toBeNull();
+    await press("radio", "쉬운 상대");
+    expect(heading("콜트에게 쉬운 상대")).toBeOnTheScreen();
+    expect(screen.getAllByTestId("waiting-matchups")).toHaveLength(2);
+    await list.open();
+    await wait(100);
+    expect(screen.queryByTestId("waiting-matchups")).toBeNull();
+    expect(heading("콜트에게 쉬운 상대")).toBeOnTheScreen();
+  });
+
+  test("창의 줄을 누르면 창이 닫히고 그 브롤러로 간다", async () => {
+    await open(undefined, missing(VINCE));
+    await press("button", "콜트에게 어려운 상대 전체 보기");
+    await follow(within(screen.getByTestId("dialog")).getByRole("link", { name: "빈스, 승률 32.9%, 전투 40,913" }));
+    expect(view.getPathname()).toBe(routes.brawler(VINCE));
+    expect(screen.queryByTestId("dialog")).toBeNull();
+    // 돌아와도 창은 닫힌 채다
+    await back();
+    expect(view.getPathname()).toBe(routes.brawler(ID));
+    expect(screen.queryByTestId("dialog")).toBeNull();
+  });
+
+  test("카드의 줄을 누르면 그 브롤러로 가고, 돌아오면 고른 것이 그대로다", async () => {
+    await open(undefined, missing(FROG));
+    await press("radio", "쉬운 상대");
+    await follow(screen.getByRole("link", { name: /^선더 프로그, 조합 승률 / }));
+    expect(view.getPathname()).toBe(routes.brawler(FROG));
+    await back();
+    expect(heading("콜트에게 쉬운 상대")).toBeOnTheScreen();
+  });
+
+  test("3인은 초상마다 간다", async () => {
+    await open(undefined, { ...missing(VINCE), ...missing(FROG) });
+    await press("radio", "3인 조합");
+    await wait(100);
+    for (const [name, id] of [["빈스", VINCE], ["선더 프로그", FROG]] as const) {
+      await follow(screen.getAllByRole("link", { name })[0]!);
+      expect(view.getPathname()).toBe(routes.brawler(id));
+      await back();
+    }
+    // 창에서도 그렇다
+    await press("button", "함께하면 좋은 3인 조합 전체 보기");
+    await follow(within(screen.getByTestId("dialog")).getAllByRole("link", { name: "빈스" })[0]!);
+    expect(view.getPathname()).toBe(routes.brawler(VINCE));
+    expect(screen.queryByTestId("dialog")).toBeNull();
   });
 });

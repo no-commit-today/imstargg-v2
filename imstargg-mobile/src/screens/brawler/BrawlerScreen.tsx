@@ -24,6 +24,7 @@ import { useRetry, type Retry } from "~/platform/useRetry";
 import { brawlerDetail, brawlerInfo } from "~/queries/brawler";
 import { BrawlerHero } from "./BrawlerHero";
 import { KeyCard, type KeyState } from "./KeyCard";
+import { MatchupSection } from "./MatchupSection";
 
 /** 브롤러 상세. 숫자가 아닌 주소의 id 는 null 이고 조회를 만들지 않는다. */
 export function BrawlerScreen({ id }: { id: number | null }): ReactNode {
@@ -95,7 +96,7 @@ function BrawlerContent({ id, brawler, items, onRefresh }: ContentProps) {
         </Gutter>
       }
       sections={[
-        { key: "matchups", label: "이기는 법", body: (title) => brawler && <Card title="이기는 법" titleRef={title} flush>{null}</Card> },
+        { key: "matchups", label: "이기는 법", body: (title) => brawler && <MatchupSection brawler={brawler} filter={patches && filter} blocked={blocked} titleRef={title} /> },
         { key: "maps", label: "이벤트", body: (title) => brawler && <Card title="잘 맞는 이벤트" titleRef={title} flush>{null}</Card> },
         { key: "build", label: "빌드", body: (title) => brawler && <Card title="빌드" titleRef={title} flush>{null}</Card> },
       ]}
