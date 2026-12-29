@@ -55,10 +55,10 @@ node scripts/check-fonts.mjs   # 웹의 글꼴이 앱의 글꼴을 만든 뒤 �
 
 UI 라이브러리 없이 직접 만든다. 까닭은 [결정 기록](../docs/superdomain/adr/2026-12-28-mobile-own-parts-root-overlay.md)에 있다.
 
-- 색 · 글자 · 간격은 `src/ds/tokens.ts` 의 이름으로만 쓴다. 없는 값은 `scripts/sync-ds.mjs` 에 원본의 자리를 더한다. 토큰 · `.webp` · 글꼴은 스크립트로만 만든다.
+- 색과 글자는 `src/ds/tokens.ts` 의 이름으로만 쓴다. 없으면 `scripts/sync-ds.mjs` 에 원본의 자리를 더한다. 간격과 크기는 토큰이 있으면 토큰을, 없으면 시안의 숫자를 쓴다. 토큰 · `.webp` · 글꼴은 스크립트로만 만든다.
 - 글자는 `~/ds/Text` 와 `~/ds/GameText`, 입력은 `~/ds/SearchField` 로만 그린다. 기기의 자동 확대는 끄고 앱이 1 ~ 1.3 배를 곱한다. 글자를 담는 폭과 높이도 `useFontScale()` 로 셈한다.
 - 누르는 범위는 안드로이드 48 · iOS 44 이상이다. 보이는 크기는 두고 `hitSlop` 으로 넓힌다(`~/ds/touch`).
-- `hitSlop` 이 듣지 않는 자리: 자르는 부모(`overflow: hidden` · 스크롤) 안에서는 부모를, 안드로이드의 입력 칸은 칸을 키운다. 헤더 밑에 붙는 줄은 위가 덮이므로 아래로 다 넓힌다.
+- `hitSlop` 이 듣지 않는 자리: 자르는 부모(`overflow: hidden` · 스크롤) 안에서는 부모를, 안드로이드의 입력 칸은 칸을 키운다. 헤더 밑에 붙는 줄은 위가 덮이므로 아래로 다 넓힌다. 표의 머리칸은 첫 줄이 아래도 덮으므로 `headSlop` 으로 위아래를 모두 넓힌다.
 - 안드로이드는 자리만 잡는 `View` 를 만들지 않는다. 역할 · 이름 · `aria-hidden` 을 주거나 자리를 재는 `View` 에는 `collapsable={false}` 를 붙인다. 미리보기에서는 드러나지 않는다.
 - 접근성은 `role` 과 `aria-*` 로 적는다. RN 이 모르는 역할(`dialog` · `table` · `row` · `listbox` · `option` 등)은 조용히 사라지므로 쓰지 않는다.
 - 떠 있는 창은 앱 뿌리의 `OverlayRoot` 하나에 그린다(`~/ds/overlay`). `Modal` 을 쓰지 않는다. 주소가 바뀌면 닫힌다.
