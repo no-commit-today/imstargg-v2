@@ -31,7 +31,7 @@
 @media (max-width: 743.98px) {
   .isg-table th { transition: top var(--dur-bar) var(--ease-move); }
   /* 숨은 바에 키보드 포커스가 들어오면 바가 도로 보인다(AppHeader): 그때는 머리줄도 바 아래에 남는다 */
-  html:has(.isg-header[data-hidden="true"]):not(:has(.isg-header :focus-visible)) .isg-table th { top: 0; }
+  :where(html:has(.isg-header[data-hidden="true"]):not(:has(.isg-header :focus-visible))) .isg-table th { top: 0; } /* :where 는 무게를 더하지 않아 아래 앱의 규칙이 이긴다 */
 }
 @media (max-width: 743.98px) and (prefers-reduced-motion: reduce) { .isg-table th { transition: none; } }
 .isg-table td {
@@ -384,3 +384,15 @@
     .isg-table:not([data-shape="desktop"]) :is(.isg-col-num, .isg-col-num:last-child, .isg-col-count, .isg-col-count:last-child) { width: 96px; }
   }
 }
+
+/* 앱: 화면의 뿌리에 data-platform="android | ios" 를 단다(웹에는 없다).
+   헤더 위에 기기의 상태 줄 자리가 어두운 띠로 늘 남는다. 띠의 높이는 화면이 --app-status-h 로 준다. 머리줄은 헤더 바로 아래에, 헤더가 숨으면 띠 바로 아래에 붙는다 */
+[data-platform] { --table-sticky-top: calc(var(--app-status-h, 0px) + var(--topbar-h)); }
+[data-platform]:has(.isg-header[data-hidden="true"]) { --table-sticky-top: var(--app-status-h, 0px); }
+[data-platform] .isg-table th { top: var(--table-sticky-top); }
+/* 숫자 열은 기기의 글자를 키우면 숫자가 차지하는 만큼만 넓어진다. 비례로 다 넓히면 좁은 기기에서 이름이 한 글자만 남는다.
+   em 은 머리 글자(12px)라 3.5em 은 '58.8%'(42px), 9em 은 '전체 대비 +18.8%p'(108px)의 폭이고 뒤의 값은 옆 숫자와의 사이다. 기본 크기에서는 56 · 64 · 122px 이다.
+   isg-col-diff 는 승률 아래 작은 줄에 '전체 대비' 를 적는 열이다 */
+[data-platform] .isg-table[data-shape="mobile"] .isg-col-num { width: max(56px, calc(3.5em + 10px)); }
+[data-platform] .isg-table[data-shape="mobile"] .isg-col-num:last-child { width: max(64px, calc(3.5em + 18px)); }
+[data-platform] .isg-table[data-shape="mobile"] .isg-col-num.isg-col-diff { width: max(122px, calc(9em + 14px)); }

@@ -117,3 +117,6 @@
 .isg-profile[data-shape="desktop"] .isg-profile__sub--join > span { display: inline; }
 .isg-profile[data-shape="desktop"] .isg-profile__sub--join > span + span::before { content: " · "; }
 .isg-profile[data-shape="desktop"] .isg-profile__narrow { display: none; }
+
+/* 앱: 불러오는 중의 덩어리가 글자 줄과 같은 자리를 차지한다. 덩어리의 위아래 여백이 줄 밖으로 새지 않게 한다(12 + 2 + 2 = 글자 줄 16) */
+[data-platform] :is(.isg-profile__sub, .isg-profile__label):has(> .isg-skeleton) { display: flow-root; }

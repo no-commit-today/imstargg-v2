@@ -1,4 +1,4 @@
-<!-- @dsCard group="기초" height=1120 -->
+<!-- @dsCard group="기초" height=1600 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -11,7 +11,8 @@
   .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
   .pv-room-long { min-height: 440px; }
   .pv-room-events { min-height: 300px; }
-  .pv-room-short { min-height: 160px; }
+  .pv-room-short { min-height: 180px; }
+  .pv-room-app { min-height: 440px; }
 </style>
 </head>
 <body>
@@ -66,6 +67,25 @@
         <ul class="isg-menu isg-float" role="listbox" id="patch-list" aria-label="패치">
           <li class="isg-menu__opt" role="option" aria-selected="true"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>11월 11일 패치</li>
           <li class="isg-menu__opt" role="option" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>11월 3일 패치</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="pv-room-app" data-platform="android">
+    <p class="pv-label">열림 · 앱(안드로이드) · 줄 48px, 긴 목록은 일곱 줄 반</p>
+    <div class="pv-row">
+      <div class="isg-select-wrap">
+        <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="true" aria-controls="app-list"><span class="isg-sr">브롤러 </span><img class="isg-select__img" src="/_blob/7a552f6f7dd16021d7e04a48d16db48f" alt=""><span class="isg-select__value">쉘리</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <ul class="isg-menu isg-float" role="listbox" id="app-list" aria-label="브롤러" data-long>
+          <li class="isg-menu__opt" role="option" aria-selected="true"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><img class="isg-menu__img" src="/_blob/7a552f6f7dd16021d7e04a48d16db48f" alt="">쉘리</li>
+          <li class="isg-menu__opt" role="option" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><img class="isg-menu__img" src="/_blob/0f4a5a1d905dc4fe60e9c6408addcbe4" alt="">콜트</li>
+          <li class="isg-menu__opt" role="option" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><img class="isg-menu__img" src="/_blob/692faf8e6de83362b58c5b746f74745d" alt="">불</li>
+          <li class="isg-menu__opt" role="option" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><img class="isg-menu__img" src="/_blob/1e7d8d3c75dcbb0cc9ff3bad9064bfd0" alt="">브록</li>
+          <li class="isg-menu__opt" role="option" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><img class="isg-menu__img" src="/_blob/292536c599f86877f286c8e4dfa31741" alt="">스파이크</li>
+          <li class="isg-menu__opt" role="option" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><img class="isg-menu__img" src="/_blob/839962e02c6f1696b82febb827d8e858" alt="">엘 프리모</li>
+          <li class="isg-menu__opt" role="option" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><img class="isg-menu__img" src="/_blob/d12fab1111abd012eadc33446d104d71" alt="">다이너마이크</li>
+          <li class="isg-menu__opt" role="option" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><img class="isg-menu__img" src="/_blob/f0dba11341e34f4bb521c661aeffb235" alt="">모티스</li>
+          <li class="isg-menu__opt" role="option" aria-selected="false"><svg class="isg-icon isg-icon--sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><img class="isg-menu__img" src="/_blob/1a7547d9999774e4c883acaa0afddfff" alt="">크로우</li>
         </ul>
       </div>
     </div>

@@ -1,4 +1,4 @@
-<!-- @dsCard group="데이터 표시" height=2906 -->
+<!-- @dsCard group="데이터 표시" height=3093 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -7,7 +7,7 @@
 <title>DataTable</title>
 <style>
   .pv { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-20); padding: var(--space-16); }
-  .pv { --table-sticky-top: 0px; } /* 미리보기에는 상단 바가 없다: 744 미만에서도 머리줄이 제자리(미는 상자 안에서는 그 상자의 맨 위)에 선다 */
+  .pv, .pv [data-platform] { --table-sticky-top: 0px; } /* 미리보기에는 상단 바가 없다: 744 미만에서도 머리줄이 제자리(미는 상자 안에서는 그 상자의 맨 위)에 선다 */
   .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
   /* 폰 견본은 넓은 화면에서 둘씩 나란히 둔다. 고정을 떼면 전체 폭이 된다 */
   .pv-phone:has(.isg-table[data-shape="mobile"]) { max-width: 390px; }
@@ -16,6 +16,14 @@
   .pv-scroll { overflow-x: auto; padding: 4px; }
   .pv-desktop { min-width: 908px; }
   .pv-half { max-width: 608px; }
+  /* 기기의 글자를 1.3배로 키운 앱의 표 */
+  .pv-app .isg-table[data-shape="mobile"] {
+    --fs-body: calc(14px * 1.3); --lh-body: calc(20px * 1.3);
+    --fs-small: calc(12px * 1.3); --lh-small: calc(16px * 1.3);
+    --fs-data: calc(13px * 1.3); --lh-data: calc(18px * 1.3);
+    --fs-num: calc(14px * 1.3); --lh-num: calc(20px * 1.3);
+  }
+  .pv-app .isg-table[data-shape="mobile"] th { font-size: calc(12px * 1.3); line-height: calc(16px * 1.3); }
 </style>
 </head>
 <body>
@@ -784,6 +792,30 @@
       </div>
   </section>
   </div>
+  <section class="pv-phone pv-app" data-platform="android">
+    <p class="pv-label">앱 · 글자 1.3배 · isg-col-diff 는 122px 에서 154px 로</p>
+      <div class="isg-table-wrap">
+      <table class="isg-table" data-shape="mobile" aria-label="잘 맞는 이벤트">
+        <thead><tr><th scope="col">이벤트</th><th class="isg-col-num isg-col-diff isg-num" scope="col">승률</th></tr></thead>
+        <tbody>
+          <tr class="isg-table__row">
+            <td>
+              <div class="isg-table__who"><span class="isg-mode isg-mode--tile" data-mode="bounty"><span class="isg-mode__tile" aria-hidden="true"><img src="@sample/mode/bounty" alt=""></span></span><div class="isg-table__name"><span class="isg-table__title">은신처</span><span class="isg-table__sub">바운티</span></div></div>
+              <a class="isg-table__link" href="#app-1" aria-label="바운티 은신처" data-only="all"></a>
+            </td>
+            <td class="isg-num"><div class="isg-table__name" style="justify-items: end"><span class="isg-table__strong">48.4%</span><span class="isg-table__sub" style="color: var(--ink-2)">전체 대비 +2.2%p</span></div></td>
+          </tr>
+          <tr class="isg-table__row">
+            <td>
+              <div class="isg-table__who"><span class="isg-mode isg-mode--tile" data-mode="knockout"><span class="isg-mode__tile" aria-hidden="true"><img src="@sample/mode/knockout" alt=""></span></span><div class="isg-table__name"><span class="isg-table__title">오픈 필드</span><span class="isg-table__sub">녹아웃</span></div></div>
+              <a class="isg-table__link" href="#app-2" aria-label="녹아웃 오픈 필드" data-only="all"></a>
+            </td>
+            <td class="isg-num"><div class="isg-table__name" style="justify-items: end"><span class="isg-table__strong">46.7%</span><span class="isg-table__sub" style="color: var(--ink-2)">전체 대비 +0.5%p</span></div></td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+  </section>
 </div>
 <script>
 // 자리 바꿈: 정렬 머리를 누르면 행이 새 자리로 0.24초에 미끄러진다. 움직이는 거리는 한 행 높이까지다. 움직임 줄이기를 켠 기기에서는 바로 바뀐다

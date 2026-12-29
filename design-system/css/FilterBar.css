@@ -102,3 +102,6 @@
 .isg-filters:has(> .isg-filterbar[data-shape="desktop"]) > .isg-search + .isg-filters__sort { margin: 0; }
 @media (hover: hover) { .isg-filterbar[data-shape="desktop"] .isg-select:hover { background: var(--fill-hover); } }
 .isg-filterbar[data-shape="desktop"] .isg-select:active { background: var(--fill-hover); }
+
+/* 앱: 셀렉트가 열려 있는 동안 줄이 목록을 자르지 않는다. 기기에서는 목록이 맨 위 층에 뜬다 */
+[data-platform] .isg-filterbar:has([aria-expanded="true"]) { overflow: visible; }
