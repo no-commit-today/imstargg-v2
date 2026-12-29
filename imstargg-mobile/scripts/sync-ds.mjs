@@ -265,6 +265,7 @@ const groups = {
         "검색 결과의 이름에서 맞은 글자, 도넛의 승률.",
       ],
       "data-mark": [textFrom(".isg-table__sub", ":is(.isg-searchdrop__sub, .isg-table__sub) mark"), "검색 결과의 태그에서 맞은 글자."],
+      "caption-mark": [textFrom(".isg-searchdrop__sub", ":is(.isg-searchdrop__sub, .isg-table__sub) mark"), "검색 미리보기의 작은 글에서 맞은 태그."],
       prose: [textFrom(BODY, ".isg-prose"), "소개처럼 읽는 글."],
       "rank-delta": [textFrom(".isg-delta", ".isg-rank > .isg-delta"), "순위 아래의 오름 · 내림."],
       "home-win-rate": [textFrom(".isg-best__stat"), "홈 '이번 패치 티어 상위' 의 승률."],

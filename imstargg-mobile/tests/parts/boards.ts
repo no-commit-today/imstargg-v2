@@ -58,6 +58,7 @@ export const PLACES: Record<string, Place> = {
   "text/field": { none: "입력 칸 안에만 있는 글자다. 검색 칸의 견본에서 견준다" },
   "text/mark": { board: "AppPlayer", at: ".isg-donut__pct" },
   "text/data-mark": { board: "AppSearch?state=tag", at: ".isg-table__sub-text:has(> mark)" },
+  "text/caption-mark": { none: "검색의 미리보기에만 있고 시안에 없다" },
   "text/prose": { board: "AppAbout", at: ".isg-prose.l-muted" },
   "text/rank-delta": { board: "AppRanking", at: ".isg-rank > .isg-delta--up" },
   "text/home-win-rate": { board: "AppHome", at: '.isg-best__stat > span:not(.isg-tier):has-text("55.8%")' },
@@ -66,18 +67,26 @@ export const PLACES: Record<string, Place> = {
   "text/badge-small": { none: "배지 안에만 있는 글자다" },
   "text/badge-large": { none: "시안의 얼굴 64 에는 모두 그림이 있다" },
 
+  "icon/arrow-down-wide-narrow": { board: "AppPlayerBrawlers", at: ".isg-filters__dir-desc" },
+  "icon/arrow-up-narrow-wide": { none: "시안은 내림차순만 보인다" },
   "icon/check": { board: "AppSelectLong", at: '[aria-selected="true"] > svg' },
   "icon/chevron-down": { board: "AppBrawler", at: ".isg-select > svg" },
   // 뒤로 버튼은 iOS 에만 있다
   "icon/chevron-left": { board: "AppBrawlerIos", at: '[aria-label="뒤로"] > svg' },
+  "icon/chevron-right": { board: "AppSearch?state=tag", at: ".l-go > svg" },
   "icon/chevrons-up-down": { board: "AppClub", at: ".isg-table__sort-idle" },
   "icon/circle-alert": { board: "AppPlayerNotFound?state=failed", at: '[role="status"] > svg' },
   "icon/circle-question-mark": { board: "AppBrawler", at: ".isg-metric-btn > svg" },
   "icon/copy": { board: "AppClub", at: ".isg-profile__tagline svg" },
+  "icon/flame": { board: "AppPlayer", at: '.l-stat > .l-ico:has(path[d^="M8.5"])' },
   "icon/loader-circle": { board: "AppPlayerNotFound?state=running", at: '[aria-busy="true"] > svg' },
   "icon/refresh-cw": { board: "AppClub", at: ".isg-refresh svg" },
   "icon/search": { board: "AppHome", at: ".isg-iconswap > svg" },
+  "icon/shield": { none: "클럽 불러오기 줄은 시안에 없다" },
   "icon/star": { board: "AppPlayer", at: ".isg-star > svg" },
+  "icon/swords": { board: "AppPlayer", at: ".l-stat > .l-ico:has(polyline)" },
+  "icon/trophy": { none: "검색의 미리보기에만 있고 시안에 없다" },
+  "icon/user": { board: "AppSearch?state=tag", at: ".isg-avatar--neutral > svg" },
   "icon/x": { board: "AppMatchups", at: ".isg-dialog__head svg" },
 
   "brawler-avatar/starting": { board: "AppMeta", at: '.isg-avatar[data-rarity="starting"]' },
@@ -120,9 +129,14 @@ export const PLACES: Record<string, Place> = {
   "mode-tile/name": { board: "AppPlayer", at: '.isg-mode--tile[data-mode="heist"]', skip: { box: "시안의 칸은 줄에 남는 폭을 다 쓴다" } },
   "mode-tile/other": { none: "시안의 작은 칸은 모두 색을 정한 모드다" },
 
+  "game-image/tint": { none: "시안에서 고른 칸은 그림이 없는 '전체' 다" },
+
   "game-text/name": { board: "AppBrawler", at: ".isg-hero__name", skip: { box: "앱은 외곽선이 차지할 폭을 정수로 올린다", weight: ONE_WEIGHT } },
   "game-text/band": { board: "AppMaps", at: '.isg-mode--band > .label:text-is("젬그랩")', skip: { box: "시안의 이름은 띠에 남는 폭을 다 쓴다", weight: ONE_WEIGHT } },
   "game-text/band-long": { none: "시안의 폭 412 에서는 다 들어간다. 줄어드는 것은 폭 360 의 이벤트 카드다" },
+
+  "highlight-text/name": { board: "AppSearch", at: '.isg-table__title:has-text("콜트장인")', skip: { box: "시안의 이름은 칸의 폭을 다 쓴다" } },
+  "highlight-text/tag": { board: "AppSearch?state=tag", at: ".isg-table__sub-text:has(> mark)" },
 
   "button/primary": { board: "AppHome", at: ".isg-home__form > .isg-btn" },
   "button/primary-icon": { board: "AppError", at: ".isg-btn--primary" },
@@ -240,7 +254,7 @@ export const PLACES: Record<string, Place> = {
 };
 
 /** 누르는 것이 없는 부품. 적지 않은 부품에서 누르는 것을 하나도 찾지 못하면 실패한다. */
-export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar", "tier-badge", "delta", "chip", "mode-tile", "game-text", "skeleton"]);
+export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar", "tier-badge", "delta", "chip", "mode-tile", "game-image", "game-text", "highlight-text", "skeleton"]);
 
 /** … 로 줄어들어도 되는 글과 까닭. 부품이 아니라 글로 적어 다른 글의 말줄임은 잡는다. 두 글자 이름은 적지 않는다. */
 export const ELLIPSIZED: Record<string, string> = {

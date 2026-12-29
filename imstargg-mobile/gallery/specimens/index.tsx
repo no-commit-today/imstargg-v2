@@ -8,7 +8,9 @@ import { FilterChips, SegmentedControl } from "~/ds/choices";
 import { Delta } from "~/ds/Delta";
 import { Dialog } from "~/ds/Dialog";
 import { FilterBar } from "~/ds/FilterBar";
+import { GameImage } from "~/ds/GameImage";
 import { GameText } from "~/ds/GameText";
+import { HighlightText } from "~/ds/HighlightText";
 import { Icon, type IconName } from "~/ds/Icon";
 import { MetricDescription } from "~/ds/MetricDescription";
 import { ModeTile } from "~/ds/ModeTile";
@@ -47,6 +49,7 @@ const TEXTS: Record<Exclude<TextType, "game-name" | "game-mode">, readonly [colo
   field: ["ink", "콜트"],
   mark: ["ink", "60%"],
   "data-mark": ["ink", "#2PQ9L8YV"],
+  "caption-mark": ["ink", "#2PQ9L8YV"],
   prose: [
     "ink-2",
     "This content is not affiliated with, endorsed, sponsored, or specifically approved by Supercell and Supercell is not responsible for it.",
@@ -198,17 +201,25 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     Object.entries(TEXTS).map(([type, [color, text]]) => [type, <Text key={type} type={type as TextType} color={color}>{text}</Text>]),
   ),
   icon: {
+    "arrow-down-wide-narrow": <Icon name="arrow-down-wide-narrow" color={colors.ink} filled />,
+    "arrow-up-narrow-wide": <Icon name="arrow-up-narrow-wide" color={colors["ink-2"]} />,
     check: <Icon name="check" size={16} color={colors.ink} />,
     "chevron-down": <Icon name="chevron-down" size={16} color={colors["ink-2"]} />,
     "chevron-left": <Icon name="chevron-left" color={colors["header-ink"]} />,
+    "chevron-right": <Icon name="chevron-right" size={16} color={colors["ink-2"]} />,
     "chevrons-up-down": <Icon name="chevrons-up-down" size={14} color={colors["ink-3"]} />,
     "circle-alert": <Icon name="circle-alert" size={16} color={colors.down} />,
     "circle-question-mark": <Icon name="circle-question-mark" size={14} color={colors["ink-3"]} />,
     copy: <Icon name="copy" size={16} color={surfaceColors.profile["ink-2"]} />,
+    flame: <Icon name="flame" size={14} color={colors["ink-3"]} />,
     "loader-circle": <Icon name="loader-circle" color={colors["on-ink"]} />,
     "refresh-cw": <Icon name="refresh-cw" color={surfaceColors.profile["on-ink"]} />,
     search: <Icon name="search" color={colors["ink-3"]} />,
+    shield: <Icon name="shield" color={colors["ink-2"]} />,
     star: <Icon name="star" size={12} color={tierColors.S.ink} filled />,
+    swords: <Icon name="swords" size={14} color={colors["ink-3"]} />,
+    trophy: <Icon name="trophy" size={16} color={colors["ink-3"]} />,
+    user: <Icon name="user" color={colors["ink-2"]} />,
     x: <Icon name="x" color={colors["ink-2"]} />,
   },
   "brawler-avatar": {
@@ -256,11 +267,22 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     name: <ModeTile mode="heist" iconUrl={`${MODE_ICON}/2.webp`} name="하이스트" />,
     other: <ModeTile mode={null} iconUrl={`${MODE_ICON}/22.webp`} name="바스켓 브롤" />,
   },
+  "game-image": {
+    tint: (
+      <View style={{ padding: space[8], backgroundColor: colors.ink }}>
+        <GameImage src="/assets/icon_class_tank.svg" tint={colors["on-ink"]} style={{ width: 24, height: 24 }} />
+      </View>
+    ),
+  },
   "game-text": {
     name: <GameText size="name">콜트</GameText>,
     band: <GameText size="band">젬그랩</GameText>,
     // 폭 360 인 화면의 이벤트 카드(104)에서 그림과 여백을 뺀 자리
     "band-long": <View style={{ width: 70 }}><GameText size="band">5대5 클린 아웃</GameText></View>,
+  },
+  "highlight-text": {
+    name: <HighlightText type="body-compact-strong" text="콜트장인" query="콜트" />,
+    tag: <HighlightText type="data" text="#2PQ9L8YV" query="#2PQ9L8YV" />,
   },
   button: {
     primary: <Button variant="primary" onPress={ignore}>검색</Button>,

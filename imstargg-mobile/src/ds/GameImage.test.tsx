@@ -1,5 +1,7 @@
 import { render, screen } from "@testing-library/react-native";
+import { processColor } from "react-native";
 import { GameImage } from "./GameImage";
+import { colors } from "./tokens";
 
 const COLT = "https://cdn.test/colt.webp";
 const pictures = () => screen.container.queryAll((node) => String(node.type).includes("ExpoImage"));
@@ -20,6 +22,13 @@ test("`/assets/` 는 앱에 넣은 그림이고, 넣지 않은 경로는 그리�
 test("자르지 않고 담는다", async () => {
   await render(<GameImage src={COLT} />);
   expect(picture().contentFit).toBe("contain");
+});
+
+test("`tint` 를 주면 그 색을 입히고, 없으면 그림 그대로다", async () => {
+  await render(<GameImage src="/assets/icon_class_tank.svg" tint={colors["on-ink"]} />);
+  expect(picture().tintColor).toBe(processColor(colors["on-ink"]));
+  await screen.rerender(<GameImage src="/assets/icon_class_tank.svg" />);
+  expect(picture().tintColor).toBeUndefined();
 });
 
 test("기기에 남긴다", async () => {

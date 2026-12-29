@@ -135,6 +135,8 @@ export const textStyles = {
   mark: { fontSize: 14, lineHeight: 20, fontWeight: 700, letterSpacing: 0 },
   /** 검색 결과의 태그에서 맞은 글자. */
   "data-mark": { fontSize: 13, lineHeight: 18, fontWeight: 700, letterSpacing: 0 },
+  /** 검색 미리보기의 작은 글에서 맞은 태그. */
+  "caption-mark": { fontSize: 12, lineHeight: 16, fontWeight: 700, letterSpacing: 0 },
   /** 소개처럼 읽는 글. */
   prose: { fontSize: 14, lineHeight: 22, fontWeight: 400, letterSpacing: 0 },
   /** 순위 아래의 오름 · 내림. */

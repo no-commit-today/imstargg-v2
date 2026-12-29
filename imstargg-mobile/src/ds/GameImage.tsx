@@ -19,6 +19,8 @@ type Props = {
   /** 이름이 옆 글자에 없을 때만 준다. 없으면 읽지 않는다. */
   alt?: string;
   style?: StyleProp<ImageStyle>;
+  /** 한 가지 잉크로 그린 그림에 입히는 색. */
+  tint?: string;
   onLoad?: () => void;
   onError?: () => void;
 };
@@ -27,7 +29,7 @@ type Props = {
  * 게임 그림 하나. 자르지 않고 칸 안에 비율 그대로 담는다.
  * 받지 못해도 빼지 않는다. 안드로이드는 연결이 돌아오면 화면에 있는 그림을 스스로 다시 받는다.
  */
-export function GameImage({ src, alt, style, onLoad, onError }: Props) {
+export function GameImage({ src, alt, style, tint, onLoad, onError }: Props) {
   const source = src ? sourceOf(src) : null;
   if (!source) return null;
   return (
@@ -37,6 +39,7 @@ export function GameImage({ src, alt, style, onLoad, onError }: Props) {
       contentFit="contain"
       cachePolicy="memory-disk"
       recyclingKey={src}
+      tintColor={tint}
       onLoad={onLoad}
       onError={onError}
       accessible={!!alt}

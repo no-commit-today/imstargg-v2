@@ -80,6 +80,7 @@
 - 네트워크만 `mockApi` 로 막는다. 정하지 않은 주소는 네트워크 오류다. 늦은 답은 시간이 아니라 문으로 정한다(`new Promise<Response>((resolve) => { open = … })`). 쿼리 키는 시험에서도 `queryKeys` 로 만든다.
 - 이동을 보는 시험만 `tests/setup/router.tsx` 와 진짜 `_layout` 을 쓴다. `renderRouter` 는 가짜 시계를 켜므로 `setTimeout` 으로 기다리면 시간 초과다. `wait` 를 쓰고, 몇 분은 `act` 안의 `advanceTimersByTimeAsync` 한 번으로 보낸다.
 - 시험은 모두 시안의 기기(412 × 915, 글자 1배)와 연결된 상태에서 시작한다(`tests/setup`). `openAt` 이 켠 가짜 시계는 같은 파일의 다음 시험에도 남으니 `renderScreen` 시험과 한 파일에 섞지 않는다.
+- 답을 정하지 않은 주소와 5xx 는 1초 뒤 한 번 더 받는다. 그 전에 끝나는 시험은 타이머를 남겨 `A worker process has failed to exit gracefully` 가 뜬다. 그 조회를 보지 않는 시험이면 404 나 값을 준다.
 - `useRouter` 의 가짜는 늘 같은 객체를 준다. 새로 만들면 모든 줄이 다시 그려진다.
 - 부품을 만들거나 고치면 `gallery/specimens/` 의 견본과 `tests/parts/boards.ts` 의 `PLACES`(시안의 자리, 없으면 `none` 과 까닭)를 함께 고친다. 글과 값은 시안과 같게 두고, 시안에 없는 값만 지어낸다. 누르는 것이 없는 부품은 `NOT_PRESSABLE` 에 더한다. 기다리는 견본은 `aria-busy` 로 감싼다(덩어리가 300ms 뒤에 나타난다). 조회를 부르는 부품은 갤러리에 두지 않는다.
 - `ELLIPSIZED` 에는 플레이어 · 클럽 · 맵 · 모드의 이름과 태스크가 줄어도 된다고 적은 것만, 돌려서 나온 글과 까닭으로 적는다. 숫자 · 태그 · 버튼 · 제목이 나오면 화면을 고친다.

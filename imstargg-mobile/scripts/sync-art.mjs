@@ -55,29 +55,49 @@ const FROM_WEB = [
   "sandy_pin.png",
   "shelly_phew_pin.png",
   "spike_facepalm_pin.png",
+  // 앱의 화면이 부르는 것: 홈의 머리, 플레이어의 머리, 태그 찾는 법
+  "shelly_default.webp",
+  "spike_default.webp",
+  "icon_leaderboards.png",
+  "tag-guide-player-1.webp",
+  "tag-guide-player-2.webp",
+  "tag-guide-club-1.webp",
+  "tag-guide-club-2.webp",
+  "tag-guide-club-3.webp",
 ];
 
-/** 웹에는 없고 앱 시안에만 있는 상태 그림: [앱에서의 이름, 시안의 파일] */
+/** 웹에는 없고 앱 시안에만 있는 그림: [앱에서의 이름, 시안의 파일] */
 const FROM_MOCKUPS = [
   ["gus_sad_pin.png", "fankit/gus_sad_pin.png"],
   ["pam_pin.webp", "brawler/pin/16000016.webp"],
+  // 웹이 CSS 로 뒤집는 흰 그림을 뒤집어 둔 것. 그림자가 있어 한 색으로 칠하면 뭉개진다
+  ["icon_info_attack_ink.png", "app/icon_info_attack_ink.png"],
+  ["icon_info_super_ink.png", "app/icon_info_super_ink.png"],
 ];
 
 /** 랭크 그림은 Brawlify 의 MIT 라 고지를 함께 둔다. */
 const LICENSE = "ranked/LICENSE";
 
 const ICONS = [
+  "arrow-down-wide-narrow",
+  "arrow-up-narrow-wide",
   "check",
   "chevron-down",
   "chevron-left",
+  "chevron-right",
   "chevrons-up-down",
   "circle-alert",
   "circle-question-mark",
   "copy",
+  "flame",
   "loader-circle",
   "refresh-cw",
   "search",
+  "shield",
   "star",
+  "swords",
+  "trophy",
+  "user",
   "x",
 ];
 
@@ -140,6 +160,7 @@ function toPath(tag, a) {
   // 이어 붙이면 앞 도형의 끝에서 재므로 원점으로 돌린다
   if (tag === "path") return a.d.startsWith("m") ? `M0 0${a.d}` : a.d;
   if (tag === "line") return `M${a.x1} ${a.y1}L${a.x2} ${a.y2}`;
+  if (tag === "polyline") return `M${a.points}`;
   if (tag === "circle") return `M${a.cx - a.r} ${a.cy}a${a.r} ${a.r} 0 1 0 ${2 * a.r} 0a${a.r} ${a.r} 0 1 0 ${-2 * a.r} 0z`;
   if (tag === "rect") {
     const [x, y, r] = [Number(a.x), Number(a.y), Number(a.rx)];
