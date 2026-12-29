@@ -34,6 +34,8 @@ const HEAD_ONLY = "카드의 내용이 화면마다 달라 머리만 견준다. 
 
 const ANCHORED = "셀렉트의 목록과 지표 설명이 뜨는 바탕이다. 내용이 든 창은 그 부품의 견본에서 견준다";
 
+const NO_PREVIEW = "시안에 미리보기가 없다. 웹에서 잰 치수를 parts.spec.ts 가 본다";
+
 export const ROW_FILLS = "시안은 표를 감싼 카드와 머리칸이, 앱은 머리와 줄이 저마다 바탕을 칠한다";
 
 const head = (board: string, table = ".isg-table"): Place => ({ board, at: `${table} thead > tr`, skip: { fills: ROW_FILLS } });
@@ -259,6 +261,8 @@ export const PLACES: Record<string, Place> = {
   // 최근 검색의 줄은 parts.spec.ts 가 따로 견준다. 이벤트의 글과 초상 · 모드 칸의 색이 시안과 다르다
   "screen/search": { board: "AppSearchRecent", at: ".isg-header", find: "header" },
   "screen/search-empty": { board: "AppSearch?state=recent-empty", at: ".isg-searchdrop", find: "search-panel" },
+  "screen/search-preview": { none: NO_PREVIEW },
+  "screen/search-waiting": { none: NO_PREVIEW },
   "screen/ranking": { board: "AppRanking", at: ".isg-header", find: "header" },
   "screen/club": { board: "AppClub", at: ".isg-header", find: "header" },
   // 숨은 헤더의 자리는 parts.spec.ts 가 따로 잰다. 여기서는 그 아래에 붙은 목차를 견준다

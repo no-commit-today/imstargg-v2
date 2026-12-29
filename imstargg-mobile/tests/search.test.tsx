@@ -1,6 +1,8 @@
+import players from "@fixtures/players.json";
 import tags from "@fixtures/tags.json";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import { router } from "expo-router";
+import { useLayoutEffect } from "react";
 import { AccessibilityInfo, Platform } from "react-native";
 import type { RecentInput } from "@/features/search/recentOf";
 import { routes } from "@/lib/routes";
@@ -9,7 +11,7 @@ import SearchRoute from "~/app/search";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
 import { addRecent, clearRecents } from "~/platform/recents";
 import { mockApi, requestsOf } from "./setup/api";
-import { clubReplies, playerReplies } from "./setup/replies";
+import { clubReplies, playerReplies, searchReplies } from "./setup/replies";
 import { goBack, openAt, press, wait } from "./setup/router";
 
 // ds/motion 은 읽힐 때 한 번만 듣기 시작한다. 시험 사이에 mock 의 기록이 비워져도 되게 여기서 받아 둔다
@@ -18,7 +20,26 @@ const reduceMotion = (on: boolean) => act(async () => (listener as (on: boolean)
 
 /** 검색을 뺀 화면을 대신한다. 뿌리 레이아웃과 검색의 경로 파일은 진짜다. */
 const Page = () => <ScreenScroll menu={null} />;
-const ROUTES = { index: Page, search: SearchRoute, "players/[tag]": Page, "clubs/[tag]": Page };
+/** 검색 화면이 보이게 된 그림마다, 그리기 전에 할 일이 끝난 뒤에 부른다. */
+let onShow: (() => void) | null = null;
+const Search = () => {
+  useLayoutEffect(() => void Promise.resolve().then(() => onShow?.()), []);
+  return <SearchRoute />;
+};
+const ROUTES = { index: Page, search: Search, "players/[tag]": Page, "clubs/[tag]": Page };
+
+const realTick = setImmediate;
+/** act 없이 돌아온다. act 는 그린 뒤에 할 일까지 한 번에 끝내 그사이의 그림이 드러나지 않는다. */
+async function backFrameByFrame() {
+  const env = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+  env.IS_REACT_ACT_ENVIRONMENT = false;
+  router.back();
+  for (let i = 0; i < 10; i++) {
+    await jest.advanceTimersByTimeAsync(1);
+    await new Promise<void>((resolve) => void realTick(resolve));
+  }
+  env.IS_REACT_ACT_ENVIRONMENT = true;
+}
 
 const PLAYER = { type: "player", key: tags.playerOk, name: "방랑하는고래", imageUrl: null, sub: tags.playerOk } as const;
 const CLUB = { type: "club", key: tags.clubOk, name: "푸른 하늘 모임", imageUrl: null, sub: tags.clubOk } as const;
@@ -29,14 +50,16 @@ let api: ReturnType<typeof mockApi>;
 let view: Awaited<ReturnType<typeof openAt>>;
 async function open(initialUrl: string, ...recents: RecentInput[]) {
   recents.toReversed().forEach(addRecent);
-  api = mockApi({ ...playerReplies(), ...clubReplies() });
+  api = mockApi({ ...playerReplies(), ...clubReplies(), ...searchReplies("고래", { players: [players.content[0]!] }) });
   view = await openAt(ROUTES, initialUrl);
   await wait(100);
 }
 const field = () => screen.getByRole("searchbox", { name: "통합 검색" });
 /** 칸에 든 글. toHaveDisplayValue 는 앞뒤 공백을 빼고 견준다. */
 const written = (): string => field().props.value;
-const rows = () => within(screen.getByTestId("search-panel")).queryAllByRole("link").map((row) => row.props.accessibilityLabel);
+const rowsIn = (panel: ReturnType<typeof screen.getByTestId> | null, options = {}): string[] =>
+  panel ? within(panel).queryAllByRole("link", options).map((row) => row.props.accessibilityLabel) : [];
+const rows = () => rowsIn(screen.queryByTestId("search-panel"));
 const submit = (input: ReturnType<typeof field>, text: string) => fireEvent(input, "submitEditing", { nativeEvent: { text } });
 /** 적고 자판의 검색을 누른다. */
 async function send(text: string) {
@@ -50,6 +73,7 @@ const back = async () => expect(await goBack()).toBe(true);
 beforeEach(() => {
   jest.replaceProperty(Platform, "OS", "android");
   clearRecents();
+  onShow = null;
 });
 
 test("보내면 쌓이고, 뒤로 가면 빈 칸과 최근 검색, 한 번 더 가면 앞 화면이다", async () => {
@@ -112,6 +136,56 @@ test("줄을 한 박자에 두 번 눌러도 한 장이고, 돌아오면 그 줄
   expect(view.getPathname()).toBe("/search");
   expect(rows()).toEqual([PLAYER_ROW, CLUB_ROW]);
   expect(written()).toBe("");
+});
+
+test("미리보기의 줄을 누르면 넘어가는 동안 그대로이고, 뒤로 오면 앞 글도 미리보기도 비치지 않는다", async () => {
+  await open("/search", CLUB);
+  await fireEvent.changeText(field(), "고래");
+  await wait(300);
+  const found = `방랑하는고래, ${tags.playerOk}, 브론즈 I, 푸른 하늘 모임, 트로피 57,493`;
+  expect(rows()).toEqual([found]);
+  await press("link", found);
+  expect(view.getPathname()).toBe(`/players/${tags.playerOk}`);
+  await wait(1_000);
+  // 넘어가는 움직임 동안 아래에 보이는 화면이다
+  const HIDDEN = { includeHiddenElements: true };
+  expect(screen.getByRole("searchbox", HIDDEN).props.value).toBe("고래");
+  expect(rowsIn(screen.getByTestId("search-panel", HIDDEN), HIDDEN)).toEqual([found]);
+
+  const shown: unknown[] = [];
+  onShow = () => shown.push({ text: written(), rows: rows() });
+  await backFrameByFrame();
+  expect(shown).toEqual([{ text: "", rows: [PLAYER_ROW, CLUB_ROW] }]);
+});
+
+test("돌아온 화면은 되돌리기 전의 글로 묻지도 말하지도 않는다", async () => {
+  await open("/search", CLUB);
+  await fireEvent.changeText(field(), "고래");
+  await wait(300);
+  const said = jest.mocked(AccessibilityInfo.announceForAccessibilityWithOptions);
+  expect(said).toHaveBeenCalledTimes(1);
+  await press("link", /^방랑하는고래/);
+  // 받아 둔 것이 모두 낡을 때까지 기다려 다시 물으면 드러나게 한다
+  await act(async () => void (await jest.advanceTimersByTimeAsync(61_000)));
+  const before = requestsOf(api).length;
+  await back();
+  await wait(1_000);
+  expect(requestsOf(api).slice(before).toSorted()).toEqual([`GET /v1/clubs/${toUrlPath(tags.clubOk)}`, `GET /v1/players/${toUrlPath(tags.playerOk)}`]);
+  expect(said).toHaveBeenCalledTimes(1);
+});
+
+test("결과에서 칸을 지우고 최근 검색을 열었다 돌아오면 결과이고, 최근 검색을 다시 받지 않는다", async () => {
+  await open("/search?q=콜트", PLAYER);
+  await fireEvent.changeText(field(), "");
+  await wait(100);
+  await press("link", PLAYER_ROW);
+  await act(async () => void (await jest.advanceTimersByTimeAsync(61_000)));
+  const before = requestsOf(api).length;
+  await back();
+  await wait(1_000);
+  expect(written()).toBe("콜트");
+  expect(screen.queryByTestId("search-panel")).toBeNull();
+  expect(requestsOf(api).slice(before)).toEqual([]);
 });
 
 test("60초가 지나 최근 검색으로 돌아오면 다시 받는다", async () => {

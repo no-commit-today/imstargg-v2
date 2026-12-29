@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View, type ListRenderItemInfo } from "react-native";
+import { searchGroupEmptyText, searchGroupFailedText } from "@/features/search/groupText";
 import { formatNumber } from "@/lib/format";
 import type { RecentEntry } from "@/lib/recentEntry";
 import { BrawlerAvatar } from "~/ds/BrawlerAvatar";
@@ -17,7 +18,7 @@ import { Footer } from "~/features/screen/Footer";
 import { ScreenFailure } from "~/features/screen/ScreenFailure";
 import { ScreenList } from "~/features/screen/ScreenList";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
-import { recentGroup } from "~/screens/search/panelGroups";
+import { recentGroup, waitingGroups, type PanelGroup } from "~/screens/search/panelGroups";
 import { SearchHead } from "~/screens/search/SearchHead";
 import { SearchPanel } from "~/screens/search/SearchPanel";
 import { Ranking } from "./ranking";
@@ -100,26 +101,51 @@ const RECENTS: readonly RecentEntry[] = [
   { type: "club", key: "#2PQ9L8YV", name: "브롤 연구소", imageUrl: `${CDN}/club/badge/8000021.png`, sub: "#2PQ9L8YV", addedAt: 1 },
 ];
 
-/** 입력 전의 검색 화면. */
-const Search = ({ recents }: { recents: readonly RecentEntry[] }) => {
-  const panel = <SearchPanel groups={[recentGroup(recents)]} onPick={ignore} onDelete={ignore} onClear={ignore} />;
-  return (
-    <ScreenList
-      menu={null}
-      variant="search"
-      head={<SearchHead value="" onValueChange={ignore} onSubmit={ignore} autoFocus={false} panel={panel} guide={false} />}
-      data={[]}
-      keyExtractor={String}
-      renderItem={() => null}
-    />
-  );
-};
+const highlight = { name: "콜트", sub: "" };
+/** 줄 · 불러오기 · 0건 · 실패. 한 번의 검색에서는 함께 나오지 않는다. */
+const PREVIEW: readonly PanelGroup[] = [
+  {
+    key: "players",
+    title: "플레이어",
+    count: "2명",
+    empty: "",
+    rows: [
+      { key: "1", type: "player", href: "", name: "콜트", sub: "#Y2R8QPL9C", imageUrl: `${CDN}/player/icon/28000175.png`, highlight, end: { type: "trophies", text: "27,360" }, label: "콜트, #Y2R8QPL9C, 콜트 연구회, 트로피 27,360", recent: null },
+      { key: "2", type: "player", href: "", name: "콜트장인", sub: "#VP2GQ0LYC · 마스터 II", imageUrl: `${CDN}/player/icon/28000020.png`, highlight, end: { type: "trophies", text: "42,096" }, label: "콜트장인, #VP2GQ0LYC, 마스터 II, 브롤 연구소, 트로피 42,096", recent: null },
+    ],
+  },
+  {
+    key: "clubs",
+    title: "클럽",
+    empty: "",
+    rows: [{ key: "load", type: "club", href: "", name: "#2PQ9L8YV", sub: null, imageUrl: null, end: { type: "load" }, label: "#2PQ9L8YV 클럽 불러오기", recent: null }],
+  },
+  { key: "brawlers", title: "브롤러", count: "0개", empty: searchGroupEmptyText("brawlers", "콜트"), rows: [] },
+  { key: "events", title: "이벤트", empty: searchGroupFailedText("events"), rows: [] },
+];
+
+/** 칸 아래에 목록을 편 검색 화면. */
+const Search = ({ value = "", panel }: { value?: string; panel: ReactNode }) => (
+  <ScreenList
+    menu={null}
+    variant="search"
+    head={<SearchHead value={value} onValueChange={ignore} onSubmit={ignore} autoFocus={false} panel={panel} guide={false} />}
+    data={[]}
+    keyExtractor={String}
+    renderItem={() => null}
+  />
+);
+const Recents = ({ recents }: { recents: readonly RecentEntry[] }) => (
+  <Search panel={<SearchPanel groups={[recentGroup(recents)]} onPick={ignore} onDelete={ignore} onClear={ignore} />} />
+);
 
 /** 여백 없이 화면 전체에 하나만 놓는 견본. 주소는 `/screen/<이름>`, testID 는 `screen/<이름>` 이다. */
 export const SCREENS: Record<string, ReactNode> = {
   home: <ScreenScroll menu={null} variant="home" footer={<Footer />} />,
-  search: <Search recents={RECENTS} />,
-  "search-empty": <Search recents={[]} />,
+  search: <Recents recents={RECENTS} />,
+  "search-empty": <Recents recents={[]} />,
+  "search-preview": <Search value="콜트" panel={<SearchPanel groups={PREVIEW} onPick={ignore} />} />,
+  "search-waiting": <Search value="콜트" panel={<SearchPanel waiting groups={waitingGroups("콜트")} onPick={ignore} />} />,
   ranking: <Ranking />,
   club: <Club />,
   brawler: <Brawler />,

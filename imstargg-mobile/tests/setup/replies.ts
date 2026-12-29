@@ -12,10 +12,16 @@ import patches from "@fixtures/statistics/patches.json";
 import brawlerResult from "@fixtures/statistics/result-all.json";
 import tags from "@fixtures/tags.json";
 import type { RenewalResponse } from "@/domains/renewal/dto";
+import { buildQuery } from "@/lib/http/client";
 import { toUrlPath } from "@/lib/tag";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
+
+const brawlerStatsReplies = {
+  "/v1/statistics/patches": patches,
+  [`/v1/statistics/brawler/result?tierRange=TROPHY_1000_PLUS&patchDate=${patches.content[0]!.patchDate}`]: brawlerResult,
+};
 
 /** 홈이 묻는 넷. 이벤트는 지금부터 한 시간 간격으로 끝난다. 그리는 동안 '59분 남음' 이 되지 않게 1분을 더 둔다. */
 export function homeReplies(): Record<string, object> {
@@ -24,8 +30,7 @@ export function homeReplies(): Record<string, object> {
   return {
     "/v1/events/rotation": { content },
     "/v1/brawlers": brawlers,
-    "/v1/statistics/patches": patches,
-    [`/v1/statistics/brawler/result?tierRange=TROPHY_1000_PLUS&patchDate=${patches.content[0]!.patchDate}`]: brawlerResult,
+    ...brawlerStatsReplies,
   };
 }
 
@@ -67,5 +72,36 @@ export function clubReplies(tag: string = tags.clubOk): Record<string, object> {
   return {
     [path]: clubs.content.find((club) => club.tag === tag)!,
     [`${path}/renewal`]: completedRenewal(tag),
+  };
+}
+
+const [seedPlayer, seedClub] = [players.content[0]!, clubs.content[0]!];
+/** 이름에 '콜트' 가 든 것 하나씩. 플레이어와 클럽의 값은 시안의 것이다. */
+export const COLT = {
+  player: { ...seedPlayer, tag: "#VP2GQ0LYC", name: "콜트장인", rankedRank: "MASTERS_2", trophies: 42_096, club: { tag: "#8QJ2CLY0", name: "브롤 연구소" } },
+  club: { ...seedClub, tag: "#2PQ9L8YV", name: "콜트 연구회", trophies: 812_440, members: Array.from({ length: 27 }, () => seedClub.members[0]!) },
+  brawler: brawlers.content.find(({ id }) => id === 16000001)!,
+  event: {
+    id: 15000053,
+    mode: { id: 2, name: { en: "HEIST", ko: "하이스트" }, iconImageUrl: "https://cdn.imstargg.com/event/mode/icon/2.webp", resultType: "RESULT", colorKey: "heist" },
+    mapName: { en: "Colt Vault", ko: "콜트 금고" },
+    brawlStarsMapName: "Colt Vault",
+    mapImageUrl: null,
+  },
+};
+
+type Found = { players?: object[]; clubs?: object[]; brawlers?: object[]; events?: object[] };
+
+/** 통합 검색이 묻는 넷과 브롤러 줄의 통계. 주지 않은 묶음은 0건이다. 태그로 찾으면 `#` 까지 적는다. */
+export function searchReplies(q: string, found: Found = {}, limit: 5 | 20 = 5): Record<string, object> {
+  const firstPage = (all: object[] = []) => ({ content: all.slice(0, limit), hasNext: all.length > limit });
+  const byText = buildQuery({ q, offset: 0, limit });
+  const byName = buildQuery({ name: q });
+  return {
+    [`/v1/player/search${byText}`]: firstPage(found.players),
+    [`/v1/club/search${byText}`]: firstPage(found.clubs),
+    [`/v1/brawler/search${byName}`]: { content: found.brawlers ?? [] },
+    [`/v1/event/search${byName}`]: { content: found.events ?? [] },
+    ...brawlerStatsReplies,
   };
 }

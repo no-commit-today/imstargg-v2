@@ -438,6 +438,70 @@ test("최근 검색의 칸과 줄이 시안과 같은 자리에 선다", async (
   }
 });
 
+/** 미리보기의 묶음. */
+const previewGroups = (page: Page) => page.getByTestId("search-panel").locator("> *");
+const boxOf = async (one: Locator) => {
+  const { x, y, width, height } = (await one.boundingBox())!;
+  return { left: x, top: y, right: x + width, bottom: y + height, width, height };
+};
+
+test("미리보기의 머리는 32, 줄은 56, 묶음 사이는 13 이고 글은 결과 표보다 얇고 작다", async ({ page }) => {
+  const look = (one: Locator) =>
+    one.evaluate((el) => {
+      const { fontSize, lineHeight, fontWeight } = getComputedStyle(el);
+      return `${fontSize} ${lineHeight} ${fontWeight}`;
+    });
+  for (const id of ["screen/search-preview", "screen/search-waiting"]) {
+    await openSpecimen(page, id);
+    const groups = await previewGroups(page).all();
+    expect(groups, id).toHaveLength(4);
+    let above: number | null = null;
+    for (const group of groups) {
+      const head = await boxOf(group.locator("> *").first());
+      expect(head.height, id).toBe(32);
+      if (above !== null) expect(head.top - above, id).toBe(13);
+      above = (await boxOf(group)).bottom;
+    }
+  }
+  // 기다리는 줄: 얼굴 32 와 줄의 45%
+  for (const group of await previewGroups(page).all()) {
+    const row = group.locator("> *").nth(1);
+    const { left, height } = await boxOf(row);
+    expect(height).toBe(56);
+    const [face, words] = [await boxOf(row.locator("> *").first()), await boxOf(row.locator("> *").nth(1))];
+    expect([face.left - left, face.width, face.height, words.left - face.right, words.width]).toEqual([16, 32, 32, 12, 171]);
+  }
+
+  // 글자를 키워도 줄이 온 자리가 밀리지 않는다
+  const firstRow = async (id: string) => {
+    await openSpecimen(page, id, "?font-scale=1.3");
+    return boxOf(previewGroups(page).first().locator("> *").nth(1));
+  };
+  expect(await firstRow("screen/search-waiting")).toEqual(await firstRow("screen/search-preview"));
+
+  await openSpecimen(page, "screen/search-preview");
+  const panel = page.getByTestId("search-panel");
+  for (const row of await panel.getByRole("link").all()) expect((await boxOf(row)).height).toBe(56);
+  expect(await look(panel.getByText("콜트장인"))).toBe("14px 20px 400");
+  expect(await look(panel.getByText("#VP2GQ0LYC · 마스터 II"))).toBe("12px 16px 400");
+  expect(await look(panel.getByText("42,096"))).toBe("12px 16px 400");
+  // 끝: 그림 16 과 글의 사이는 트로피 8, 불러오기 2 이고 줄의 오른쪽 16 에서 끝난다
+  for (const [text, gap] of [["42,096", 8], ["불러오기", 2]] as const) {
+    const [words, icon] = [await boxOf(panel.getByText(text)), await boxOf(panel.getByText(text).locator("..").locator("svg"))];
+    const [first, last] = words.left < icon.left ? [words, icon] : [icon, words];
+    expect([icon.width, last.left - first.right, 412 - last.right], text).toEqual([16, gap, 16]);
+  }
+});
+
+test("미리보기는 폭 800 에서 면은 끝까지, 줄은 600 안의 가운데다", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 915 });
+  await openSpecimen(page, "screen/search-preview");
+  expect(await boxOf(page.getByTestId("search-panel"))).toMatchObject({ left: 0, right: 800 });
+  const rows = page.getByTestId("search-panel").getByRole("link");
+  expect(await rows.count()).toBe(3);
+  for (const row of await rows.all()) expect(await boxOf(row)).toMatchObject({ left: 100, right: 700 });
+});
+
 /** 랭킹 견본의 표 머리줄. 붙은 사본이 아니라 내용 안의 것이다. */
 const rankingHead = (page: Page) => page.locator('[data-testid="screen-head"] + * > *');
 /** 랭킹 견본의 한 줄. */
