@@ -288,6 +288,14 @@ export const PLACES: Record<string, Place> = {
   "profile-hero/long": { none: LONGEST },
   "profile-hero/club-long": { none: LONGEST },
 
+  "player-head/found": { board: "AppPlayer", at: ".isg-profile", byPlace: RENEWAL_BESIDE },
+  "player-head/no-percentile": { board: "AppPlayer?pctState=none", at: ".isg-profile", byPlace: RENEWAL_BESIDE },
+  "player-head/no-ranked": { board: "AppPlayer?rankState=none", at: ".isg-profile", byPlace: RENEWAL_BESIDE },
+  "player-head/level": { none: "시안의 플레이어에는 명성이 있다" },
+  "player-head/waiting": { board: "AppLoadingPlayer", at: ".isg-profile", byPlace: RENEWAL_BESIDE },
+  "player-head/percentile-waiting": { none: "잠깐만 보인다. 높이를 parts.spec.ts 가 본다" },
+  "player-head/long": { none: LONGEST },
+
   "tag-guide/player": { board: "AppTagGuide", at: ".isg-dialog", press: "태그 찾는 법", find: "dialog" },
   "tag-guide/club": { board: "AppTagGuide?kind=club", at: ".isg-dialog", press: "태그 찾는 법", find: "dialog" },
   // 복사한 뒤의 그림은 2초만 보여 TagCopyButton.test.tsx 가 본다
@@ -327,6 +335,7 @@ export const ELLIPSIZED: Record<string, string> = {
   "#8LQY2P0RG": "위와 같다",
   "#Q0YL8P2GC": "위와 같다",
   "가나다라마바사아자차카타": "가장 긴 이름은 버튼 옆이나 얼굴 옆에서 끝이 줄어든다",
+  "가나다라마바사아자차카타파하": "플레이어 머리의 클럽은 승리의 수 뒤에 남는 자리에서 끝이 줄어든다",
   "P11 · 1,248": "폭 360 에 글자를 키우면 시안의 보유 브롤러도 작은 줄이 잘린다. 화면을 만들 때 정한다",
   "P10 · 918": "위와 같다",
 };

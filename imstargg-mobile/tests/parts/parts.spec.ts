@@ -728,34 +728,62 @@ test("줄을 누르면 열리고, 줄에서 밀기 시작하면 밀리기만 한
   await expect(page).toHaveURL(/club$/);
 });
 
+/** 머리의 부품과 그 견본들에 있는 누를 것의 수. 기다리는 견본에는 없다. */
+const HEADS = {
+  // 복사 열, 갱신 열
+  "profile-hero": 20,
+  // 복사 여섯, 갱신 여섯, 물음표 여섯, 클럽 여섯
+  "player-head": 24,
+} as const;
 /** 머리의 견본을 이 기기에서 모두 연다. */
-async function openHeads(page: Page, width: number, scale: number) {
+async function openHeads(page: Page, width: number, scale: number, part: keyof typeof HEADS = "profile-hero") {
   await page.setViewportSize({ width, height: 915 });
-  await openGallery(page, `/profile-hero?font-scale=${scale}`);
+  await openGallery(page, `/${part}?font-scale=${scale}`);
   // 덩어리(300ms)는 늦게 나타난다
   await page.waitForTimeout(600);
 }
-const heightOf = async (page: Page, state: string) => (await page.getByTestId(`profile-hero/${state}`).boundingBox())!.height;
+/** 화면에 잘린 것은 재지 못하므로 견본이 다 보이게 늘린다. */
+async function showAll(page: Page, width: number) {
+  const height = await page.getByTestId("parts-gallery").evaluate((el) => el.scrollHeight);
+  await page.setViewportSize({ width, height: height + 915 });
+}
+const heightOf = async (page: Page, id: string) => (await page.getByTestId(id).boundingBox())!.height;
 
-test("머리의 글 · 그림 · 버튼이 겹치지 않고, 넘치지 않고, 누르는 범위가 48 이상이다", async ({ page }) => {
-  test.setTimeout(90_000);
-  const heads = ids.filter((id) => partOf(id) === "profile-hero");
-  const allowed = Object.keys(ELLIPSIZED).map((text) => `"${text}"`);
-  for (const width of [360, 375, 412]) {
-    for (const scale of [1, 1.15, 1.3]) {
-      const device = `${width} · ${scale}배`;
-      await openHeads(page, width, scale);
-      const lines = await page.evaluate(overflowing);
-      expect.soft(lines.filter((line) => !(line.startsWith("말줄임") && allowed.some((text) => line.endsWith(text)))), device).toEqual([]);
-      for (const id of heads) expect.soft(await page.getByTestId(id).evaluate(overlapping), `${device} · ${id}`).toEqual([]);
-      // 화면에 잘린 것은 재지 않으므로 다 보이게 늘린다
-      const height = await page.getByTestId("parts-gallery").evaluate((el) => el.scrollHeight);
-      await page.setViewportSize({ width, height: height + 915 });
-      const targets = await page.evaluate(touchTargets);
-      // 복사 열, 갱신 열. 기다리는 둘에는 누를 것이 없다
-      expect.soft(targets, device).toHaveLength(20);
-      expect.soft(targets.filter((target) => target.width < 48 || target.height < 48), device).toEqual([]);
+for (const part of ["profile-hero", "player-head"] as const) {
+  test(`${part} 의 글 · 그림 · 버튼이 겹치지 않고, 넘치지 않고, 누르는 범위가 48 이상이다`, async ({ page }) => {
+    test.setTimeout(90_000);
+    const heads = ids.filter((id) => partOf(id) === part);
+    const allowed = Object.keys(ELLIPSIZED).map((text) => `"${text}"`);
+    for (const width of [360, 375, 412]) {
+      for (const scale of [1, 1.15, 1.3]) {
+        const device = `${width} · ${scale}배`;
+        await openHeads(page, width, scale, part);
+        const lines = await page.evaluate(overflowing);
+        expect.soft(lines.filter((line) => !(line.startsWith("말줄임") && allowed.some((text) => line.endsWith(text)))), device).toEqual([]);
+        for (const id of heads) expect.soft(await page.getByTestId(id).evaluate(overlapping), `${device} · ${id}`).toEqual([]);
+        await showAll(page, width);
+        const targets = await page.evaluate(touchTargets);
+        expect.soft(targets, device).toHaveLength(HEADS[part]);
+        expect.soft(targets.filter((target) => target.width < 48 || target.height < 48), device).toEqual([]);
+      }
     }
+  });
+}
+
+// touchTargets 는 누르는 것끼리만 견준다. 물음표의 상자는 위아래 줄에 걸치므로 글이 덮는지 따로 본다
+test("플레이어 머리의 물음표를 위아래 줄이 덮지 않는다", async ({ page }) => {
+  for (const [width, scale] of [[360, 1], [360, 1.3], [412, 1], [412, 1.3]] as const) {
+    await openHeads(page, width, scale, "player-head");
+    await showAll(page, width);
+    const covered = await page.getByRole("button", { name: /^상위 .+ 설명$/ }).evaluateAll((marks) =>
+      marks.map((mark) => {
+        const { left, right, top, bottom } = mark.getBoundingClientRect();
+        const [x, y] = [(left + right) / 2, (top + bottom) / 2];
+        const points = [[left + 1, top + 1], [right - 1, top + 1], [left + 1, bottom - 1], [right - 1, bottom - 1], [x, top + 1], [x, bottom - 1], [x, y]];
+        return points.filter(([at, down]) => !mark.contains(document.elementFromPoint(at!, down!))).length;
+      }),
+    );
+    expect.soft(covered, `${width} · ${scale}배`).toEqual([0, 0, 0, 0, 0, 0]);
   }
 });
 
@@ -785,9 +813,9 @@ test("갱신의 상태가 바뀌어도 머리의 높이가 같다", async ({ pag
   // 버튼 옆에서는 실패만 두 줄이라 문구 한 줄과 틈 2 만큼 높다. 얼굴 아래에서는 버튼이 두 줄보다 높다
   for (const [width, scale, taller] of [[360, 1, 18], [412, 1, 18], [412, 1.3, 16 * 1.3 + 2], [360, 1.15, 0], [360, 1.3, 0], [375, 1.3, 0]] as const) {
     await openHeads(page, width, scale);
-    const [ready, ...others] = await Promise.all(states.map((state) => heightOf(page, state)));
+    const [ready, ...others] = await Promise.all(states.map((state) => heightOf(page, `profile-hero/${state}`)));
     others.forEach((height, i) => expect.soft(height, `${width} · ${scale}배 · ${states[i + 1]}`).toBeCloseTo(ready!, 0));
-    expect.soft(await heightOf(page, "failed"), `${width} · ${scale}배 · failed`).toBeCloseTo(ready! + taller, 0);
+    expect.soft(await heightOf(page, "profile-hero/failed"), `${width} · ${scale}배 · failed`).toBeCloseTo(ready! + taller, 0);
   }
 });
 
@@ -795,10 +823,22 @@ test("값이 와도 머리의 높이가 같다", async ({ page }) => {
   for (const width of [360, 412]) {
     for (const scale of [1, 1.15, 1.3]) {
       await openHeads(page, width, scale);
-      const height = await heightOf(page, "club");
-      expect.soft(await heightOf(page, "club-waiting"), `${width} · ${scale}배`).toBeCloseTo(height, 0);
+      const height = await heightOf(page, "profile-hero/club");
+      expect.soft(await heightOf(page, "profile-hero/club-waiting"), `${width} · ${scale}배`).toBeCloseTo(height, 0);
       if (width === 412 && scale === 1) expect(height).toBe(242);
     }
+  }
+});
+
+test("값이 와도 플레이어 머리의 높이가 같다", async ({ page }) => {
+  // 점수와 백분위가 두 줄로 꺾이면 높아진다. 견본의 한 자리 백분위(0.35)는 360 의 1.3배에서, 두 자리는 1.1배부터 꺾인다
+  for (const [width, scale] of [[412, 1], [412, 1.15], [412, 1.3], [360, 1], [360, 1.15]] as const) {
+    await openHeads(page, width, scale, "player-head");
+    const height = await heightOf(page, "player-head/found");
+    for (const state of ["waiting", "percentile-waiting"]) {
+      expect.soft(await heightOf(page, `player-head/${state}`), `${width} · ${scale}배 · ${state}`).toBeCloseTo(height, 0);
+    }
+    if (width === 412 && scale === 1) expect(height).toBe(246);
   }
 });
 
