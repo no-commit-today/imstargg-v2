@@ -14,6 +14,7 @@ type Props = {
   onTierRangeChange: (next: StatsTierRange) => void;
   /** 받는 중이면 undefined(덩어리), 비었으면 패치 셀렉트가 없다. */
   patches: readonly StatsPatch[] | undefined;
+  /** resolvePatchDate 로 읽은 날짜. */
   patchDate: string | null;
   onPatchDateChange: (next: string) => void;
   /** 티어 구간과 패치 사이. */

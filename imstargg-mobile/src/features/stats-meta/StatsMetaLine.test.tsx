@@ -22,6 +22,13 @@ test("가운뎃점 없이 읽고 30초마다 시각이 바뀐다", async () => {
   expect(line).toHaveAccessibleName("1,284,302전투, 최근 업데이트: 3분 전");
 });
 
+test("시각을 모르면 가운뎃점 없이 전투 수만 보인다", async () => {
+  await renderScreen(<StatsMetaLine battles={1_284_302} lastBattleAt={null} />);
+  const line = screen.getByText(/전투/);
+  expect(line).toHaveTextContent("1,284,302전투");
+  expect(line).toHaveAccessibleName("1,284,302전투");
+});
+
 describe("기다리는 동안", () => {
   const block = () => {
     const [found] = screen.container.queryAll(({ props }) => props["aria-hidden"] === true);

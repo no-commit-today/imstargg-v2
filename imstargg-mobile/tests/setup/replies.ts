@@ -8,10 +8,12 @@ import playerPercentile from "@fixtures/player-statistics-percentile.json";
 import players from "@fixtures/players.json";
 import brawlPassSeasons from "@fixtures/seasons/brawl-pass.json";
 import rankedSeasons from "@fixtures/seasons/ranked.json";
+import enemies from "@fixtures/statistics/enemy/16000001.json";
 import patches from "@fixtures/statistics/patches.json";
 import brawlerResult from "@fixtures/statistics/result-all.json";
 import tags from "@fixtures/tags.json";
 import type { RenewalResponse } from "@/domains/renewal/dto";
+import type { StatsTierRange } from "@/domains/statistics/ranges";
 import { buildQuery } from "@/lib/http/client";
 import { toUrlPath } from "@/lib/tag";
 
@@ -31,6 +33,34 @@ export function homeReplies(): Record<string, object> {
     "/v1/events/rotation": { content },
     "/v1/brawlers": brawlers,
     ...brawlerStatsReplies,
+  };
+}
+
+/** 상대만 답하는 브롤러. 티어가 가장 높아 어느 조건에서도 첫 줄이다. */
+const FROG = 16000111;
+
+/**
+ * 브롤러 목록이 묻는 것. 최신 패치 · 앞 패치 · 마스터+ 는 전투 수와 선더 프로그의 승률 · 상대가 저마다 다르고, 밴률은 마스터+ 에만 있다.
+ * 상대는 선더 프로그의 것만 답한다.
+ */
+export function brawlersReplies(): Record<string, object> {
+  const repliesOf = (tierRange: StatsTierRange, patch: number, stats: object, hardest: number) => {
+    const filter = { tierRange, patchDate: patches.content[patch]!.patchDate };
+    return {
+      [`/v1/statistics/brawler/result${buildQuery(filter)}`]: stats,
+      [`/v1/statistics/brawler/enemy/result${buildQuery({ brawlerId: FROG, ...filter })}`]: { content: enemies.content.slice(hardest) },
+    };
+  };
+  const statsOf = (totalBattleCount: number, winRate: number, ranked: boolean) => ({
+    totalBattleCount,
+    items: brawlerResult.items.map((item) => ({ ...item, winRate: item.brawler.id === FROG ? winRate : item.winRate, banRate: ranked ? item.pickRate : null })),
+  });
+  return {
+    "/v1/brawlers": brawlers,
+    "/v1/statistics/patches": patches,
+    ...repliesOf("TROPHY_1000_PLUS", 0, brawlerResult, 1),
+    ...repliesOf("TROPHY_1000_PLUS", 1, statsOf(8_204_116, 0.648, false), 2),
+    ...repliesOf("RANKED_MASTERS_PLUS", 0, statsOf(1_284_302, 0.601, true), 3),
   };
 }
 

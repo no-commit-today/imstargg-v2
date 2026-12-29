@@ -206,6 +206,7 @@ export const PLACES: Record<string, Place> = {
   "stats-filter/list": { board: "AppMeta", at: ".isg-filterbar" },
   "stats-filter/waiting": { board: "AppLoadingMeta", at: ".isg-filterbar" },
   "stats-meta/line": { board: "AppMeta", at: '.l-main-mobile > .caption:has-text("최근 업데이트")' },
+  "stats-meta/without-time": { none: "시안의 패치는 모두 목록에 있다" },
   // 시안의 여백은 덩어리의 바깥이라 덩어리만 견준다
   "stats-meta/waiting": { board: "AppLoadingMeta", at: '.l-main-mobile > .isg-skeleton', inside: "> * > *" },
 

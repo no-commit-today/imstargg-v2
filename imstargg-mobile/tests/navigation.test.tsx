@@ -3,6 +3,7 @@ import { Stack, usePathname, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { AccessibilityInfo, Keyboard, Platform, StatusBar, type HostInstance } from "react-native";
 import * as rootLayout from "~/app/_layout";
+import BrawlersRoute from "~/app/brawlers";
 import { Button } from "~/ds/Button";
 import { Dialog } from "~/ds/Dialog";
 import { MetricDescription } from "~/ds/MetricDescription";
@@ -13,7 +14,7 @@ import type { HeaderProps } from "~/features/screen/Header";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
 import { createQueryClient } from "~/platform/queryClient";
 import { HomeScreen } from "~/screens/home/HomeScreen";
-import { mockApi } from "./setup/api";
+import { mockApi, requestsOf } from "./setup/api";
 import { homeReplies } from "./setup/replies";
 import { goBack, openAt, press, wait } from "./setup/router";
 
@@ -180,6 +181,19 @@ test("홈의 카드를 한 박자에 두 번 눌러도 상세는 한 장이고, 
     expect(router.getPathname()).toBe("/");
   }
   expect(await goBack()).toBe(false);
+});
+
+test("홈에서 온 목록은 다시 묻지 않는다", async () => {
+  const api = mockApi(homeReplies());
+  router = await openAt({ ...ROUTES, index: HomeScreen, "brawlers/index": () => <BrawlersRoute /> }, "/");
+  await wait(100);
+  const asked = requestsOf(api);
+  await press("link", "브롤러 전체");
+  expect(router.getPathname()).toBe("/brawlers");
+  // 받아 둔 값이라 바로 보인다
+  await press("link", /^선더 프로그, 투척수, 티어 S, /);
+  expect(router.getPathname()).toBe("/brawlers/16000111");
+  expect(requestsOf(api)).toEqual(asked);
 });
 
 test("이벤트 전체는 메뉴와 같은 목록이고 뒤로 가면 홈이다", async () => {

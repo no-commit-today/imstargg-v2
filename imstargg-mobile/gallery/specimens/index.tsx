@@ -524,6 +524,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
   },
   "stats-meta": {
     line: <StatsMetaLine battles={1_284_302} lastBattleAt={minutesAgo(130)} />,
+    "without-time": <StatsMetaLine battles={1_284_302} lastBattleAt={null} />,
     waiting: <WaitingStatsMetaLine width={208} />,
   },
   "metric-description": {

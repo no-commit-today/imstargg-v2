@@ -8,11 +8,18 @@ import { Text } from "~/ds/Text";
 import { space } from "~/ds/tokens";
 import { useNow } from "~/platform/useNow";
 
+type Props = {
+  battles: number;
+  /** 보이던 패치가 목록에서 사라지면 null. 전투 수만 보인다. */
+  lastBattleAt: string | null;
+};
+
 /** 통계의 전투 수와 마지막 전투의 시각. 30초마다 이것만 다시 그린다. 놓는 자리와 맞춤은 부르는 쪽이 정한다. */
-export function StatsMetaLine({ battles, lastBattleAt }: { battles: number; lastBattleAt: string }): ReactNode {
-  const count = `${formatNumber(battles)}전투`;
-  const time = `최근 업데이트: ${formatRelativeTime(lastBattleAt, useNow())}`;
-  return <Text type="caption" color="ink-2" aria-label={`${count}, ${time}`}>{`${count} · ${time}`}</Text>;
+export function StatsMetaLine({ battles, lastBattleAt }: Props): ReactNode {
+  const now = useNow();
+  const parts = [`${formatNumber(battles)}전투`];
+  if (lastBattleAt !== null) parts.push(`최근 업데이트: ${formatRelativeTime(lastBattleAt, now)}`);
+  return <Text type="caption" color="ink-2" aria-label={parts.join(", ")}>{parts.join(" · ")}</Text>;
 }
 
 type WaitingProps = {
