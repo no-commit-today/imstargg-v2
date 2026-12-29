@@ -6,8 +6,10 @@ import { computeCountdown, formatAbsoluteTime, formatCountdown, formatRelativeTi
 const NOW = new Date("2026-04-29T12:00:00Z").getTime();
 
 describe("formatRelativeTime", () => {
-  it("30초 이내는 '방금 전'", () => {
+  it("1분이 안 되면 '방금 전' 이고 '0분 전' 은 없다", () => {
     expect(formatRelativeTime("2026-04-29T11:59:50Z", NOW)).toBe("방금 전");
+    expect(formatRelativeTime("2026-04-29T11:59:01Z", NOW)).toBe("방금 전");
+    expect(formatRelativeTime("2026-04-29T11:59:00Z", NOW)).toBe("1분 전");
   });
   it("분 단위", () => {
     expect(formatRelativeTime("2026-04-29T11:55:00Z", NOW)).toBe("5분 전");
