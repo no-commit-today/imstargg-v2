@@ -1,10 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { queryKeys } from "@/domains/queryKeys";
 import type { RenewalType } from "@/domains/renewal/model";
 import { renewalQueries, useRenewal } from "@/domains/renewal/queries";
 import { announce } from "~/platform/announce";
 import { useIsOnline } from "~/platform/useIsOnline";
+import { isRequesting } from "./isRequesting";
 
 /** 갱신이 끝난 뒤 버튼의 그림이 체크로 있는 시간. */
 const CHECK_MS = 2000;
@@ -63,8 +63,7 @@ export function useRenewalView(type: RenewalType, tag: string): RenewalView {
   }, [done]);
 
   const renew = () => {
-    // 버튼은 다음 그림에서야 잠긴다. 그 전에 온 두 번째 누름은 거절되어 성공한 갱신을 실패로 보이게 한다
-    if (client.isMutating({ mutationKey: queryKeys[type].renewal(tag) }) > 0) return;
+    if (isRequesting(client, type, tag)) return;
     told.current = false;
     setPast(false);
     setCheckEnded(false);

@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "~/ds/tokens";
+import { useKeyboardHeight } from "~/platform/useKeyboardHeight";
 import { Header, type HeaderProps } from "./Header";
 import { HEADER_HEIGHT } from "./headerState";
 import type { useScreenScroll } from "./useScreenScroll";
@@ -25,7 +26,9 @@ interface Props extends HeaderProps, Pick<ReturnType<typeof useScreenScroll>, "h
 
 /** 상태 줄의 띠와 헤더, 그 아래에 붙는 머리줄, 스크롤되는 본문. */
 export function ScreenShell({ sticky, headerStyle, stickyStyle, children, ...header }: Props) {
-  const { top } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
+  // 키보드가 떠도 창은 줄지 않는다. 틀을 줄여야 가린 줄까지 밀리고, 안드로이드가 적는 칸을 보이는 자리로 옮긴다
+  const keyboard = useKeyboardHeight();
   return (
     <View style={styles.screen}>
       {/* 안드로이드의 읽기 도구는 위쪽 끝이 높은 것부터 읽는다. 메뉴가 먼저 읽히게 이 묶음을 본문보다 위에서 시작한다 */}
@@ -41,7 +44,7 @@ export function ScreenShell({ sticky, headerStyle, stickyStyle, children, ...hea
         </Animated.View>
         <View testID="status-band" style={[styles.status, { height: top }]} />
       </View>
-      <View style={[styles.body, { marginTop: top }]}>{children}</View>
+      <View testID="screen-body" style={[styles.body, { marginTop: top, marginBottom: keyboard && keyboard + bottom }]}>{children}</View>
     </View>
   );
 }

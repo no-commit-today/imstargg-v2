@@ -625,6 +625,19 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
         </PageState>
       </Line>
     ),
+    running: (
+      <Line>
+        <PageState
+          type="no-record"
+          live
+          tag="#2PQ9L8YV"
+          title="플레이어 기록이 아직 없어요"
+          actions={<><Button variant="primary" icon="loader-circle" busy onPress={ignore}>불러오는 중…</Button>{HOME}</>}
+        >
+          {TAG_GUIDE}
+        </PageState>
+      </Line>
+    ),
     "load-failed": (
       <Line>
         <PageState

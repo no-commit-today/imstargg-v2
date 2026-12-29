@@ -34,7 +34,6 @@ async function scrollTo(y: number, after: number = motion.bar) {
 const shiftOf = (one: { props: { jestAnimatedStyle?: { value: { transform: [{ translateY: number }] } } } }) => one.props.jestAnimatedStyle!.value.transform[0].translateY;
 const headerShift = () => shiftOf(screen.getByTestId("header").parent!);
 const copy = () => screen.getByTestId("sticky", { includeHiddenElements: true });
-const bottomSpace = () => StyleSheet.flatten(screen.getByTestId("scroll").props.contentContainerStyle).paddingBottom;
 const pull = () => screen.getByTestId("scroll").props.refreshControl.props;
 
 beforeEach(() => jest.useFakeTimers());
@@ -81,6 +80,20 @@ describe.each(Object.entries(SCREENS))("%s", (_name, ui) => {
     await reduceMotion(true);
     await scrollTo(300, 1);
     expect(headerShift()).toBe(-48);
+  });
+
+  // 안드로이드는 키보드가 떠도 창이 줄지 않는다. 틀을 줄여야 가린 줄까지 밀리고, 적는 칸이 스스로 보이는 자리로 온다
+  test("키보드가 뜨면 본문이 그만큼 줄고, 내리면 되돌아온다", async () => {
+    await renderScreen(ui);
+    const space = () => StyleSheet.flatten(screen.getByTestId("screen-body").props.style).marginBottom;
+    expect(space()).toBe(0);
+    for (const height of [300, 340]) {
+      await act(async () => DeviceEventEmitter.emit("keyboardDidShow", { endCoordinates: { height } }));
+      // 키보드의 높이에는 제스처 막대의 자리 24 가 들지 않는다
+      expect(space()).toBe(height + 24);
+    }
+    await act(async () => DeviceEventEmitter.emit("keyboardDidHide", { endCoordinates: { height: 0 } }));
+    expect(space()).toBe(0);
   });
 
   test("키보드가 떠 있어도 첫 누름이 먹고, 밀기 시작하면 키보드를 내린다", async () => {
@@ -151,18 +164,7 @@ test("끝에 둔 것은 줄 뒤에 오고, 그 아래에 32 와 제스처 막대
   await renderScreen(<ScreenList menu="rankings" {...rows} foot={<Text type="body-compact">더 보기</Text>} />);
   const texts = screen.getAllByText(/위$|더 보기/).map(({ children }) => children.join(""));
   expect(texts).toEqual(["1위", "2위", "3위", "더 보기"]);
-  expect(bottomSpace()).toBe(32 + 24);
-});
-
-// 안드로이드는 키보드가 떠도 창이 줄지 않고, 내용이 화면에 다 들어가면 밀기가 시작되지 않아 키보드도 내려가지 않는다
-test("키보드가 뜨면 그 높이만큼 아래를 더 비워 가린 줄까지 밀 수 있고, 내리면 되돌린다", async () => {
-  await renderScreen(SCREENS.ScreenList);
-  for (const height of [300, 340]) {
-    await act(async () => DeviceEventEmitter.emit("keyboardDidShow", { endCoordinates: { height } }));
-    expect(bottomSpace()).toBe(32 + 24 + height);
-  }
-  await act(async () => DeviceEventEmitter.emit("keyboardDidHide", { endCoordinates: { height: 0 } }));
-  expect(bottomSpace()).toBe(32 + 24);
+  expect(StyleSheet.flatten(screen.getByTestId("scroll").props.contentContainerStyle).paddingBottom).toBe(32 + 24);
 });
 
 test("당기기를 시작하고 끝내도 줄을 다시 그리지 않고, `renderItem` 이 바뀌면 다시 그린다", async () => {

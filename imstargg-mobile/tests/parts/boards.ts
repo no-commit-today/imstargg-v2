@@ -223,6 +223,7 @@ export const PLACES: Record<string, Place> = {
   "page-state/update": { board: "AppUpdate", at: ".isg-state" },
   "page-state/not-found": { none: "앱 시안에 없는 주소의 화면이 없다" },
   "page-state/no-record": { board: "AppPlayerNotFound?state=ready", at: ".isg-state" },
+  "page-state/running": { board: "AppPlayerNotFound?state=running", at: ".isg-state" },
   "page-state/load-failed": { board: "AppPlayerNotFound?state=failed", at: ".isg-state" },
   "page-state/missing": { board: "AppPlayerNotFound?state=missing", at: ".isg-state" },
 

@@ -4,7 +4,6 @@ import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Gutter } from "~/ds/Gutter";
 import { space } from "~/ds/tokens";
-import { useKeyboardHeight } from "~/platform/useKeyboardHeight";
 import { HEADER_HEIGHT } from "./headerState";
 import { ScreenShell, type ScreenProps } from "./ScreenShell";
 import { useRefresh, useScreenScroll } from "./useScreenScroll";
@@ -24,8 +23,6 @@ interface Props<Item> extends ScreenProps {
 export function ScreenList<Item>({ head, renderSticky, onRefresh, data, keyExtractor, renderItem, rowHeight, foot, ...header }: Props<Item>): ReactNode {
   const list = useRef<FlatList>(null);
   const { bottom } = useSafeAreaInsets();
-  // 키보드가 떠도 창은 줄지 않는다. 내용이 화면에 다 들어가면 밀리지 않아 가린 줄을 볼 길이 없다
-  const keyboard = useKeyboardHeight();
   const { onScroll, onHeadLayout, ...moved } = useScreenScroll();
   const refresh = useRefresh(onRefresh);
   const renderRow = useCallback<ListRenderItem<Item>>((info) => <Gutter>{renderItem(info)}</Gutter>, [renderItem]);
@@ -51,7 +48,7 @@ export function ScreenList<Item>({ head, renderSticky, onRefresh, data, keyExtra
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         refreshControl={onRefresh ? <RefreshControl {...refresh} progressViewOffset={HEADER_HEIGHT} /> : undefined}
-        contentContainerStyle={{ paddingTop: HEADER_HEIGHT, paddingBottom: space[32] + bottom + keyboard }}
+        contentContainerStyle={{ paddingTop: HEADER_HEIGHT, paddingBottom: space[32] + bottom }}
       />
     </ScreenShell>
   );
