@@ -1,23 +1,22 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { StyleSheet } from "react-native";
 import { brawlerQueries } from "@/domains/brawler/queries";
-import type { Player } from "@/domains/player/model";
 import { renewalQueries } from "@/domains/renewal/queries";
 import { markListOpen, takeListOpen } from "@/features/renewal/listOpen";
-import { recentOf, type RecentInput } from "@/features/search/recentOf";
+import { recentOf } from "@/features/search/recentOf";
 import { routes } from "@/lib/routes";
 import { isValidTag } from "@/lib/tag";
 import { Gutter } from "~/ds/Gutter";
 import { Tabs } from "~/ds/Tabs";
 import { space } from "~/ds/tokens";
 import { EntityNotFound } from "~/features/renewal/EntityNotFound";
+import { useRecentEntry } from "~/features/renewal/useRecentEntry";
 import { useRenewalView } from "~/features/renewal/useRenewalView";
 import { ScreenFailure } from "~/features/screen/ScreenFailure";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
 import { TagGuideButton } from "~/features/tag-guide/TagGuideButton";
-import { addRecent, updateRecent } from "~/platform/recents";
 import { useFreshOnOpen } from "~/platform/useFreshOnOpen";
 import { useIsOnline } from "~/platform/useIsOnline";
 import { useRetry } from "~/platform/useRetry";
@@ -41,7 +40,10 @@ export function PlayerScreen({ tag, tab }: Props): ReactNode {
   return isValidTag(tag) ? <StoredPlayer key={tag} tag={tag} tab={tab} /> : <NotFound tag={tag} />;
 }
 
-/** 내용 · 없음 화면 · 실패를 가른다. `useRenewal` 은 내용과 없음 화면 가운데 그려진 쪽에서만 부른다. */
+/**
+ * 내용 · 없음 화면 · 실패를 가른다. 차례는 클럽 화면과 같다. 한쪽을 고치면 다른 쪽도 고친다.
+ * `useRenewal` 은 내용과 없음 화면 가운데 그려진 쪽에서만 부른다.
+ */
 function StoredPlayer({ tag, tab }: Props) {
   const client = useQueryClient();
   const staleTime = useFreshOnOpen();
@@ -49,7 +51,7 @@ function StoredPlayer({ tag, tab }: Props) {
   const renewal = useQuery(renewalQueries.get("player", tag));
   const profileRetry = useRetry(profile);
   const renewalRetry = useRetry(renewal);
-  const onRequest = useRecentPlayer(tag, profile.data);
+  const onRequest = useRecentEntry("player", tag, profile.data, recentOf.player);
   // 받기 전에 떠나면 목록에서 눌렀다는 표시가 남는다. 두면 나중에 검색에서 연 같은 태그가 누르지 않아도 갱신을 요청한다
   useEffect(() => () => void takeListOpen("player", tag), [tag]);
 
@@ -64,28 +66,6 @@ function StoredPlayer({ tag, tab }: Props) {
     return <ScreenFailure retrying={profileRetry.retrying} onRetry={profileRetry.retry} />;
   }
   return <PlayerContent tag={tag} tab={tab} staleTime={staleTime} onRefresh={onRefresh} />;
-}
-
-/** 사람이 불러오기를 누른 태그. 화면을 닫고 다시 열어도 끝나면 최근 검색에 남게 화면 밖에 둔다. */
-const requested = new Set<string>();
-
-/**
- * 최근 검색에 있으면 이름과 그림을 새것으로 고치고, 사람이 눌러 불러온 플레이어는 맨 앞에 더한다.
- * 불러오기를 누를 때 부를 함수를 돌려준다.
- */
-function useRecentPlayer(tag: string, player: Player | null | undefined): () => void {
-  const last = useRef<RecentInput | null>(null);
-  useEffect(() => {
-    if (!player) return;
-    const entry = recentOf.player(player);
-    const { name, imageUrl } = entry;
-    // 효과는 화면으로 돌아올 때 앞 값으로 먼저 돈다. 또 쓰면 그사이 위의 화면이 고친 이름을 되돌린다
-    const changed = last.current?.name !== name || last.current.imageUrl !== imageUrl;
-    last.current = entry;
-    if (requested.delete(tag)) addRecent(entry);
-    else if (changed) updateRecent("player", tag, { name, imageUrl });
-  }, [tag, player]);
-  return () => void requested.add(tag);
 }
 
 type ContentProps = Props & { staleTime: ReturnType<typeof useFreshOnOpen>; onRefresh: () => Promise<unknown> };

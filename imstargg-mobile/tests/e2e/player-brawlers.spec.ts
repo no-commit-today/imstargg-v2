@@ -191,8 +191,9 @@ for (const height of [915, 780]) {
     await expect(page.getByTestId("battle").first()).toBeVisible();
     const tab = page.getByRole("tab", { name: "브롤러 14/109" });
     await expect(tab).toBeVisible();
-    // 탭이 헤더 바로 아래에 온다
     await scroller(page).evaluate((el) => void (el.scrollTop = 300));
+    // 올라가는 헤더가 탭을 덮고 있으면 Playwright 가 누르려고 화면을 민다
+    await waitForNoHeader(page);
     const before = await topOf(tab);
     await tab.click();
     await expect(page.getByTestId("loading-brawlers")).toBeVisible();

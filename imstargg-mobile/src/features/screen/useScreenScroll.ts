@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useLayoutEffect, useState } from "react";
 import type { LayoutChangeEvent } from "react-native";
 import { Easing, ReduceMotion, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useStill } from "~/ds/motion";
@@ -28,6 +28,8 @@ export function useScreenScroll() {
     const to = next.hidden ? -HEADER_HEIGHT : 0;
     headerY.set(still ? to : withTiming(to, MOVE));
   });
+  // 화면이 가려지면 Reanimated 가 움직임을 그 자리에서 그친다. 다시 보일 때 끝 자리에 놓는다
+  useLayoutEffect(() => headerY.set(header.get().hidden ? -HEADER_HEIGHT : 0), [header, headerY]);
   const headerStyle = useAnimatedStyle(() => ({ transform: [{ translateY: headerY.get() }] }));
   const stickyStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: scrollY.get() + HEADER_HEIGHT + headerY.get() > stickyY.get() ? 0 : AWAY }],

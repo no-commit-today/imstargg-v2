@@ -82,6 +82,27 @@ describe.each(Object.entries(SCREENS))("%s", (_name, ui) => {
     expect(headerShift()).toBe(-48);
   });
 
+  // 가려지면 Reanimated 가 움직임을 그 자리에서 그친다
+  test("헤더가 움직이는 사이 다른 화면에 덮였다 돌아오면 끝까지 가 있다", async () => {
+    let cover!: (covered: boolean) => Promise<void>;
+    function Covered() {
+      const [covered, set] = useState(false);
+      useEffect(() => void (cover = (on) => act(async () => set(on))), []);
+      return <Activity mode={covered ? "hidden" : "visible"}>{ui}</Activity>;
+    }
+    await renderScreen(<Covered />);
+    await scrollTo(300);
+    // 나오다가 덮이고, 그다음에는 숨다가 덮인다
+    for (const [y, end] of [[290, 0], [350, -48]] as const) {
+      await scrollTo(y, motion.bar / 4);
+      await cover(true);
+      await act(async () => jest.advanceTimersByTime(1_000));
+      await cover(false);
+      await act(async () => jest.advanceTimersByTime(1_000));
+      expect([y, headerShift()]).toEqual([y, end]);
+    }
+  });
+
   // 안드로이드는 키보드가 떠도 창이 줄지 않는다. 틀을 줄여야 가린 줄까지 밀리고, 적는 칸이 스스로 보이는 자리로 온다
   test("키보드가 뜨면 본문이 그만큼 줄고, 내리면 되돌아온다", async () => {
     await renderScreen(ui);
