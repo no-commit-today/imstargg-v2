@@ -29,6 +29,8 @@ describe("목록이나 표 자리의 상태", () => {
     await render(<StateView type="no-result" message="이 유형의 전투가 없어요" />);
     expect(live()).toHaveLength(1);
     expect(live()[0]).toHaveTextContent("이 유형의 전투가 없어요");
+    // 띄어쓰기 없이 긴 검색어가 문구에 들어와도 카드 안에서 꺾인다
+    expect(live()[0]).toHaveStyle({ maxWidth: "100%" });
   });
 
   test("할 일이 있으면 버튼이 눌린다", async () => {

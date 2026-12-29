@@ -22,6 +22,7 @@ import { recentGroup, waitingGroups, type PanelGroup } from "~/screens/search/pa
 import { SearchHead } from "~/screens/search/SearchHead";
 import { SearchPanel } from "~/screens/search/SearchPanel";
 import { Ranking } from "./ranking";
+import { SearchResultScreen } from "./search";
 import { MEMBER_COLUMNS } from "./table";
 
 const ignore = () => undefined;
@@ -146,6 +147,7 @@ export const SCREENS: Record<string, ReactNode> = {
   "search-empty": <Recents recents={[]} />,
   "search-preview": <Search value="콜트" panel={<SearchPanel groups={PREVIEW} onPick={ignore} />} />,
   "search-waiting": <Search value="콜트" panel={<SearchPanel waiting groups={waitingGroups("콜트")} onPick={ignore} />} />,
+  "search-result": <SearchResultScreen />,
   ranking: <Ranking />,
   club: <Club />,
   brawler: <Brawler />,

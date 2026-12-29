@@ -48,7 +48,8 @@ export interface PanelGroup {
   rows: readonly PanelRow[];
 }
 
-const HREF: Record<RecentType, (key: string) => string> = {
+/** 종류마다의 상세. */
+export const HREF: Record<RecentType, (key: string) => string> = {
   player: routes.player,
   club: routes.club,
   brawler: routes.brawler,

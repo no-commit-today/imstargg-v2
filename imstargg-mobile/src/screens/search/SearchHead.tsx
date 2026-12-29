@@ -14,10 +14,12 @@ type Props = {
   panel: ReactNode;
   /** 태그 찾는 법을 보인다. */
   guide: boolean;
+  /** 결과의 줄 대신 그 자리에 두는 것(기다림 · 0건 · 연결 없음). 화면 폭을 다 쓴다. */
+  children?: ReactNode;
 };
 
-/** 검색 화면의 머리: 칸, 그 아래에 펴는 목록, 태그 찾는 법. */
-export function SearchHead({ value, onValueChange, onSubmit, autoFocus, panel, guide }: Props): ReactNode {
+/** 검색 화면의 머리: 칸, 그 아래에 펴는 목록, 태그 찾는 법, 결과가 올 자리. */
+export function SearchHead({ value, onValueChange, onSubmit, autoFocus, panel, guide, children }: Props): ReactNode {
   return (
     <>
       <Gutter style={styles.field}>
@@ -25,6 +27,7 @@ export function SearchHead({ value, onValueChange, onSubmit, autoFocus, panel, g
       </Gutter>
       {panel ? <View style={styles.panel}>{panel}</View> : null}
       {guide ? <Gutter style={styles.guide}><TagGuideButton /></Gutter> : null}
+      {children}
     </>
   );
 }

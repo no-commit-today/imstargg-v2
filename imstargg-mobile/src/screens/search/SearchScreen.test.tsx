@@ -1,3 +1,5 @@
+import clubs from "@fixtures/clubs.json";
+import players from "@fixtures/players.json";
 import tags from "@fixtures/tags.json";
 import { onlineManager } from "@tanstack/react-query";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
@@ -8,11 +10,12 @@ import type { RecentInput } from "@/features/search/recentOf";
 import { toUrlPath } from "@/lib/tag";
 import { GAME_ART } from "~/ds/gameArt";
 import { ICONS } from "~/ds/icons";
-import { rarityColors, textStyles } from "~/ds/tokens";
+import { colors, modeColors, rarityColors, textStyles } from "~/ds/tokens";
 import { addRecent, clearRecents, getRecents } from "~/platform/recents";
 import { mockApi, requestsOf } from "../../../tests/setup/api";
 import { renderScreen } from "../../../tests/setup/render";
 import { COLT, playerReplies, searchReplies } from "../../../tests/setup/replies";
+import * as rowText from "./rowText";
 import { SearchScreen } from "./SearchScreen";
 
 const mockPush = jest.fn();
@@ -30,6 +33,8 @@ const PLAYER_PATH = `/v1/players/${toUrlPath(tags.playerOk)}`;
 const LABELS = [`옛 이름, ${tags.playerOk}`, "뜨거운 감자, 하이스트", "콜트, 대미지 딜러", `모임, ${tags.clubOk}`];
 
 const hanging = () => new Promise<Response>(() => undefined);
+/** 이 글의 답이 하나도 오지 않는다. */
+const neverFound = (q: string) => Object.fromEntries(Object.keys(searchReplies(q, {}, 20)).map((path) => [path, hanging]));
 /** 넷 모두 답이 오지 않는다. */
 const HANGING = { [PLAYER_PATH]: hanging, [`/v1/clubs/${toUrlPath(tags.clubOk)}`]: hanging, "/v1/events/15000053": hanging, "/v1/brawlers": hanging };
 const keepAll = (entries: readonly RecentInput[] = [PLAYER, EVENT, BRAWLER, CLUB]) => entries.toReversed().forEach(addRecent);
@@ -43,9 +48,24 @@ const submit = (text: string) => fireEvent(field(), "submitEditing", { nativeEve
 const panel = () => screen.queryByTestId("search-panel");
 const headings = () => within(panel()!).getAllByRole("heading").map(({ props }) => props["aria-label"] ?? props.children);
 const rows = () => within(panel()!).queryAllByRole("link").map((row) => row.props.accessibilityLabel);
-/** 목록 안에 그려진 것. 가려 둔 그림과 아이콘도 찾는다. */
-const drawn = (type: string) => panel()!.queryAll((node) => node.type === type).map(({ props }) => props);
-const icons = () => drawn("RNSVGPath").map(({ d }) => d);
+const scroll = () => screen.getByTestId("scroll");
+const pull = () => scroll().props.refreshControl?.props;
+/** 결과의 줄. 칸 아래에 편 목록의 줄은 뺀다. */
+const results = () => within(scroll()).queryAllByRole("link").map((row) => row.props.accessibilityLabel).slice(panel() ? rows().length : 0);
+/** 목록이나 화면 안에 그려진 것. 가려 둔 그림과 아이콘도 찾는다. */
+const drawn = (type: string, inside = panel()!) => inside.queryAll((node) => node.type === type).map(({ props }) => props);
+const icons = (inside?: ReturnType<typeof scroll>) => drawn("RNSVGPath", inside).map(({ d }) => d);
+const images = (inside?: ReturnType<typeof scroll>) => drawn("ViewManagerAdapter_ExpoImage", inside).map(({ source }) => source[0]);
+/** 칸 안의 글. 읽는 문장은 줄이 가지므로 칸은 가려져 있다. */
+const shown = (text: string) => within(scroll()).queryByText(text, { includeHiddenElements: true });
+/** 이것이 놓인 면. 바탕을 칠한 가장 가까운 부모다. */
+function faceOf(node: ReturnType<typeof scroll>) {
+  let face = node;
+  while (!StyleSheet.flatten(face.props.style)?.backgroundColor) face = face.parent!;
+  return StyleSheet.flatten(face.props.style);
+}
+const TOP = { backgroundColor: colors.surface, borderTopLeftRadius: 16, borderTopRightRadius: 16 };
+const BOTTOM = { backgroundColor: colors.surface, borderBottomLeftRadius: 16, borderBottomRightRadius: 16 };
 const button = (name: string) => screen.queryByRole("button", { name });
 const said = () => jest.mocked(AccessibilityInfo.announceForAccessibilityWithOptions).mock.calls.map(([message]) => message);
 
@@ -57,6 +77,8 @@ const FOUND_LABELS = [
   "콜트, 대미지 딜러, 티어 B, 승률 46.2%",
   "콜트 금고, 하이스트",
 ];
+/** 결과의 차례. */
+const RESULT_LABELS = [FOUND_LABELS[2], FOUND_LABELS[3], FOUND_LABELS[0], FOUND_LABELS[1]];
 const OFFLINE = "인터넷에 연결되지 않았어요";
 
 beforeEach(() => {
@@ -110,23 +132,26 @@ test("줄을 누르면 키보드를 내리고 그 상세로 간다", async () =>
 
 test("결과를 볼 때는 스스로 초점을 받지 않고 최근 검색도 받지 않는다", async () => {
   keepAll([PLAYER]);
-  const api = mockApi(HANGING);
+  const api = mockApi({ ...HANGING, ...searchReplies("콜트", {}, 20) });
   await renderScreen(<SearchScreen q="콜트" />);
+  await pass(100);
   expect(written()).toBe("콜트");
   expect(field().props.autoFocus).toBe(false);
   expect(panel()).toBeNull();
-  expect(requestsOf(api)).toEqual([]);
+  const asked = requestsOf(api);
+  expect(asked).toHaveLength(4);
+  expect(asked).not.toContain(`GET ${PLAYER_PATH}`);
 
   // 칸을 지우면 최근 검색이고, 그때 받는다
   await fireEvent.press(button("지우기")!);
   expect(rows()).toEqual([LABELS[0]]);
-  expect(requestsOf(api)).toEqual([`GET ${PLAYER_PATH}`]);
+  expect(requestsOf(api)).toEqual([...asked, `GET ${PLAYER_PATH}`]);
 
   // 같은 글로 돌아오면 접히고, 그 글로 미리 찾지도 않는다
   await type(" 콜트");
   expect(panel()).toBeNull();
   await pass(1_000);
-  expect(requestsOf(api)).toEqual([`GET ${PLAYER_PATH}`]);
+  expect(requestsOf(api)).toEqual([...asked, `GET ${PLAYER_PATH}`]);
 });
 
 test("검색어 없이 열면 칸이 스스로 초점을 받는다", async () => {
@@ -136,6 +161,7 @@ test("검색어 없이 열면 칸이 스스로 초점을 받는다", async () =>
 });
 
 test("빈 글이나 지금과 같은 글은 보내지 않는다", async () => {
+  mockApi(searchReplies("콜트", {}, 20));
   const dismiss = jest.spyOn(Keyboard, "dismiss");
   const view = await renderScreen(<SearchScreen q="" />);
   for (const text of ["", "  "]) {
@@ -188,6 +214,7 @@ test("앞뒤 공백은 빼고 보내되 칸의 글은 적은 그대로다", asyn
 });
 
 test("태그 찾는 법은 `q` 가 있을 때만 있고, 글을 고쳐도 남는다", async () => {
+  mockApi(searchReplies("콜트", {}, 20));
   const view = await renderScreen(<SearchScreen q="" />);
   expect(button("태그 찾는 법")).toBeNull();
   await type("콜");
@@ -306,7 +333,7 @@ test("연결이 없으면 덩어리 대신 알리고, 다시 시도 뒤 이어�
   await type("콜트");
   expect(screen.getByText(OFFLINE)).toBeOnTheScreen();
   expect(within(panel()!).queryAllByRole("heading")).toEqual([]);
-  expect(drawn("ViewManagerAdapter_ExpoImage").map(({ source }) => source[0])).toEqual([GAME_ART["/assets/gus_sad_pin.png"]]);
+  expect(images()).toEqual([GAME_ART["/assets/gus_sad_pin.png"]]);
   await pass(1_000);
   expect(requestsOf(api)).toEqual([]);
 
@@ -349,13 +376,260 @@ test("연결이 없어도 최근 검색은 보이고 지워진다", async () => 
   expect(screen.getByText("최근 검색이 없어요")).toBeOnTheScreen();
 });
 
-test("결과를 보다 다른 글을 치면 미리보기를 편다", async () => {
-  mockApi(searchReplies("콜트장", { players: [COLT.player] }));
+test("결과에서만 당겨지고, 다른 글을 치는 동안에도 그대로다", async () => {
+  const api = mockApi(searchReplies("콜트", FOUND, 20));
+  const view = await renderScreen(<SearchScreen q="" />);
+  expect(pull()).toBeUndefined();
+  await view.unmount();
   await renderScreen(<SearchScreen q="콜트" />);
+  await pass(100);
+  await type("콜");
+  expect(pull()).toMatchObject({ refreshing: false });
+  await type("콜트");
+  const before = requestsOf(api);
+  await act(async () => pull().onRefresh());
+  await pass(100);
+  expect(requestsOf(api)).toEqual([...before, ...before]);
+  expect(pull().refreshing).toBe(false);
+  expect(results()).toEqual(RESULT_LABELS);
+});
+
+/** 픽스처의 플레이어와 클럽 가운데 이 태그의 것. */
+const byTag = (tag: string) => ({ players: players.content.filter((player) => player.tag === tag), clubs: clubs.content.filter((club) => club.tag === tag) });
+
+test("카드마다 한 문장의 줄이고 누르면 상세로 가며 최근 검색에 더한다", async () => {
+  mockApi(searchReplies("콜트", FOUND, 20));
+  const dismiss = jest.spyOn(Keyboard, "dismiss");
+  await renderScreen(<SearchScreen q="콜트" />);
+  await pass(100);
+  expect(panel()).toBeNull();
+  expect(within(scroll()).getAllByRole("heading").map(({ props }) => props.children)).toEqual(["브롤러", "이벤트", "플레이어", "클럽"]);
+  expect(results()).toEqual(RESULT_LABELS);
+  // 카드로 감싸지 않아도 묶음마다 흰 카드로 보인다
+  for (const title of within(scroll()).getAllByRole("heading")) expect(faceOf(title)).toMatchObject(TOP);
+  for (const row of within(scroll()).getAllByRole("link")) expect(faceOf(row)).toMatchObject(BOTTOM);
+  // 안의 배지와 그림은 따로 읽지 않는다
+  expect(screen.queryAllByRole("img")).toEqual([]);
+  expect(images(scroll())).toEqual(expect.arrayContaining([GAME_ART["/assets/icon_class_damage.svg"], GAME_ART["/assets/ranked/masters_2.png"]]));
+  for (const text of ["#VP2GQ0LYC ·", "마스터 II", "· 브롤 연구소", "42,096", "#2PQ9L8YV", "· 멤버 27/30", "812,440", "하이스트", "46.2%"]) expect(shown(text)).not.toBeNull();
+  // 초상은 희귀도의 색, 이벤트의 칸은 모드의 색이다
+  const fills = drawn("View", scroll()).map(({ style }) => StyleSheet.flatten(style)?.backgroundColor);
+  expect(fills).toEqual(expect.arrayContaining([rarityColors.rare.bg, modeColors.heist.bg]));
+
+  for (const label of RESULT_LABELS) await fireEvent.press(screen.getByRole("link", { name: label }));
+  expect(mockNavigate.mock.calls).toEqual([["/brawlers/16000001"], ["/events/15000053"], ["/players/%23VP2GQ0LYC"], ["/clubs/%232PQ9L8YV"]]);
+  expect(dismiss).toHaveBeenCalledTimes(4);
+  expect(getRecents().map(({ type, name, sub }) => [type, name, sub])).toEqual([
+    ["club", "콜트 연구회", "#2PQ9L8YV"],
+    ["player", "콜트장인", "#VP2GQ0LYC"],
+    ["event", "콜트 금고", "하이스트"],
+    ["brawler", "콜트", "대미지 딜러"],
+  ]);
+  // 고른 순간에는 화면이 그대로다
+  expect(results()).toEqual(RESULT_LABELS);
+});
+
+test("없는 랭크는 빼고, 없는 클럽은 '클럽 없음', 없는 티어와 승률은 '–' 다", async () => {
+  const unranked = { ...COLT.player, tag: "#2Q8YLJ0RP", rankedRank: null };
+  const found = { players: [{ ...COLT.player, club: null }, unranked, { ...unranked, tag: "#Y2R8QPL9C", club: null }], brawlers: [{ ...COLT.brawler, id: 1 }] };
+  mockApi(searchReplies("콜트", found, 20));
+  await renderScreen(<SearchScreen q="콜트" />);
+  await pass(100);
+  expect(shown("· 클럽 없음")).not.toBeNull();
+  expect(shown("#2Q8YLJ0RP · 브롤 연구소")).not.toBeNull();
+  expect(shown("#Y2R8QPL9C · 클럽 없음")).not.toBeNull();
+  expect(within(scroll()).getAllByText("–", { includeHiddenElements: true })).toHaveLength(2);
+  expect(results()[0]).toBe("콜트, 대미지 딜러");
+});
+
+test("0건이면 카드 하나다", async () => {
+  mockApi(searchReplies("콜트123456", {}, 20));
+  await renderScreen(<SearchScreen q="콜트123456" />);
+  await pass(100);
+  expect(screen.getByText("‘콜트123456’ 검색 결과가 없어요")).toBeOnTheScreen();
+  expect(within(scroll()).queryAllByRole("heading")).toEqual([]);
+  expect(results()).toEqual([]);
+  expect(images(scroll())).toEqual([GAME_ART["/assets/shelly_phew_pin.png"]]);
+  // 다른 글을 치는 동안에는 카드가 없다
+  await type("콜트1234567");
+  expect(screen.queryByText(/검색 결과가 없어요$/)).toBeNull();
+});
+
+test("실패한 묶음만 알리고, 다시 시도가 진행 중이다가 채워진다", async () => {
+  const replies: Parameters<typeof mockApi>[0] = searchReplies("콜트", FOUND, 20);
+  const clubsPath = Object.keys(replies)[1]!;
+  const found = replies[clubsPath]!;
+  replies[clubsPath] = () => new Response(null, { status: 503 });
+  mockApi(replies);
+  await renderScreen(<SearchScreen q="콜트" />);
+  await pass(1_500);
+  expect(results()).toEqual(RESULT_LABELS.slice(0, 3));
+  expect(screen.getByRole("heading", { name: "클럽" })).toBeOnTheScreen();
+  expect(faceOf(screen.getByText("클럽을 불러오지 못했어요"))).toMatchObject(BOTTOM);
+  // 표 머리는 플레이어의 것뿐이다
+  expect(within(scroll()).getAllByText("트로피")).toHaveLength(1);
+
+  let open!: () => void;
+  replies[clubsPath] = () => new Promise<Response>((resolve) => (open = () => resolve(Response.json(found))));
+  const redrawn = jest.spyOn(rowText, "brawlerLabel");
+  await fireEvent.press(button("다시 시도")!);
+  await pass(100);
+  expect(button("다시 시도")).toBeBusy();
+  // 다른 줄은 다시 그리지 않는다
+  expect(redrawn).not.toHaveBeenCalled();
+  expect(results()).toEqual(RESULT_LABELS.slice(0, 3));
+  await act(async () => open());
+  await pass(100);
+  expect(button("다시 시도")).toBeNull();
+  expect(results()).toEqual(RESULT_LABELS);
+});
+
+test("연결이 없으면 칸은 쓰고 결과 자리에 알리고, 돌아오면 이어서 보인다", async () => {
+  onlineManager.setOnline(false);
+  const api = mockApi(searchReplies("콜트", FOUND, 20));
+  await renderScreen(<SearchScreen q="콜트" />);
+  expect(screen.getByText(OFFLINE)).toBeOnTheScreen();
+  expect(panel()).toBeNull();
+  await type("콜트ㅇ");
+  await type("콜트");
+  await submit("콜트ㅇ");
+  expect(mockPush.mock.calls).toEqual([["/search?q=%EC%BD%9C%ED%8A%B8%E3%85%87"]]);
+  expect(requestsOf(api)).toEqual([]);
+
+  await act(async () => onlineManager.setOnline(true));
+  await pass(100);
+  expect(screen.queryByText(OFFLINE)).toBeNull();
+  expect(results()).toEqual(RESULT_LABELS);
+  // 받아 둔 결과는 다시 끊겨도 남는다
+  await act(async () => onlineManager.setOnline(false));
+  expect(screen.queryByText(OFFLINE)).toBeNull();
+  expect(results()).toEqual(RESULT_LABELS);
+});
+
+test("다른 글을 쳐도 앞 결과가 아래에 남고, 같은 글로 돌아오면 접힌다", async () => {
+  mockApi({ ...HANGING, ...searchReplies("콜트", FOUND, 20), ...searchReplies("콜트장", { players: [COLT.player] }) });
+  keepAll([PLAYER]);
+  await renderScreen(<SearchScreen q="콜트" />);
+  await pass(100);
   await type("콜트장");
   await pass(300);
   expect(rows()).toEqual([FOUND_LABELS[0]]);
   expect(screen.getByText("'콜트장'이 들어간 클럽이 없어요")).toBeOnTheScreen();
+  expect(results()).toEqual(RESULT_LABELS);
+
+  await type("");
+  expect(rows()).toEqual([LABELS[0]]);
+  expect(results()).toEqual(RESULT_LABELS);
+
   await type("콜트");
   expect(panel()).toBeNull();
+  expect(results()).toEqual(RESULT_LABELS);
+});
+
+test("답이 오기 전에는 머리와 덩어리이고 아무 말도 하지 않는다", async () => {
+  mockApi({ ...neverFound("콜트"), ...neverFound(tags.tagBoth) });
+  for (const [q, titles] of [["콜트", ["플레이어", "클럽", "브롤러", "이벤트"]], [tags.tagBoth, ["플레이어", "클럽"]]] as const) {
+    const view = await renderScreen(<SearchScreen q={q} />);
+    await pass(500);
+    expect(panel()).toBeBusy();
+    expect(headings()).toEqual(titles);
+    expect(results()).toEqual([]);
+    await view.unmount();
+  }
+  expect(said()).toEqual([]);
+});
+
+test("적는 동안 결과의 줄을 다시 그리지 않는다", async () => {
+  mockApi(searchReplies("콜트", FOUND, 20));
+  const labels = [jest.spyOn(rowText, "brawlerLabel"), jest.spyOn(rowText, "playerLabel")];
+  await renderScreen(<SearchScreen q="콜트" />);
+  await pass(100);
+  const drawnTimes = () => labels.map(({ mock }) => mock.calls.length);
+  const before = drawnTimes();
+  expect(before).not.toContain(0);
+  for (const text of ["콜", "", "콜트"]) await type(text);
+  expect(drawnTimes()).toEqual(before);
+});
+
+test("글을 치면 결과 자리의 기다림과 연결 없음은 보이지 않는다", async () => {
+  mockApi(neverFound("콜트"));
+  await renderScreen(<SearchScreen q="콜트" />);
+  expect(panel()).toBeBusy();
+  await type("콜트장");
+  expect(screen.getAllByTestId("search-panel")).toHaveLength(1);
+  await type("");
+  expect(screen.getAllByTestId("search-panel")).toHaveLength(1);
+  expect(panel()).not.toBeBusy();
+
+  await act(async () => onlineManager.setOnline(false));
+  expect(screen.queryByText(OFFLINE)).toBeNull();
+  await type("콜트장");
+  expect(screen.getAllByText(OFFLINE)).toHaveLength(1);
+  await type("콜트");
+  expect(screen.getAllByText(OFFLINE)).toHaveLength(1);
+});
+
+test("태그 네 경우: 있는 쪽은 태그가 굵은 줄이고, 없는 쪽은 최근 검색에 더하지 않는 불러오기다", async () => {
+  const [PLAYER_ROW, CLUB_ROW] = [/^(혼자하는참새|둘다있는여우), /, /^(클럽만있는곳|둘다있는곳), /];
+  for (const [tag, wanted, drawnIcons] of [
+    [tags.tagPlayerOnly, [PLAYER_ROW, /클럽 불러오기$/], [ICONS.shield, ICONS["chevron-right"]]],
+    [tags.tagClubOnly, [/플레이어 불러오기$/, CLUB_ROW], [ICONS.user, ICONS["chevron-right"]]],
+    [tags.tagBoth, [PLAYER_ROW, CLUB_ROW], []],
+    [tags.tagNeither, [/플레이어 불러오기$/, /클럽 불러오기$/], [ICONS.user, ICONS["chevron-right"], ICONS.shield, ICONS["chevron-right"]]],
+  ] as const) {
+    clearRecents();
+    mockNavigate.mockClear();
+    mockApi(searchReplies(tag, byTag(tag), 20));
+    const view = await renderScreen(<SearchScreen q={tag} />);
+    await pass(100);
+    const labels = results();
+    expect(labels).toEqual(wanted.map((label) => expect.stringMatching(label)));
+    // 칸의 지우기와 태그 찾는 법의 아이콘 뒤에 온다
+    expect(icons(scroll()).slice(-drawnIcons.length || Infinity)).toEqual(drawnIcons);
+    const bold = within(scroll())
+      .queryAllByText(tag, { includeHiddenElements: true })
+      .filter(({ props }) => StyleSheet.flatten(props.style).fontWeight === textStyles["data-mark"].fontWeight);
+    expect(bold).toHaveLength(labels.filter((label) => !label.endsWith("불러오기")).length);
+
+    for (const label of labels) await fireEvent.press(screen.getByRole("link", { name: label }));
+    expect(mockNavigate.mock.calls).toEqual([[`/players/${toUrlPath(tag)}`], [`/clubs/${toUrlPath(tag)}`]]);
+    expect(getRecents()).toHaveLength(bold.length);
+    expect([isListOpen("player", tag), isListOpen("club", tag)]).toEqual([false, false]);
+    await view.unmount();
+  }
+});
+
+test("결과가 오면 한 번 말하고, 다시 받은 것과 스스로 읽히는 글은 말하지 않는다", async () => {
+  mockApi({ ...searchReplies("콜트", FOUND, 20), ...searchReplies("없는글", {}, 20) });
+  const view = await renderScreen(<SearchScreen q="콜트" />);
+  await pass(100);
+  expect(said()).toEqual(["검색 결과 4개"]);
+  await act(async () => pull().onRefresh());
+  await pass(100);
+  expect(said()).toHaveLength(1);
+  await view.unmount();
+
+  await renderScreen(<SearchScreen q="없는글" />);
+  await pass(100);
+  expect(screen.getByText(/^‘없는글’/)).toBeOnTheScreen();
+  expect(said()).toHaveLength(1);
+});
+
+test("다른 글을 치는 동안 온 결과는 말하지 않고, 그 글로 돌아오면 말한다", async () => {
+  let open!: () => void;
+  const [playersPath] = Object.keys(searchReplies("콜트", {}, 20));
+  mockApi({
+    ...searchReplies("콜트", FOUND, 20),
+    ...searchReplies("없음"),
+    [playersPath!]: () => new Promise<Response>((resolve) => (open = () => resolve(Response.json({ content: [COLT.player], hasNext: false })))),
+  });
+  await renderScreen(<SearchScreen q="콜트" />);
+  await type("없음");
+  await pass(300);
+  expect(said()).toEqual(["검색 결과 0개"]);
+  await act(async () => open());
+  await pass(100);
+  expect(said()).toEqual(["검색 결과 0개"]);
+  await type("콜트");
+  expect(said()).toEqual(["검색 결과 0개", "검색 결과 4개"]);
 });

@@ -31,6 +31,7 @@ import { Footer } from "~/features/screen/Footer";
 import { TagCopyButton } from "~/features/tag-copy/TagCopyButton";
 import { TagGuideButton } from "~/features/tag-guide/TagGuideButton";
 import { HOME as HOME_PARTS } from "./home";
+import { SEARCH_RESULT } from "./search";
 import { ENEMY_TABLE, TABLES } from "./table";
 
 /** 글자 묶음마다 시안의 색과 글. 게임 결 글자는 이 부품으로 그리지 않는다. */
@@ -669,6 +670,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     table: <OpeningDialog label="전체 보기" title="콜트에게 어려운 상대" table>{ENEMY_TABLE}</OpeningDialog>,
   },
   home: HOME_PARTS,
+  "search-result": SEARCH_RESULT,
   "tag-guide": {
     player: <TagGuideButton />,
     club: <TagGuideButton initialType="club" />,

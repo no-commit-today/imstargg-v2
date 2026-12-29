@@ -34,6 +34,8 @@ const HEAD_ONLY = "카드의 내용이 화면마다 달라 머리만 견준다. 
 
 const ANCHORED = "셀렉트의 목록과 지표 설명이 뜨는 바탕이다. 내용이 든 창은 그 부품의 견본에서 견준다";
 
+const NO_SUCH_RESULT = "시안에 이벤트 묶음과 실패가 없다";
+
 const NO_PREVIEW = "시안에 미리보기가 없다. 웹에서 잰 치수를 parts.spec.ts 가 본다";
 
 export const ROW_FILLS = "시안은 표를 감싼 카드와 머리칸이, 앱은 머리와 줄이 저마다 바탕을 칠한다";
@@ -252,6 +254,16 @@ export const PLACES: Record<string, Place> = {
   "home/top-few": { none: "시안은 셋이 다 있다" },
   "home/top-loading": { board: "AppLoadingHome", at: ".isg-best" },
 
+  "search-result/brawler": row("AppSearch", ":has(.isg-tier)"),
+  "search-result/event": { none: NO_SUCH_RESULT },
+  "search-result/player": row("AppSearch", ':has-text("#Y2R8QPL9C")'),
+  "search-result/player-rank": { none: "시안은 띄어쓰기까지 글로 잰다. 자리는 parts.spec.ts 가 견준다" },
+  "search-result/club": row("AppSearch", ":has(.isg-table__sub-num)"),
+  "search-result/club-seven-digits": { none: "시안의 클럽은 여섯 자리까지다. 글자를 키우면 숫자의 칸이 함께 넓어진다" },
+  "search-result/club-tag": row("AppSearch?state=tag", ":has(.isg-table__sub-num)"),
+  "search-result/load": row("AppSearch?state=tag", ":has(.l-go)"),
+  "search-result/error": { none: NO_SUCH_RESULT },
+
   "tag-guide/player": { board: "AppTagGuide", at: ".isg-dialog", press: "태그 찾는 법", find: "dialog" },
   "tag-guide/club": { board: "AppTagGuide?kind=club", at: ".isg-dialog", press: "태그 찾는 법", find: "dialog" },
   // 복사한 뒤의 그림은 2초만 보여 TagCopyButton.test.tsx 가 본다
@@ -263,6 +275,7 @@ export const PLACES: Record<string, Place> = {
   "screen/search-empty": { board: "AppSearch?state=recent-empty", at: ".isg-searchdrop", find: "search-panel" },
   "screen/search-preview": { none: NO_PREVIEW },
   "screen/search-waiting": { none: NO_PREVIEW },
+  "screen/search-result": { none: "자리는 parts.spec.ts 가 견준다" },
   "screen/ranking": { board: "AppRanking", at: ".isg-header", find: "header" },
   "screen/club": { board: "AppClub", at: ".isg-header", find: "header" },
   // 숨은 헤더의 자리는 parts.spec.ts 가 따로 잰다. 여기서는 그 아래에 붙은 목차를 견준다
@@ -281,6 +294,14 @@ export const ELLIPSIZED: Record<string, string> = {
   "5대5 클린 아웃": "폭 360 인 화면의 이벤트 카드보다 길다",
   "끝없이 펼쳐진 모래 언덕": "이벤트 카드는 폭 176 에서 멈춘다",
   "엘 프리모": "폭 360 에 글자를 키우면 브롤러 목록의 네 글자 이름은 줄어든다",
+  "· 브롤 연구소": "폭 360 에서 검색 결과의 플레이어는 클럽부터 줄어든다",
+  "· 새벽 원정대": "위와 같다",
+  "#Y2R8QPL9C · 콜트 연구회": "폭 360 에 글자를 키우면 랭크가 없는 플레이어도 클럽이 줄어든다",
+  "마스터 II": "폭 360 에 글자를 키우면 클럽의 자리가 없어지고 랭크까지 줄어든다",
+  "전설 III": "위와 같다",
+  "#2PQ9L8YV": "폭 360 에 글자를 키우면 검색 결과의 클럽은 태그가 줄고 멤버 수가 남는다",
+  "#8LQY2P0RG": "위와 같다",
+  "#Q0YL8P2GC": "위와 같다",
   "P11 · 1,248": "폭 360 에 글자를 키우면 시안의 보유 브롤러도 작은 줄이 잘린다. 화면을 만들 때 정한다",
   "P10 · 918": "위와 같다",
 };

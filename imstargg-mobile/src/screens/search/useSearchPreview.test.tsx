@@ -96,6 +96,19 @@ test("클럽만 503 이면 클럽만 실패다", async () => {
   expect([result.current!.brawlers.status, result.current!.events.status]).toEqual(["ok", "ok"]);
 });
 
+test("다시 받지 못한 묶음은 받아 둔 것이 남는다", async () => {
+  const replies: Parameters<typeof mockApi>[0] = searchReplies("a", { players: [COLT.player], clubs: [COLT.club] });
+  mockApi(replies);
+  const { result, rerender } = await search("a");
+  await pass(300);
+  for (const path of [PLAYERS!, CLUBS!]) replies[path] = failing;
+  await rerender("");
+  await pass(61_000);
+  await rerender("a");
+  await pass(1_500);
+  expect([names(result.current!.players), names(result.current!.clubs)]).toEqual([["콜트장인"], ["콜트 연구회"]]);
+});
+
 test("브롤러가 없으면 통계를 묻지 않는다", async () => {
   const api = mockApi({ ...searchReplies("콜레트"), ...searchReplies("콜트", { brawlers: [COLT.brawler] }) });
   const { result, rerender } = await search("콜레트");

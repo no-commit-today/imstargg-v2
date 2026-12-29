@@ -42,7 +42,7 @@ export function StateView({ type, message, action }: StateViewProps) {
   return (
     <View style={styles.inline}>
       <GameImage src={PINS[type]} style={styles.pin} />
-      <View {...LIVE}>
+      <View {...LIVE} style={styles.message}>
         <Text type="body-compact" color="ink-2" align="center">{message}</Text>
       </View>
       {action}
@@ -97,6 +97,8 @@ export function PageState({ type, title, live = false, code, tag, search, status
 const styles = StyleSheet.create({
   inline: { alignItems: "center", gap: space[12], paddingVertical: space[40], paddingHorizontal: space[16] },
   pin: { width: 64, height: 64 },
+  // 띄어쓰기 없이 긴 검색어도 칸 안에서 꺾인다
+  message: { maxWidth: "100%" },
   page: { alignItems: "center", gap: space[12], paddingVertical: space[48] },
   art: { alignItems: "center", justifyContent: "center", width: 128, height: 128, borderRadius: radius.pill },
   pagePin: { width: 96, height: 96 },

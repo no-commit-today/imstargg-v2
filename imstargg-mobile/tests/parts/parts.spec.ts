@@ -502,6 +502,67 @@ test("미리보기는 폭 800 에서 면은 끝까지, 줄은 600 안의 가운�
   for (const row of await rows.all()) expect(await boxOf(row)).toMatchObject({ left: 100, right: 700 });
 });
 
+test("검색 결과의 칸 · 태그 찾는 법 · 카드 머리가 시안과 같은 자리에 선다", async ({ page, context }) => {
+  const board = await context.newPage();
+  const design = (at: string) => openBoard(board, { board: "AppSearch", at });
+  // 시안의 둘째 카드에는 더 보기가 있다
+  const more = (await (await design(".l-more")).boundingBox())!.height;
+  await openSpecimen(page, "screen/search-result");
+  await drawn(page.getByTestId("scroll"));
+  const head = (title: string) => page.getByRole("heading", { name: title }).locator("../..");
+  const card = (n: number) => `.l-st-result > .isg-card:nth-child(${n})`;
+  for (const [at, mobile, above = 0] of [
+    [".isg-search", page.getByRole("searchbox").locator("..")],
+    [".l-guide > .isg-btn", page.getByRole("button", { name: "태그 찾는 법" }).locator("> *")],
+    ...["브롤러", "플레이어", "클럽"].flatMap((title, i) => [
+      [`${card(i + 1)} .isg-card__head`, head(title), i === 2 ? more : 0] as const,
+      [`${card(i + 1)} thead > tr`, head(title).locator("+ *"), i === 2 ? more : 0] as const,
+    ]),
+  ] as const) {
+    const want = await design(at);
+    const { y, ...box } = (await want.boundingBox())!;
+    expect.soft(await mobile.boundingBox(), at).toEqual({ ...box, y: y - above });
+    const skip = at.endsWith("tr") ? { fills: ROW_FILLS } : {};
+    const different = differences(await want.evaluate(measure), await mobile.evaluate(measure), skip);
+    // 시안의 '티어' 는 칸의 왼쪽에 붙어 아래의 배지와 어긋난다. 앱은 배지와 함께 가운데다
+    expect.soft(different.filter((line) => !line.includes('"티어".x')), at).toEqual([]);
+  }
+});
+
+test("랭크 그림과 이름이 시안과 같은 자리다", async ({ page, context }) => {
+  const at = '.isg-table__row:has-text("#VP2GQ0LYC")';
+  const design = await openBoard(await context.newPage(), { board: "AppSearch", at });
+  const mobile = await openSpecimen(page, "search-result/player-rank");
+  const ranks = [design.locator(".l-subrank"), mobile.getByText("마스터 II").locator("..")] as const;
+  expect(differences(await ranks[0].evaluate(measure), await ranks[1].evaluate(measure))).toEqual([]);
+  /** 줄의 왼쪽 위에서 잰 랭크의 자리와 작은 줄이 끝나는 곳. */
+  const place = async (row: Locator, rank: Locator) => {
+    const [outer, inner] = [await boxOf(row), await boxOf(rank)];
+    const club = (await row.evaluate(measure)).texts.find(({ text }) => text.includes("브롤 연구소"))!;
+    return [inner.left - outer.left, inner.top - outer.top, club.x + club.width];
+  };
+  const [want, got] = [await place(design, ranks[0]), await place(mobile, ranks[1])];
+  want.forEach((value, i) => expect.soft(got[i]).toBeCloseTo(value, 0));
+});
+
+test("폭 360 에서 태그는 온전하고 클럽부터 줄어든다", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 915 });
+  /** 이 견본에서 … 로 줄어든 글. */
+  const cut = async (id: string, scale: number) => {
+    await openSpecimen(page, id, `?font-scale=${scale}`);
+    return (await page.evaluate(overflowing)).filter((line) => line.startsWith(`말줄임 ${id} `)).map((line) => /"(.+)"$/.exec(line)![1]);
+  };
+  expect(await cut("search-result/player-rank", 1)).toEqual(["· 브롤 연구소"]);
+  // 글자를 키우면 클럽의 자리가 없어지고 랭크까지 준다
+  expect(await cut("search-result/player-rank", 1.3)).toEqual(["마스터 II"]);
+
+  // 클럽의 줄은 태그가 줄고 멤버 수가 한 줄로 남는다
+  expect(await cut("search-result/club", 1)).toEqual([]);
+  expect(await cut("search-result/club", 1.3)).toEqual(["#2PQ9L8YV"]);
+  const members = page.getByTestId("search-result/club").getByText("· 멤버 27/30");
+  expect((await boxOf(members)).height).toBeCloseTo(textStyles.data.lineHeight * 1.3, 1);
+});
+
 /** 랭킹 견본의 표 머리줄. 붙은 사본이 아니라 내용 안의 것이다. */
 const rankingHead = (page: Page) => page.locator('[data-testid="screen-head"] + * > *');
 /** 랭킹 견본의 한 줄. */

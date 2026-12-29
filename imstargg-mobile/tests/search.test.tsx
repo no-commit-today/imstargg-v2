@@ -11,7 +11,7 @@ import SearchRoute from "~/app/search";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
 import { addRecent, clearRecents } from "~/platform/recents";
 import { mockApi, requestsOf } from "./setup/api";
-import { clubReplies, playerReplies, searchReplies } from "./setup/replies";
+import { clubReplies, COLT, playerReplies, searchReplies } from "./setup/replies";
 import { goBack, openAt, press, wait } from "./setup/router";
 
 // ds/motion 은 읽힐 때 한 번만 듣기 시작한다. 시험 사이에 mock 의 기록이 비워져도 되게 여기서 받아 둔다
@@ -43,14 +43,26 @@ async function backFrameByFrame() {
 
 const PLAYER = { type: "player", key: tags.playerOk, name: "방랑하는고래", imageUrl: null, sub: tags.playerOk } as const;
 const CLUB = { type: "club", key: tags.clubOk, name: "푸른 하늘 모임", imageUrl: null, sub: tags.clubOk } as const;
+/** '콜트' 의 결과. */
+const RESULT = ["콜트, 대미지 딜러, 티어 B, 승률 46.2%", "콜트 금고, 하이스트", "콜트장인, #VP2GQ0LYC, 마스터 II, 브롤 연구소, 트로피 42,096", "콜트 연구회, #2PQ9L8YV, 멤버 27/30, 트로피 812,440"];
+const RESULT_REQUESTS = Object.keys(searchReplies("콜트", {}, 20)).map((path) => `GET ${path}`);
 const PLAYER_ROW = `방랑하는고래, ${tags.playerOk}`;
 const CLUB_ROW = `푸른 하늘 모임, ${tags.clubOk}`;
 
+const FOUND = { players: [COLT.player], clubs: [COLT.club], brawlers: [COLT.brawler], events: [COLT.event] };
+/** 보낼 글마다의 결과. 고치면 다음 답이 바뀐다. */
+const results = (): Parameters<typeof mockApi>[0] => ({
+  ...searchReplies("콜트", FOUND, 20),
+  ...Object.assign({}, ...["쉘리", "고래", "#2PQ9L8YV", "100%", "a&b=c", "콜트 장인"].map((text) => searchReplies(text, {}, 20))),
+});
+
+let replies: ReturnType<typeof results>;
 let api: ReturnType<typeof mockApi>;
 let view: Awaited<ReturnType<typeof openAt>>;
 async function open(initialUrl: string, ...recents: RecentInput[]) {
   recents.toReversed().forEach(addRecent);
-  api = mockApi({ ...playerReplies(), ...clubReplies(), ...searchReplies("고래", { players: [players.content[0]!] }) });
+  replies = { ...results(), ...playerReplies(), ...clubReplies(), ...searchReplies("고래", { players: [players.content[0]!] }), ...searchReplies("콜트", FOUND) };
+  api = mockApi(replies);
   view = await openAt(ROUTES, initialUrl);
   await wait(100);
 }
@@ -60,6 +72,9 @@ const written = (): string => field().props.value;
 const rowsIn = (panel: ReturnType<typeof screen.getByTestId> | null, options = {}): string[] =>
   panel ? within(panel).queryAllByRole("link", options).map((row) => row.props.accessibilityLabel) : [];
 const rows = () => rowsIn(screen.queryByTestId("search-panel"));
+/** 결과의 줄. 칸 아래에 편 목록의 줄은 뺀다. 시험용 화면에는 줄이 없다. */
+const found = (options = {}) =>
+  screen.getAllByTestId("scroll", options).flatMap((one) => rowsIn(one, options)).slice(rowsIn(screen.queryByTestId("search-panel", options), options).length);
 const submit = (input: ReturnType<typeof field>, text: string) => fireEvent(input, "submitEditing", { nativeEvent: { text } });
 /** 적고 자판의 검색을 누른다. */
 async function send(text: string) {
@@ -69,6 +84,7 @@ async function send(text: string) {
 /** 지금 화면의 검색어. */
 const query = () => view.getSearchParams().q;
 const back = async () => expect(await goBack()).toBe(true);
+const said = () => jest.mocked(AccessibilityInfo.announceForAccessibilityWithOptions).mock.calls.map(([message]) => message);
 
 beforeEach(() => {
   jest.replaceProperty(Platform, "OS", "android");
@@ -80,8 +96,10 @@ test("보내면 쌓이고, 뒤로 가면 빈 칸과 최근 검색, 한 번 더 �
   await open("/", PLAYER);
   await press("link", "통합 검색");
   await send("콜트");
+  await wait(100);
   expect([view.getPathname(), query()]).toEqual(["/search", "콜트"]);
   expect(written()).toBe("콜트");
+  expect(found()).toEqual(RESULT);
   expect(screen.queryByTestId("search-panel")).toBeNull();
 
   await back();
@@ -185,19 +203,110 @@ test("결과에서 칸을 지우고 최근 검색을 열었다 돌아오면 결�
   await wait(1_000);
   expect(written()).toBe("콜트");
   expect(screen.queryByTestId("search-panel")).toBeNull();
-  expect(requestsOf(api).slice(before)).toEqual([]);
+  // 다시 받는 것은 결과뿐이다
+  expect(requestsOf(api).slice(before).toSorted()).toEqual(RESULT_REQUESTS.toSorted());
 });
 
 test("60초가 지나 최근 검색으로 돌아오면 다시 받는다", async () => {
   await open("/search", PLAYER);
-  const asked = [`GET /v1/players/${toUrlPath(tags.playerOk)}`];
-  expect(requestsOf(api)).toEqual(asked);
+  const asked = () => requestsOf(api).filter((line) => line === `GET /v1/players/${toUrlPath(tags.playerOk)}`).length;
+  expect(asked()).toBe(1);
   await send("콜트");
   await act(async () => void (await jest.advanceTimersByTimeAsync(61_000)));
-  expect(requestsOf(api)).toEqual(asked);
+  expect(asked()).toBe(1);
   await back();
   await wait(100);
-  expect(requestsOf(api)).toEqual([...asked, ...asked]);
+  expect(asked()).toBe(2);
+});
+
+test("결과의 줄을 누르면 넘어가는 동안 그대로이고, 뒤로 오면 기다림 없이 그 결과다", async () => {
+  await open("/search?q=콜트");
+  await fireEvent.changeText(field(), "콜트 장인");
+  await fireEvent.changeText(field(), "콜트");
+  expect(found()).toEqual(RESULT);
+  await press("link", RESULT[2]!);
+  expect(view.getPathname()).toBe("/players/#VP2GQ0LYC");
+  await wait(1_000);
+  const HIDDEN = { includeHiddenElements: true };
+  expect(found(HIDDEN)).toEqual(RESULT);
+  expect(screen.queryByTestId("search-panel", HIDDEN)).toBeNull();
+
+  const shown: unknown[] = [];
+  onShow = () => shown.push({ text: written(), rows: found(), waiting: screen.queryByTestId("search-panel") !== null });
+  const before = requestsOf(api).length;
+  await backFrameByFrame();
+  expect(shown).toEqual([{ text: "콜트", rows: RESULT, waiting: false }]);
+  await wait(1_000);
+  expect(found()).toEqual(RESULT);
+  // 받은 지 60초가 안 됐다
+  expect(requestsOf(api)).toHaveLength(before);
+});
+
+test("60초가 지나 결과로 돌아오면 앞 결과를 둔 채 다시 받아 바꾼다", async () => {
+  await open("/search?q=콜트");
+  await press("link", RESULT[3]!);
+  await act(async () => void (await jest.advanceTimersByTimeAsync(61_000)));
+  const [playersPath] = Object.keys(searchReplies("콜트", {}, 20));
+  let answer!: () => void;
+  replies[playersPath!] = () => new Promise<Response>((resolve) => (answer = () => resolve(Response.json({ content: [{ ...COLT.player, trophies: 42_100 }], hasNext: false }))));
+  const before = requestsOf(api).length;
+  const shown: unknown[] = [];
+  onShow = () => shown.push({ rows: found(), waiting: screen.queryByTestId("search-panel") !== null });
+  await backFrameByFrame();
+  expect(shown).toEqual([{ rows: RESULT, waiting: false }]);
+  await wait(500);
+  expect(found()).toEqual(RESULT);
+  await act(async () => answer());
+  await wait(100);
+  expect(found()).toEqual(RESULT.map((label) => label.replace("42,096", "42,100")));
+  expect(requestsOf(api).slice(before).toSorted()).toEqual(RESULT_REQUESTS.toSorted());
+});
+
+test("미리보기에서 말한 글을 보내면 결과에서 또 말하지 않고, 말하기 전에 보내면 결과에서 한 번 말한다", async () => {
+  await open("/search");
+  await fireEvent.changeText(field(), "콜트");
+  await wait(300);
+  expect(said()).toEqual(["검색 결과 4개"]);
+  await submit(field(), "콜트");
+  await wait(1_000);
+  expect(found()).toEqual(RESULT);
+  expect(said()).toHaveLength(1);
+
+  await back();
+  await send("콜트");
+  await wait(1_000);
+  expect(said()).toHaveLength(2);
+  // 상세에 다녀와도 다시 말하지 않는다
+  await press("link", RESULT[0]!);
+  await back();
+  await wait(1_000);
+  expect(said()).toHaveLength(2);
+});
+
+test("미리보기에서 줄을 골라 다녀온 뒤 같은 글을 바로 보내면 결과에서 말한다", async () => {
+  await open("/search");
+  await fireEvent.changeText(field(), "콜트");
+  await wait(300);
+  await press("link", RESULT[2]!);
+  await back();
+  await send("콜트");
+  await wait(1_000);
+  expect(found()).toEqual(RESULT);
+  expect(said()).toEqual(["검색 결과 4개", "검색 결과 4개"]);
+});
+
+test("같은 화면에서 `q` 만 바뀌면 앞 결과가 남지 않는다", async () => {
+  await open("/search?q=콜트");
+  expect(found()).toEqual(RESULT);
+  let answer!: () => void;
+  const [playersPath] = Object.keys(searchReplies("쉘리", {}, 20));
+  replies[playersPath!] = () => new Promise<Response>((resolve) => (answer = () => resolve(Response.json({ content: [{ ...COLT.player, name: "쉘리장인" }], hasNext: false }))));
+  await act(async () => router.navigate(routes.search("쉘리")));
+  expect(found()).toEqual([]);
+  expect(screen.getByTestId("search-panel")).toBeBusy();
+  await act(async () => answer());
+  await wait(100);
+  expect(found()).toEqual([RESULT[2]!.replace("콜트장인", "쉘리장인")]);
 });
 
 test.each(["#2PQ9L8YV", "100%", "a&b=c", "콜트 장인"])("%s 가 주소를 지나도 그대로다", async (text) => {
