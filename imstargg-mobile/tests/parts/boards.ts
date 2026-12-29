@@ -256,7 +256,9 @@ export const PLACES: Record<string, Place> = {
   "tag-copy/idle": { board: "AppPlayer", at: ".isg-profile__tagline > .isg-btn" },
 
   "screen/home": { board: "AppHome", at: ".isg-header", find: "header" },
+  // 최근 검색의 줄은 parts.spec.ts 가 따로 견준다. 이벤트의 글과 초상 · 모드 칸의 색이 시안과 다르다
   "screen/search": { board: "AppSearchRecent", at: ".isg-header", find: "header" },
+  "screen/search-empty": { board: "AppSearch?state=recent-empty", at: ".isg-searchdrop", find: "search-panel" },
   "screen/ranking": { board: "AppRanking", at: ".isg-header", find: "header" },
   "screen/club": { board: "AppClub", at: ".isg-header", find: "header" },
   // 숨은 헤더의 자리는 parts.spec.ts 가 따로 잰다. 여기서는 그 아래에 붙은 목차를 견준다

@@ -5,8 +5,11 @@ import * as rootLayout from "~/app/_layout";
 
 type Routes = Exclude<MockContextConfig, string | string[]>;
 
+/** 뿌리 레이아웃이 이름으로 부르는 경로. 없으면 라우터가 그릴 때마다 경고한다. */
+const NAMED: Routes = { search: () => null };
+
 /** 진짜 뿌리 레이아웃에 화면을 얹어 그 주소로 연다. 가짜 시계가 켜지므로 기다릴 때는 `wait` 를 쓴다. */
-export const openAt = (routes: Routes, initialUrl: string) => renderRouter({ _layout: rootLayout, ...routes }, { initialUrl });
+export const openAt = (routes: Routes, initialUrl: string) => renderRouter({ _layout: rootLayout, ...NAMED, ...routes }, { initialUrl });
 
 type Handler = Parameters<typeof BackHandler.addEventListener>[1];
 let handlers: Handler[];

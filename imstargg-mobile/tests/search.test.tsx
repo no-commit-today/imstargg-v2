@@ -1,0 +1,159 @@
+import tags from "@fixtures/tags.json";
+import { act, fireEvent, screen, within } from "@testing-library/react-native";
+import { router } from "expo-router";
+import { AccessibilityInfo, Platform } from "react-native";
+import type { RecentInput } from "@/features/search/recentOf";
+import { routes } from "@/lib/routes";
+import { toUrlPath } from "@/lib/tag";
+import SearchRoute from "~/app/search";
+import { ScreenScroll } from "~/features/screen/ScreenScroll";
+import { addRecent, clearRecents } from "~/platform/recents";
+import { mockApi, requestsOf } from "./setup/api";
+import { clubReplies, playerReplies } from "./setup/replies";
+import { goBack, openAt, press, wait } from "./setup/router";
+
+// ds/motion 은 읽힐 때 한 번만 듣기 시작한다. 시험 사이에 mock 의 기록이 비워져도 되게 여기서 받아 둔다
+const [, listener] = jest.mocked(AccessibilityInfo.addEventListener).mock.calls.find(([event]) => event === "reduceMotionChanged")!;
+const reduceMotion = (on: boolean) => act(async () => (listener as (on: boolean) => void)(on));
+
+/** 검색을 뺀 화면을 대신한다. 뿌리 레이아웃과 검색의 경로 파일은 진짜다. */
+const Page = () => <ScreenScroll menu={null} />;
+const ROUTES = { index: Page, search: SearchRoute, "players/[tag]": Page, "clubs/[tag]": Page };
+
+const PLAYER = { type: "player", key: tags.playerOk, name: "방랑하는고래", imageUrl: null, sub: tags.playerOk } as const;
+const CLUB = { type: "club", key: tags.clubOk, name: "푸른 하늘 모임", imageUrl: null, sub: tags.clubOk } as const;
+const PLAYER_ROW = `방랑하는고래, ${tags.playerOk}`;
+const CLUB_ROW = `푸른 하늘 모임, ${tags.clubOk}`;
+
+let api: ReturnType<typeof mockApi>;
+let view: Awaited<ReturnType<typeof openAt>>;
+async function open(initialUrl: string, ...recents: RecentInput[]) {
+  recents.toReversed().forEach(addRecent);
+  api = mockApi({ ...playerReplies(), ...clubReplies() });
+  view = await openAt(ROUTES, initialUrl);
+  await wait(100);
+}
+const field = () => screen.getByRole("searchbox", { name: "통합 검색" });
+/** 칸에 든 글. toHaveDisplayValue 는 앞뒤 공백을 빼고 견준다. */
+const written = (): string => field().props.value;
+const rows = () => within(screen.getByTestId("search-panel")).queryAllByRole("link").map((row) => row.props.accessibilityLabel);
+const submit = (input: ReturnType<typeof field>, text: string) => fireEvent(input, "submitEditing", { nativeEvent: { text } });
+/** 적고 자판의 검색을 누른다. */
+async function send(text: string) {
+  await fireEvent.changeText(field(), text);
+  await submit(field(), text);
+}
+/** 지금 화면의 검색어. */
+const query = () => view.getSearchParams().q;
+const back = async () => expect(await goBack()).toBe(true);
+
+beforeEach(() => {
+  jest.replaceProperty(Platform, "OS", "android");
+  clearRecents();
+});
+
+test("보내면 쌓이고, 뒤로 가면 빈 칸과 최근 검색, 한 번 더 가면 앞 화면이다", async () => {
+  await open("/", PLAYER);
+  await press("link", "통합 검색");
+  await send("콜트");
+  expect([view.getPathname(), query()]).toEqual(["/search", "콜트"]);
+  expect(written()).toBe("콜트");
+  expect(screen.queryByTestId("search-panel")).toBeNull();
+
+  await back();
+  expect([view.getPathname(), query()]).toEqual(["/search", undefined]);
+  expect(written()).toBe("");
+  expect(rows()).toEqual([PLAYER_ROW]);
+  await back();
+  expect(view.getPathname()).toBe("/");
+});
+
+test("결과에서 다시 찾았다 뒤로 오면 적던 글이 아니라 그 화면의 검색어다", async () => {
+  await open("/search?q=콜트");
+  await send("쉘리");
+  expect(written()).toBe("쉘리");
+  await back();
+  expect([query(), written()]).toEqual(["콜트", "콜트"]);
+});
+
+test("자판의 검색을 한 박자에 두 번 눌러도 결과는 한 장이고, 뒤로 온 뒤에는 다시 보낼 수 있다", async () => {
+  await open("/");
+  await press("link", "통합 검색");
+  for (const text of ["콜트", "쉘리"]) {
+    const input = field();
+    await fireEvent.changeText(input, text);
+    await act(async () => {
+      await submit(input, text);
+      await submit(input, text);
+    });
+    expect(query()).toBe(text);
+    // 새 화면이 뜬 뒤에 앞 화면의 칸이 늦게 받은 것
+    await submit(input, text);
+    await back();
+    expect([view.getPathname(), query()]).toEqual(["/search", undefined]);
+  }
+  await back();
+  expect(view.getPathname()).toBe("/");
+});
+
+test("줄을 한 박자에 두 번 눌러도 한 장이고, 돌아오면 그 줄이 맨 위다", async () => {
+  await open("/", CLUB, PLAYER);
+  await press("link", "통합 검색");
+  await wait(100);
+  expect(rows()).toEqual([CLUB_ROW, PLAYER_ROW]);
+  await fireEvent.changeText(field(), " ");
+  const row = screen.getByRole("link", { name: PLAYER_ROW });
+  await act(async () => {
+    await fireEvent.press(row);
+    await fireEvent.press(row);
+  });
+  expect(view.getPathname()).toBe(`/players/${tags.playerOk}`);
+  await back();
+  expect(view.getPathname()).toBe("/search");
+  expect(rows()).toEqual([PLAYER_ROW, CLUB_ROW]);
+  expect(written()).toBe("");
+});
+
+test("60초가 지나 최근 검색으로 돌아오면 다시 받는다", async () => {
+  await open("/search", PLAYER);
+  const asked = [`GET /v1/players/${toUrlPath(tags.playerOk)}`];
+  expect(requestsOf(api)).toEqual(asked);
+  await send("콜트");
+  await act(async () => void (await jest.advanceTimersByTimeAsync(61_000)));
+  expect(requestsOf(api)).toEqual(asked);
+  await back();
+  await wait(100);
+  expect(requestsOf(api)).toEqual([...asked, ...asked]);
+});
+
+test.each(["#2PQ9L8YV", "100%", "a&b=c", "콜트 장인"])("%s 가 주소를 지나도 그대로다", async (text) => {
+  await open("/search");
+  await send(text);
+  expect(view.getPathname()).toBe("/search");
+  expect(written()).toBe(text);
+});
+
+test("주소의 검색어는 여럿이면 첫 값이고 앞뒤 공백을 뺀다", async () => {
+  await open("/search?q=%20콜트%20&q=쉘리");
+  expect(written()).toBe("콜트");
+});
+
+test("같은 화면에서 `q` 만 바뀌면 칸도 새 글이다", async () => {
+  await open("/search?q=콜트");
+  await fireEvent.changeText(field(), "콜트장");
+  await act(async () => router.navigate(routes.search("쉘리")));
+  expect(written()).toBe("쉘리");
+  await back();
+  expect(view.getPathname()).toBe("/");
+});
+
+test("검색어가 있는 화면만 미끄러지지 않고, 움직임 줄이기면 모두 미끄러지지 않는다", async () => {
+  await open("/");
+  await press("link", "통합 검색");
+  await send("콜트");
+  const animations = () => view.container.queryAll(({ type }) => type === "RNSScreen").map(({ props }) => props.stackAnimation);
+  expect(animations()).toEqual(["default", "default", "none"]);
+  await reduceMotion(true);
+  expect(animations()).toEqual(["none", "none", "none"]);
+  await reduceMotion(false);
+});

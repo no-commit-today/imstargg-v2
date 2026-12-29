@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View, type ListRenderItemInfo } from "react-native";
 import { formatNumber } from "@/lib/format";
+import type { RecentEntry } from "@/lib/recentEntry";
 import { BrawlerAvatar } from "~/ds/BrawlerAvatar";
 import { Button } from "~/ds/Button";
 import { useFontScale } from "~/ds/fontScale";
@@ -16,6 +17,9 @@ import { Footer } from "~/features/screen/Footer";
 import { ScreenFailure } from "~/features/screen/ScreenFailure";
 import { ScreenList } from "~/features/screen/ScreenList";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
+import { recentGroup } from "~/screens/search/panelGroups";
+import { SearchHead } from "~/screens/search/SearchHead";
+import { SearchPanel } from "~/screens/search/SearchPanel";
 import { Ranking } from "./ranking";
 import { MEMBER_COLUMNS } from "./table";
 
@@ -88,10 +92,34 @@ const Brawler = () => (
   </ScreenScroll>
 );
 
+const CDN = "https://cdn.imstargg.com";
+const RECENTS: readonly RecentEntry[] = [
+  { type: "player", key: "#88J8Q9RPV", name: "HelloWorld", imageUrl: `${CDN}/player/icon/28000000.png`, sub: "#88J8Q9RPV", addedAt: 4 },
+  { type: "event", key: "15000053", name: "뜨거운 감자", imageUrl: `${CDN}/event/mode/icon/2.webp`, sub: "하이스트", addedAt: 3 },
+  { type: "brawler", key: "16000001", name: "콜트", imageUrl: `${CDN}/brawler/portrait/16000001.webp`, sub: "대미지 딜러", addedAt: 2 },
+  { type: "club", key: "#2PQ9L8YV", name: "브롤 연구소", imageUrl: `${CDN}/club/badge/8000021.png`, sub: "#2PQ9L8YV", addedAt: 1 },
+];
+
+/** 입력 전의 검색 화면. */
+const Search = ({ recents }: { recents: readonly RecentEntry[] }) => {
+  const panel = <SearchPanel groups={[recentGroup(recents)]} onPick={ignore} onDelete={ignore} onClear={ignore} />;
+  return (
+    <ScreenList
+      menu={null}
+      variant="search"
+      head={<SearchHead value="" onValueChange={ignore} onSubmit={ignore} autoFocus={false} panel={panel} guide={false} />}
+      data={[]}
+      keyExtractor={String}
+      renderItem={() => null}
+    />
+  );
+};
+
 /** 여백 없이 화면 전체에 하나만 놓는 견본. 주소는 `/screen/<이름>`, testID 는 `screen/<이름>` 이다. */
 export const SCREENS: Record<string, ReactNode> = {
   home: <ScreenScroll menu={null} variant="home" footer={<Footer />} />,
-  search: <ScreenScroll menu={null} variant="search" />,
+  search: <Search recents={RECENTS} />,
+  "search-empty": <Search recents={[]} />,
   ranking: <Ranking />,
   club: <Club />,
   brawler: <Brawler />,

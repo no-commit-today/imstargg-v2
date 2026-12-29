@@ -31,7 +31,10 @@ export default function RootLayout() {
         activityEnabled={1}
         screenLayout={({ children }) => <ScreenProviders>{children}</ScreenProviders>}
         screenOptions={{ headerShown: false, animation: still ? "none" : "default", contentStyle: { backgroundColor: colors.canvas } }}
-      />
+      >
+        {/* 결과는 같은 모양의 화면이라 옆에서 밀려오면 칸이 두 번 지나간다. 검색어가 없으면 위에서 정한 움직임을 덮지 않게 비운다 */}
+        <Stack.Screen name="search" options={({ route: { params } }) => (params && "q" in params && params.q ? { animation: "none" } : {})} />
+      </Stack>
     </RootProviders>
   );
 }

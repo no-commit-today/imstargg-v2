@@ -414,6 +414,30 @@ test("오류 화면의 제목이 시안과 같은 높이에 선다", async ({ pa
   expect((await title.boundingBox())!.y).toBe((await design.boundingBox())!.y);
 });
 
+test("최근 검색의 칸과 줄이 시안과 같은 자리에 선다", async ({ page, context }) => {
+  const board = await context.newPage();
+  await openSpecimen(page, "screen/search");
+  await drawn(page.getByTestId("scroll"));
+  const row = (name: RegExp) => page.getByRole("link", { name }).locator("..");
+  const item = (n: number) => `.isg-searchdrop__item:nth-child(${n})`;
+  // 이벤트의 글과 초상 · 모드 칸의 색은 웹을 따라 시안과 다르다
+  const ONLY_PLACE = new Set([item(2), item(3)]);
+  for (const [at, mobile] of [
+    [".isg-search", page.getByRole("searchbox").locator("..")],
+    [".isg-searchdrop", page.getByTestId("search-panel")],
+    [".isg-searchdrop__head", page.getByRole("heading", { name: "최근 검색" }).locator("..")],
+    [item(1), row(/^HelloWorld, /)],
+    [item(2), row(/^뜨거운 감자, /)],
+    [item(3), row(/^콜트, /)],
+    [item(4), row(/^브롤 연구소, /)],
+  ] as const) {
+    const design = await openBoard(board, { board: "AppSearchRecent", at });
+    expect.soft(await mobile.boundingBox(), at).toEqual(await design.boundingBox());
+    if (at === ".isg-searchdrop" || ONLY_PLACE.has(at)) continue;
+    expect.soft(differences(await design.evaluate(measure), await mobile.evaluate(measure)), at).toEqual([]);
+  }
+});
+
 /** 랭킹 견본의 표 머리줄. 붙은 사본이 아니라 내용 안의 것이다. */
 const rankingHead = (page: Page) => page.locator('[data-testid="screen-head"] + * > *');
 /** 랭킹 견본의 한 줄. */
