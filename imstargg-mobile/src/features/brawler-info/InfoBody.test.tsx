@@ -117,8 +117,13 @@ test("이름이 같은 수치 둘을 모두 그린다", async () => {
 
 describe("가젯 · 버피에서 열기", () => {
   const first = () => screen.getByText(/^스타 파크의 인기 스타/);
-  /** 다음 그림까지 기다린다. */
-  const nextFrame = () => act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+  // 진짜 그림은 바쁜 기계에서 단언보다 먼저 온다. 받아 두었다가 손으로 그린다
+  let frames: FrameRequestCallback[];
+  beforeEach(() => {
+    frames = [];
+    jest.spyOn(globalThis, "requestAnimationFrame").mockImplementation((draw) => frames.push(draw));
+  });
+  const nextFrame = () => act(async () => frames.splice(0).forEach((draw) => draw(0)));
   const layOut = (y: number) => fireEvent(screen.getByTestId("info-items"), "layout", { nativeEvent: { layout: { x: 0, y, width: 348, height: 640 } } });
 
   test("가젯 · 버피의 자리를 알기 전에는 본문이 투명하고, 알면 한 번 알리고 보인다", async () => {

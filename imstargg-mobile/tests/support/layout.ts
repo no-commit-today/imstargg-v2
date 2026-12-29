@@ -1,5 +1,5 @@
 /**
- * 옆으로 넘친 것, … 로 줄어든 글, 버튼과 링크와 탭 안에서 두 줄로 꺾인 글, 입력 칸에서 잘린 안내 글.
+ * 옆으로 넘친 것, … 로 줄어든 글, 버튼과 링크와 탭, 펼친 전투 안에서 두 줄로 꺾인 글, 입력 칸에서 잘린 안내 글.
  * 화면 끝만 보면 카드가 가린 넘침이 보이지 않아, 요소마다 바로 위 상자의 안쪽 끝에 견준다.
  * 먼저 글자에 기기의 기본값을 입힌다. 입힌 것은 화면을 다시 열 때까지 남는다.
  * 브라우저 안에서 돈다(`page.evaluate`). 바깥 이름을 쓰지 않는다.
@@ -59,7 +59,7 @@ export async function overflowing(): Promise<string[]> {
   }
 
   // 자리가 모자란 글은 넘치지 않고 다음 줄로 내려가 위의 셈에 걸리지 않는다
-  for (const el of document.body.querySelectorAll('[role="button"] *, [role="link"] *, [role="radio"] *, [role="tab"] *')) {
+  for (const el of document.body.querySelectorAll('[role="button"] *, [role="link"] *, [role="radio"] *, [role="tab"] *, [data-testid="battle-detail"] *')) {
     for (const node of el.childNodes) {
       if (!(node instanceof Text)) continue;
       line.selectNodeContents(node);

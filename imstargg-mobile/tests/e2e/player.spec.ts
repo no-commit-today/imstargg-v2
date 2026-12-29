@@ -1,25 +1,17 @@
-import playerBattles from "@fixtures/player-battles.json";
 import players from "@fixtures/players.json";
 import tags from "@fixtures/tags.json";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/e2e";
-import { overflowing, overlapping } from "../support/layout";
 
-const playerOf = (tag: string) => players.content.find((player) => player.tag === tag)!;
-const nameOf = (tag: string) => playerOf(tag).name;
-/** 좁으면 끝이 … 로 줄어도 되는 글: 맵 · 모드 · 플레이어 · 클럽의 이름. */
-const NAMES = new Set([
-  playerOf(tags.playerOk).club!.name,
-  ...playerBattles.content.flatMap(({ event, teams }) => [event?.mapName.ko, event?.mode.name.ko, ...teams.flat().map(({ name }) => name)]),
-]);
+const nameOf = (tag: string) => players.content.find((player) => player.tag === tag)!.name;
 /** 지금 화면의 전투 줄. 아래에 깔린 화면의 것은 가려져 있다. */
 const battles = (page: Page) => page.getByTestId("battle").filter({ visible: true });
 /** 접힌 줄을 누르는 자리. 펼친 안쪽의 플레이어는 링크다. */
 const rowButton = (page: Page, i: number) => battles(page).nth(i).getByRole("button");
 const heading = (page: Page, name: string) => page.getByRole("heading", { name, exact: true }).filter({ visible: true });
 
-async function open(page: Page, scale = 1) {
-  await page.goto(`/players/${encodeURIComponent(tags.playerOk)}?font-scale=${scale}`);
+async function open(page: Page) {
+  await page.goto(`/players/${encodeURIComponent(tags.playerOk)}`);
   await expect(rowButton(page, 0)).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
@@ -72,16 +64,3 @@ test("전투를 펼쳐 다른 플레이어로 갔다가 뒤로 오면 펼친 채
   // 내린 자리도 그대로다
   expect(await other.boundingBox()).toEqual(before);
 });
-
-for (const scale of [1, 1.3]) {
-  test(`폭 360 에서 전투 셋을 펼쳐도 옆으로 넘치지 않는다: 글자 ${scale}배`, async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 915 });
-    await open(page, scale);
-    // 경쟁전 · 트로피전 · 솔로 쇼다운
-    for (const i of [5, 1, 0]) await rowButton(page, i).click();
-    await expect(page.getByTestId("battle-detail")).toHaveCount(3);
-    const over = await page.evaluate(overflowing);
-    expect(over.filter((line) => !NAMES.has(/^말줄임 .* "(.+)"$/.exec(line)?.[1]))).toEqual([]);
-    for (const i of [0, 1, 5]) expect(await battles(page).nth(i).evaluate(overlapping, '[data-testid="star-player"]')).toEqual([]);
-  });
-}

@@ -34,8 +34,13 @@ const isTall = () => StyleSheet.flatten(screen.getByTestId("dialog").props.style
 /** 이름의 묶음에 놓인 줄의 수. 기다리는 동안 비워 둔 'Lv.' 의 자리도 센다. */
 const headLines = () => screen.getByRole("heading", { name: "콜트" }).parent!.children.length;
 const layOutItems = () => fireEvent(screen.getByTestId("info-items"), "layout", { nativeEvent: { layout: { x: 0, y: 480, width: 348, height: 640 } } });
-/** 다음 그림까지 기다린다. */
-const nextFrame = () => act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+// 진짜 그림은 바쁜 기계에서 단언보다 먼저 온다. 받아 두었다가 손으로 그린다
+let frames: FrameRequestCallback[];
+beforeEach(() => {
+  frames = [];
+  jest.spyOn(globalThis, "requestAnimationFrame").mockImplementation((draw) => frames.push(draw));
+});
+const nextFrame = () => act(async () => frames.splice(0).forEach((draw) => draw(0)));
 const spyScroll = () => jest.spyOn((ScrollView as unknown as { prototype: ScrollViewInstance }).prototype, "scrollTo");
 
 test("받는 동안 이름은 바로 보이고 창은 처음부터 크다", async () => {
