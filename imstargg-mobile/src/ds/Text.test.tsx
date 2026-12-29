@@ -53,6 +53,12 @@ test("글꼴 이름이 안드로이드 빌드에 넣는 이름과 같다", async
   expect(appJson.expo.plugins).toContainEqual(["expo-font", expect.objectContaining({ android: { fonts } })]);
 });
 
+test("안드로이드 빌드에 넣는 굵기마다 제 파일이 있다", () => {
+  const fontDefinitions = [400, 500, 600, 700, 800].map((weight) => ({ path: `./src/ds/fonts/ImstarggSans-${weight}.ttf`, weight }));
+  const fonts = expect.arrayContaining([expect.objectContaining({ fontDefinitions })]);
+  expect(appJson.expo.plugins).toContainEqual(["expo-font", expect.objectContaining({ android: { fonts } })]);
+});
+
 test("모든 글자에 우리 글꼴과 고른 숫자 폭을 쓰고, 기기의 자동 확대와 오른쪽 쓰기를 끈다", async () => {
   await render(<Text type="data">48,210</Text>);
   expect(screen.getByText("48,210")).toHaveStyle({ fontFamily: "ImstarggSans", fontVariant: ["tabular-nums"], writingDirection: "ltr" });

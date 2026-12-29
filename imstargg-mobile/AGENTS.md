@@ -19,7 +19,7 @@ pnpm bundle           # 안드로이드와 웹 번들. EXPO_PUBLIC_API_BASE_URL 
 pnpm icons            # 앱 아이콘과 시작 화면 그림을 SVG 에서 다시 뽑는다
 pnpm ds:sync          # 디자인 시스템의 값으로 src/ds/tokens.ts 를 만든다(--check 는 비교만)
 pnpm art:sync         # 웹의 게임 그림과 선 아이콘을 들여온다(--check 는 비교만)
-node scripts/check-fonts.mjs   # 웹의 글꼴이 앱의 글꼴을 만든 뒤 바뀌었는지 본다
+node scripts/check-fonts.mjs   # 앱의 글꼴이 지금 웹의 글꼴에서 만든 그대로인지 본다
 ```
 
 - API 주소는 `EXPO_PUBLIC_API_BASE_URL` 로 준다. `http://` 나 `https://` 로 시작하지 않으면(빈 값 포함) 번들을 만들 때 멈춘다. 운영은 `https://api.imstargg.com`, 검사는 `https://core-api.test` 다.
@@ -81,7 +81,7 @@ UI 라이브러리 없이 직접 만든다. 까닭은 [결정 기록](../docs/su
 - 픽스처는 웹의 것을 `@fixtures/*` 로 읽는다.
 - 표의 줄은 읽는 이름으로 찾는다. 칸은 `includeHiddenElements` 를 준다.
 - Jest 의 기기는 iOS 다. 기기마다 다른 값은 `Platform.OS` 로 가르고, 안드로이드는 `jest.replaceProperty(Platform, "OS", "android")` 로 본다. `Platform.select` 와 `.ios.tsx` 는 늘 iOS 의 것이 읽힌다.
-- 파일을 읽을 때 정해지는 값(`TOUCH_MIN`)은 `jest.resetModules()` 뒤에 `Platform` 부터 바꾸고 다시 `require` 한다.
+- 파일을 읽을 때 정해지는 값(`TOUCH_MIN`)은 `jest.isolateModules` 안에서 `Platform` 부터 바꾸고 다시 `require` 한다. `jest.resetModules()` 는 뒤의 시험에 React 를 두 벌 남긴다.
 - Reanimated 로 움직인 값은 `toHaveStyle` 로 보면 늘 처음 값이다. 가짜 시계를 보낸 뒤 `props.jestAnimatedStyle.value` 로 읽는다.
 - Jest 는 그림을 받지 않는다. 종류에 `ExpoImage` 가 든 요소로 찾고, 받은 것과 실패는 `fireEvent(…, "load" | "error")` 로 알린다. `test:parts` 는 CDN 의 그림을 `design-mockups/project/img` 의 파일로 낸다.
 

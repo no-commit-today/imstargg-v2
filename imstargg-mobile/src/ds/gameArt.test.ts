@@ -24,7 +24,8 @@ test("역할 · 랭크 · 트로피 배지 · 티어 구간의 공유 함수가 
     ...BRAWLER_ROLES.map(roleIconUrl),
     ...RANKS.map(rankedRankImagePath),
     ...[0, 250, 500, 750].map((trophies) => trophyBadge(0, trophies).src),
-    ...[1, 2, 3].map((prestige) => trophyBadge(prestige, 0).src),
+    // 99 는 가장 높은 단계의 그림이다. 단계가 늘면 그 그림이 표에 없다
+    ...[1, 2, 3, 99].map((prestige) => trophyBadge(prestige, 0).src),
     ...Object.values(TIER_RANGE_ICONS),
   ];
   expect(paths.filter((path) => !path || !(path in GAME_ART))).toEqual([]);

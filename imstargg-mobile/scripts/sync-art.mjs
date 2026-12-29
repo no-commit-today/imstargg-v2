@@ -115,6 +115,15 @@ const art = [
   ...FROM_MOCKUPS.map(([name, source]) => [name, fs.readFileSync(path.join(MOCKUP_ART, source))]),
 ];
 
+// 함수가 만드는 경로는 시험이 보고, 글자로 적힌 경로는 여기서 본다. 앱은 모르는 경로를 말없이 비워 둔다
+const written = PATH_SOURCES.flatMap((file) =>
+  [...fs.readFileSync(path.join(WEB_SRC, file), "utf8").matchAll(/["'`]\/assets\/([^"'`$]+\.\w+)["'`]/g)].map(([, name]) => ({ file, name })),
+);
+const unknown = written.filter(({ name }) => !art.some(([known]) => known === name));
+if (unknown.length) {
+  stop(`공유 코드가 부르는데 앱에 없는 그림이다: ${unknown.map(({ file, name }) => `${name}(${file})`).join(", ")}. FROM_WEB 에 더한다`);
+}
+
 /** 안드로이드 빌드가 그림에 붙이는 이름. 폴더의 `/` 가 `_` 로 바뀌고 확장자가 빠진다. */
 const resourceName = (name) => name.replace(/\.\w+$/, "").toLowerCase().replaceAll("/", "_").replace(/[^a-z0-9_]/g, "");
 const resources = new Map();

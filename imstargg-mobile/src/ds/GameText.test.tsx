@@ -49,6 +49,12 @@ test("글자 배율 1.3 에서 폭과 자리에 배율을 곱하고, 넘치면 �
   expect(layers()).toEqual(["스파…", "스파…", "스파…"]);
 });
 
+test("외곽선의 자리만큼 안쪽을 비우고 그만큼 밖으로 뻗는다", async () => {
+  await render(<GameText size="name">콜트</GameText>);
+  const [x] = letters()[0]!.x;
+  expect(screen.getByText("콜트").parent).toHaveStyle({ paddingHorizontal: x, marginHorizontal: -x });
+});
+
 // 어긋나면 미리보기는 맞고 휴대폰만 기기 글꼴로 나온다
 test("글꼴 이름이 안드로이드 빌드에 넣는 파일의 이름과 같다", async () => {
   await render(<GameText size="name">콜트</GameText>);

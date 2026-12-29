@@ -56,6 +56,7 @@ describe.each(Object.entries(SCREENS))("%s", (_name, ui) => {
     expect(copy()).toHaveProp("collapsable", false);
     expect(screen.getByRole("button", { name: "정렬" })).toBeOnTheScreen();
     expect(screen.queryByRole("button", { name: "붙은 정렬" })).toBeNull();
+    expect(screen.getByRole("button", { name: "붙은 정렬", includeHiddenElements: true })).toBeOnTheScreen();
   });
 
   test("붙지 않은 사본은 누를 수 없게 화면 밖에 있다", async () => {

@@ -1,4 +1,4 @@
-// 웹의 글꼴이 앱의 글꼴을 만들 때 읽은 것과 같은지 본다. 다르면 종료 코드 1. 파이썬 없이 돈다.
+// 웹의 글꼴이 앱의 글꼴을 만들 때 읽은 것과 같은지, 앱의 글꼴이 만든 것 그대로인지 본다. 다르면 종료 코드 1. 파이썬 없이 돈다.
 // 사용: node scripts/check-fonts.mjs
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -7,20 +7,28 @@ import { fileURLToPath } from "node:url";
 
 const APP = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE = path.join(APP, "../imstargg-frontend/app/fonts");
-const RECORD = path.join(APP, "src/ds/fonts/sources.json");
+const BUILT = path.join(APP, "src/ds/fonts");
 
 /** 파일 이름 → sha256. make_fonts.py 가 적는다. */
-const recorded = JSON.parse(fs.readFileSync(RECORD, "utf8"));
-const current = Object.fromEntries(
-  fs
-    .readdirSync(SOURCE)
-    .filter((file) => file.endsWith(".woff2"))
-    .map((file) => [file, createHash("sha256").update(fs.readFileSync(path.join(SOURCE, file))).digest("hex")]),
-);
+const { sources, built } = JSON.parse(fs.readFileSync(path.join(BUILT, "sources.json"), "utf8"));
 
-const changed = [...new Set([...Object.keys(recorded), ...Object.keys(current)])].filter((file) => recorded[file] !== current[file]);
-if (changed.length) {
-  console.error(`웹의 글꼴이 앱의 글꼴을 만든 뒤 바뀌었다: ${changed.join(", ")}. scripts/make_fonts.py 로 다시 만든다`);
+/** 폴더에 있는 글꼴 가운데 적힌 것과 다르거나, 적히지 않았거나, 사라진 것. */
+function changed(recorded, folder, pattern) {
+  const current = Object.fromEntries(
+    fs
+      .readdirSync(folder)
+      .filter((file) => pattern.test(file))
+      .map((file) => [file, createHash("sha256").update(fs.readFileSync(path.join(folder, file))).digest("hex")]),
+  );
+  return [...new Set([...Object.keys(recorded), ...Object.keys(current)])].filter((file) => recorded[file] !== current[file]);
+}
+
+const problems = [
+  ["웹의 글꼴이 앱의 글꼴을 만든 뒤 바뀌었다", changed(sources, SOURCE, /\.woff2$/)],
+  ["앱의 글꼴이 만든 것과 다르다", changed(built, BUILT, /\.[to]tf$|^gameAdvance\.json$/)],
+].filter(([, files]) => files.length);
+if (problems.length) {
+  for (const [reason, files] of problems) console.error(`${reason}: ${files.join(", ")}. scripts/make_fonts.py 로 다시 만든다`);
   process.exit(1);
 }
 console.log("check-fonts ok");

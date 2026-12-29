@@ -45,11 +45,12 @@ test("누르는 동안 글자가 진해진다", async () => {
 
 // 최소 크기는 파일을 읽을 때 정해지므로 기기를 바꾼 뒤 다시 읽는다
 test.each([["android", { top: 2, right: 2, bottom: 4, left: 2 }], ["ios", { bottom: 0 }]] as const)("%s 에서 헤더가 위를 덮어도 누르는 높이가 남게 아래로 더 넓힌다", (os, slop) => {
-  jest.resetModules();
-  /* eslint-disable @typescript-eslint/no-require-imports */
-  jest.replaceProperty((require("react-native") as typeof import("react-native")).Platform, "OS", os);
-  const { Tabs: Bar } = require("./Tabs") as typeof import("./Tabs");
-  /* eslint-enable @typescript-eslint/no-require-imports */
-  const { props } = Bar({ label: "목차", items: ITEMS, current: "battles", onPress: jest.fn() }) as ReactElement<{ children: ReactElement<PressableProps>[] }>;
-  expect(props.children.map((tab) => tab.props.hitSlop)).toEqual([slop, slop]);
+  jest.isolateModules(() => {
+    /* eslint-disable @typescript-eslint/no-require-imports */
+    jest.replaceProperty((require("react-native") as typeof import("react-native")).Platform, "OS", os);
+    const { Tabs: Bar } = require("./Tabs") as typeof import("./Tabs");
+    /* eslint-enable @typescript-eslint/no-require-imports */
+    const { props } = Bar({ label: "목차", items: ITEMS, current: "battles", onPress: jest.fn() }) as ReactElement<{ children: ReactElement<PressableProps>[] }>;
+    expect(props.children.map((tab) => tab.props.hitSlop)).toEqual([slop, slop]);
+  });
 });

@@ -97,7 +97,7 @@ test("진행 아이콘은 1초에 한 바퀴를 쉬지 않고 돌고, 움직임 
   await wait(250);
   expect(angle()).toBeGreaterThan(80);
   expect(angle()).toBeLessThan(100);
-  await wait(1000);
+  await wait(5000);
   expect(angle()).toBeGreaterThan(80);
   expect(angle()).toBeLessThan(100);
   await reduceMotion(true);

@@ -2,13 +2,12 @@ import { act, fireEvent, screen } from "@testing-library/react-native";
 import { Stack, usePathname, useRouter } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
 import { useRef, useState } from "react";
-import { AccessibilityInfo, BackHandler, Keyboard, Platform, type HostInstance } from "react-native";
+import { AccessibilityInfo, BackHandler, Keyboard, Platform, StatusBar, type HostInstance } from "react-native";
 import * as rootLayout from "~/app/_layout";
 import { Button } from "~/ds/Button";
 import { Dialog } from "~/ds/Dialog";
 import { MetricDescription } from "~/ds/MetricDescription";
 import { Select } from "~/ds/Select";
-import { Text } from "~/ds/Text";
 import { RootProviders } from "~/features/root/RootProviders";
 import { ScreenProviders } from "~/features/root/ScreenProviders";
 import type { HeaderProps } from "~/features/screen/Header";
@@ -40,7 +39,11 @@ const page = (header: Omit<HeaderProps, "onPressCurrent">) =>
         <Select label="티어 구간" value="t1000" options={RANGES} onValueChange={() => undefined} />
         <MetricDescription metric="픽률" text={PICK_RATE} />
         <Button variant="secondary" ref={opener} onPress={() => setOpen(true)}>전체 보기</Button>
-        {open ? <Dialog title="어려운 상대" opener={opener} onClose={() => setOpen(false)}><Text type="data">콜트</Text></Dialog> : null}
+        {open ? (
+          <Dialog title="어려운 상대" opener={opener} onClose={() => setOpen(false)}>
+            <Button variant="secondary" role="link" onPress={() => router.push("/brawlers/16000001")}>콜트</Button>
+          </Dialog>
+        ) : null}
       </ScreenScroll>
     );
   };
@@ -109,6 +112,25 @@ test("창이 열려 있으면 뒤로 가기는 창만 닫는다", async () => {
   expect(router.getPathname()).toBe("/brawlers");
   expect(await goBack()).toBe(true);
   expect(router.getPathname()).toBe("/");
+});
+
+// 창은 가려진 화면도 닫지만, 읽기 초점을 연 버튼으로 돌려보내지 않는 것은 주소로만 안다
+test("창 안의 링크로 이동하면 창이 닫혀 있고, 읽기 초점이 앞 화면의 버튼으로 돌아가지 않는다", async () => {
+  await openAt("/");
+  await press("button", "전체 보기");
+  await act(async () => jest.runOnlyPendingTimers());
+  const focus = jest.mocked(AccessibilityInfo.sendAccessibilityEvent).mockClear();
+  await press("link", "콜트");
+  await act(async () => jest.runOnlyPendingTimers());
+  expect(router.getPathname()).toBe("/brawlers/16000001");
+  expect(screen.queryByText("어려운 상대", { includeHiddenElements: true })).toBeNull();
+  expect(focus).not.toHaveBeenCalled();
+});
+
+test("상태 줄의 글자는 밝다", async () => {
+  const push = jest.spyOn(StatusBar, "pushStackEntry");
+  await openAt("/");
+  expect(push.mock.calls.map(([{ barStyle }]) => barStyle)).toEqual(["light-content"]);
 });
 
 test("상세로 바로 들어와도 아래에 홈이 있다", async () => {
@@ -184,20 +206,22 @@ describe.each([
 ])("앞 화면에서 늦게 누른 창: %s", (_name, layout) => {
   const select = () => screen.getByRole("combobox", { name: "티어 구간, 트로피 1,000+" });
   const mark = () => screen.getByRole("button", { name: "픽률 설명" });
-  /** 떠 있는 목록의 줄과 지표 설명의 수. 가려진 화면의 것도 센다. */
+  const all = () => screen.getByRole("button", { name: "전체 보기" });
+  /** 떠 있는 목록의 줄과 지표 설명과 대화상자의 수. 가려진 화면의 것도 센다. */
   const shown = () =>
-    screen.queryAllByRole("radio", { includeHiddenElements: true }).length + screen.queryAllByText(PICK_RATE, { includeHiddenElements: true }).length;
+    screen.queryAllByRole("radio", { includeHiddenElements: true }).length +
+    [PICK_RATE, "어려운 상대"].flatMap((text) => screen.queryAllByText(text, { includeHiddenElements: true })).length;
   beforeEach(() => jest.replaceProperty(Platform, "OS", "android"));
 
   /** 새 화면에도 돌아온 화면에도 창이 없고, 돌아온 화면에서는 다시 열린다. */
-  async function expectNoWindow() {
+  async function expectNoWindow(opener: typeof select) {
     expect(router.getPathname()).toBe("/players/2PQ9L8YV");
     expect(shown()).toBe(0);
     expect(await goBack()).toBe(true);
     expect(router.getPathname()).toBe("/");
     expect(shown()).toBe(0);
-    await act(async () => void (await fireEvent.press(select())));
-    expect(shown()).toBe(RANGES.length);
+    await act(async () => void (await fireEvent.press(opener())));
+    expect(shown()).toBeGreaterThan(0);
   }
 
   test("이동과 셀렉트를 한 박자에 눌러도 새 화면에도 돌아온 화면에도 목록이 없다", async () => {
@@ -207,7 +231,7 @@ describe.each([
       await fireEvent.press(link);
       await fireEvent.press(trigger);
     });
-    await expectNoWindow();
+    await expectNoWindow(select);
   });
 
   test.each([["셀렉트를", select], ["물음표를", mark]])("이동이 끝난 뒤 앞 화면의 %s 눌러도 새 화면에도 돌아온 화면에도 목록이 없고 오류가 없다", async (_part, find) => {
@@ -218,7 +242,15 @@ describe.each([
     await act(async () => void (await fireEvent.press(left)));
     // 창은 뜨면 키보드를 내린다. 잠깐도 뜨지 않아야 새 화면의 키보드가 남는다
     expect(dismiss).not.toHaveBeenCalled();
-    await expectNoWindow();
+    await expectNoWindow(find);
+  });
+
+  test("이동이 끝난 뒤 앞 화면에서 연 대화상자는 새 화면에도 돌아온 화면에도 없다", async () => {
+    await openAt("/", layout);
+    const left = all();
+    await press("link", "플레이어로");
+    await act(async () => void (await fireEvent.press(left)));
+    await expectNoWindow(all);
   });
 
   test("상세로 바로 들어와 아래에 깔린 홈에서도 창이 열린다", async () => {

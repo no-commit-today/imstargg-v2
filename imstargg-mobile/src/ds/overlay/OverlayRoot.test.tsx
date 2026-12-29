@@ -156,7 +156,9 @@ test("창을 열 때마다 키보드를 내린다", async () => {
   expect(dismiss).toHaveBeenCalledTimes(2);
 });
 
-describe("읽기 초점", () => {
+describe.each(["ios", "android"] as const)("읽기 초점: %s", (os) => {
+  beforeEach(() => jest.replaceProperty(Platform, "OS", os));
+
   /** 읽기 초점이 간 것의 이름. */
   const focused = () =>
     jest.mocked(AccessibilityInfo.sendAccessibilityEvent).mock.calls.map(([target, event]) => {

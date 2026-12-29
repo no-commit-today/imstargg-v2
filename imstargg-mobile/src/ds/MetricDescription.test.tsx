@@ -62,6 +62,13 @@ test("오른쪽에 240 이 들지 않으면 오른쪽 끝을 맞추고, 아래�
   expect(screen.getByTestId("float").parent).toHaveStyle({ flexDirection: "row-reverse", bottom: 199 });
 });
 
+test("창의 폭은 240 을 넘지 않는다", async () => {
+  await renderScreen(pickRate);
+  await fireEvent.press(mark());
+  // 창의 테두리가 양옆에 1 씩 있다
+  expect(screen.getByText(TEXT)).toHaveStyle({ maxWidth: 238 });
+});
+
 test("떠 있는 동안 물음표가 진해지고, 뜻은 어디서 열어도 밝은 면의 색이다", async () => {
   await renderScreen(<Surface name="profile">{pickRate}</Surface>);
   expect(markColor()).toBe(processColor(surfaceColors.profile["ink-3"]));

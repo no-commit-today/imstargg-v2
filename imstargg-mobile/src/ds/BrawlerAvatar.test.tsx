@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { AccessibilityInfo } from "react-native";
+import { AccessibilityInfo, StyleSheet } from "react-native";
 import { BrawlerAvatar } from "./BrawlerAvatar";
 import { GAME_ART } from "./gameArt";
 
@@ -69,6 +69,14 @@ test("초상의 폭은 높이마다 39 · 52 · 104 이고 나머지는 정사�
   expect(screen.getByRole("img")).toHaveStyle({ width: 104, height: 64 });
   await screen.rerender(<BrawlerAvatar type="player" name="콜트" imageUrl={COLT} />);
   expect(screen.getByRole("img")).toHaveStyle({ width: 32, height: 32 });
+});
+
+test("핀은 그림이 없을 때만 원을 두른다", async () => {
+  const ring = () => screen.getByRole("img").queryAll(({ props }) => StyleSheet.flatten(props.style)?.borderWidth === 1);
+  await render(<BrawlerAvatar type="pin" name="콜트" imageUrl={null} />);
+  expect(ring()).toHaveLength(1);
+  await screen.rerender(<BrawlerAvatar type="pin" name="콜트" imageUrl={COLT} />);
+  expect(ring()).toHaveLength(0);
 });
 
 test("울트라는 물결을 깐다", async () => {

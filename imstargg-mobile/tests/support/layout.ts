@@ -1,9 +1,22 @@
 /**
- * 옆으로 넘친 것, … 로 줄어든 글, 버튼과 탭 안에서 두 줄로 꺾인 글, 입력 칸에서 잘린 안내 글.
+ * 옆으로 넘친 것, … 로 줄어든 글, 버튼과 링크와 탭 안에서 두 줄로 꺾인 글, 입력 칸에서 잘린 안내 글.
  * 화면 끝만 보면 카드가 가린 넘침이 보이지 않아, 요소마다 바로 위 상자의 안쪽 끝에 견준다.
+ * 먼저 글자에 기기의 기본값을 입힌다. 입힌 것은 화면을 다시 열 때까지 남는다.
  * 브라우저 안에서 돈다(`page.evaluate`). 바깥 이름을 쓰지 않는다.
  */
-export function overflowing(): string[] {
+export async function overflowing(): Promise<string[]> {
+  // 미리보기는 글꼴을 뒤에서 받는다. 받기 전에는 대신 쓰는 글꼴의 폭이 재진다
+  await document.fonts.ready;
+  // 기기의 글자는 flexShrink 를 준 것만 줄고, 기준 폭은 부모의 폭까지다. 브라우저의 글자는 가로줄에서 저절로 줄어 넘침이 가려진다.
+  // 글자의 클래스는 빌드가 정하므로 글을 가진 요소에서 읽는다. `:where` 라 부품이 준 값이 이긴다
+  const written = [...document.body.querySelectorAll('[class*="css-"]')].filter((el) => [...el.childNodes].some((node) => node instanceof Text));
+  const letters = [...new Set(written.flatMap((el) => [...el.classList].filter((one) => one.startsWith("css-")).map((one) => `.${one}`)))].join(", ");
+  if (!letters) return ["기기의 기본값을 입힐 글자를 찾지 못했다"];
+  const native = document.getElementById("native-text") ?? document.head.appendChild(Object.assign(document.createElement("style"), { id: "native-text" }));
+  native.textContent = `:where(${letters}) { flex-shrink: 0; max-width: 100% }`;
+  // 잰 폭으로 다시 그리는 부품을 기다린다
+  await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+
   const out = new Set<string>();
   const screenWidth = document.documentElement.clientWidth;
   const text = (el: Element) => (el.textContent ?? "").trim();
@@ -14,6 +27,13 @@ export function overflowing(): string[] {
     for (let up = el.parentElement; up; up = up.parentElement) if (scrollsAside(up) && up.scrollWidth > up.clientWidth) return true;
     return false;
   };
+  const px = parseFloat;
+  const line = document.createRange();
+  /** 한 줄로 놓은 글이 칸보다 긴가. scrollWidth 는 정수로 반올림되어 1 이 안 되게 넘친 것을 놓친다. 0.02 는 브라우저가 자리를 재는 눈금(1/64)이다. */
+  const isLineCut = (el: Element, { paddingLeft, paddingRight }: CSSStyleDeclaration) => {
+    line.selectNodeContents(el);
+    return line.getBoundingClientRect().width > el.getBoundingClientRect().width - px(paddingLeft) - px(paddingRight) + 0.02;
+  };
 
   for (const el of document.body.querySelectorAll<HTMLElement>("*")) {
     if (!el.checkVisibility({ visibilityProperty: true }) || el.closest("svg")) continue;
@@ -22,8 +42,8 @@ export function overflowing(): string[] {
     if (box.bottom < -1000) continue; // 화면 밖으로 치운 것
     if (box.width <= 1 || !box.height) continue; // 1px 는 읽기 전용 글자다
 
-    const cut = style.webkitLineClamp === "none" ? el.scrollWidth > el.clientWidth : el.scrollHeight > el.clientHeight + 1;
-    if (style.textOverflow === "ellipsis" && cut) out.add(`말줄임 ${where(el)} "${text(el)}"`);
+    const isCut = () => (style.webkitLineClamp === "none" ? isLineCut(el, style) : el.scrollHeight > el.clientHeight + 1);
+    if (style.textOverflow === "ellipsis" && isCut()) out.add(`말줄임 ${where(el)} "${text(el)}"`);
     if ((box.right > screenWidth + 0.5 || box.left < -0.5) && !insideScroller(el)) out.add(`화면 밖 ${name(el)} ${box.left.toFixed(1)} ~ ${box.right.toFixed(1)}`);
 
     if (style.position === "absolute" || style.position === "fixed" || style.display === "inline") continue;
@@ -31,7 +51,6 @@ export function overflowing(): string[] {
     const inner = getComputedStyle(parent);
     if (scrollsAside(parent) || inner.display === "contents") continue;
     const outer = parent.getBoundingClientRect();
-    const px = parseFloat;
     // 화면 끝까지 뻗게 음수 여백을 준 줄은 그만큼 나가도 된다
     const left = outer.left + px(inner.paddingLeft) + px(inner.borderLeftWidth) + Math.min(0, px(style.marginLeft));
     const right = outer.right - px(inner.paddingRight) - px(inner.borderRightWidth) - Math.min(0, px(style.marginRight));
@@ -40,8 +59,7 @@ export function overflowing(): string[] {
   }
 
   // 자리가 모자란 글은 넘치지 않고 다음 줄로 내려가 위의 셈에 걸리지 않는다
-  for (const el of document.body.querySelectorAll('[role="button"] *, [role="radio"] *, [role="tab"] *')) {
-    const line = document.createRange();
+  for (const el of document.body.querySelectorAll('[role="button"] *, [role="link"] *, [role="radio"] *, [role="tab"] *')) {
     for (const node of el.childNodes) {
       if (!(node instanceof Text)) continue;
       line.selectNodeContents(node);
@@ -54,7 +72,7 @@ export function overflowing(): string[] {
   for (const el of document.body.querySelectorAll("input")) {
     const style = getComputedStyle(el);
     ink.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    const room = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const room = el.clientWidth - px(style.paddingLeft) - px(style.paddingRight);
     if (!el.value && ink.measureText(el.placeholder).width > room + 0.5) out.add(`잘림 ${where(el)} "${el.placeholder}"`);
   }
   return [...out];
@@ -68,6 +86,7 @@ type Fiber = { tag: number; return: Fiber | null; memoizedProps: { hitSlop?: num
  * 안드로이드의 규칙(TouchTargetHelper)대로 셈한다: 넘친 것을 자르는 조상의 밖은 닿지 않고, 겹치면 위에 그린 것이 받는다.
  * 위에 그린 것은 zIndex 가 크거나, 같으면 뒤에 오는 것이다. 덮이고 남은 자리에서는 짧은 변이 가장 긴 네모를 낸다.
  * 더 밀어야 다 보이는 것과 창이 덮은 뒤 화면(aria-hidden)은 내지 않는다. 밀 수 없는데 잘린 것은 잘린 크기로 낸다.
+ * 글꼴을 기다리지 않는다. 화면을 막 열었으면 `overflowing` 뒤에 부른다.
  */
 export function touchTargets(): { name: string; left: number; top: number; right: number; bottom: number; width: number; height: number }[] {
   const HOST = 5; // React 가 화면 요소에 붙이는 번호(HostComponent)

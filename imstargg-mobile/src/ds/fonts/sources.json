@@ -1,4 +1,15 @@
 {
- "KoBrawlGothic-subset.woff2": "1f846c37a790d1867e0aed213435f333d819a5da625f6d9e8713e74b45fb89e5",
- "PretendardVariable-subset.woff2": "72fa5037bd3f61d8fd88a4f41ed2527260196535fdec2fe882a8ac32153a9f88"
+ "sources": {
+  "KoBrawlGothic-subset.woff2": "1f846c37a790d1867e0aed213435f333d819a5da625f6d9e8713e74b45fb89e5",
+  "PretendardVariable-subset.woff2": "72fa5037bd3f61d8fd88a4f41ed2527260196535fdec2fe882a8ac32153a9f88"
+ },
+ "built": {
+  "ImstarggSans-400.ttf": "a022d9c762a3efe0f1b46354df771e793f2e6bccabb1b5777fbf0bf64e166ae5",
+  "ImstarggSans-500.ttf": "54709edac96e6031302cf569a4ec9070104b7fcdfa4851b46a811e7c03ee85db",
+  "ImstarggSans-600.ttf": "5f698b51880f4768d8e0d290f3bd2b582bd2736c84f558ec3ca98704e4c61361",
+  "ImstarggSans-700.ttf": "3714faf3154ddcb0e1268569125673c6f0ed8a835f3fb0ab4f017859f1de94e7",
+  "ImstarggSans-800.ttf": "92994e4615918521eb377617e87fb87e8c5479a08bd0c985d73861a7f3fd9cef",
+  "KoBrawlGothic40.otf": "aa16247e6bc8b0e9401147aee6698370b65737336cdf635f07435fb304a58a95",
+  "gameAdvance.json": "112f9792866fa18998a86efd89d0bb66bfc5277ef4121483f5a256f7c520ae89"
+ }
 }

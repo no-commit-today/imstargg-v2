@@ -136,8 +136,12 @@ function textStyle({ fontSize, lineHeight, fontWeight, letterSpacing = "0" }) {
   };
 }
 
+/** 글자를 읽은 선택자. 끝에서 앱만 달리 정한 글자가 없는지 견준다. */
+const textSelectors = new Set();
+
 /** 글자 토큰에 없고 부품의 CSS 에만 있는 글자. 한 요소에 걸리는 규칙을 차례로 겹친다(뒤가 이긴다). 굵기를 정하지 않으면 CSS 의 처음 값 400 이다. */
 function textFrom(...selectors) {
+  selectors.forEach((selector) => textSelectors.add(selector));
   const decls = Object.assign({ "font-weight": "400" }, ...selectors.map(rule));
   const read = (prop) => {
     if (!decls[prop]) throw new Error(`bundle.css 의 '${selectors.join("' · '")}' 에 ${prop} 이 없다`);
@@ -310,6 +314,20 @@ if (gone.length) throw new Error(`SKIP 의 이름이 디자인 시스템에 없�
 // 티어 · 희귀도 · 모드는 짝(bg · ink)으로 넣으므로 한쪽만 생기면 저절로 들어오지 않는다
 const missed = [...COLORS.keys()].filter((name) => !SKIP.has(name) && !taken.has(name));
 if (missed.length) throw new Error(`어느 묶음에도 없는 색이다. 묶음이나 SKIP 에 넣는다: ${missed.join(", ")}`);
+
+// ── 앱만 다른 글자 ─────────────────────────────────────────
+
+// 디자인 시스템은 앱에서만 다른 모양을 `[data-platform]` 규칙에 둔다. 위에서 읽은 글자를 거기서 바꾸면 앱이 옛것으로 남는다
+const classesOf = (selector) => selector.match(/\.[\w-]+/g) ?? [];
+const textClasses = new Set([...textSelectors].flatMap(classesOf));
+/** 규칙이 걸리는 요소의 클래스. 끝이 태그면 바로 앞의 것이다: `.a .b > mark` → .b */
+const targetClasses = (selector) => classesOf(selector.split(/[ >+~]+(?![^(]*\))/).findLast((part) => part.includes(".")) ?? "");
+for (const [head, decls] of RULES) {
+  const props = ["font-size", "line-height", "font-weight", "letter-spacing"].filter((prop) => decls[prop]);
+  const platform = head.split(/, ?(?![^(]*\))/).filter((selector) => selector.startsWith("[data-platform"));
+  if (!props.length || textSelectors.has(head) || !platform.flatMap(targetClasses).some((name) => textClasses.has(name))) continue;
+  throw new Error(`bundle.css 의 '${head}' 이 앱의 글자를 따로 정한다: ${props.join(", ")}. 이 규칙을 읽지 않으므로 그 클래스를 읽는 textFrom 에 함께 적는다`);
+}
 
 // ── 쓰기 ───────────────────────────────────────────────────
 

@@ -515,6 +515,8 @@ test("200줄의 끝까지 세게 내려도 마지막 줄이 온전하고 제스�
 });
 
 test("랭킹은 좁은 화면과 큰 글자에서도 넘치지 않고 누르는 범위가 48 이상이다", async ({ page }) => {
+  // 바쁜 컴퓨터에서는 조합 하나가 5초를 넘는다
+  test.setTimeout(90_000);
   for (const [width, scale] of [[320, 1], [320, 1.3], [360, 1], [360, 1.3], [412, 1], [412, 1.3]] as const) {
     await page.setViewportSize({ width, height: 915 });
     await openSpecimen(page, "screen/ranking", `?font-scale=${scale}`);
@@ -530,8 +532,12 @@ test("랭킹은 좁은 화면과 큰 글자에서도 넘치지 않고 누르는 
       const small = (await page.evaluate(touchTargets)).filter((target) => target.width < 48 || target.height < 48);
       expect.soft(small, `${width} · ${scale}배 · ${type}`).toEqual([]);
     }
+    const length = () => page.getByTestId("scroll").evaluate((el) => el.scrollHeight);
+    const before = await length();
     await moveTo(page, 1_000_000);
     await expect(rankingRow(page, 200)).toBeInViewport({ ratio: 1 });
+    // 줄 높이를 틀리게 알리면 줄을 그릴 때마다 화면의 길이가 바뀐다
+    expect.soft(await length(), `${width} · ${scale}배 · 화면의 길이`).toBe(before);
     await check("세 자리 순위");
   }
 });
@@ -548,12 +554,15 @@ test("줄을 누르면 열리고, 줄에서 밀기 시작하면 밀리기만 한
 // 눈으로 보는 그림. 부품마다 한 장: 이름 · 시안 · 앱
 for (const part of parts) {
   test(`${part} 를 나란히 찍는다`, async ({ page, context }) => {
+    const specimens = ids.filter((id) => partOf(id) === part);
+    // 견본마다 두 화면을 차례로 연다
+    test.setTimeout(30_000 + specimens.length * 5_000);
     const board = await context.newPage();
     // 화면의 견본은 헤더나 붙은 줄만 재지만 그림은 화면째로 본다
     const shot = async (one: Locator) =>
       `<img style="max-width:100%;outline:1px dotted" src="data:image/png;base64,${(await (part === "screen" ? one.page() : one).screenshot({ animations: "disabled" })).toString("base64")}">`;
     let rows = "";
-    for (const id of ids.filter((other) => partOf(other) === part)) {
+    for (const id of specimens) {
       const place = PLACES[id]!;
       const design = "none" in place ? `<i>${place.none}</i>` : await shot(await openBoard(board, place));
       rows += `<b>${id}</b><div>${design}</div><div>${await shot(await openSpecimen(page, id))}</div>`;
@@ -570,6 +579,7 @@ for (const part of parts) {
 for (const width of [360, 412]) {
   for (const scale of [1, 1.3]) {
     test(`폭 ${width} · 글자 ${scale}배에서 넘치지 않는다`, async ({ page }) => {
+      test.setTimeout(30_000 + separate.length * 5_000);
       const query = `?font-scale=${scale}`;
       const allowed = Object.keys(ELLIPSIZED).map((text) => `"${text}"`);
       const check = async (what: string) => {

@@ -60,6 +60,10 @@ def save_game() -> None:
     write_json("gameAdvance.json", {"base": base, "other": {chr(code): width for code, width in sorted(widths.items()) if width != base}})
 
 
+def sha256_of(*paths: Path) -> dict:
+    return {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in paths}
+
+
 def write_json(name: str, value: dict) -> None:
     (OUT / name).write_text(json.dumps(value, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
@@ -68,7 +72,8 @@ if __name__ == "__main__":
     for weight in WEIGHTS:
         save_sans(weight)
     save_game()
+    built = sorted(OUT.glob("*.[to]tf"))
     # check-fonts.mjs 가 견준다
-    write_json("sources.json", {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in (GAME_SOURCE, SANS_SOURCE)})
-    for path in sorted(OUT.glob("*.[to]tf")):
+    write_json("sources.json", {"sources": sha256_of(GAME_SOURCE, SANS_SOURCE), "built": sha256_of(*built, OUT / "gameAdvance.json")})
+    for path in built:
         print(f"{path.name}: {path.stat().st_size / 1024:.0f} KB")

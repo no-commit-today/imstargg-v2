@@ -1,4 +1,4 @@
-import { createContext, use, useEffect, useId, useLayoutEffect, type ReactNode, type RefObject } from "react";
+import { createContext, use, useEffect, useId, useLayoutEffect, useState, type ReactNode, type RefObject } from "react";
 import { Pressable, StyleSheet, type HostInstance, type ViewStyle } from "react-native";
 import { Surface } from "~/ds/Surface";
 import { colors, shadows } from "~/ds/tokens";
@@ -35,7 +35,10 @@ export type OverlayProps = {
 export function Overlay({ onClose, opener, start, scrim = false, children }: OverlayProps) {
   const id = useId();
   const { put, remove } = useOverlayRoot();
-  const screenShown = use(ScreenShownContext);
+  const shownNow = use(ScreenShownContext);
+  // 멈춘 화면은 돌아와서야 닫는 일을 하므로, 열릴 때 가려져 있었는지를 남겨 둔다
+  const [openedShown] = useState(shownNow);
+  const screenShown = shownNow && openedShown;
   // 이동한 뒤에 앞 화면에서 연 창은 새 화면 위에 올리지 않고 닫는다
   useEffect(() => {
     if (!screenShown) onClose();
