@@ -1,8 +1,8 @@
 /**
- * 견주지 않을 것과 까닭. box 부품의 폭과 높이 · color 모든 색 · weight 글자 굵기 · fills 바탕과 테두리 · marks 아이콘과 그림.
+ * 견주지 않을 것과 까닭. box 부품의 폭과 높이 · color 모든 색 · weight 글자 굵기 · room 글을 적을 수 있는 폭 · fills 바탕과 테두리 · marks 아이콘과 그림.
  * 글과 글의 자리 · 크기는 늘 견준다.
  */
-export type Skip = Partial<Record<"box" | "color" | "weight" | "fills" | "marks", string>>;
+export type Skip = Partial<Record<"box" | "color" | "weight" | "room" | "fills" | "marks", string>>;
 
 type Shown = {
   /** 견본 안에서 누를 것의 이름. 견주기 · 넘침 · 누르는 범위 · 찍기를 누른 채로 한다. at 이 접는 카드면 시안도 펼친다. */
@@ -240,6 +240,16 @@ export const PLACES: Record<string, Place> = {
   // 창의 자리와 면은 parts.spec.ts 가 따로 잰다
   "dialog/table": { board: "AppMatchups", at: ".isg-dialog", press: "전체 보기", find: "dialog", skip: { fills: ROW_FILLS } },
 
+  "home/hero": { board: "AppHome", at: ".isg-home", skip: { room: "시안은 입력 칸이고 앱은 검색 화면으로 가는 링크다" } },
+  "home/section": { board: "AppHome", at: ".isg-strip__head", skip: { box: "시안의 머리는 버튼의 여백 12 까지 잰다" } },
+  "home/rotation": { board: "AppHome", at: ".isg-nowrail" },
+  "home/rotation-few": { none: "시안의 이벤트는 아홉이고 모두 진행 중이다" },
+  "home/rotation-long": { none: "시안에 176 을 넘는 이름이 없다" },
+  "home/rotation-loading": { board: "AppLoadingHome", at: ".isg-nowrail" },
+  "home/top": { board: "AppHome", at: ".isg-best" },
+  "home/top-few": { none: "시안은 셋이 다 있다" },
+  "home/top-loading": { board: "AppLoadingHome", at: ".isg-best" },
+
   "tag-guide/player": { board: "AppTagGuide", at: ".isg-dialog", press: "태그 찾는 법", find: "dialog" },
   "tag-guide/club": { board: "AppTagGuide?kind=club", at: ".isg-dialog", press: "태그 찾는 법", find: "dialog" },
   // 복사한 뒤의 그림은 2초만 보여 TagCopyButton.test.tsx 가 본다
@@ -263,6 +273,7 @@ export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "braw
 /** … 로 줄어들어도 되는 글과 까닭. 부품이 아니라 글로 적어 다른 글의 말줄임은 잡는다. 두 글자 이름은 적지 않는다. */
 export const ELLIPSIZED: Record<string, string> = {
   "5대5 클린 아웃": "폭 360 인 화면의 이벤트 카드보다 길다",
+  "끝없이 펼쳐진 모래 언덕": "이벤트 카드는 폭 176 에서 멈춘다",
   "엘 프리모": "폭 360 에 글자를 키우면 브롤러 목록의 네 글자 이름은 줄어든다",
   "P11 · 1,248": "폭 360 에 글자를 키우면 시안의 보유 브롤러도 작은 줄이 잘린다. 화면을 만들 때 정한다",
   "P10 · 918": "위와 같다",

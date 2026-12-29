@@ -12,7 +12,7 @@ export function differences(design: Measured, mobile: Measured, skip: Skip = {})
   const near = (want: unknown, got: unknown): boolean =>
     Array.isArray(want) ? Array.isArray(got) && want.every((value, i) => near(value, got[i])) : Math.abs(Number(want) - Number(got)) <= TOLERANCE;
   const compare = (where: string, name: string, want: unknown, got: unknown) => {
-    if ((name === "color" && skip.color) || (name === "weight" && skip.weight)) return;
+    if ((name === "color" && skip.color) || (name === "weight" && skip.weight) || (name === "room" && skip.room)) return;
     const same = LENGTHS.has(name) ? near(want, got) : want === got;
     if (!same) out.push(`${where}${name}: 시안 ${show(want)} · 앱 ${show(got)}`);
   };

@@ -251,6 +251,26 @@ test("일곱 자리 전투 수가 앞 숫자와 겹치지 않는다", async ({ p
   }
 });
 
+test("이벤트가 셋이거나 브롤러가 둘이어도 카드의 폭이 그대로다", async ({ page }) => {
+  const widths = async (id: string) =>
+    (await openSpecimen(page, id)).getByRole("link").evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().width));
+  // 폭 380 을 사이 8 로 나눈 둘
+  expect(await widths("home/rotation-few")).toEqual([186, 186, 186]);
+  const three = await widths("home/top");
+  expect(three).toHaveLength(3);
+  expect(await widths("home/top-few")).toEqual(three.slice(0, 2));
+});
+
+test("긴 맵 이름의 카드는 폭 176 에서 끝이 줄어든다", async ({ page }) => {
+  // 이름의 폭에만 글자 배율을 곱한다
+  for (const [scale, width] of [[1, 176], [1.3, 48 + 128 * 1.3]] as const) {
+    const card = (await openSpecimen(page, "home/rotation-long", `?font-scale=${scale}`)).getByRole("link").first();
+    expect((await card.boundingBox())!.width, `${scale}배`).toBeCloseTo(width, 1);
+    const isCut = await card.getByText("끝없이 펼쳐진 모래 언덕").evaluate((name) => name.scrollWidth > name.clientWidth);
+    expect(isCut, `${scale}배`).toBe(true);
+  }
+});
+
 test("머리는 헤더 바로 아래에서 화면 폭을 다 쓰고, 표는 시안처럼 좌우 16 을 비운다", async ({ page, context }) => {
   const across = async (one: Locator) => {
     const { x, width } = (await one.boundingBox())!;
