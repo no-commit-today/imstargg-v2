@@ -2,7 +2,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { runSearch, type SearchView } from "@/features/search/runSearch";
 import { recheckOnline } from "~/platform/queryManagers";
-import { RESULT_LIMIT, resultFetchers } from "./fetchers";
+import { RESULT_LIMIT } from "~/queries/search";
+import { resultFetchers } from "./fetchers";
 
 interface SearchResult {
   /** 받기 전에는 없다. 다시 받는 동안에는 앞 결과다. */

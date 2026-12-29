@@ -1,7 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { runSearch, type SearchView } from "@/features/search/runSearch";
-import { PREVIEW_LIMIT, previewFetchers } from "./fetchers";
+import { PREVIEW_LIMIT } from "~/queries/search";
+import { previewFetchers } from "./fetchers";
 
 const PAUSE_MS = 200;
 

@@ -1,8 +1,9 @@
 import tags from "@fixtures/tags.json";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import { Activity, Profiler, useLayoutEffect, useState, type ReactNode } from "react";
 import { Keyboard, View } from "react-native";
+import { queryKeys } from "@/domains/queryKeys";
 import type { RenewalResponse, RenewalStatus } from "@/domains/renewal/dto";
 import type { RenewalType } from "@/domains/renewal/model";
 import { renewalQueries } from "@/domains/renewal/queries";
@@ -257,6 +258,27 @@ describe("누른 뒤", () => {
     expect(shown()).toEqual([PLAYER.ready, PLAYER.running]);
     expect(count(REQUEST)).toBe(1);
     expect(count(PROFILE)).toBe(2);
+  });
+
+  test.each(["player", "club"] as const)("불러오면 그 태그로 찾아 둔 %s 의 0건도 낡고, 다른 글로 찾은 것은 그대로다", async (type) => {
+    serve();
+    let client!: QueryClient;
+    const Probe = () => {
+      const found = useQueryClient();
+      useLayoutEffect(() => void (client = found), [found]);
+      return null;
+    };
+    await renderScreen(<><Probe /><Stack /></>);
+    const keys = ([[TAGS[type], 5], [TAGS[type], 20], ["콜트", 20]] as const).map(([text, limit]) => queryKeys[type].search(text, limit));
+    for (const key of keys) client.setQueryData(key, { content: [], hasNext: false });
+    const stale = () => keys.map((key) => client.getQueryState(key)?.isInvalidated);
+    await visit(type);
+    await press();
+    expect(stale()).toEqual([false, false, false]);
+    finish();
+    await pass(5000);
+    expect(look()).toEqual(LOADED);
+    expect(stale()).toEqual([true, true, false]);
   });
 
   test("한 박자에 두 번 눌러도 요청은 한 번이다", async () => {

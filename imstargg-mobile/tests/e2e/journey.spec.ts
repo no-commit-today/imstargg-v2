@@ -73,6 +73,28 @@ test("기록이 없는 플레이어를 불러오면 머리와 전투가 보인�
   await expect(battles(page).first()).toBeVisible();
 });
 
+test("불러온 뒤 결과로 돌아오면 불러오기가 아니라 그 플레이어의 줄이고, 같은 태그를 다시 쳐도 그렇다", async ({ page }) => {
+  const row = new RegExp(`^${NEW}, ${tags.playerNew}`);
+  const load = `${tags.playerNew} 플레이어 불러오기`;
+  await page.goto("/search");
+  const field = page.getByRole("searchbox", { name: "통합 검색" }).filter({ visible: true });
+  // 미리보기도 0건을 받아 둔다
+  await field.fill(tags.playerNew);
+  await expect(link(page, load)).toBeVisible();
+  await page.keyboard.press("Enter");
+  await link(page, load).click();
+  await button(page, load).click();
+  await expect(heading(page, NEW)).toBeVisible();
+
+  await page.goBack();
+  await expect(link(page, row)).toBeVisible();
+  await expect(link(page, load)).toHaveCount(0);
+  await page.goBack();
+  await field.fill(tags.playerNew);
+  await expect(link(page, row)).toBeVisible();
+  await expect(link(page, load)).toHaveCount(0);
+});
+
 test("새로 고쳐도 최근 검색이 남는다", async ({ page }) => {
   await loadNew(page);
   await page.goBack();

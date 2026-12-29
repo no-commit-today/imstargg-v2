@@ -14,7 +14,7 @@ import type { RecentEntry, RecentType } from "@/lib/recentEntry";
 import { routes } from "@/lib/routes";
 import { isTagQuery, normalizeTag } from "@/lib/tag";
 import type { Rarity } from "~/ds/BrawlerAvatar";
-import { PREVIEW_LIMIT } from "./fetchers";
+import { PREVIEW_LIMIT } from "~/queries/search";
 import { brawlerLabel, clubLabel, eventLabel, loadLabel, playerLabel } from "./rowText";
 import type { FoundProfile } from "./seedProfile";
 

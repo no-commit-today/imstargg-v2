@@ -11,6 +11,7 @@ import { isValidTag } from "@/lib/tag";
 import { Button } from "~/ds/Button";
 import { SearchField } from "~/ds/SearchField";
 import { PageState } from "~/ds/StateView";
+import { tagSearchKeys } from "~/queries/search";
 import { isRequesting } from "./isRequesting";
 
 const NAMES = { player: "플레이어", club: "클럽" } as const;
@@ -60,9 +61,11 @@ function Renewable({ onRequest, ...entity }: Props) {
   });
 
   const finished = renewal.type === "completed" && sawActive;
-  // 거절되거나 답을 잃은 요청은 실패로 5분 남는다. 그래도 불러왔으면 지워, 이어서 뜨는 머리가 '갱신하지 못했어요' 로 시작하지 않게 한다
   useEffect(() => {
     if (!finished) return;
+    // 찾았을 때의 0건은 60초 동안 새것이다. 두면 뒤로 간 결과가 방금 불러온 것을 또 불러오라고 한다
+    for (const queryKey of tagSearchKeys(type, tag)) void client.invalidateQueries({ queryKey });
+    // 거절되거나 답을 잃은 요청은 실패로 5분 남는다. 그래도 불러왔으면 지워, 이어서 뜨는 머리가 '갱신하지 못했어요' 로 시작하지 않게 한다
     const cache = client.getMutationCache();
     for (const failed of cache.findAll({ mutationKey: queryKeys[type].renewal(tag), status: "error" })) cache.remove(failed);
   }, [finished, client, type, tag]);

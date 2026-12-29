@@ -8,11 +8,6 @@ import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import type { SearchFetchers } from "@/features/search/runSearch";
 import type { SliceResponse } from "@/lib/http/types";
 
-/** 미리보기의 묶음마다 보이는 줄 수. 공유 쿼리 `searchPreview` 가 받는 수와 같다. */
-export const PREVIEW_LIMIT = 5;
-/** 결과에서 플레이어와 클럽을 한 번에 받는 수. 공유 쿼리 `search` 가 받는 수와 같다. */
-export const RESULT_LIMIT = 20;
-
 /** 다시 받지 못하면 받아 둔 값을 쓴다. 보던 줄이 실패로 바뀌지 않는다. */
 const orKept = <T>(client: QueryClient, key: QueryKey, received: Promise<T>): Promise<T> =>
   received.catch((error: unknown) => {
