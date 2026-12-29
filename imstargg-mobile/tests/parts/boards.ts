@@ -237,9 +237,13 @@ export const PLACES: Record<string, Place> = {
   // 고지 글은 parts.spec.ts 가 따로 견준다
   "footer/all": { none: "링크 사이는 운영 웹을 따르고, 소개와 의견 보내기는 갈 곳이 생길 때 넣는다" },
 
-  // 창의 자리와 면은 parts.spec.ts 가 따로 잰다. 태그 찾는 법은 내용이 달라 머리만 견준다
-  "dialog/tag-guide": { board: "AppTagGuide", at: ".isg-dialog__head", press: "태그 찾는 법", find: "dialog-head" },
+  // 창의 자리와 면은 parts.spec.ts 가 따로 잰다
   "dialog/table": { board: "AppMatchups", at: ".isg-dialog", press: "전체 보기", find: "dialog", skip: { fills: ROW_FILLS } },
+
+  "tag-guide/player": { board: "AppTagGuide", at: ".isg-dialog", press: "태그 찾는 법", find: "dialog" },
+  "tag-guide/club": { board: "AppTagGuide?kind=club", at: ".isg-dialog", press: "태그 찾는 법", find: "dialog" },
+  // 복사한 뒤의 그림은 2초만 보여 TagCopyButton.test.tsx 가 본다
+  "tag-copy/idle": { board: "AppPlayer", at: ".isg-profile__tagline > .isg-btn" },
 
   "screen/home": { board: "AppHome", at: ".isg-header", find: "header" },
   "screen/search": { board: "AppSearchRecent", at: ".isg-header", find: "header" },

@@ -142,7 +142,7 @@ test("대화상자의 면이 시안과 같고, 화면 끝에서 멈추고 본문
     return { width, left, right: innerWidth - right, top, bottom: innerHeight - bottom, borderRadius, border, backgroundColor, boxShadow };
   };
   const board = await context.newPage();
-  for (const [id, name, widest, low] of [["dialog/tag-guide", "AppTagGuide", 448, 220], ["dialog/table", "AppMatchups", 640, 340]] as const) {
+  for (const [id, name, widest, low] of [["tag-guide/player", "AppTagGuide", 448, 220], ["dialog/table", "AppMatchups", 640, 340]] as const) {
     const design = await (await openBoard(board, { board: name, at: ".isg-dialog" })).evaluate(frame);
     await openSpecimen(page, id);
     const dialog = page.getByTestId("dialog");
@@ -167,6 +167,18 @@ test("대화상자의 면이 시안과 같고, 화면 끝에서 멈추고 본문
 
     await page.mouse.click(206, roomy.top / 2);
     await expect(dialog, `${id}: 창 밖을 누르면 닫힌다`).toHaveCount(0);
+  }
+});
+
+test("태그 찾는 법은 좁은 화면과 큰 글자에서도 마지막 그림까지 밀린다", async ({ page }) => {
+  for (const [width, scale] of [[360, 1], [360, 1.3], [412, 1], [412, 1.3]] as const) {
+    await page.setViewportSize({ width, height: 640 });
+    const dialog = await openSpecimen(page, "tag-guide/club", `?font-scale=${scale}`);
+    const last = dialog.getByRole("img", { name: "클럽 정보 화면의 클럽 태그" });
+    await expect(last, `${width} · ${scale}배`).not.toBeInViewport({ ratio: 1 });
+    await page.mouse.move(width / 2, 320);
+    await page.mouse.wheel(0, 2000);
+    await expect(last, `${width} · ${scale}배`).toBeInViewport({ ratio: 1 });
   }
 });
 

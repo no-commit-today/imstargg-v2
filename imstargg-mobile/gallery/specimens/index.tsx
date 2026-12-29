@@ -11,7 +11,7 @@ import { FilterBar } from "~/ds/FilterBar";
 import { GameImage } from "~/ds/GameImage";
 import { GameText } from "~/ds/GameText";
 import { HighlightText } from "~/ds/HighlightText";
-import { Icon, type IconName } from "~/ds/Icon";
+import { Icon } from "~/ds/Icon";
 import { MetricDescription } from "~/ds/MetricDescription";
 import { ModeTile } from "~/ds/ModeTile";
 import { AnchoredOverlay } from "~/ds/overlay/AnchoredOverlay";
@@ -28,6 +28,8 @@ import { TierBadge } from "~/ds/TierBadge";
 import { colors, space, surfaceColors, tierColors } from "~/ds/tokens";
 import { TOUCH_MIN } from "~/ds/touch";
 import { Footer } from "~/features/screen/Footer";
+import { TagCopyButton } from "~/features/tag-copy/TagCopyButton";
+import { TagGuideButton } from "~/features/tag-guide/TagGuideButton";
 import { ENEMY_TABLE, TABLES } from "./table";
 
 /** 글자 묶음마다 시안의 색과 글. 게임 결 글자는 이 부품으로 그리지 않는다. */
@@ -92,15 +94,15 @@ const Opener = ({ label, onPress, ref }: { label: string; onPress: () => void; r
   </Pressable>
 );
 
-type OpeningDialogProps = { label: string; icon?: IconName; title: string; table?: boolean; children: ReactNode };
+type OpeningDialogProps = { label: string; title: string; table?: boolean; children: ReactNode };
 
 /** 누르면 대화상자가 열린다. */
-function OpeningDialog({ label, icon, title, table, children }: OpeningDialogProps) {
+function OpeningDialog({ label, title, table, children }: OpeningDialogProps) {
   const opener = useRef<HostInstance>(null);
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button ref={opener} variant="text" icon={icon} onPress={() => setOpen(true)}>{label}</Button>
+      <Button ref={opener} variant="text" onPress={() => setOpen(true)}>{label}</Button>
       {open ? <Dialog title={title} table={table} opener={opener} onClose={() => setOpen(false)}>{children}</Dialog> : null}
     </>
   );
@@ -663,8 +665,14 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
   },
   table: TABLES,
   dialog: {
-    "tag-guide": <OpeningDialog label="태그 찾는 법" icon="circle-question-mark" title="태그 찾는 법">{TAG_TYPES}</OpeningDialog>,
     table: <OpeningDialog label="전체 보기" title="콜트에게 어려운 상대" table>{ENEMY_TABLE}</OpeningDialog>,
+  },
+  "tag-guide": {
+    player: <TagGuideButton />,
+    club: <TagGuideButton initialType="club" />,
+  },
+  "tag-copy": {
+    idle: <Surface name="profile"><TagCopyButton tag="#88J8Q9RPV" /></Surface>,
   },
   "anchored-overlay": {
     start: <OpeningAnchored label="트로피 1,000+" text="트로피 1,000+" />,
