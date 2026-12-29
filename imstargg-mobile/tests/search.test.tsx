@@ -1,7 +1,8 @@
 import players from "@fixtures/players.json";
 import tags from "@fixtures/tags.json";
+import { useQuery } from "@tanstack/react-query";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useLayoutEffect } from "react";
 import { AccessibilityInfo, Platform } from "react-native";
 import type { RecentInput } from "@/features/search/recentOf";
@@ -10,8 +11,12 @@ import { toUrlPath } from "@/lib/tag";
 import SearchRoute from "~/app/search";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
 import { addRecent, clearRecents } from "~/platform/recents";
+import { useFreshOnOpen } from "~/platform/useFreshOnOpen";
+import { clubProfile } from "~/queries/club";
+import { playerProfile } from "~/queries/player";
 import { mockApi, requestsOf } from "./setup/api";
-import { clubReplies, COLT, playerReplies, searchReplies } from "./setup/replies";
+import { layOutList } from "./setup/render";
+import { clubReplies, COLT, manyColts, playerReplies, searchReplies } from "./setup/replies";
 import { goBack, openAt, press, wait } from "./setup/router";
 
 // ds/motion 은 읽힐 때 한 번만 듣기 시작한다. 시험 사이에 mock 의 기록이 비워져도 되게 여기서 받아 둔다
@@ -26,7 +31,16 @@ const Search = () => {
   useLayoutEffect(() => void Promise.resolve().then(() => onShow?.()), []);
   return <SearchRoute />;
 };
-const ROUTES = { index: Page, search: Search, "players/[tag]": Page, "clubs/[tag]": Page };
+/** 상세에 그려진 이름마다. 답을 기다리면 "기다림", 저장된 적 없으면 "없음" 이다. */
+const detailNames: string[] = [];
+/** 상세를 대신한다. 열 때마다 새로 받고, 받아 둔 값은 먼저 그린다. */
+function useDetail(query: { data?: { name: string } | null }) {
+  useLayoutEffect(() => void detailNames.push(query.data === undefined ? "기다림" : (query.data?.name ?? "없음")), [query.data]);
+  return <Page />;
+}
+const PlayerDetail = () => useDetail(useQuery({ ...playerProfile(useLocalSearchParams<{ tag: string }>().tag), staleTime: useFreshOnOpen() }));
+const ClubDetail = () => useDetail(useQuery({ ...clubProfile(useLocalSearchParams<{ tag: string }>().tag), staleTime: useFreshOnOpen() }));
+const ROUTES = { index: Page, search: Search, "players/[tag]": PlayerDetail, "clubs/[tag]": ClubDetail };
 
 const realTick = setImmediate;
 /** act 없이 돌아온다. act 는 그린 뒤에 할 일까지 한 번에 끝내 그사이의 그림이 드러나지 않는다. */
@@ -90,6 +104,7 @@ beforeEach(() => {
   jest.replaceProperty(Platform, "OS", "android");
   clearRecents();
   onShow = null;
+  detailNames.length = 0;
 });
 
 test("보내면 쌓이고, 뒤로 가면 빈 칸과 최근 검색, 한 번 더 가면 앞 화면이다", async () => {
@@ -240,6 +255,120 @@ test("결과의 줄을 누르면 넘어가는 동안 그대로이고, 뒤로 오
   expect(found()).toEqual(RESULT);
   // 받은 지 60초가 안 됐다
   expect(requestsOf(api)).toHaveLength(before);
+});
+
+test.each([["미리보기", "/search"], ["결과", "/search?q=콜트"]])("%s에서 연 플레이어는 첫 그림에 이름이 있고 열면서 다시 받는다", async (from, url) => {
+  await open("/");
+  const [playerPath, clubPath] = ["/v1/players/%23VP2GQ0LYC", "/v1/clubs/%232PQ9L8YV"];
+  // 앞서 열었을 때는 저장된 적 없는 플레이어였다
+  replies[playerPath] = () => new Response(null, { status: 404 });
+  await act(async () => router.navigate(routes.player(COLT.player.tag)));
+  await wait(100);
+  expect(detailNames.splice(0)).toEqual(["기다림", "없음"]);
+  await back();
+
+  replies[playerPath] = { ...COLT.player, name: "그새 바꾼 이름" };
+  replies[clubPath] = { ...COLT.club, name: "그새 바꾼 모임" };
+  await act(async () => router.navigate(url));
+  for (const [label, path, names] of [
+    [RESULT[2]!, playerPath, ["콜트장인", "그새 바꾼 이름"]],
+    [RESULT[3]!, clubPath, ["콜트 연구회", "그새 바꾼 모임"]],
+  ] as const) {
+    if (from === "미리보기") await fireEvent.changeText(field(), "콜트");
+    await wait(300);
+    const before = requestsOf(api).length;
+    await press("link", label);
+    await wait(100);
+    expect(detailNames.splice(0)).toEqual(names);
+    expect(requestsOf(api)[before]).toBe(`GET ${path}`);
+    await back();
+  }
+});
+
+test.each([["2pq9l8yv", "미리보기"], ["2pq9l8yv", "결과"], ["#2pq9l8yv", "미리보기"], ["#2pq9l8yv", "결과"]])("%s 로 찾은 클럽도 %s에서 첫 그림에 이름이 있다", async (tag, from) => {
+  await open("/search");
+  Object.assign(replies, ...([5, 20] as const).flatMap((limit) => [searchReplies("2pq9l8yv", {}, limit), searchReplies("#2PQ9L8YV", { clubs: [COLT.club] }, limit)]));
+  if (from === "미리보기") await fireEvent.changeText(field(), tag);
+  else await send(tag);
+  await wait(500);
+  await press("link", RESULT[3]!);
+  expect(detailNames.splice(0)).toEqual(["콜트 연구회"]);
+});
+
+test("상세에서 새로 받은 값은 더 보기 뒤에 다시 열어도 앞 값으로 돌아가지 않는다", async () => {
+  await open("/");
+  const [first, ...rest] = manyColts.players(23);
+  Object.assign(replies, searchReplies("콜트", { players: [first!, ...rest] }, 20), { [`/v1/players/${toUrlPath(first!.tag)}`]: { ...first, name: "그새 바꾼 이름" } });
+  await act(async () => router.navigate(routes.search("콜트")));
+  await wait(100);
+  await layOutList();
+  await wait(1_000);
+  await press("link", /^콜트1, /);
+  await wait(100);
+  expect(detailNames.splice(0)).toEqual(["콜트1", "그새 바꾼 이름"]);
+  await back();
+  await wait(1_000);
+  await press("button", "더 보기");
+  await wait(1_000);
+  await press("link", /^콜트1, /);
+  await wait(100);
+  expect(detailNames.splice(0)).toEqual(["그새 바꾼 이름"]);
+});
+
+test("더 본 뒤 상세에 갔다 와도 더 본 줄이 그대로다", async () => {
+  await open("/");
+  Object.assign(replies, searchReplies("콜트", { ...FOUND, players: manyColts.players(23) }, 20));
+  await act(async () => router.navigate(routes.search("콜트")));
+  await wait(100);
+  await layOutList();
+  await wait(1_000);
+  await press("button", "더 보기");
+  await wait(1_000);
+  const all = found();
+  expect(all).toHaveLength(26);
+  const shown: unknown[] = [];
+  onShow = () => shown.push(found());
+  for (const [away, asked] of [[1_000, []], [61_000, ["0", "20"]]] as const) {
+    await press("link", /^콜트23, /);
+    await act(async () => void (await jest.advanceTimersByTimeAsync(away)));
+    // 넘어가는 동안 아래에 보이는 화면이다
+    expect(found({ includeHiddenElements: true })).toEqual(all);
+    const before = requestsOf(api).length;
+    shown.length = 0;
+    await backFrameByFrame();
+    expect(shown).toEqual([all]);
+    await wait(1_000);
+    expect(found()).toEqual(all);
+    // 60초가 지났으면 본 쪽까지 다시 받는다
+    const offsets = requestsOf(api).slice(before).flatMap((line) => /player\/search.*offset=(\d+)/.exec(line)?.[1] ?? []);
+    expect([away, offsets]).toEqual([away, asked]);
+  }
+});
+
+test("받는 중에 다른 글을 찾고 돌아와도 실패로 바뀌지 않는다", async () => {
+  await open("/");
+  const [playersPath, clubsPath] = Object.keys(searchReplies("콜트", {}, 20));
+  const opens: (() => void)[] = [];
+  for (const path of [playersPath!, clubsPath!]) {
+    const body = replies[path]!;
+    replies[path] = () => new Promise<Response>((resolve) => void opens.push(() => resolve(Response.json(body))));
+  }
+  await act(async () => router.navigate(routes.search("콜트")));
+  await wait(100);
+  expect(screen.getByTestId("search-panel")).toBeBusy();
+  await send("쉘리");
+  await wait(1_000);
+
+  const failures = () => screen.queryAllByText(/불러오지 못했어요$/).length;
+  const shown: unknown[] = [];
+  onShow = () => shown.push({ failures: failures(), waiting: screen.queryByTestId("search-panel") !== null });
+  await backFrameByFrame();
+  expect(shown).toEqual([{ failures: 0, waiting: true }]);
+  await wait(1_000);
+  expect(failures()).toBe(0);
+  await act(async () => opens.forEach((answer) => answer()));
+  await wait(100);
+  expect(found()).toEqual(RESULT);
 });
 
 test("60초가 지나 결과로 돌아오면 앞 결과를 둔 채 다시 받아 바꾼다", async () => {

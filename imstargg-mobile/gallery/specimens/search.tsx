@@ -8,6 +8,7 @@ import { ScreenList } from "~/features/screen/ScreenList";
 import { ResultLine } from "~/screens/search/ResultLine";
 import { resultLines, type SearchLine } from "~/screens/search/resultLines";
 import { SearchHead } from "~/screens/search/SearchHead";
+import type { MoreState } from "~/screens/search/useFoundPages";
 
 const CDN = "https://cdn.imstargg.com";
 const ignore = () => undefined;
@@ -45,6 +46,13 @@ const clubOf = (name: string, tag: string, badge: number, trophies: number, memb
 });
 const COLT_CLUB = clubOf("콜트 연구회", "#2PQ9L8YV", 8000029, 812_440, 27);
 
+const PLAYERS = [
+  playerOf("콜트", "#Y2R8QPL9C", 28000175, 27_360, "콜트 연구회", null),
+  playerOf("콜트장인", "#VP2GQ0LYC", 28000020, 42_096, "브롤 연구소", "MASTERS_2"),
+  playerOf("콜트러버", "#2Q8YLJ0RP", 28000624, 38_410, "새벽 원정대", "LEGENDARY_3"),
+];
+const CLUBS = [COLT_CLUB, clubOf("콜트 사랑", "#8LQY2P0RG", 8000023, 402_115, 19), clubOf("우리는 콜트", "#Q0YL8P2GC", 8000018, 96_300, 8)];
+
 const ok = <T,>(...items: T[]): GroupState<T> => ({ status: "ok", items, hasMore: false });
 /** 시안의 결과. */
 const FOUND: SearchView = {
@@ -57,12 +65,8 @@ const FOUND: SearchView = {
     winRate: 0.558,
   }),
   events: ok(),
-  players: ok(
-    playerOf("콜트", "#Y2R8QPL9C", 28000175, 27_360, "콜트 연구회", null),
-    playerOf("콜트장인", "#VP2GQ0LYC", 28000020, 42_096, "브롤 연구소", "MASTERS_2"),
-    playerOf("콜트러버", "#2Q8YLJ0RP", 28000624, 38_410, "새벽 원정대", "LEGENDARY_3"),
-  ),
-  clubs: ok(COLT_CLUB, clubOf("콜트 사랑", "#8LQY2P0RG", 8000023, 402_115, 19), clubOf("우리는 콜트", "#Q0YL8P2GC", 8000018, 96_300, 8)),
+  players: ok(...PLAYERS),
+  clubs: ok(...CLUBS),
   loadable: { player: false, club: false },
   empty: false,
 };
@@ -88,10 +92,13 @@ const BY_TAG: SearchView = {
   loadable: { player: true, club: false },
 };
 
+/** 플레이어에 다음 쪽이 있는 결과의 줄. */
+const linesWithMore = (more: MoreState) => resultLines(FOUND, { players: { items: PLAYERS, more }, clubs: { items: CLUBS, more: null } });
+
 /** 결과의 한 줄. 내용의 폭을 다 쓴다. */
-const Line = ({ view, at }: { view: SearchView; at: string }) => (
+const Line = ({ view, at, lines = resultLines(view) }: { view: SearchView; at: string; lines?: SearchLine[] }) => (
   <View style={{ width: "100%" }}>
-    <ResultLine line={resultLines(view).find(({ key }) => key === at)!} view={view} retrying={false} onRetry={ignore} onPick={ignore} />
+    <ResultLine line={lines.find(({ key }) => key === at)!} view={view} retrying={false} onRetry={ignore} onPick={ignore} />
   </View>
 );
 
@@ -106,9 +113,11 @@ export const SEARCH_RESULT: Record<string, ReactNode> = {
   "club-tag": <Line view={BY_TAG} at="club:#2PQ9L8YV" />,
   load: <Line view={BY_TAG} at="load:player" />,
   error: <Line view={OTHERS} at="error:clubs" />,
+  more: <Line view={FOUND} at="more:players" lines={linesWithMore("ready")} />,
+  "more-failed": <Line view={FOUND} at="more:players" lines={linesWithMore("failed")} />,
 };
 
-const RESULT_LINES = resultLines(FOUND);
+const RESULT_LINES = linesWithMore("ready");
 const keyOf = ({ key }: SearchLine) => key;
 const resultLine = ({ item }: ListRenderItemInfo<SearchLine>) => <ResultLine line={item} view={FOUND} retrying={false} onRetry={ignore} onPick={ignore} />;
 

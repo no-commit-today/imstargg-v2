@@ -1,11 +1,15 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Keyboard, type ListRenderItemInfo } from "react-native";
-import type { SearchView } from "@/features/search/runSearch";
+import { Keyboard, type HostInstance, type ListRenderItemInfo } from "react-native";
+import { clubQueries } from "@/domains/club/queries";
+import { playerQueries } from "@/domains/player/queries";
+import type { GroupState, SearchView } from "@/features/search/runSearch";
+import { pagedQueryOf } from "@/features/search/searchView";
 import { routes } from "@/lib/routes";
 import { Card } from "~/ds/Card";
 import { Gutter } from "~/ds/Gutter";
+import { moveReader } from "~/ds/moveReader";
 import { StateView } from "~/ds/StateView";
 import { ScreenList } from "~/features/screen/ScreenList";
 import { announce } from "~/platform/announce";
@@ -16,9 +20,11 @@ import { OfflineState } from "./OfflineState";
 import { previewGroups, recentGroup, waitingGroups, type PanelRow } from "./panelGroups";
 import { refreshRecents } from "./refreshRecents";
 import { ResultLine } from "./ResultLine";
-import { resultLines, linkOf, type SearchLine } from "./resultLines";
+import { lastRowKeyOf, linkOf, readerKeyOf, resultLines, type LoadedMore, type PagedGroup, type SearchLine } from "./resultLines";
 import { SearchHead } from "./SearchHead";
 import { PanelFace, SearchPanel } from "./SearchPanel";
+import { seedProfile } from "./seedProfile";
+import { useFoundPages } from "./useFoundPages";
 import { useSearchPreview } from "./useSearchPreview";
 import { useSearchResult } from "./useSearchResult";
 
@@ -27,8 +33,15 @@ type Props = {
   q: string;
 };
 
-/** 고른 줄이 가는 곳과 최근 검색에 더할 값. */
-type RowLink = Pick<PanelRow, "href" | "recent">;
+/** 고른 줄이 가는 곳과 최근 검색에 더할 값, 상세의 앞 값. */
+type RowLink = Pick<PanelRow, "href" | "recent" | "found">;
+/** from 은 찾은 플레이어나 클럽을 받은 검색의 키다. */
+type OnPick = (link: RowLink, from?: QueryKey) => void;
+
+const QUERIES = { player: playerQueries, club: clubQueries };
+
+/** 받은 묶음의 줄. 받지 못했으면 없다. */
+const itemsOf = <T,>(state: GroupState<T> | undefined) => (state?.status === "ok" ? state.items : undefined);
 
 const announceCount = (count: number) => announce(`검색 결과 ${count}개`);
 /** 지금 적힌 글로 미리보기가 수를 말했으면 그 글. 보내면 새 화면이 열리므로 그 화면이 알 길이 여기뿐이다. */
@@ -73,17 +86,23 @@ export function SearchScreen({ q }: Props): ReactNode {
     // navigate 는 이 화면의 q 만 바꿔 뒤로 가기가 최근 검색을 건너뛴다
     router.push(routes.search(next));
   };
-  const pick = useCallback(
-    ({ href, recent }: RowLink) => {
+  const pick = useCallback<OnPick>(
+    ({ href, recent, found }, from) => {
+      if (found && from) seedProfile(client, found, from);
       if (recent) addRecent(recent);
       Keyboard.dismiss();
       router.navigate(href);
     },
-    [router],
+    [client, router],
   );
 
   const { view, retrying, retry, refresh } = useSearchResult(q);
-  const lines = useMemo(() => (view ? resultLines(view) : []), [view]);
+  // 태그로 찾으면 다듬은 태그로 묻는다. 첫 쪽을 받은 키와 같아야 이어진다
+  const asked = view ? pagedQueryOf(view) : q;
+  const queries = useMemo(() => ({ players: playerQueries.search(asked), clubs: clubQueries.search(asked) }), [asked]);
+  const players = useFoundPages(queries.players, itemsOf(view?.players));
+  const clubs = useFoundPages(queries.clubs, itemsOf(view?.clubs));
+  const lines = useMemo(() => (view ? resultLines(view, { players, clubs }) : []), [view, players, clubs]);
   const told = useRef(false);
   useEffect(() => {
     const count = lines.filter(linkOf).length;
@@ -98,14 +117,48 @@ export function SearchScreen({ q }: Props): ReactNode {
   const pickLine = useCallback(
     (line: SearchLine) => {
       const link = linkOf(line);
-      if (link) pick(link);
+      if (link) pick(link, link.found && QUERIES[link.found.type].search(asked).queryKey);
     },
-    [pick],
+    [pick, asked],
   );
+
+  // 새 줄은 받은 다음 그림에 생긴다. 끝난 더 보기를 적어 두고 그 줄이 놓일 때 읽기 초점을 옮긴다
+  const [loaded, setLoaded] = useState<LoadedMore | null>(null);
+  /** 다른 글을 적고 있다. 그동안 온 줄은 펴 둔 목록에 가려져 있어 초점을 옮기지 않는다. */
+  const typing = useRef(false);
+  useEffect(() => {
+    typing.current = query !== q;
+  }, [query, q]);
+  const loadMore = useCallback(
+    (group: PagedGroup) => {
+      const last = lastRowKeyOf(lines, group) ?? null;
+      void { players, clubs }[group].loadMore().then((added) => {
+        if (!typing.current) setLoaded({ group, after: added ? last : null });
+      });
+    },
+    [players, clubs, lines],
+  );
+  const readerKey = loaded ? readerKeyOf(lines, loaded) : undefined;
+  const landReader = useCallback((row: HostInstance | null) => {
+    if (!row) return;
+    moveReader({ current: row });
+    setLoaded(null);
+  }, []);
+
   const renderLine = useCallback(
     ({ item }: ListRenderItemInfo<SearchLine>) =>
-      view ? <ResultLine line={item} view={view} retrying={item.type === "error" && retrying} onRetry={retry} onPick={pickLine} /> : null,
-    [view, retrying, retry, pickLine],
+      view ? (
+        <ResultLine
+          ref={item.key === readerKey ? landReader : undefined}
+          line={item}
+          view={view}
+          retrying={item.type === "error" && retrying}
+          onRetry={retry}
+          onPick={pickLine}
+          onMore={item.type === "more" ? loadMore : undefined}
+        />
+      ) : null,
+    [view, retrying, retry, pickLine, loadMore, readerKey, landReader],
   );
 
   let panel: ReactNode = null;
@@ -137,7 +190,7 @@ export function SearchScreen({ q }: Props): ReactNode {
 }
 
 /** 결과의 줄이 없을 때 그 자리에 보이는 것. */
-function ResultPlace({ q, view, onPick }: { q: string; view: SearchView | undefined; onPick: (link: RowLink) => void }) {
+function ResultPlace({ q, view, onPick }: { q: string; view: SearchView | undefined; onPick: OnPick }) {
   const online = useIsOnline();
   if (view?.empty) return <Notice><StateView type="no-result" message={`‘${view.query}’ 검색 결과가 없어요`} /></Notice>;
   if (view) return null;
@@ -149,7 +202,7 @@ function ResultPlace({ q, view, onPick }: { q: string; view: SearchView | undefi
 const Notice = ({ children }: { children: ReactNode }) => <Gutter><Card flush>{children}</Card></Gutter>;
 
 /** 적는 글의 미리보기. */
-function Preview({ query, onPick }: { query: string; onPick: (link: RowLink) => void }) {
+function Preview({ query, onPick }: { query: string; onPick: OnPick }) {
   const online = useIsOnline();
   const view = useSearchPreview(query);
   const groups = useMemo(() => view && previewGroups(view), [view]);
@@ -164,7 +217,10 @@ function Preview({ query, onPick }: { query: string; onPick: (link: RowLink) => 
     toldByPreview = view.query;
   }, [view, groups]);
 
-  if (groups) return <SearchPanel groups={groups} onPick={onPick} />;
+  if (view && groups) {
+    const asked = pagedQueryOf(view);
+    return <SearchPanel groups={groups} onPick={(row) => onPick(row, row.found && QUERIES[row.found.type].searchPreview(asked).queryKey)} />;
+  }
   if (!online) return <PanelFace><OfflineState /></PanelFace>;
   return <SearchPanel waiting groups={waitingGroups(query)} onPick={onPick} />;
 }

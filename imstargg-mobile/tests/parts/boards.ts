@@ -263,6 +263,8 @@ export const PLACES: Record<string, Place> = {
   "search-result/club-tag": row("AppSearch?state=tag", ":has(.isg-table__sub-num)"),
   "search-result/load": row("AppSearch?state=tag", ":has(.l-go)"),
   "search-result/error": { none: NO_SUCH_RESULT },
+  "search-result/more": { board: "AppSearch", at: ".l-more", skip: { fills: ROW_FILLS } },
+  "search-result/more-failed": { none: "시안에 없다" },
 
   "tag-guide/player": { board: "AppTagGuide", at: ".isg-dialog", press: "태그 찾는 법", find: "dialog" },
   "tag-guide/club": { board: "AppTagGuide?kind=club", at: ".isg-dialog", press: "태그 찾는 법", find: "dialog" },

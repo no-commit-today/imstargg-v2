@@ -16,6 +16,7 @@ import { isTagQuery, normalizeTag } from "@/lib/tag";
 import type { Rarity } from "~/ds/BrawlerAvatar";
 import { PREVIEW_LIMIT } from "./fetchers";
 import { brawlerLabel, clubLabel, eventLabel, loadLabel, playerLabel } from "./rowText";
+import type { FoundProfile } from "./seedProfile";
 
 /** 칸 아래 목록의 한 줄. */
 export interface PanelRow {
@@ -36,6 +37,8 @@ export interface PanelRow {
   label: string;
   /** 고르면 최근 검색에 더할 값. 더하지 않는 줄은 null 이다. */
   recent: RecentInput | null;
+  /** 찾은 플레이어나 클럽. 고르면 상세의 앞 값이 된다. */
+  found?: FoundProfile;
 }
 
 export interface PanelGroup {
@@ -94,6 +97,7 @@ function playerRow(player: Player, highlight: Highlight): PanelRow {
     end: { type: "trophies", text: formatNumber(player.trophies) },
     label: playerLabel(player),
     recent: recentOf.player(player),
+    found: { type: "player", value: player },
   };
 }
 
@@ -110,6 +114,7 @@ function clubRow(club: Club, highlight: Highlight): PanelRow {
     end: { type: "trophies", text: formatNumber(club.trophies) },
     label: clubLabel(club),
     recent: recentOf.club(club),
+    found: { type: "club", value: club },
   };
 }
 

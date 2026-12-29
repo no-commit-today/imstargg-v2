@@ -90,16 +90,27 @@ export const COLT = {
   },
 };
 
+const TAG_LETTERS = "0289CGJLPQRUVY";
+const tagOf = (i: number) => `#2P${TAG_LETTERS[Math.floor(i / 14)]}${TAG_LETTERS[i % 14]}`;
+/** 저마다 다른 것 여럿. 이름은 '콜트1' 부터다. */
+export const manyColts = {
+  players: (count: number) => Array.from({ length: count }, (_, i) => ({ ...COLT.player, tag: tagOf(i), name: `콜트${i + 1}` })),
+  clubs: (count: number) => Array.from({ length: count }, (_, i) => ({ ...COLT.club, tag: tagOf(i), name: `콜트 모임${i + 1}` })),
+};
+
 type Found = { players?: object[]; clubs?: object[]; brawlers?: object[]; events?: object[] };
 
-/** 통합 검색이 묻는 넷과 브롤러 줄의 통계. 주지 않은 묶음은 0건이다. 태그로 찾으면 `#` 까지 적는다. */
+/** 통합 검색이 묻는 넷과 브롤러 줄의 통계. 주지 않은 묶음은 0건이고, 20건을 넘으면 다음 쪽도 답한다. 태그로 찾으면 `#` 까지 적는다. */
 export function searchReplies(q: string, found: Found = {}, limit: 5 | 20 = 5): Record<string, object> {
-  const firstPage = (all: object[] = []) => ({ content: all.slice(0, limit), hasNext: all.length > limit });
-  const byText = buildQuery({ q, offset: 0, limit });
+  const paged = (path: string, all: object[] = []) => {
+    const count = limit === 20 ? Math.max(1, Math.ceil(all.length / limit)) : 1;
+    const pages = Array.from({ length: count }, (_, i) => i * limit);
+    return Object.fromEntries(pages.map((offset) => [`${path}${buildQuery({ q, offset, limit })}`, { content: all.slice(offset, offset + limit), hasNext: all.length > offset + limit }]));
+  };
   const byName = buildQuery({ name: q });
   return {
-    [`/v1/player/search${byText}`]: firstPage(found.players),
-    [`/v1/club/search${byText}`]: firstPage(found.clubs),
+    ...paged("/v1/player/search", found.players),
+    ...paged("/v1/club/search", found.clubs),
     [`/v1/brawler/search${byName}`]: { content: found.brawlers ?? [] },
     [`/v1/event/search${byName}`]: { content: found.events ?? [] },
     ...brawlerStatsReplies,

@@ -8,7 +8,8 @@ import type { PlayerResponse } from "@/domains/player/dto";
 import { toPlayer } from "@/domains/player/model";
 import type { GroupState, SearchView } from "@/features/search/runSearch";
 import { COLT } from "../../../tests/setup/replies";
-import { resultLines, linkOf, type SearchLine } from "./resultLines";
+import { lastRowKeyOf, linkOf, readerKeyOf, resultLines, type SearchLine } from "./resultLines";
+import type { MoreState } from "./useFoundPages";
 
 const player = toPlayer(COLT.player as PlayerResponse);
 const club = toClub(COLT.club as ClubResponse);
@@ -73,6 +74,49 @@ test("묶음의 마지막 줄만 `last` 다", () => {
   expect(resultLines(view).map(({ last = false }) => last)).toEqual([false, false, true, false, true, false, true, false, true]);
 });
 
+const pages = { players: { items: [player], more: null }, clubs: { items: [club], more: null } };
+const second = { ...player, tag: "#2Q8YLJ0RP", name: "콜트러버" };
+
+test("더 보기가 있으면 그 줄이 카드의 끝이다", () => {
+  const lines = resultLines(FOUND, { ...pages, players: { items: [player, second], more: "failed" } });
+  expect(lines.slice(5)).toEqual([
+    { type: "player", key: "player:#VP2GQ0LYC", player },
+    { type: "player", key: "player:#2Q8YLJ0RP", player: second },
+    { type: "more", key: "more:players", group: "players", state: "failed", last: true },
+    expect.objectContaining({ type: "head", group: "clubs" }),
+    { type: "club", key: "club:#2PQ9L8YV", club, last: true },
+  ]);
+  expect(resultLines(FOUND, { ...pages, clubs: { ...pages.clubs, more: "ready" } }).at(-1)).toEqual({ type: "more", key: "more:clubs", group: "clubs", state: "ready", last: true });
+  // 줄이 없는 묶음에는 없다
+  expect(outline({ ...FOUND, clubs: ERROR }).at(-1)).toBe("error");
+});
+
+test("더 받은 뒤에도 이름이 꼭 맞는 플레이어가 맨 앞이다", () => {
+  const exact = { ...player, tag: "#Y2R8QPL9C", name: "콜트" };
+  const lines = resultLines(FOUND, { ...pages, players: { items: [player, second, exact], more: null } });
+  expect(namesOf(lines)).toEqual(["콜트", "콜트장인", "콜트러버"]);
+  expect(lines.filter(({ type }) => type === "player").map(({ last = false }) => last)).toEqual([false, false, true]);
+});
+
+test("더 보기 뒤에 읽을 줄은 앞의 끝 줄 다음 줄이고, 실패하면 다시 시도의 줄이다", () => {
+  const linesOf = (items: (typeof player)[], more: MoreState | null) => resultLines(FOUND, { ...pages, players: { items, more } });
+  const exact = { ...player, tag: "#Y2R8QPL9C", name: "콜트" };
+  const after = lastRowKeyOf(linesOf([player], "ready"), "players")!;
+  expect(after).toBe("player:#VP2GQ0LYC");
+  expect(readerKeyOf(linesOf([player, second], null), { group: "players", after })).toBe("player:#2Q8YLJ0RP");
+  // 이름이 꼭 맞는 사람은 맨 앞으로 가므로 새로 붙은 첫 줄이 아니다
+  expect(readerKeyOf(linesOf([player, exact, second], null), { group: "players", after })).toBe("player:#2Q8YLJ0RP");
+  // 모두 앞으로 갔으면 이어 누를 버튼이고, 버튼도 없으면 옮기지 않는다
+  expect(readerKeyOf(linesOf([player, exact], "ready"), { group: "players", after })).toBe("more:players");
+  expect(readerKeyOf(linesOf([player, exact], null), { group: "players", after })).toBeUndefined();
+  // 아직 그려지지 않았거나, 다시 받다 끊겼을 뿐이면 없다
+  expect(readerKeyOf(linesOf([player], "busy"), { group: "players", after })).toBeUndefined();
+  expect(readerKeyOf(linesOf([player], "busy"), { group: "players", after: null })).toBeUndefined();
+  expect(readerKeyOf(linesOf([second], null), { group: "players", after })).toBeUndefined();
+  expect(readerKeyOf(linesOf([player], "failed"), { group: "players", after: null })).toBe("more:players");
+  expect(readerKeyOf(linesOf([player], "failed"), { group: "clubs", after: null })).toBeUndefined();
+});
+
 test("줄의 키는 저마다 다르고 다시 셈해도 같다", () => {
   const keys = resultLines({ ...FOUND, players: ok({ ...player, tag: club.tag }) }).map(({ key }) => key);
   expect(new Set(keys).size).toBe(keys.length);
@@ -90,5 +134,17 @@ test("고른 줄은 그 상세로 가고, 불러오기만 최근 검색에 더�
     ["/clubs/%232PQ9L8YV", "club #2PQ9L8YV 콜트 연구회"],
     ["/players/%232PQ9L8YV", null],
     ["/clubs/%232PQ9L8YV", null],
+  ]);
+});
+
+test("찾은 플레이어와 클럽의 줄만 상세의 앞 값을 준다", () => {
+  const load = resultLines({ ...BY_TAG, players: ok(), loadable: { player: true, club: false } });
+  expect([...resultLines(FOUND), ...load].flatMap((line) => linkOf(line) ?? []).map(({ found }) => found)).toEqual([
+    undefined,
+    undefined,
+    { type: "player", value: player },
+    { type: "club", value: club },
+    undefined,
+    { type: "club", value: club },
   ]);
 });

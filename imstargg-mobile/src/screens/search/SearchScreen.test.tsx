@@ -13,8 +13,8 @@ import { ICONS } from "~/ds/icons";
 import { colors, modeColors, rarityColors, textStyles } from "~/ds/tokens";
 import { addRecent, clearRecents, getRecents } from "~/platform/recents";
 import { mockApi, requestsOf } from "../../../tests/setup/api";
-import { renderScreen } from "../../../tests/setup/render";
-import { COLT, playerReplies, searchReplies } from "../../../tests/setup/replies";
+import { layOutList, renderScreen } from "../../../tests/setup/render";
+import { COLT, manyColts, playerReplies, searchReplies } from "../../../tests/setup/replies";
 import * as rowText from "./rowText";
 import { SearchScreen } from "./SearchScreen";
 
@@ -39,7 +39,10 @@ const neverFound = (q: string) => Object.fromEntries(Object.keys(searchReplies(q
 const HANGING = { [PLAYER_PATH]: hanging, [`/v1/clubs/${toUrlPath(tags.clubOk)}`]: hanging, "/v1/events/15000053": hanging, "/v1/brawlers": hanging };
 const keepAll = (entries: readonly RecentInput[] = [PLAYER, EVENT, BRAWLER, CLUB]) => entries.toReversed().forEach(addRecent);
 
-const pass = (ms: number) => act(async () => void (await jest.advanceTimersByTimeAsync(ms)));
+/** 시계를 100ms 씩 보낸다. 긴 목록은 그릴 때마다 다음 열 줄을 잡는다. */
+async function pass(ms: number) {
+  for (let left = ms; left > 0; left -= 100) await act(async () => void (await jest.advanceTimersByTimeAsync(Math.min(100, left))));
+}
 const field = () => screen.getByRole("searchbox", { name: "통합 검색" });
 /** 칸에 든 글. toHaveDisplayValue 는 앞뒤 공백을 빼고 견준다. */
 const written = (): string => field().props.value;
@@ -632,4 +635,187 @@ test("다른 글을 치는 동안 온 결과는 말하지 않고, 그 글로 돌
   expect(said()).toEqual(["검색 결과 0개"]);
   await type("콜트");
   expect(said()).toEqual(["검색 결과 0개", "검색 결과 4개"]);
+});
+
+const failing = () => new Response(null, { status: 503 });
+/** 열어 줄 때까지 기다리게 하는 답. */
+function held(body: object) {
+  let open!: () => void;
+  const opened = new Promise<void>((resolve) => (open = resolve));
+  return { reply: () => opened.then(() => Response.json(body)), open: () => act(async () => open()) };
+}
+const MORE = "더 보기";
+/** 읽기 초점이 간 것의 이름. */
+const focused = () =>
+  jest.mocked(AccessibilityInfo.sendAccessibilityEvent).mock.calls.map(([target, event]) => {
+    const { props } = target as unknown as { props: { accessibilityLabel: string } };
+    return `${event} ${props.accessibilityLabel.split(",")[0]}`;
+  });
+const namesIn = () => results().map((label: string) => label.split(",")[0]);
+const names = (kind: string, count: number) => Array.from({ length: count }, (_, i) => `${kind}${i + 1}`);
+/** 스무 줄을 넘는 묶음을 열고 모두 그려질 때까지 기다린다. replies 를 고치면 다음 답이 바뀐다. */
+async function openMany(found: Parameters<typeof searchReplies>[1]) {
+  const replies: Parameters<typeof mockApi>[0] = searchReplies("콜트", found, 20);
+  const api = mockApi(replies);
+  await renderScreen(<SearchScreen q="콜트" />);
+  await pass(100);
+  await layOutList();
+  await pass(1_000);
+  const second = Object.keys(replies).find((path) => path.includes("offset=20"))!;
+  return { api, replies, second };
+}
+
+test.each([
+  ["플레이어", { players: manyColts.players(23) }, "콜트"],
+  ["클럽", { clubs: manyColts.clubs(23) }, "콜트 모임"],
+] as const)("더 보기 뒤 읽기 초점이 21번째 줄로 간다: %s", async (_title, found, kind) => {
+  const { api, replies, second } = await openMany(found);
+  expect(namesIn()).toEqual(names(kind, 20));
+  expect(faceOf(button(MORE)!)).toMatchObject(BOTTOM);
+  // 끝까지 내려도 저절로 묻지 않는다
+  await fireEvent(scroll(), "endReached", { distanceFromEnd: 0 });
+  const before = requestsOf(api);
+  const page = held(replies[second]!);
+  replies[second] = page.reply;
+  await fireEvent.press(button(MORE)!);
+  await pass(500);
+  expect(button(MORE)).toBeBusy();
+  expect(focused()).toEqual([]);
+  await page.open();
+  await pass(1_000);
+  expect(requestsOf(api)).toEqual([...before, `GET ${second}`]);
+  expect(namesIn()).toEqual(names(kind, 23));
+  expect(button(MORE)).toBeNull();
+  expect(faceOf(within(scroll()).getAllByRole("link").at(-1)!)).toMatchObject(BOTTOM);
+  expect(focused()).toEqual([`focus ${kind}21`]);
+  // 결과의 수는 처음 온 때만 말한다
+  expect(said()).toEqual(["검색 결과 20개"]);
+});
+
+test("`#` 없이 태그로 찾아도 첫 쪽을 다시 묻지 않고 이어 받는다", async () => {
+  const players = manyColts.players(21);
+  const api = mockApi({ ...searchReplies("2pq9l8yv", {}, 20), ...searchReplies("#2PQ9L8YV", { players }, 20) });
+  await renderScreen(<SearchScreen q="2pq9l8yv" />);
+  await pass(100);
+  await layOutList();
+  await pass(1_000);
+  await fireEvent.press(button(MORE)!);
+  await pass(1_000);
+  const asked = requestsOf(api).filter((line) => line.includes("/player/search"));
+  expect(asked.map((line) => /q=(.+)&offset=(\d+)/.exec(line)!.slice(1))).toEqual([["2pq9l8yv", "0"], ["%232PQ9L8YV", "0"], ["%232PQ9L8YV", "20"]]);
+  expect(namesIn()).toEqual([...names("콜트", 21), "#2PQ9L8YV 클럽 불러오기"]);
+});
+
+test("이름이 꼭 맞는 플레이어가 다음 쪽에서 와 맨 앞에 서도, 읽기 초점은 보던 끝의 다음 줄로 간다", async () => {
+  const players = manyColts.players(23).with(20, { ...COLT.player, name: "콜트" });
+  await openMany({ players });
+  await fireEvent.press(button(MORE)!);
+  await pass(1_000);
+  expect(namesIn()).toEqual(["콜트", ...names("콜트", 20), "콜트22", "콜트23"]);
+  expect(focused()).toEqual(["focus 콜트22"]);
+});
+
+test("더 보기를 받는 동안 다른 글을 치면 읽기 초점을 옮기지 않는다", async () => {
+  const { replies, second } = await openMany({ players: manyColts.players(23) });
+  const page = held(replies[second]!);
+  replies[second] = page.reply;
+  await fireEvent.press(button(MORE)!);
+  await type("콜트 장");
+  await page.open();
+  await pass(1_000);
+  await type("콜트");
+  await pass(1_000);
+  expect(namesIn()).toEqual(names("콜트", 23));
+  expect(focused()).toEqual([]);
+});
+
+test("더 보기가 실패하면 다시 시도로 간다", async () => {
+  const { replies, second } = await openMany({ players: manyColts.players(23) });
+  const page = replies[second]!;
+  replies[second] = failing;
+  await fireEvent.press(button(MORE)!);
+  await pass(1_500);
+  expect(namesIn()).toEqual(names("콜트", 20));
+  expect(screen.getByText("플레이어를 불러오지 못했어요").parent).toHaveProp("aria-live", "polite");
+  expect(faceOf(button("다시 시도")!)).toMatchObject(BOTTOM);
+  expect(button(MORE)).toBeNull();
+  expect(focused()).toEqual(["focus 다시 시도"]);
+
+  // 다시 받는 동안 문구가 사라지면 버튼이 위로 튄다
+  const again = held(page);
+  replies[second] = again.reply;
+  await fireEvent.press(button("다시 시도")!);
+  await pass(500);
+  expect(button("다시 시도")).toBeBusy();
+  expect(screen.getByText("플레이어를 불러오지 못했어요")).toBeOnTheScreen();
+  await again.open();
+  await pass(1_000);
+  expect(namesIn()).toEqual(names("콜트", 23));
+  expect(screen.queryByText("플레이어를 불러오지 못했어요")).toBeNull();
+  expect(focused()).toEqual(["focus 다시 시도", "focus 콜트21"]);
+});
+
+test("당겨서 다시 받은 것은 초점을 옮기지 않는다", async () => {
+  const { api, replies } = await openMany({ players: manyColts.players(23) });
+  await fireEvent.press(button(MORE)!);
+  await pass(1_000);
+  jest.mocked(AccessibilityInfo.sendAccessibilityEvent).mockClear();
+  const before = requestsOf(api).length;
+  // 새 사람이 맨 앞에 들고 하나씩 밀렸다
+  Object.assign(replies, searchReplies("콜트", { players: [{ ...COLT.player, name: "콜트새로" }, ...manyColts.players(23)] }, 20));
+  await act(async () => pull().onRefresh());
+  await pass(1_000);
+  expect(namesIn()).toEqual(["콜트새로", ...names("콜트", 23)]);
+  expect(pull().refreshing).toBe(false);
+  // 두 쪽을 한 번씩만 다시 묻는다
+  const asked = requestsOf(api).slice(before).filter((line) => line.includes("/player/search"));
+  expect(asked.map((line) => /offset=(\d+)/.exec(line)![1])).toEqual(["0", "20"]);
+  expect(focused()).toEqual([]);
+});
+
+test("당겨서 다시 받는 동안 더 보기가 잠긴다", async () => {
+  const { replies } = await openMany({ players: manyColts.players(23) });
+  const [first] = Object.keys(replies);
+  const again = held(replies[first!]!);
+  replies[first!] = again.reply;
+  await act(async () => pull().onRefresh());
+  await pass(100);
+  expect(button(MORE)).toBeBusy();
+  await again.open();
+  await pass(100);
+  expect(button(MORE)).not.toBeBusy();
+});
+
+test("연결 없이 더 보기를 누르면 받은 줄 아래에 알리고, 다시 시도로 이어진다", async () => {
+  const { api } = await openMany({ clubs: manyColts.clubs(23) });
+  await act(async () => onlineManager.setOnline(false));
+  expect(screen.queryByText(OFFLINE)).toBeNull();
+  const before = requestsOf(api).length;
+  await fireEvent.press(button(MORE)!);
+  await pass(1_000);
+  expect(namesIn()).toEqual(names("콜트 모임", 20));
+  expect(screen.getByText(OFFLINE)).toBeOnTheScreen();
+  expect(requestsOf(api)).toHaveLength(before);
+  await fireEvent.press(button("다시 시도")!);
+  await pass(1_000);
+  expect(screen.queryByText(OFFLINE)).toBeNull();
+  expect(namesIn()).toEqual(names("콜트 모임", 23));
+  expect(focused()).toEqual(["focus 콜트 모임21"]);
+});
+
+test("더 보기를 누르고 받는 동안 다른 줄을 다시 그리지 않고, 새 줄만 그린다", async () => {
+  const { replies, second } = await openMany({ players: manyColts.players(23), clubs: manyColts.clubs(3), brawlers: [COLT.brawler] });
+  const [brawlerLabel, playerLabel, clubLabel] = [jest.spyOn(rowText, "brawlerLabel"), jest.spyOn(rowText, "playerLabel"), jest.spyOn(rowText, "clubLabel")];
+  const redrawn = () => [brawlerLabel, playerLabel, clubLabel].map(({ mock }) => mock.calls.length);
+  const page = held(replies[second]!);
+  replies[second] = page.reply;
+  await fireEvent.press(button(MORE)!);
+  await pass(500);
+  for (const text of ["콜", "", "콜트"]) await type(text);
+  expect(redrawn()).toEqual([0, 0, 0]);
+  await page.open();
+  await pass(1_000);
+  expect(new Set(playerLabel.mock.calls.map(([{ name }]) => name))).toEqual(new Set(["콜트21", "콜트22", "콜트23"]));
+  // 뒤로 밀린 클럽의 줄은 목록이 다시 만들기도 한다
+  expect(brawlerLabel).not.toHaveBeenCalled();
 });

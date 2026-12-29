@@ -1,5 +1,5 @@
-import { memo, type ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { memo, type ReactNode, type Ref } from "react";
+import { StyleSheet, View, type HostInstance } from "react-native";
 import { roleIconUrl } from "@/domains/brawler/labels";
 import { brawlerRarityKey } from "@/domains/brawler/rarityKey";
 import { CLUB_MAX_MEMBERS } from "@/domains/club/members";
@@ -27,7 +27,7 @@ import { Text } from "~/ds/Text";
 import { TierBadge } from "~/ds/TierBadge";
 import { colors, radius, space } from "~/ds/tokens";
 import { LoadTile } from "./LoadTile";
-import type { SearchLine } from "./resultLines";
+import type { PagedGroup, SearchLine } from "./resultLines";
 import { brawlerLabel, clubLabel, eventLabel, loadLabel, playerLabel } from "./rowText";
 
 const NAME = { key: "name", title: "이름", width: "fill" } as const;
@@ -46,10 +46,21 @@ type Props = {
   retrying: boolean;
   onRetry: () => void;
   onPick: (line: SearchLine) => void;
+  /** 더 보기와 그 다시 시도. 그 줄에만 준다. */
+  onMore?: (group: PagedGroup) => void;
+  /** 읽기 초점이 갈 것. 플레이어와 클럽은 줄, 더 보기는 버튼이다. */
+  ref?: Ref<HostInstance>;
 };
 
+const isSame = <T extends object>(a: T, b: T) => {
+  const keys = Object.keys({ ...a, ...b }) as (keyof T)[];
+  return keys.every((key) => Object.is(a[key], b[key]));
+};
+/** 줄의 목록은 한 줄만 달라도 새로 만들어진다. 담은 것이 그대로면 같은 줄로 본다. */
+const isSameLine = ({ line, ...rest }: Props, { line: nextLine, ...nextRest }: Props) => isSame(line, nextLine) && isSame(rest, nextRest);
+
 /** 결과의 한 줄. 카드로 감싸지 않으므로 줄마다 흰 면을 칠한다. */
-export const ResultLine = memo(function ResultLine({ line, view, retrying, onRetry, onPick }: Props): ReactNode {
+export const ResultLine = memo(function ResultLine({ line, view, retrying, onRetry, onPick, onMore, ref }: Props): ReactNode {
   const { last } = line;
   // 이름으로 찾으면 이름이, 태그로 찾으면 태그가 굵다
   const [byName, byTag] = view.tag === null ? [view.query, ""] : ["", view.tag];
@@ -104,6 +115,7 @@ export const ResultLine = memo(function ResultLine({ line, view, retrying, onRet
       const { name, iconImageUrl, trophies } = line.player;
       return (
         <TableRow
+          ref={ref}
           columns={PLAYERS}
           label={playerLabel(line.player)}
           onPress={onPress}
@@ -119,6 +131,7 @@ export const ResultLine = memo(function ResultLine({ line, view, retrying, onRet
       const { name, tag, badgeImageUrl, members, trophies } = line.club;
       return (
         <TableRow
+          ref={ref}
           columns={CLUBS}
           label={clubLabel(line.club)}
           onPress={onPress}
@@ -167,8 +180,29 @@ export const ResultLine = memo(function ResultLine({ line, view, retrying, onRet
           </View>
         </Surface>
       );
+    case "more": {
+      const notice = noticeOf(line);
+      return (
+        <Surface name="card">
+          <View style={[styles.face, styles.bottom, styles.more]}>
+            {notice ? (
+              <View aria-live="polite" collapsable={false}>
+                <Text type="caption" color="ink-2" align="center">{notice}</Text>
+              </View>
+            ) : null}
+            <Button ref={ref} variant="secondary" busy={line.state === "busy" || line.state === "retrying"} onPress={() => onMore?.(line.group)}>{notice ? "다시 시도" : "더 보기"}</Button>
+          </View>
+        </Surface>
+      );
+    }
   }
-});
+}, isSameLine);
+
+/** 다음 쪽을 받지 못한 까닭. 다시 받는 동안에도 둔다. 빼면 버튼이 위로 튄다. */
+function noticeOf({ group, state }: Extract<SearchLine, { type: "more" }>): string | null {
+  if (state === "offline") return "인터넷에 연결되지 않았어요";
+  return state === "failed" || state === "retrying" ? searchGroupFailedText(group) : null;
+}
 
 /** 13 크기에서 띄어쓰기의 폭. */
 const WORD_GAP = 3.26;
@@ -201,6 +235,7 @@ const styles = StyleSheet.create({
   top: { borderTopLeftRadius: radius[16], borderTopRightRadius: radius[16] },
   bottom: { borderBottomLeftRadius: radius[16], borderBottomRightRadius: radius[16] },
   next: { marginTop: space[16] },
+  more: { alignItems: "center", gap: space[8], paddingTop: space[4], paddingHorizontal: space[16], paddingBottom: space[12] },
   role: { width: 17, height: 16 },
   row: { flexDirection: "row" },
   tagAndRank: { maxWidth: "100%" },

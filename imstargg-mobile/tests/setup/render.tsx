@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { render } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 import { Dimensions } from "react-native";
 import { RootProviders } from "~/features/root/RootProviders";
@@ -22,6 +22,14 @@ export async function renderScreen(ui: ReactElement) {
   );
   const view = await render(root("/"));
   return { ...view, goTo: (location: string) => view.rerender(root(location)) };
+}
+
+/** 목록에 화면의 크기를 알린다. Jest 는 자리를 재지 않아 처음 열 줄만 그린다. 나머지는 시계를 보내는 동안 열 줄씩 그려진다. */
+export async function layOutList() {
+  const list = screen.getByTestId("scroll");
+  const { width, height } = Dimensions.get("window");
+  await fireEvent(list, "layout", { nativeEvent: { layout: { x: 0, y: 0, width, height } } });
+  await fireEvent(list, "contentSizeChange", width, 10 * height);
 }
 
 // 남은 조회의 정리 타이머(한 시간)가 Jest 를 붙잡지 않게 비운다.

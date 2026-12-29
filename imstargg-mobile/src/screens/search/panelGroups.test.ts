@@ -88,12 +88,20 @@ test("플레이어의 작은 글은 태그와 랭크뿐이다", () => {
       label: "콜트장인, #VP2GQ0LYC, 마스터 II, 브롤 연구소, 트로피 42,096",
       end: { type: "trophies", text: "42,096" },
       recent: { type: "player", key: "#VP2GQ0LYC", name: "콜트장인", imageUrl: player.iconImageUrl, sub: "#VP2GQ0LYC" },
+      found: { type: "player", value: player },
     },
     expect.objectContaining({ sub: "#2Q8YLJ0RP" }),
   ]);
   expect(clubs!.rows).toEqual([
-    expect.objectContaining({ key: "club:#2PQ9L8YV", type: "club", href: "/clubs/%232PQ9L8YV", sub: "#2PQ9L8YV · 멤버 27/30", end: { type: "trophies", text: "812,440" } }),
+    expect.objectContaining({ key: "club:#2PQ9L8YV", type: "club", href: "/clubs/%232PQ9L8YV", sub: "#2PQ9L8YV · 멤버 27/30", end: { type: "trophies", text: "812,440" }, found: { type: "club", value: club } }),
   ]);
+});
+
+test("브롤러 · 이벤트 · 최근 검색의 줄은 상세의 앞 값을 주지 않는다", () => {
+  const groups = previewGroups({ ...NONE, brawlers: ok([{ brawler, tier: null, winRate: null }]), events: ok([event]) });
+  const rows = [...groups.flatMap(({ rows }) => rows), ...rowsOf(...ALL)];
+  expect(rows).toHaveLength(6);
+  for (const row of rows) expect(row).not.toHaveProperty("found");
 });
 
 test("티어가 없는 브롤러는 끝이 빈다", () => {

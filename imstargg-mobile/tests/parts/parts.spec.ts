@@ -502,27 +502,25 @@ test("미리보기는 폭 800 에서 면은 끝까지, 줄은 600 안의 가운�
   for (const row of await rows.all()) expect(await boxOf(row)).toMatchObject({ left: 100, right: 700 });
 });
 
-test("검색 결과의 칸 · 태그 찾는 법 · 카드 머리가 시안과 같은 자리에 선다", async ({ page, context }) => {
+test("검색 결과의 칸 · 태그 찾는 법 · 카드 머리 · 더 보기가 시안과 같은 자리에 선다", async ({ page, context }) => {
   const board = await context.newPage();
   const design = (at: string) => openBoard(board, { board: "AppSearch", at });
-  // 시안의 둘째 카드에는 더 보기가 있다
-  const more = (await (await design(".l-more")).boundingBox())!.height;
   await openSpecimen(page, "screen/search-result");
   await drawn(page.getByTestId("scroll"));
   const head = (title: string) => page.getByRole("heading", { name: title }).locator("../..");
   const card = (n: number) => `.l-st-result > .isg-card:nth-child(${n})`;
-  for (const [at, mobile, above = 0] of [
+  for (const [at, mobile] of [
     [".isg-search", page.getByRole("searchbox").locator("..")],
     [".l-guide > .isg-btn", page.getByRole("button", { name: "태그 찾는 법" }).locator("> *")],
     ...["브롤러", "플레이어", "클럽"].flatMap((title, i) => [
-      [`${card(i + 1)} .isg-card__head`, head(title), i === 2 ? more : 0] as const,
-      [`${card(i + 1)} thead > tr`, head(title).locator("+ *"), i === 2 ? more : 0] as const,
+      [`${card(i + 1)} .isg-card__head`, head(title)] as const,
+      [`${card(i + 1)} thead > tr`, head(title).locator("+ *")] as const,
     ]),
+    [".l-more", page.getByRole("button", { name: "더 보기" }).locator("..")],
   ] as const) {
     const want = await design(at);
-    const { y, ...box } = (await want.boundingBox())!;
-    expect.soft(await mobile.boundingBox(), at).toEqual({ ...box, y: y - above });
-    const skip = at.endsWith("tr") ? { fills: ROW_FILLS } : {};
+    expect.soft(await mobile.boundingBox(), at).toEqual(await want.boundingBox());
+    const skip = /tr$|more$/.test(at) ? { fills: ROW_FILLS } : {};
     const different = differences(await want.evaluate(measure), await mobile.evaluate(measure), skip);
     // 시안의 '티어' 는 칸의 왼쪽에 붙어 아래의 배지와 어긋난다. 앱은 배지와 함께 가운데다
     expect.soft(different.filter((line) => !line.includes('"티어".x')), at).toEqual([]);
