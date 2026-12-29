@@ -8,6 +8,7 @@ import type { EventModeKey } from "@/domains/event/modeKey";
 import { space } from "~/ds/tokens";
 import { BattleRow } from "~/screens/player/battles/BattleRow";
 import { toBattleRows } from "~/screens/player/battles/battleRows";
+import { LoadingBattles } from "~/screens/player/battles/LoadingBattles";
 import { ModeWinRates } from "~/screens/player/battles/ModeWinRates";
 import { RecentSummary } from "~/screens/player/battles/RecentSummary";
 
@@ -61,6 +62,10 @@ const MODES = [
 
 export const MODE_WIN_RATES: Record<string, ReactNode> = {
   all: <Wide><ModeWinRates summary={{ modes: MODES, rest: { modes: 3, counted: 3 } }} /></Wide>,
+};
+
+export const LOADING_BATTLES: Record<string, ReactNode> = {
+  all: <Wide><View style={{ gap: space[16] }}><LoadingBattles /></View></Wide>,
 };
 
 const ME = "#88J8Q9RPV";

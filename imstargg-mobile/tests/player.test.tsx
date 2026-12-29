@@ -25,16 +25,19 @@ const PLAYER = players.content.find(({ tag }) => tag === TAG)!;
 const CLUB = PLAYER.club!;
 
 const PATH = `/v1/players/${toUrlPath(TAG)}`;
+const BATTLES = `GET ${PATH}/battles?offset=0&limit=25`;
 const PROFILE = `GET ${PATH}`;
 const ASK = `GET ${PATH}/renewal`;
 const REQUEST = `POST ${PATH}/renewal`;
 const OWNED = `GET ${PATH}/brawlers`;
 const PERCENTILE = `GET /v1/statistics/players/${toUrlPath(TAG)}/percentile`;
 const BRAWLERS = "GET /v1/brawlers";
-/** 처음 열 때 묻는 것. */
-const FIRST = [PROFILE, ASK, OWNED, PERCENTILE, BRAWLERS];
+/** 어느 탭으로 열어도 묻는 것. */
+const SHARED = [PROFILE, ASK, OWNED, PERCENTILE, BRAWLERS];
+/** 배틀 탭으로 처음 열 때 묻는 것. */
+const FIRST = [BATTLES, ...SHARED];
 /** 갱신이 끝나거나 화면을 새로 열 때 다시 묻는 것. 브롤러 목록은 한 시간 동안 새것이다. */
-const AGAIN = [PROFILE, ASK, OWNED, PERCENTILE];
+const AGAIN = [BATTLES, PROFILE, ASK, OWNED, PERCENTILE];
 
 const NOT_SAVED = "플레이어 기록이 아직 없어요";
 const LOAD = `${TAG} 플레이어 불러오기`;
@@ -174,8 +177,8 @@ afterEach(() => {
 const forget = () => void ([record, saved] = [null, null]);
 
 describe("받기", () => {
-  // 안드로이드는 한 서버에 다섯까지만 함께 보낸다. 전투까지 여섯이 되면 맨 끝의 것이 기다린다
-  test("처음 열면 다섯을 한 번씩 묻고, 브롤러 목록이 마지막이다", async () => {
+  // 안드로이드는 한 서버에 다섯까지만 함께 보내 맨 끝의 것이 기다린다
+  test("처음 열면 여섯을 한 번씩 묻고, 브롤러 목록이 마지막이다", async () => {
     await open();
     expect(requestsOf(api)).toEqual(FIRST);
     await wait(2_000);
@@ -185,7 +188,7 @@ describe("받기", () => {
     expect(screen.getAllByText("상위 64.20%")).toHaveLength(1);
   });
 
-  test("받아 둔 값은 먼저 보이고, 열면서 다시 받는다. 프로필이 여전히 맨 앞이다", async () => {
+  test("받아 둔 값은 먼저 보이고, 열면서 같은 차례로 다시 받는다", async () => {
     await open("/");
     await go(routes.player(TAG));
     await back();
@@ -196,7 +199,7 @@ describe("받기", () => {
 
   test.each([`/players/${stripHash(TAG)}`, `/players/${stripHash(TAG).toLowerCase()}`, `/players/%23${stripHash(TAG).toLowerCase()}`, `/players/${stripHash(TAG).toLowerCase()}/brawlers`])("소문자이거나 `#` 이 없는 주소도 같은 플레이어다: %s", async (url) => {
     await open(url);
-    expect(requestsOf(api)).toEqual(FIRST);
+    expect(requestsOf(api)).toEqual(url.endsWith("/brawlers") ? SHARED : FIRST);
     expect(screen.getByText(TAG)).toBeOnTheScreen();
   });
 

@@ -299,6 +299,7 @@ export const PLACES: Record<string, Place> = {
   "player-head/percentile-waiting": { none: "잠깐만 보인다. 높이를 parts.spec.ts 가 본다" },
   "player-head/long": { none: LONGEST },
 
+  "loading-battles/all": { none: "카드가 둘이라 parts.spec.ts 가 하나씩 견준다" },
   "battle-row/victory": battle("하이스트 12분 전"),
   "battle-row/defeat-open": battle("젬그랩 18분 전"),
   "battle-row/ranked-open": { ...battle("브롤볼 25분 전"), skip: { marks: "시안의 랭크 그림은 글자의 밑줄에 얹혀 2.5 위에 있다. 앱은 줄 가운데에 둔다" } },
@@ -333,7 +334,7 @@ export const PLACES: Record<string, Place> = {
 };
 
 /** 누르는 것이 없는 부품. 적지 않은 부품에서 누르는 것을 하나도 찾지 못하면 실패한다. */
-export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar", "tier-badge", "delta", "chip", "mode-tile", "game-image", "game-text", "highlight-text", "skeleton", "recent-summary"]);
+export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar", "tier-badge", "delta", "chip", "mode-tile", "game-image", "game-text", "highlight-text", "skeleton", "loading-battles", "recent-summary"]);
 
 /** … 로 줄어들어도 되는 글과 까닭. 부품이 아니라 글로 적어 다른 글의 말줄임은 잡는다. 두 글자 이름은 적지 않는다. */
 export const ELLIPSIZED: Record<string, string> = {

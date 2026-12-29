@@ -61,7 +61,15 @@ test("같은 시각의 두 전투는 열쇠가 다르다", () => {
 test("쪽을 이어도 앞 줄의 열쇠는 그대로다", () => {
   const first = pageOf(battleOf(), battleOf({ battleTime: LATER }));
   expect(keysOf(first)).toEqual([TIME, LATER]);
-  expect(keysOf(first, pageOf(battleOf({ battleTime: LATER })))).toEqual([TIME, LATER, `${LATER}#1`]);
+  const another = battleOf({ battleTime: LATER, teams: [[meOf()], [playerOf("루미", { tag: "#8QYL2J" })]] });
+  expect(keysOf(first, pageOf(another))).toEqual([TIME, LATER, `${LATER}#1`]);
+});
+
+// 보는 사이 새 전투가 붙으면 다음 쪽이 그만큼 앞에서 시작한다
+test("앞 쪽에 있던 전투가 다음 쪽에 또 오면 한 번만 보인다", () => {
+  const first = pageOf(battleOf(), battleOf({ battleTime: LATER }));
+  const last = "2026-12-06T11:30:00Z";
+  expect(keysOf(first, pageOf(battleOf({ battleTime: LATER }), battleOf({ battleTime: last })))).toEqual([TIME, LATER, last]);
 });
 
 test("이벤트가 없으면 전투 모드의 이름이고, 모르면 알 수 없음이다", () => {

@@ -23,24 +23,35 @@ export interface BattleRowItem {
   teamCount: string | null;
 }
 
+/** 서버가 전투를 가르는 값. 같은 시각의 다른 전투는 사람이 다르다. */
+const battleId = ({ battleTime, teams }: Battle) => [battleTime, ...teams.flat().map(({ tag }) => tag)].join();
+
+/** 보는 사이 새 전투가 붙으면 다음 쪽이 그만큼 앞에서 시작한다. 앞 쪽에 있던 것은 뺀다. */
+function joinPages(pages: readonly SliceResponse<Battle>[]): Battle[] {
+  const seen = new Set<string>();
+  return pages.flatMap(({ content }) => {
+    const added = content.filter((battle) => !seen.has(battleId(battle)));
+    for (const battle of added) seen.add(battleId(battle));
+    return added;
+  });
+}
+
 export function toBattleRows(pages: readonly SliceResponse<Battle>[], tag: string): BattleRowItem[] {
   const counts = new Map<string, number>();
-  return pages
-    .flatMap(({ content }) => content)
-    .map((battle) => {
-      const before = counts.get(battle.battleTime) ?? 0;
-      counts.set(battle.battleTime, before + 1);
-      const mine = toPlayerBattle(battle, tag);
-      return {
-        key: before ? `${battle.battleTime}#${before}` : battle.battleTime,
-        battle,
-        mine,
-        mode: battle.event?.modeName ?? modeLabel(battle.mode),
-        type: battleTypeLabel(battle.type),
-        trophyChange: playerTrophyChange(battle, tag),
-        teamCount: mine.teams?.type === "rank" ? teamCountLabel(mine.teams.ranks) : null,
-      };
-    });
+  return joinPages(pages).map((battle) => {
+    const before = counts.get(battle.battleTime) ?? 0;
+    counts.set(battle.battleTime, before + 1);
+    const mine = toPlayerBattle(battle, tag);
+    return {
+      key: before ? `${battle.battleTime}#${before}` : battle.battleTime,
+      battle,
+      mine,
+      mode: battle.event?.modeName ?? modeLabel(battle.mode),
+      type: battleTypeLabel(battle.type),
+      trophyChange: playerTrophyChange(battle, tag),
+      teamCount: mine.teams?.type === "rank" ? teamCountLabel(mine.teams.ranks) : null,
+    };
+  });
 }
 
 export const RESULT_NAMES = { victory: "승리", defeat: "패배", draw: "무승부" } as const;

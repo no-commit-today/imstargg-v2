@@ -22,6 +22,7 @@ import { useFreshOnOpen } from "~/platform/useFreshOnOpen";
 import { useIsOnline } from "~/platform/useIsOnline";
 import { useRetry } from "~/platform/useRetry";
 import { ownedBrawlers, playerPercentile, playerProfile } from "~/queries/player";
+import { BattlesTab } from "./BattlesTab";
 import { PlayerHead } from "./PlayerHead";
 import { TabRows, TabScreen } from "./TabScreen";
 
@@ -94,7 +95,7 @@ function PlayerContent({ tag, tab: first, staleTime, onRefresh }: Props & TabPro
   const online = useIsOnline();
   const [tab, setTab] = useState(first);
   // 조회는 안쪽 부품의 것부터 적힌 차례로 나가고, 안드로이드는 한 서버에 다섯까지만 함께 보낸다.
-  // 화면을 가르는 프로필을 여기서도 불러 맨 앞에, 개수에만 쓰는 브롤러 목록을 맨 끝에 둔다
+  // 탭의 것 바로 뒤에 화면을 가르는 프로필을 여기서도 불러 두고, 개수에만 쓰는 브롤러 목록을 맨 끝에 둔다
   const { data: player } = useQuery({ ...playerProfile(tag), staleTime });
   const renewal = useRenewalView("player", tag);
   const owned = useQuery({ ...ownedBrawlers(tag), staleTime });
@@ -121,10 +122,11 @@ function PlayerContent({ tag, tab: first, staleTime, onRefresh }: Props & TabPro
       </Gutter>
     </>
   );
-  return <TabScreen head={head} onRefresh={onRefresh}><EmptyTab key={tab} tag={tag} staleTime={staleTime} /></TabScreen>;
+  const TabContent = tab === "battles" ? BattlesTab : EmptyTab;
+  return <TabScreen head={head} onRefresh={onRefresh}><TabContent key={tab} tag={tag} staleTime={staleTime} /></TabScreen>;
 }
 
-/** 탭의 내용이 올 자리. */
+/** 브롤러 탭의 내용이 올 자리. */
 const EmptyTab = (_: TabProps) => <TabRows data={[]} keyExtractor={String} renderItem={() => null} />;
 
 type NotFoundProps = { tag: string; onRequest?: () => void; onRefresh?: () => Promise<unknown> };

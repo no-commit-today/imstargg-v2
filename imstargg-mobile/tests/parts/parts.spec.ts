@@ -852,6 +852,31 @@ test("탭의 개수를 기다리거나 받지 못해도 높이가 같다", async
   }
 });
 
+test("받는 동안의 요약과 다섯 줄이 시안과 같다", async ({ page, context }) => {
+  const board = await context.newPage();
+  for (const at of [".isg-card.l-recent", ".l-battles"]) {
+    const design = await openBoard(board, { board: "AppLoadingPlayer", at });
+    const loading = await openSpecimen(page, "loading-battles/all");
+    const mobile = at === ".l-battles" ? page.getByTestId("loading-battles") : loading.locator("> * > *").first();
+    expect.soft(differences(await design.evaluate(measure), await mobile.evaluate(measure)), at).toEqual([]);
+  }
+});
+
+test("값이 와도 요약 아래가 밀리지 않는다", async ({ page }) => {
+  for (const [width, scale] of [[360, 1], [360, 1.3], [412, 1], [412, 1.3]] as const) {
+    await page.setViewportSize({ width, height: 915 });
+    const query = `?font-scale=${scale}`;
+    const summary = await boxOf(await openSpecimen(page, "recent-summary/all", query));
+    const loading = await openSpecimen(page, "loading-battles/all", query);
+    expect.soft((await boxOf(loading.locator("> * > *").first())).height, `${width} · ${scale}배`).toBeCloseTo(summary.height, 0);
+    // 다섯 줄의 높이도 진짜 줄과 같다
+    const waiting = await boxOf(page.getByTestId("loading-battles").locator("> *").first());
+    await openSpecimen(page, "battle-row/defeat-open", query);
+    const row = await boxOf(page.getByTestId("battle-row/defeat-open").getByRole("button"));
+    expect.soft(waiting.height, `${width} · ${scale}배 · 줄`).toBeCloseTo(row.height, 0);
+  }
+});
+
 test("전투 줄의 글과 그림이 겹치지 않는다", async ({ page }) => {
   for (const [width, scale] of [[360, 1], [360, 1.3], [412, 1], [412, 1.3]] as const) {
     await page.setViewportSize({ width, height: 915 });
