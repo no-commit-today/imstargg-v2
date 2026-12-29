@@ -249,6 +249,9 @@ export const PLACES: Record<string, Place> = {
   "table/brawler-row": row("AppMeta", ':has-text("콜트")'),
   "table/brawler-detail": { board: "AppMeta?range=ranked", at: ".isg-table__detail > td", press: "콜트 더 보기", find: "row-detail", skip: { fills: ROW_FILLS } },
   "table/brawlers": { none: "머리와 줄을 붙이고, 시안의 줄에 없는 긴 이름과 가장 긴 승률을 둔다" },
+  "table/brawler-narrow": { none: "시안의 폭에는 픽률의 열이 늘 든다" },
+  "table/brawler-narrow-detail": { none: "위와 같다. 픽률이 첫 항목이다", press: "콜트 더 보기", find: "row-detail" },
+  "table/brawler-waiting": { ...row("AppLoadingMeta", ":nth-child(1)"), inside: "> * > * > *" },
   "table/owned-head": head("AppPlayerBrawlers"),
   "table/owned-row": row("AppPlayerBrawlers", ':has-text("콜트")'),
   "table/owned-all-wins": { none: "시안에 없는 100.0% 를 둔다. 앞 칸이 숫자라 붙어 읽히기 쉽다" },
@@ -379,7 +382,7 @@ export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "braw
 export const ELLIPSIZED: Record<string, string> = {
   "5대5 클린 아웃": "폭 360 인 화면의 이벤트 카드보다 길다",
   "끝없이 펼쳐진 모래 언덕": "이벤트 카드는 폭 176 에서 멈춘다",
-  "엘 프리모": "폭 360 에 글자를 키우면 브롤러 목록의 네 글자 이름은 줄어든다",
+  "엘 프리모": "폭 360 에 글자를 키우면 펼친 전투의 네 글자 이름은 줄어든다",
   "· 브롤 연구소": "폭 360 에서 검색 결과의 플레이어는 클럽부터 줄어든다",
   "· 새벽 원정대": "위와 같다",
   "#Y2R8QPL9C · 콜트 연구회": "폭 360 에 글자를 키우면 랭크가 없는 플레이어도 클럽이 줄어든다",

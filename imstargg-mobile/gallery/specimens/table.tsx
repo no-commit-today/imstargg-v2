@@ -1,18 +1,15 @@
 import type { ReactNode } from "react";
-import { FlatList, Pressable, View } from "react-native";
+import { FlatList, View } from "react-native";
 import { BrawlerAvatar, type Rarity } from "~/ds/BrawlerAvatar";
-import { GameImage, type GameArtPath } from "~/ds/GameImage";
 import { NameCell, NumberCell } from "~/ds/table/cells";
 import { LAST_BATTLES_WIDTH, RATE_WIDTH, TROPHY_WIDTH, type TableColumn } from "~/ds/table/columns";
-import { DetailList } from "~/ds/table/DetailList";
 import { TableHead } from "~/ds/table/TableHead";
 import { TableRow } from "~/ds/table/TableRow";
-import { useExpandedRows } from "~/ds/table/useExpandedRows";
 import { Text } from "~/ds/Text";
 import { TierBadge } from "~/ds/TierBadge";
-import { space } from "~/ds/tokens";
 import { MEMBER_COLUMNS } from "~/screens/club/clubView";
 import { MemberRow, WaitingRow } from "~/screens/club/MemberRow";
+import { BRAWLER_TABLES } from "./brawlers";
 import { CLUB } from "./heads";
 import { OWNED_TABLES } from "./ownedBrawlers";
 
@@ -28,68 +25,6 @@ const Portrait = ({ id, name, rarity }: { id: number; name: string; rarity: Rari
 const PlayerIcon = ({ id, name }: { id: number; name: string }) => (
   <BrawlerAvatar decorative type="player" name={name} imageUrl={`${CDN}/player/icon/${id}.png`} />
 );
-
-const DAMAGE = "/assets/icon_class_damage.svg";
-const TANK = "/assets/icon_class_tank.svg";
-/** 역할 그림. 높이 16 에 그림마다 폭이 조금 다르다. */
-const Role = ({ src }: { src: GameArtPath }) => <GameImage src={src} style={{ width: src === DAMAGE ? 17 : 16, height: 16 }} />;
-
-const BRAWLER_COLUMNS = [
-  { key: "name", title: "브롤러", width: "fill" },
-  { key: "tier", title: "티어", width: 44, align: "center", sortable: true },
-  { key: "winRate", title: "승률", width: RATE_WIDTH, sortable: true },
-  { key: "pickRate", title: "픽률", width: RATE_WIDTH, sortable: true },
-  { key: "toggle", title: "", width: 44 },
-] as const satisfies readonly TableColumn[];
-const BY_TIER = { key: "tier", order: "descending" } as const;
-
-const COUNTERS = [[16000002, "불"], [16000018, "대릴"], [16000010, "엘 프리모"]] as const;
-const DETAIL = (
-  <DetailList
-    items={[
-      { term: "밴률", description: "경쟁전에서 이 브롤러가 밴된 비율이에요.", value: "4.1%" },
-      { term: "전투", value: "120,640" },
-      {
-        term: "상대하기 어려운 브롤러",
-        full: true,
-        value: (
-          <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: space[16] }}>
-            {COUNTERS.map(([id, name]) => (
-              <Pressable key={id} role="link" hitSlop={2} onPress={ignore} style={{ flexDirection: "row", alignItems: "center", gap: space[4], minWidth: 44, height: 44 }}>
-                <BrawlerAvatar decorative type="pin" size={24} name={name} imageUrl={`${CDN}/brawler/pin/${id}.webp`} />
-                <Text type="caption" color="ink-2">{name}</Text>
-              </Pressable>
-            ))}
-          </View>
-        ),
-      },
-    ]}
-  />
-);
-
-type Brawler = { id: number; name: string; rarity: Rarity; role: GameArtPath; winRate: string; pickRate: string };
-const COLT: Brawler = { id: 16000001, name: "콜트", rarity: "rare", role: DAMAGE, winRate: "55.8%", pickRate: "9.4%" };
-const EL_PRIMO: Brawler = { id: 16000010, name: "엘 프리모", rarity: "rare", role: TANK, winRate: "100.0%", pickRate: "0.1%" };
-
-function Brawlers({ brawlers, last }: { brawlers: readonly Brawler[]; last?: boolean }) {
-  const { isExpanded, toggle } = useExpandedRows();
-  return brawlers.map(({ id, name, rarity, role, winRate, pickRate }, i) => (
-    <TableRow
-      key={id}
-      columns={BRAWLER_COLUMNS}
-      label={`${name}, 티어 S, 승률 ${winRate}, 픽률 ${pickRate}`}
-      onPress={ignore}
-      last={last && i === brawlers.length - 1}
-      cells={{
-        name: <NameCell leading={<Portrait id={id} name={name} rarity={rarity} />} name={name} sub={<Role src={role} />} />,
-        tier: <TierBadge tier="S" />,
-        winRate: <NumberCell strong>{winRate}</NumberCell>,
-        pickRate: <NumberCell>{pickRate}</NumberCell>,
-      }}
-      expand={{ open: isExpanded(name), label: `${name} 더 보기`, onToggle: () => toggle(name), detail: DETAIL }}
-    />
-  ));
-}
 
 export const RANKING_COLUMNS = [
   { key: "rank", title: "순위", width: 56, align: "center" },
@@ -150,16 +85,7 @@ export const ENEMY_TABLE = (
 );
 
 export const TABLES = {
-  "brawler-head": <Wide><TableHead columns={BRAWLER_COLUMNS} sort={BY_TIER} onSort={ignore} /></Wide>,
-  "brawler-head-busy": <Wide busy><TableHead columns={BRAWLER_COLUMNS} sort={BY_TIER} onSort={ignore} busy /></Wide>,
-  "brawler-row": <Wide><Brawlers brawlers={[COLT]} /></Wide>,
-  "brawler-detail": <Wide><Brawlers brawlers={[COLT]} /></Wide>,
-  brawlers: (
-    <Wide>
-      <TableHead columns={BRAWLER_COLUMNS} sort={BY_TIER} onSort={ignore} />
-      <Brawlers brawlers={[COLT, EL_PRIMO]} last />
-    </Wide>
-  ),
+  ...BRAWLER_TABLES,
   ...OWNED_TABLES,
   "ranking-head": <Wide><TableHead columns={RANKING_COLUMNS} /></Wide>,
   "ranking-first": (
