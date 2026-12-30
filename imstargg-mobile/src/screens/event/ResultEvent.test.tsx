@@ -199,6 +199,18 @@ describe("조회", () => {
     await pull();
     expect(requestsOf(api).slice(before).toSorted()).toEqual([PATCHES, eventOf(T1000), overallOf(T1000)].map(get).toSorted());
   });
+
+  test("당겨서 온 새 값이 같은 조건에서도 선다", async () => {
+    await open();
+    await press("선더 프로그 더 보기");
+    Object.assign(replies, { [eventOf(T1000)]: server()[eventOf(T1000, BEFORE)], [overallOf(T1000)]: server()[overallOf(T1000, BEFORE)] });
+    await pull();
+    expect(look()).toEqual({ ...FROM.before, meta: "184,207전투, 최근 업데이트: 2시간 전" });
+    // 모든 이벤트의 통계만 바뀌었다
+    replies[overallOf(T1000)] = server()[overallOf(T1000)]!;
+    await pull();
+    expect(look().detail).toEqual(["전체 대비", "+6.0%p", "전체 승률", "67.6%", "전투", "15,349"]);
+  });
 });
 
 describe("다른 조건을 받는 동안", () => {
@@ -218,6 +230,13 @@ describe("다른 조건을 받는 동안", () => {
     expect([look(), hasBand()]).toEqual([FROM.recent, true]);
     await overall!.open();
     expect([look(), hasBand(), colorOf("+7.0%p")]).toEqual([FROM.before, false, colors.up]);
+  });
+
+  test("조건을 바꿔도 고른 정렬이 남는다", async () => {
+    await open();
+    await press("승률 정렬");
+    await choose("티어 구간", "마스터+");
+    expect([heads(), look().meta]).toEqual([["티어 정렬", "승률 정렬, 내림차순", "픽률 정렬"], FROM.masters.meta]);
   });
 
   test("답이 온 박자에 또 골라도 섞이지 않는다", async () => {
@@ -293,6 +312,17 @@ describe("상태", () => {
     expect(button(AGAIN)).toBeBusy();
     await overall!.open();
     expect([messages(), look().meta]).toEqual([[], FROM.recent.meta]);
+  });
+
+  test("다시 시도한 둘 가운데 하나가 또 실패해도 남은 것을 받는 동안 버튼이 돈다", async () => {
+    await open({ [eventOf(T1000)]: status(400), [overallOf(T1000)]: status(400) });
+    const overall = held(server()[overallOf(T1000)]!);
+    replies[overallOf(T1000)] = overall.reply;
+    await press(AGAIN);
+    expect(button(AGAIN)).toBeBusy();
+    await overall.open();
+    expect(button(AGAIN)).not.toBeBusy();
+    expect([messages(), look()]).toEqual([[FAILED], EMPTY]);
   });
 
   test("실패한 조건을 거쳐 다른 조건으로 가면 마지막으로 받은 표가 남는다", async () => {
@@ -404,6 +434,16 @@ describe("표", () => {
     expect(look().detail[0]).toBe("전체 대비");
     await choose("티어 구간", "마스터+");
     expect(look().detail).toEqual(FROM.masters.detail);
+  });
+
+  test("밴률이 있는 표에서 값이 없는 줄은 –, 끝 줄만 모서리가 둥글다", async () => {
+    const stats = server()[eventOf(MASTERS)] as { items: { brawler: { id: number }; banRate: number | null }[] };
+    const items = stats.items.filter(({ brawler }) => only("선더 프로그", "빈스", "루").items.some((item) => item.brawler.id === brawler.id));
+    await open({ [eventOf(MASTERS)]: { ...stats, items: items.map((item) => (item.brawler.id === 16000111 ? { ...item, banRate: null } : item)) } }, { tierRange: MASTERS, patchDate: null });
+    await press("선더 프로그 더 보기");
+    expect(look().detail.slice(0, 2)).toEqual(["밴률", "–"]);
+    const corners = screen.getAllByRole("link", { name: /, 티어 [SABCD], / }).map((row) => StyleSheet.flatten(row.parent!.parent!.props.style)?.borderBottomLeftRadius);
+    expect(corners).toEqual([undefined, undefined, 16]);
   });
 
   test("모든 이벤트의 통계에 없는 브롤러는 견주지 않는다", async () => {

@@ -48,3 +48,13 @@ test("누르면 그 이벤트의 번호를 준다", async () => {
   await fireEvent.press(card());
   expect(onPress.mock.calls).toEqual([[15000007]]);
 });
+
+// 이름의 폭을 잘못 주면 기기에서 … 없이 잘린다
+test("좁은 카드의 긴 모드 이름은 띠에서 아이콘을 뺀 폭에 맞춘다", async () => {
+  const drawn = () => card().queryAll(({ type }) => type === "RNSVGTSpan").map(({ props }) => props.content);
+  await show({ width: 104, event: { ...EVENT, mode: { ...EVENT.mode!, name: "5대5 클린 아웃" } } });
+  expect(drawn()).toEqual(Array(3).fill("5대5 클린 …"));
+  await screen.unmount();
+  await show({ width: 120, event: { ...EVENT, mode: { ...EVENT.mode!, name: "5대5 클린 아웃" } } });
+  expect(drawn()).toEqual(Array(3).fill("5대5 클린 아웃"));
+});
