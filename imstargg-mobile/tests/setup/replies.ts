@@ -1,5 +1,6 @@
 import brawlers from "@fixtures/brawlers.json";
 import clubs from "@fixtures/clubs.json";
+import rankedEvents from "@fixtures/events/ranked.json";
 import rotation from "@fixtures/events/rotation.json";
 import playerBattles from "@fixtures/player-battles.json";
 import playerBrawlers from "@fixtures/player-brawlers.json";
@@ -144,5 +145,17 @@ export function searchReplies(q: string, found: Found = {}, limit: 5 | 20 = 5): 
     [`/v1/brawler/search${byName}`]: { content: found.brawlers ?? [] },
     [`/v1/event/search${byName}`]: { content: found.events ?? [] },
     ...brawlerStatsReplies,
+  };
+}
+
+const EVENTS = [...rotation.content.map(({ event }) => event), ...rankedEvents.content];
+
+/** 이벤트 상세가 묻는 것. 로테이션은 홈의 것과 같다. */
+export function eventReplies(id: number): Record<string, object> {
+  return {
+    [`/v1/events/${id}`]: EVENTS.find((event) => event.id === id)!,
+    "/v1/events/rotation": homeReplies()["/v1/events/rotation"]!,
+    "/v1/events/ranked": rankedEvents,
+    "/v1/statistics/patches": patches,
   };
 }

@@ -21,12 +21,13 @@ import { takeListOpen } from "@/features/renewal/listOpen";
 import { buildQuery } from "@/lib/http/client";
 import { routes } from "@/lib/routes";
 import BrawlerRoute from "~/app/brawlers/[id]";
+import EventRoute from "~/app/events/[id]";
 import { Text } from "~/ds/Text";
 import { colors } from "~/ds/tokens";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
 import { addRecent, clearRecents, getRecents } from "~/platform/recents";
 import { mockApi, requestsOf } from "./setup/api";
-import { homeReplies } from "./setup/replies";
+import { eventReplies, homeReplies } from "./setup/replies";
 import { goBack, openAt, press, wait } from "./setup/router";
 
 const { id: ID, portraitImageUrl: PORTRAIT } = colt.brawler;
@@ -541,13 +542,16 @@ describe("이벤트 · 빌드 · 랭킹", () => {
     expect(screen.getByRole("combobox", { name: "트로피 구간, 브롤러 2,000+" })).toBeOnTheScreen();
   });
 
-  test("이벤트의 줄은 고른 구간과 패치를 실은 주소로 간다", async () => {
-    await open(undefined, { [statsOf("RANKED_MYTHIC_PLUS", PREVIOUS)]: statsWith({ winRate: 0.49 }) });
+  test("이벤트의 줄은 고른 구간과 패치를 실은 주소로 가고 그 조건으로 열린다", async () => {
+    await open(undefined, { ...eventReplies(15000019), [statsOf("RANKED_MYTHIC_PLUS", PREVIOUS)]: statsWith({ winRate: 0.49 }) }, { "events/[id]": EventRoute });
     await pick("티어 구간", "신화+");
     await pick("패치", "11월 3일 패치");
     await wait(100);
     await press("link", /^안전지대, 하이스트, 승률 /);
     expect([view.getPathname(), view.getSearchParams()]).toEqual(["/events/15000019", { id: "15000019", tier: "RANKED_MYTHIC_PLUS", patch: PREVIOUS }]);
+    await wait(100);
+    expect(heading("안전지대")).toBeOnTheScreen();
+    expect(picked()).toEqual(["티어 구간, 신화+", "패치, 11월 3일 패치"]);
   });
 
   test("랭킹의 줄을 누르면 목록에서 연 표시를 남긴다", async () => {

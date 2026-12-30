@@ -1050,6 +1050,62 @@ test("브롤러 머리의 색 면과 초상과 정보 버튼이 시안과 같은
   expect(mobile.marks[2]).toEqual(icon);
 });
 
+/** 이벤트 머리를 시안의 이 보드와 견준다. 색 면은 시안이 바탕으로, 앱이 그림으로 칠해 따로 견준다. */
+async function heroDifferences(page: Page, board: Page, name: string, id: string) {
+  const design = await openBoard(board, { board: name, at: ".isg-maphero" });
+  // 시안의 덩어리도 늦게 나타난다. 앱의 것을 기다린 뒤에 함께 잰다
+  const hero = await openSpecimen(page, id);
+  const [want, got] = [await design.evaluate(measure), await hero.evaluate(measure)];
+  const tone = want.fills.splice(1, 1)[0]!;
+  const { x, y, width, height, color } = got.marks.shift()!;
+  expect({ x, y, width, color }, `${id}: 색 면`).toEqual({ x: tone.x, y: tone.y, width: tone.width, color: `선 none · 채움 ${tone.color}` });
+  expect(height, `${id}: 색 면의 높이`).toBeCloseTo(tone.height, 0);
+  return differences(want, got);
+}
+
+test("이벤트 머리의 색 면 · 그림 · 덩어리가 시안과 같은 자리다", async ({ page, context }) => {
+  const board = await context.newPage();
+  for (const state of ["result", "unsupported", "empty", "waiting"]) {
+    const id = `map-hero/${state}`;
+    expect.soft(await heroDifferences(page, board, placeOf(id)!.board, id), id).toEqual([]);
+  }
+});
+
+test("순위형 이벤트의 머리는 전투 수만 시안과 다르다", async ({ page, context }) => {
+  const found = await heroDifferences(page, await context.newPage(), "AppMap?kind=rank", "map-hero/rank");
+  expect(found).toEqual(['texts[3] "205,968전투·2시간전".text: 시안 205,968전투·2시간전 · 앱 2시간전', expect.stringMatching(/^texts\[3\] "205,968전투·2시간전"\.width: /)]);
+});
+
+test("값이 와도 이벤트 머리의 높이가 같다", async ({ page }) => {
+  // 폭 320 의 1.3배는 전투 수의 줄이 두 줄로 꺾여 뺀다
+  for (const [width, scale] of [[320, 1], [360, 1], [360, 1.3], [412, 1], [412, 1.3]] as const) {
+    await page.setViewportSize({ width, height: 915 });
+    await openGallery(page, `/map-hero?font-scale=${scale}`);
+    expect.soft(await heightOf(page, "map-hero/waiting"), `${width} · ${scale}배`).toBeCloseTo(await heightOf(page, "map-hero/result"), 0);
+  }
+});
+
+test("이벤트 머리의 글과 그림이 겹치거나 넘치지 않고 누르는 범위가 48 이상이다", async ({ page }) => {
+  const allowed = Object.keys(ELLIPSIZED).map((text) => `"${text}"`);
+  for (const [width, scale] of [[320, 1], [320, 1.3], [360, 1], [360, 1.3], [412, 1], [412, 1.3]] as const) {
+    const device = `${width} · ${scale}배`;
+    await page.setViewportSize({ width, height: 3000 });
+    await openGallery(page, `/map-hero?font-scale=${scale}`);
+    const lines = await page.evaluate(overflowing);
+    expect.soft(lines.filter((line) => !(line.startsWith("말줄임") && allowed.some((text) => line.endsWith(text)))), device).toEqual([]);
+    for (const id of ids.filter((one) => partOf(one) === "map-hero")) {
+      // 색 면 위의 맵과 칩은 얹은 것이다
+      const over = await page.getByTestId(id).evaluate(overlapping, '[data-testid="hero-map"]');
+      // 차이는 줄이지 않는 글이라, 폭 320 에서 두 자리가 이어지면 2.5 겹친다
+      expect.soft(over.filter((line) => width > 320 || !/^"\+1\d\.\d%p" × "\+1\d\.\d%p" 2\.5 /.test(line)), `${device} · ${id}`).toEqual([]);
+    }
+    const targets = await page.evaluate(touchTargets);
+    // 셋이 있는 견본 셋에 여덟이다
+    expect.soft(targets, device).toHaveLength(8);
+    expect.soft(targets.filter((target) => target.width < 48 || target.height < 48), device).toEqual([]);
+  }
+});
+
 test("기다리는 지표 카드는 전투 수 덩어리의 높이만 시안과 다르다", async ({ page, context }) => {
   const design = await openBoard(await context.newPage(), placeOf("key-card/waiting")!);
   // 시안의 덩어리도 늦게 나타난다. 앱의 것을 기다린 뒤에 함께 잰다

@@ -44,6 +44,9 @@ const NOT_WAITING = "시안의 불러오는 화면은 이기는 법에서 끝난
 
 const HERO_TONE = "앱은 색 면을 svg 로, 시안은 가짜 요소로 칠한다. 색 면 · 초상 · 버튼의 자리는 parts.spec.ts 가 견준다";
 
+const MAP_TONE = "앱은 색 면을 svg 로, 시안은 가짜 요소로 칠한다. 색 면과 나머지 그림 · 바탕의 자리는 parts.spec.ts 가 견준다";
+const mapHero = (board: string): Place => ({ board, at: ".isg-maphero", skip: { fills: MAP_TONE, marks: MAP_TONE } });
+
 const NO_SUCH_RESULT = "시안에 이벤트 묶음과 실패가 없다";
 
 const RENEWAL_BESIDE = "앱은 버튼을 이름 옆에, 문구를 태그 옆에 두고 읽는 차례도 그대로다. 시안은 버튼과 문구를 한 묶음으로 뒤에 둔다";
@@ -314,6 +317,14 @@ export const PLACES: Record<string, Place> = {
   // 경쟁전 맵처럼 남은 시간이 없는 모습이다
   "event-map/ended": { board: "AppMaps", at: '.isg-event:has-text("뜨거운 감자") > .isg-event__map' },
 
+  "map-hero/result": mapHero("AppMap"),
+  "map-hero/rank": { none: "시안에는 응답에 없는 전투 수가 있다. 그것만 다른지를 parts.spec.ts 가 본다" },
+  "map-hero/unsupported": mapHero("AppMap?kind=unsupported"),
+  "map-hero/empty": mapHero("AppMap?kind=empty"),
+  "map-hero/both-tags": { none: "시안에 없는 회색 모드와 가장 긴 값이다" },
+  "map-hero/no-image": { none: "시안의 이벤트에는 모두 맵 그림이 있다" },
+  "map-hero/waiting": mapHero("AppLoadingMap"),
+
   "search-result/brawler": row("AppSearch", ":has(.isg-tier)"),
   "search-result/event": { none: NO_SUCH_RESULT },
   "search-result/player": row("AppSearch", ':has-text("#Y2R8QPL9C")'),
@@ -447,4 +458,5 @@ export const ELLIPSIZED: Record<string, string> = {
   "바스켓 브롤": "폭 360 에 글자를 키우면 맵 이름의 자리가 없어지고 모드 이름까지 줄어든다",
   "HelloWorld": "폭 360 의 순위 카드는 두 칸 그대로라 긴 이름이 줄어든다",
   "NightOwl": "위와 같다",
+  "선더 프로그": "폭 360 의 이벤트 머리에서 초상 아래의 긴 이름은 칸에서 줄어든다",
 };
