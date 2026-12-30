@@ -110,12 +110,29 @@ UI 라이브러리 없이 직접 만든다. 까닭은 [결정 기록](../docs/su
 export JAVA_HOME=$HOME/.sdkman/candidates/java/17.0.15-tem ANDROID_HOME=$HOME/Library/Android/sdk
 EXPO_PUBLIC_API_BASE_URL=https://api.imstargg.com pnpm prebuild:android
 (cd android && EXPO_PUBLIC_API_BASE_URL=https://api.imstargg.com ./gradlew :app:bundleRelease)
-node scripts/check-bundle.mjs android/app/build/generated/assets   # 갤러리가 들어갔으면 실패한다
+node scripts/check-release.mjs   # 권한 · 버전 · API 주소 · 갤러리 · 소스맵과, AAB 가 이 번들로 만든 것인지 본다
 ```
 
 환경 변수를 바꾸면 프리빌드부터 다시 한다. Gradle 은 바뀐 것을 모르고 앞의 번들을 그대로 쓴다.
 
 받는 크기는 arm64 에서 15.3MB 다(2026-12-30). AAB 의 크기(71.5MB)가 아니라 bundletool 의 `get-size total --dimensions=ABI,SDK` 에서 `32-,arm64-v8a` 줄로 견준다. 1MB 넘게 늘면 무엇이 늘었는지 찾는다.
+
+쓰지 않는 권한은 `app.json` 의 `blockedPermissions` 로 뺀다. `expo-network` 를 올리면 새 코드가 `ACCESS_WIFI_STATE` 를 쓰는지 다시 본다.
+
+### 서명하고 남기기
+
+올릴 때마다 한다. 업로드 키와 비밀번호는 사용자만 가진다. 서명은 시험 키로만 해 보았고 Play 에 올려 본 적은 아직 없다.
+
+```bash
+# AAB 와 JS 소스맵을 저장소 밖에 남긴다. 소스맵은 AAB 에 없고 다음 프리빌드가 지운다. 없으면 JS 오류의 자리를 풀 수 없다
+KEEP=~/imstargg-release/1.0.0-1 && mkdir -p $KEEP   # 버전-versionCode
+cp android/app/build/outputs/bundle/release/app-release.aab $KEEP/
+gzip -c android/app/build/generated/sourcemaps/react/release/index.android.bundle.map > $KEEP/index.android.bundle.map.gz
+
+# 사용자가 자기 터미널에서 한다. 디버그 열쇠의 서명을 벗기고 업로드 키로 서명한다. 비밀번호를 묻는다
+zip -d $KEEP/app-release.aab 'META-INF/*'
+$JAVA_HOME/bin/jarsigner -keystore ~/keys/imstargg-upload.jks $KEEP/app-release.aab upload
+```
 
 ### 휴대폰에 깔기
 
