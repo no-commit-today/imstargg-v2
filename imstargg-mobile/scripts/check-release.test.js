@@ -37,6 +37,7 @@ function write(file, text) {
 function writeBundle(text) {
   write(BUNDLE, text);
   write("aab/base/assets/index.android.bundle", text);
+  for (const abi of ["arm64-v8a", "armeabi-v7a"]) write(`aab/base/lib/${abi}/libapp.so`, abi);
   fs.mkdirSync(path.dirname(path.join(build, AAB)), { recursive: true });
   execFileSync("zip", ["-qr", path.join(build, AAB), "base"], { cwd: path.join(build, "aab") });
 }
@@ -104,6 +105,8 @@ test.each([
   ["번들이 없다", () => fs.rmSync(path.join(build, BUNDLE)), `${BUNDLE} 이 없다`],
   ["AAB 가 없다", () => fs.rmSync(path.join(build, AAB)), `${AAB} 이 없다`],
   ["AAB 안에 번들이 없다", () => write(AAB, "빈 파일"), "AAB 안에 base/assets/index.android.bundle 이 없다"],
+  ["휴대폰용으로 한 종류만 만든 AAB 다", () => execFileSync("zip", ["-qd", path.join(build, AAB), "base/lib/armeabi-v7a/*"]), "AAB 안에 base/lib/armeabi-v7a/ 가 없다"],
+  ["소스맵이 비었다", () => write(SOURCE_MAP, ""), `${SOURCE_MAP} 이 비었다`],
 ])("%s: 실패한다", (_, spoil, reason) => {
   spoil();
   expect(check()).toMatchObject({ status: 1, stderr: expect.stringContaining(reason) });

@@ -24,6 +24,9 @@ const PERMISSIONS = [
 const API = "https://api.imstargg.com";
 const TEST_APIS = ["https://core-api.test", "http://127.0.0.1"];
 
+/** 휴대폰의 종류. 휴대폰에 깔 때처럼 하나만 만들면 나머지 휴대폰은 스토어에서 앱을 찾지 못한다. */
+const ABIS = ["arm64-v8a", "armeabi-v7a"];
+
 const BUNDLE = "generated/assets/react/release/index.android.bundle";
 const SOURCE_MAP = "generated/sourcemaps/react/release/index.android.bundle.map";
 const AAB = "outputs/bundle/release/app-release.aab";
@@ -37,11 +40,12 @@ const found = (pattern) => {
   if (!file) problems.push(`${pattern} 이 없다`);
   return file && path.join(BUILD, file);
 };
-const [manifestFile, bundleFile, , aabFile] = [MANIFEST, BUNDLE, SOURCE_MAP, AAB].map(found);
+const [manifestFile, bundleFile, sourceMapFile, aabFile] = [MANIFEST, BUNDLE, SOURCE_MAP, AAB].map(found);
 const bundle = bundleFile && fs.readFileSync(bundleFile);
 
 if (manifestFile) await checkManifest(manifestFile);
 if (bundle) checkBundle(bundle);
+if (sourceMapFile && !fs.statSync(sourceMapFile).size) problems.push(`${SOURCE_MAP} 이 비었다`);
 if (bundle && aabFile) checkAab(aabFile, bundle);
 
 if (problems.length) {
@@ -72,11 +76,12 @@ function checkBundle(bundle) {
   if (gallery.status !== 0) problems.push(gallery.stderr.trim());
 }
 
-/** 압축을 풀지 않고 목록의 CRC 로 견준다. */
+/** 압축을 풀지 않고 목록의 이름과 CRC 로 본다. */
 function checkAab(file, bundle) {
   const entry = "base/assets/index.android.bundle";
-  const { stdout } = spawnSync("unzip", ["-v", file, entry], { encoding: "utf8" });
-  const packed = stdout.match(/([0-9a-f]{8}) +base\//)?.[1];
+  const { stdout } = spawnSync("unzip", ["-v", file], { encoding: "utf8" });
+  const packed = stdout.match(/([0-9a-f]{8}) +base\/assets\/index\.android\.bundle$/m)?.[1];
   if (!packed) problems.push(`AAB 안에 ${entry} 이 없다`);
   else if (parseInt(packed, 16) !== crc32(bundle)) problems.push("AAB 안의 번들이 폴더의 번들과 다르다. 앞 빌드의 AAB 다");
+  for (const abi of ABIS) if (!stdout.includes(` base/lib/${abi}/`)) problems.push(`AAB 안에 base/lib/${abi}/ 가 없다`);
 }
