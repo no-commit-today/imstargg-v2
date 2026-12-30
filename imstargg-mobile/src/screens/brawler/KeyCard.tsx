@@ -38,8 +38,8 @@ const PROBLEMS: Record<ProblemState["type"], { icon: IconName; text: string }> =
   offline: { icon: "circle-alert", text: "인터넷에 연결되지 않았어요" },
 };
 
-/** '46.2%' 의 1배 폭. */
-const PERCENT = 70;
+/** 1배에서 잰 '46.2%' 의 폭 70.15 와, 안드로이드가 글자 크기를 px 로 올림해 늘어나는 폭. */
+const PERCENT = 72;
 
 /** 전투 수 한 줄과 칸 한 줄에 드는 글 세 줄의 높이. */
 const LINES = textStyles.caption.lineHeight + textStyles.label.lineHeight + textStyles["metric-md"].lineHeight;

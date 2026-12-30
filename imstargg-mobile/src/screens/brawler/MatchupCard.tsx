@@ -42,7 +42,7 @@ export function MatchupCard({ title, dialogTitle, columns, rows, busy, retry }: 
   if (rows.length === 0) return <Card flush title={title}><StateView type="insufficient" message="데이터가 부족해요" /></Card>;
   const shown = rows.slice(0, CARD_ROWS);
   return (
-    <Card flush title={title} action={rows.length > CARD_ROWS ? <ShowAll title={title} dialogTitle={dialogTitle} columns={columns} rows={rows} /> : undefined}>
+    <Card flush title={title} action={rows.length > CARD_ROWS ? <ShowAll title={title} dialogTitle={dialogTitle} columns={columns} rows={rows} busy={busy} dim={dim} /> : undefined}>
       <View aria-busy={busy}>
         <TableHead columns={columns} busy={busy} />
         {shown.map((row, i) => <MatchupLine key={row.key} columns={columns} row={row} dim={dim} last={i === shown.length - 1} />)}
@@ -55,18 +55,18 @@ const SHOW_ALL = "전체 보기";
 const keyOf = ({ key }: MatchupRow) => key;
 
 /** 거른 줄 모두를 창으로 여는 버튼. */
-function ShowAll({ title, dialogTitle, columns, rows }: Pick<Props, "title" | "dialogTitle" | "columns"> & { rows: readonly MatchupRow[] }) {
+function ShowAll({ title, dialogTitle, columns, rows, busy, dim }: Pick<Props, "title" | "dialogTitle" | "columns" | "busy"> & { rows: readonly MatchupRow[]; dim: boolean }) {
   const opener = useRef<HostInstance>(null);
   const [open, setOpen] = useState(false);
   // 처음 그린 줄만큼만 창이 높다. 화면보다 적게 그리면 열리자마자 창이 자란다
   const filled = Math.ceil(useWindowDimensions().height / sizes["row-h-mobile"]);
-  const renderRow = useCallback(({ item }: ListRenderItemInfo<MatchupRow>) => <MatchupLine columns={columns} row={item} named />, [columns]);
+  const renderRow = useCallback(({ item }: ListRenderItemInfo<MatchupRow>) => <MatchupLine columns={columns} row={item} dim={dim} named />, [columns, dim]);
   return (
     <>
       <Button ref={opener} variant="text" label={`${title} ${SHOW_ALL}`} onPress={() => setOpen(true)}>{SHOW_ALL}</Button>
       {open ? (
         <Dialog table title={dialogTitle} opener={opener} onClose={() => setOpen(false)}>
-          <TableHead columns={columns} />
+          <TableHead columns={columns} busy={busy} />
           <FlatList data={rows} keyExtractor={keyOf} renderItem={renderRow} initialNumToRender={filled} style={styles.list} />
         </Dialog>
       ) : null}

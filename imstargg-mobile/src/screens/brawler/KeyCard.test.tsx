@@ -104,11 +104,13 @@ test("한 줄로 알려도 칸 셋이 선 카드와 높이가 같다", async () 
 });
 
 test("좁은 화면에서도 승률이 한 줄에 들 만큼만 커진다", async () => {
-  // '46.2%' 는 1배에서 70 이다. 폭 320 의 칸은 82.7 이고 360 은 96 이다
-  for (const [width, scale] of [[320, 82.7 / 70], [360, 1.3]] as const) {
+  // '46.2%' 는 1배에서 70.15 다. 조금이라도 넓으면 % 가 다음 줄로 꺾인다
+  for (const [width, cell] of [[320, 82.67], [345, 91], [360, 96]] as const) {
     Dimensions.set({ window: { ...Dimensions.get("window"), width, fontScale: 1.3 } });
     await show({ type: "ok", row: ROW });
-    expect(Number(StyleSheet.flatten(screen.getByText("46.2%").props.style).fontSize) / textStyles["metric-md"].fontSize).toBeCloseTo(scale, 1);
+    const scale = Number(StyleSheet.flatten(screen.getByText("46.2%").props.style).fontSize) / textStyles["metric-md"].fontSize;
+    expect(70.15 * scale).toBeLessThan(cell);
+    expect(scale).toBeGreaterThan(width === 360 ? 1.29 : 1.1);
     await screen.unmount();
   }
 });

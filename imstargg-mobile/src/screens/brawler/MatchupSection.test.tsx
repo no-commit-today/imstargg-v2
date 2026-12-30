@@ -4,7 +4,7 @@ import trios from "@fixtures/statistics/trio/16000001.json";
 import { onlineManager } from "@tanstack/react-query";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import { createRef, useState, type Ref } from "react";
-import { Dimensions, StyleSheet, type HostInstance } from "react-native";
+import { AccessibilityInfo, Dimensions, StyleSheet, type HostInstance } from "react-native";
 import type { Brawler } from "@/domains/brawler/model";
 import type { StatsFilter } from "@/domains/statistics/queries";
 import type { StatsTierRange } from "@/domains/statistics/ranges";
@@ -249,6 +249,22 @@ describe("상태", () => {
     expect([count(FAILED), firstOf("enemy")]).toEqual([0, "선더 프로그"]);
   });
 
+  test("3인도 구간을 바꾸면 앞 표가 흐려지고, 3인만 실패하면 그 카드만 알리고 그것만 다시 받는다", async () => {
+    const high = held(from(trios, 1));
+    await open({ [trioOf(HIGH)]: high.reply, [trioOf(TOP)]: status(400) });
+    await pick("3인 조합");
+    const before = members();
+    await press(HIGH);
+    await pass(200);
+    expect([bands(), members()]).toEqual([1, before]);
+    await high.open();
+    expect(bands()).toBe(0);
+    expect(members()).not.toEqual(before);
+    await press(TOP);
+    expect([count(FAILED), waiting(), members(), firstOf("enemy")]).toEqual([1, 0, [], "행크"]);
+    expect(await asked(() => press("다시 시도"))).toEqual([get(trioOf(TOP))]);
+  });
+
   test("연결 없이 바꾸면 앞 표를 두지 않고 알리고, 이어지면 스스로 받는다", async () => {
     await open();
     await connect(false);
@@ -317,6 +333,35 @@ describe("전체 보기", () => {
     expect(dialog.getByRole("button", { name: "승률 설명" })).toBeOnTheScreen();
     await press("닫기");
     expect(screen.queryByTestId("dialog")).toBeNull();
+  });
+
+  test("앞 구간의 줄을 연 창도 흐리고, 새 값이 오면 풀린다", async () => {
+    const late = held(from(enemies, 1));
+    await open({ [enemyOf(HIGH)]: late.reply });
+    await press(HIGH);
+    await pass(200);
+    await press("콜트에게 어려운 상대 전체 보기");
+    // 띠는 창이 열린 때부터 센다
+    await pass(100);
+    const dialog = within(screen.getByTestId("dialog"));
+    const isWaiting = () => [
+      StyleSheet.flatten(dialog.getByText("행크", { includeHiddenElements: true }).props.style).color === colors["ink-3"],
+      screen.getByTestId("dialog").queryAll(({ props }) => StyleSheet.flatten(props.style)?.height === 2).length,
+    ];
+    expect(isWaiting()).toEqual([true, 1]);
+    await late.open();
+    expect(isWaiting()).toEqual([false, 0]);
+  });
+
+  test("창을 닫으면 읽기 초점이 연 버튼으로 돌아간다", async () => {
+    await open();
+    await press("콜트에게 어려운 상대 전체 보기");
+    const focus = jest.mocked(AccessibilityInfo.sendAccessibilityEvent).mockClear();
+    await press("닫기");
+    await pass(100);
+    expect(focus.mock.calls.map(([target]) => (target as unknown as { props: { "aria-label"?: string; accessibilityLabel?: string } }).props)).toEqual([
+      expect.objectContaining({ accessibilityLabel: "콜트에게 어려운 상대 전체 보기" }),
+    ]);
   });
 
   // 열 줄만 그리고 이어 그리면 창이 열리자마자 위아래로 자란다
