@@ -76,7 +76,7 @@ UI 라이브러리 없이 직접 만든다. 까닭은 [결정 기록](../docs/su
 - 가려진 화면의 조회 · 타이머 · 폴링은 뿌리의 `activityEnabled={1}` 이 멈춘다. 화면에서 따로 멈추지 않는다. 그래서 효과는 화면으로 돌아올 때마다 다시 돈다. 한 번만 할 일은 `useRef` 로 기억한다.
 - 프로필 · 클럽 · 브롤러 상세 · 브롤러 정보 문서 · 이벤트의 404 는 오류가 아니라 `null` 이라는 값이다. 한 키를 두 모양으로 쓰지 않는다. 공유 `playerQueries.detail` · `clubQueries.detail` · `brawlerQueries.detail` · `brawlerQueries.info` · `eventQueries.detail` 대신 `~/queries` 의 `playerProfile` · `clubProfile` · `brawlerDetail` · `brawlerInfo` · `eventDetail` 을 부른다.
 - 이동은 `router.navigate(routes.…)` 다. 한 박자에 두 번 눌러도 한 장이다. 검색 화면에서 검색을 보낼 때만 `push`, 로고와 [홈으로]는 `dismissTo` 다.
-- 앞 조건의 값을 새 값이 올 때까지 보이는 곳은 값과 그 조건을 한 상태에 묶는다. `keepPreviousData` 로 값만 남기고 조건을 따로 읽으면, 답이 온 순간 조건을 또 바꿀 때 앞 값이 새 조건의 것으로 보인다. `useBrawlerStats` 가 본보기다.
+- 앞 조건의 값을 새 값이 올 때까지 보이면서 그 조건을 화면에 적거나 주소 · 다른 조회에 싣는 곳은 값과 조건을 한 상태에 묶는다. `keepPreviousData` 로 값만 남기고 조건을 따로 읽으면, 답이 온 순간 조건을 또 바꿀 때 앞 값이 새 조건의 것으로 보인다. `useBrawlerStats` 가 본보기다.
 - 당기기는 `client.invalidateQueries()` 다. 보이는 것은 바로, 안 보이는 탭과 앞 화면은 볼 때 다시 받는다.
 - 웹의 `public/mobile/minimum-version.json` 보다 낮은 버전이면 뿌리가 화면들 대신 업데이트 안내를 그린다. 브라우저 미리보기는 묻지 않으므로 `tests/update.test.tsx` 와 갤러리의 `/screen/update` 로 본다.
 
