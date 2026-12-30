@@ -55,6 +55,8 @@ type Look = {
   targets: readonly string[];
   /** 한 화면보다 긴 것의 마지막 누르는 것. 이름의 앞부분이면 된다. */
   end?: string;
+  /** 연 창. 겹친 것을 화면이 아니라 이 안에서 본다. */
+  dialog?: true;
 };
 /** 저마다의 파일이 보지 않는 모습. 홈 · 검색 · 브롤러 탭의 것은 그 파일에 있다. */
 const LOOKS: readonly Look[] = [
@@ -165,6 +167,37 @@ const LOOKS: readonly Look[] = [
     targets: ["플레이어", "클럽", "브롤러별", "국가, 글로벌", "브롤러, 쉘리"],
     end: "50위, ",
   },
+  {
+    name: "소개",
+    path: "/about",
+    ready: (page) => expect(page.getByText(/^버전 \d/)).toBeVisible(),
+    targets: ["오픈소스 라이선스", "소개", "이용약관", "개인정보처리방침", "의견 보내기"],
+    end: "Supercell's Fan Content Policy",
+  },
+  {
+    name: "보내지 못한 의견 창",
+    path: "/about",
+    before: (page) => page.route("**/v1/feedback", (route) => route.fulfill({ status: 503 })),
+    ready: async (page) => {
+      await button(page, "의견 보내기").last().click();
+      await page.getByRole("radio", { name: "매우 불만족" }).click();
+      await page.getByRole("textbox", { name: "의견" }).fill("콜트로 이겼는데 전적에는 졌다고 나와요.");
+      await button(page, "보내기").last().click();
+      await expect(page.getByText("의견을 보내지 못했어요")).toBeVisible();
+    },
+    targets: ["닫기", "매우 만족", "만족", "보통", "불만족", "매우 불만족", "의견", "보내기"],
+    dialog: true,
+  },
+  {
+    name: "라이선스 창",
+    path: "/about",
+    ready: async (page) => {
+      await button(page, "오픈소스 라이선스").click();
+      await expect(page.getByTestId("dialog").getByRole("heading", { name: "MIT", exact: true })).toBeVisible();
+    },
+    targets: ["닫기"],
+    dialog: true,
+  },
   { name: "멤버가 없는 클럽", path: clubPath(tags.clubEmpty), ready: (page) => expect(page.getByText("클럽 멤버가 없어요")).toBeVisible(), targets: ["클럽 소개"] },
   // 다른 시험이 불러오지 않는 태그다
   {
@@ -228,19 +261,21 @@ const KNOWN_AT_320 = /^칸 밖 (battle "[\d.]+"|section-matchups "" 10\.0px)|^(�
 const BADGES = '[data-testid="star-player"], [role="img"], [data-testid="hero-map"], [data-testid="card-map"]';
 /** 일부러 겹친 것: 색 면이나 물결 위의 초상(머리 · 표). 글자를 키우면 순위 배지에 변동의 줄 상자가 1 걸치는데, 글자는 닿지 않는다. */
 const LAYERED = /^그림 × 그림 (155\.6 × 96\.0|52\.0 × 32\.0)$|^덩어리 × "(신규|[▲▼]\d+)" [\d.]+ × 1\.0$/;
-const overlaps = async (page: Page) => (await scroller(page).evaluate(overlapping, BADGES)).filter((line) => !LAYERED.test(line));
+const overlaps = async (page: Page, root = scroller(page)) => (await root.evaluate(overlapping, BADGES)).filter((line) => !LAYERED.test(line));
 
-for (const { name, path, before, ready, targets: wanted, end } of LOOKS) {
-  test(`${name}: 네 조합에서 넘치지 않고 겹치지 않고 누르는 범위가 48 이상이다`, async ({ page }) => {
+for (const { name, path, before, ready, targets: wanted, end, dialog } of LOOKS) {
+  const rootOf = (page: Page) => (dialog ? page.getByTestId("dialog") : scroller(page));
+  test(`${name}: 다섯 조합에서 넘치지 않고 겹치지 않고 누르는 범위가 48 이상이다`, async ({ page }) => {
     await before?.(page);
-    for (const [width, scale] of [[360, 1], [360, 1.3], [412, 1], [412, 1.3]] as const) {
+    // 402 는 iOS 시안의 폭이다
+    for (const [width, scale] of [[360, 1], [360, 1.3], [402, 1], [412, 1], [412, 1.3]] as const) {
       const where = `폭 ${width} · 글자 ${scale}배`;
       // 화면에 잘린 것은 재지 않으므로 다 보이게 늘린다
       await page.setViewportSize({ width, height: 6000 });
       await page.goto(`${path}?font-scale=${scale}`);
       await ready(page);
       expect.soft(await overflows(page, width === 412 && scale === 1), where).toEqual([]);
-      expect.soft(await overlaps(page), where).toEqual([]);
+      expect.soft(await overlaps(page, rootOf(page)), where).toEqual([]);
       const targets = await page.evaluate(touchTargets);
       expect.soft(targets.map((one) => one.name), where).toEqual(expect.arrayContaining([...wanted]));
       expect.soft(targets.filter((one) => one.width < 48 || one.height < 48), where).toEqual([]);
@@ -250,7 +285,8 @@ for (const { name, path, before, ready, targets: wanted, end } of LOOKS) {
       await scroller(page).evaluate((el) => void (el.scrollTop = el.scrollHeight));
       await expect(button(page, end).or(link(page, end))).toBeInViewport({ ratio: 1 });
       const last = (await page.evaluate(touchTargets)).find((one) => one.name.startsWith(end))!;
-      expect.soft(last.height, where).toBeGreaterThanOrEqual(48);
+      // 브라우저의 스크롤은 정수까지만 내려가 끝이 1 이 안 되게 잘린다
+      expect.soft(Math.round(last.height), where).toBeGreaterThanOrEqual(48);
     }
   });
 
@@ -260,7 +296,7 @@ for (const { name, path, before, ready, targets: wanted, end } of LOOKS) {
     await page.goto(`${path}?font-scale=1.3`);
     await ready(page);
     const over = (await page.evaluate(overflowing)).filter((line) => line.startsWith("칸 밖"));
-    expect.soft([...over, ...(await overlaps(page))].filter((line) => !KNOWN_AT_320.test(line))).toEqual([]);
+    expect.soft([...over, ...(await overlaps(page, rootOf(page)))].filter((line) => !KNOWN_AT_320.test(line))).toEqual([]);
     expect.soft((await page.evaluate(touchTargets)).filter((one) => one.width < 48 || one.height < 48)).toEqual([]);
   });
 }

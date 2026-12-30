@@ -68,6 +68,7 @@ UI 라이브러리 없이 직접 만든다. 까닭은 [결정 기록](../docs/su
 - 화면은 `~/features/screen` 의 `ScreenScroll`, `ScreenList`(긴 목록), `ScreenSections`(목차로 절을 옮겨 다니는 긴 화면)로 짓는다. 헤더 아래에 붙는 것은 `ScreenList` 의 `renderSticky` 와 `ScreenSections` 의 목차다. 내용 안과 붙은 사본으로 두 번 그려진다.
 - `ScreenList` 의 `rowHeight` 는 줄 높이가 모두 같은 클럽 멤버와 랭킹에만 준다. 펼치는 줄이 있는 목록에는 주지 않는다.
 - 부품을 더하거나 고치면 갤러리의 견본(`gallery/specimens/`)과 견줄 자리(`tests/parts/boards.ts`)를 함께 고친다. `pnpm test:parts` 가 통과해야 끝난 것이다.
+- 앱이 쓰지 않는 부품과 props 를 갤러리에만 남기지 않는다. `pnpm knip` 은 갤러리가 부르는 것도 쓰는 것으로 보아 알려 주지 않는다.
 
 ## 조회와 이동
 
@@ -76,6 +77,7 @@ UI 라이브러리 없이 직접 만든다. 까닭은 [결정 기록](../docs/su
 - 이동은 `router.navigate(routes.…)` 다. 한 박자에 두 번 눌러도 한 장이다. 검색 화면에서 검색을 보낼 때만 `push`, 로고와 [홈으로]는 `dismissTo` 다.
 - 앞 조건의 값을 새 값이 올 때까지 보이는 곳은 값과 그 조건을 한 상태에 묶는다. `keepPreviousData` 로 값만 남기고 조건을 따로 읽으면, 답이 온 순간 조건을 또 바꿀 때 앞 값이 새 조건의 것으로 보인다. `useBrawlerStats` 가 본보기다.
 - 당기기는 `client.invalidateQueries()` 다. 보이는 것은 바로, 안 보이는 탭과 앞 화면은 볼 때 다시 받는다.
+- 웹의 `public/mobile/minimum-version.json` 보다 낮은 버전이면 뿌리가 화면들 대신 업데이트 안내를 그린다. 브라우저 미리보기는 묻지 않으므로 `tests/update.test.tsx` 와 갤러리의 `/screen/update` 로 본다.
 
 ## 웹과 함께 쓰는 코드
 
@@ -93,6 +95,7 @@ UI 라이브러리 없이 직접 만든다. 까닭은 [결정 기록](../docs/su
 - 픽스처는 웹의 것을 `@fixtures/*` 로 읽는다.
 - 이동까지 보는 시험은 `tests/setup/router.tsx` 의 `openAt` 을 쓴다. 안의 `renderRouter` 가 가짜 시계를 켜므로 `setTimeout` 으로 기다리면 시간 초과다. 켜진 시계는 같은 파일의 다음 시험에도 남아 `renderScreen` 의 시험과 섞지 않는다.
 - E2E 는 `tests/support/e2e.ts` 의 `test` · `expect` 로 쓴다. 바깥 요청을 막고 그림을 저장소의 것으로 답한다. 갱신을 요청하는 시험은 픽스처 API 의 상태를 바꾸므로 종류마다 한 파일(플레이어 `journey.spec.ts`, 클럽 `club.spec.ts`)에만 둔다.
+- 최근 검색과 보내지 않은 의견은 모듈의 메모리에 있어 같은 파일의 다음 시험에 남는다. 쓰는 화면의 시험은 `clearRecents()` · `clearUnsent()` 로 시작한다.
 - 표의 줄은 읽는 이름으로 찾는다. 칸은 `includeHiddenElements` 를 준다.
 - Jest 의 기기는 iOS 다. 기기마다 다른 값은 `Platform.OS` 로 가르고, 안드로이드는 `jest.replaceProperty(Platform, "OS", "android")` 로 본다. `Platform.select` 와 `.ios.tsx` 는 늘 iOS 의 것이 읽힌다.
 - 파일을 읽을 때 정해지는 값(`TOUCH_MIN`)은 `jest.isolateModules` 안에서 `Platform` 부터 바꾸고 다시 `require` 한다. `jest.resetModules()` 는 뒤의 시험에 React 를 두 벌 남긴다.

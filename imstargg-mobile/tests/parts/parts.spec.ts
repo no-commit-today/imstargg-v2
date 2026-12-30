@@ -183,7 +183,7 @@ test("자판이 뜨면 창이 그 위에 서고, 낮은 화면에서는 머리�
     const { top, bottom } = await boxOf(dialog);
     expect(top, device).toBeGreaterThanOrEqual(56);
     if (height === 915) expect(top - 56, "남는 자리의 가운데").toBeCloseTo(height - 340 - bottom, 0);
-    const count = dialog.getByText(/ \/ 2,000$/);
+    const count = dialog.getByText(/ \/ 1,950$/);
     if (height < 915) await expect(count, device).not.toBeInViewport({ ratio: 1 });
     await count.scrollIntoViewIfNeeded();
     await expect(count, device).toBeInViewport({ ratio: 1 });
@@ -429,20 +429,13 @@ test("넓은 화면에서 띠는 끝까지 닿고 안의 것은 600 안의 가�
   expect((await across(page.getByRole("combobox")))[1]).toBe(684);
 });
 
-test("하단은 내용이 짧아도 화면 끝까지 닿고, 고지 글이 시안과 같다", async ({ page, context }) => {
+test("하단은 내용이 짧아도 화면 끝까지 닿고 높이가 시안과 같다", async ({ page, context }) => {
   await openSpecimen(page, "screen/home");
   const footer = page.getByTestId("footer");
   const { x, y, width, height } = (await footer.boundingBox())!;
   expect({ x, width, bottom: y + height }).toEqual({ x: 0, width: 412, bottom: 915 });
-  const board = await context.newPage();
-  expect(height).toBe((await (await openBoard(board, { board: "AppFooter", at: "footer" })).boundingBox())!.height);
-  for (const [at, mobile] of [
-    [".l-stack-4.caption", footer.getByText(/비공식 팬 앱/).locator("..")],
-    ["a[href='#fan-content-policy']", footer.getByRole("link", { name: "Supercell's Fan Content Policy" })],
-  ] as const) {
-    const design = await openBoard(board, { board: "AppFooter", at });
-    expect(differences(await design.evaluate(measure), await mobile.evaluate(measure)), at).toEqual([]);
-  }
+  const design = await openBoard(await context.newPage(), { board: "AppFooter", at: "footer" });
+  expect(height).toBe((await design.boundingBox())!.height);
 });
 
 const FOOTER_LINKS = ["소개", "이용약관", "개인정보처리방침", "의견 보내기"];
@@ -456,6 +449,18 @@ test("하단의 첫 링크는 내용의 시작선에 서고 링크 사이는 24 
     links.slice(1).forEach(({ left }, i) => expect(left - links[i]!.right, `${screen} · ${FOOTER_LINKS[i]} 뒤`).toBeCloseTo(24));
     expect(await page.getByTestId("footer").boundingBox(), `${screen}`).toMatchObject({ x: 0, width: screen });
   }
+});
+
+test("하단의 링크가 들지 않으면 시안처럼 다음 줄로 간다", async ({ page, context }) => {
+  const board = await context.newPage();
+  // 시안의 글자는 커지지 않아 폭을 줄여 견준다
+  for (const one of [page, board]) await one.setViewportSize({ width: 300, height: 915 });
+  const { inside, ...place } = PLACES["footer/all"] as Placed;
+  const design = await openBoard(board, place);
+  const mobile = await openSpecimen(page, "footer/all");
+  expect(differences(await design.evaluate(measure), await mobile.evaluate(measure))).toEqual([]);
+  const [first, last] = await Promise.all(["소개", "의견 보내기"].map((name) => boxOf(mobile.getByText(name, { exact: true }))));
+  expect(last!.top - first!.top).toBe(48);
 });
 
 test("하단의 링크가 들지 않으면 다음 줄로 가고 누르는 범위가 48 이상이다", async ({ page }) => {
@@ -485,12 +490,16 @@ test("소개의 제목 · 글 · 버튼이 시안과 같은 자리에 같은 모
   await openSpecimen(page, "screen/about");
   // 앱의 글은 낱말 가운데에서도 꺾인다. 줄마다 견주게 시안처럼 낱말에서만 꺾는다
   await page.addStyleTag({ content: "* { word-break: keep-all }" });
+  // 버전은 올릴 때마다 바뀐다
+  const version = await page.getByText(/^버전 \d+\.\d+\.\d+$/).textContent();
+  await board.locator("[aria-labelledby='about-app'] > p").evaluate((el, text) => void (el.textContent = text), version);
   const sectionOf = (title: string) => page.getByRole("heading", { name: title, exact: true }).locator("..");
   for (const [at, one] of [
     ["h1", page.getByRole("heading", { name: "소개", exact: true })],
     ["article > div.l-stack-12", page.getByText("다음 판, 조금 더 이기고 싶다면").locator("..")],
     ["[aria-labelledby='about-disclaimer']", sectionOf("면책 안내")],
     ["[aria-labelledby='about-contact']", sectionOf("문의")],
+    ["[aria-labelledby='about-app']", sectionOf("앱 정보")],
   ] as const) {
     const design = await drawn(board.locator(at));
     const mobile = await drawn(one);
@@ -499,8 +508,58 @@ test("소개의 제목 · 글 · 버튼이 시안과 같은 자리에 같은 모
     const [want, got] = await Promise.all([design.evaluate((el) => el.getBoundingClientRect().top + scrollY), mobile.evaluate((el) => el.getBoundingClientRect().top + el.closest('[data-testid="scroll"]')!.scrollTop)]);
     expect(got, at).toBeCloseTo(want, 0);
   }
-  const [contact, app] = [await boxOf(sectionOf("문의")), await boxOf(sectionOf("앱 정보"))];
-  expect(app.top - contact.bottom, "시안에 없는 절도 같은 사이로 선다").toBe(24);
+});
+
+test("라이선스 창의 머리와 첫 줄들이 시안과 같다", async ({ page, context }) => {
+  const design = await openBoard(await context.newPage(), { board: "AppAbout?licenses=open", at: ".isg-dialog" });
+  const mobile = await openSpecimen(page, "licenses/all");
+  const list = mobile.getByRole("heading", { name: "MIT", exact: true }).locator("..");
+  const same = async (what: string, want: Locator, got: Locator) => {
+    expect(differences(await want.evaluate(measure), await got.evaluate(measure)), what).toEqual([]);
+    const [board, app] = [await boxOf(want), await boxOf(got)];
+    expect(app.top - (await boxOf(mobile)).top, what).toBeCloseTo(board.top - (await boxOf(design)).top, 0);
+  };
+  await same("머리", design.locator(".isg-dialog__head"), mobile.getByTestId("dialog-head"));
+  await same("라이선스의 이름", design.locator("h3"), list.locator("> *").first());
+  for (let i = 0; i < 5; i++) {
+    const [want, got] = [design.locator(".l-library").nth(i), list.locator("> *").nth(i + 1)];
+    // 라이브러리를 더하고 올리면 이름이 바뀐다. 시안에 앱의 글을 넣고 견준다
+    const texts = await got.locator("> *").allTextContents();
+    await want.locator("p").evaluateAll((all, next) => all.forEach((el, n) => (el.textContent = next[n]!)), texts);
+    await same(texts[0]!, want, got);
+  }
+});
+
+test("의견 창의 쓴 것 · 보내는 중 · 실패 · 보냄이 시안과 같다", async ({ page, context }) => {
+  const board = await context.newPage();
+  let answer!: (status: number) => void;
+  await page.route("**/v1/feedback", async (route) => {
+    const status = await new Promise<number>((resolve) => (answer = resolve));
+    await route.fulfill({ status, json: { id: 1 } });
+  });
+  const dialog = await openSpecimen(page, "feedback/empty");
+  const send = dialog.getByRole("button", { name: "보내기" });
+  const same = async (state: string) => {
+    const design = await openBoard(board, { board: `AppFeedback?state=${state}`, at: ".isg-dialog" });
+    // 진행 아이콘은 시안에서도 150ms 뒤에 나타난다
+    if (state === "sending") for (const one of [design, dialog]) await expect(one.locator('[aria-busy="true"] svg')).toBeVisible();
+    expect.soft(differences(await design.evaluate(measure), await (await drawn(dialog)).evaluate(measure)), state).toEqual([]);
+  };
+  await openBoard(board, { board: "AppFeedback?state=filled", at: ".isg-dialog" });
+  await dialog.getByRole("radio", { name: "불만족", exact: true }).click();
+  await dialog.getByRole("textbox", { name: "의견" }).fill(await board.getByRole("textbox", { name: "의견" }).inputValue());
+  await same("filled");
+  await send.click();
+  await expect(send).toHaveAttribute("aria-busy", "true");
+  await same("sending");
+  answer(500);
+  await expect(dialog.getByText("의견을 보내지 못했어요")).toBeVisible();
+  await same("failed");
+  await send.click();
+  await expect(send).toHaveAttribute("aria-busy", "true");
+  answer(201);
+  await expect(dialog.getByText("의견을 보냈어요")).toBeVisible();
+  await same("sent");
 });
 
 test("켜진 메뉴를 다시 누르면 맨 위로 올라가고 헤더가 보인다", async ({ page }) => {
@@ -556,10 +615,10 @@ test("여러 줄 칸은 이름 · 여섯 줄 · 적은 만큼이 8 사이로 서
     const device = `${width} · ${scale}배`;
     await page.setViewportSize({ width, height: 915 });
     await openGallery(page, `/text-area?font-scale=${scale}`);
-    for (const [state, written] of [["empty", "0"], ["filled", "50"], ["full", "2,000"]] as const) {
+    for (const [state, written] of [["empty", "0"], ["filled", "50"], ["full", "1,950"]] as const) {
       const area = page.getByTestId(`text-area/${state}`);
       const input = area.getByRole("textbox", { name: "의견" });
-      const [label, box, count] = [await boxOf(area.getByText("의견", { exact: true })), await boxOf(input), await boxOf(area.getByText(`${written} / 2,000`))];
+      const [label, box, count] = [await boxOf(area.getByText("의견", { exact: true })), await boxOf(input), await boxOf(area.getByText(`${written} / 1,950`))];
       expect.soft([label.height, box.top - label.bottom, box.height, count.top - box.bottom, count.height].map(Math.round), `${device} · ${state}`).toEqual(
         [20 * scale, 8, 120 * scale + 24, 8, 16 * scale].map(Math.round),
       );

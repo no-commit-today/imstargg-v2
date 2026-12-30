@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { Platform } from "react-native";
 import { routes } from "@/lib/routes";
 import NotFound from "~/app/+not-found";
+import AboutRoute from "~/app/about";
 import BrawlersRoute from "~/app/brawlers";
 import { env } from "~/platform/env";
 import { MINIMUM_VERSION_URL } from "~/platform/minimumVersion";
@@ -19,7 +20,7 @@ let api: ReturnType<typeof mockApi>;
 /** 최소 버전에 `file` 로 답하는 앱을 연다. 뿌리 레이아웃과 화면은 진짜다. */
 async function open(file: Reply, initialUrl = "/", index = HomeScreen) {
   api = mockApi({ ...homeReplies(), ...brawlersReplies(), [MINIMUM_VERSION_URL]: file });
-  const { getPathname } = await openAt({ index, "brawlers/index": () => <BrawlersRoute />, "+not-found": NotFound }, initialUrl);
+  const { getPathname } = await openAt({ index, about: AboutRoute, "brawlers/index": () => <BrawlersRoute />, "+not-found": NotFound }, initialUrl);
   await wait(200);
   return getPathname;
 }
@@ -123,6 +124,31 @@ test("한 시간이 지나 돌아오면 다시 읽고 열린 창을 닫는다", 
   await returnAfter(60 * MINUTE);
   expect(updating()).toBeNull();
   expect(heading("지금 진행 중")).toBeOnTheScreen();
+});
+
+test("소개에서 창을 연 채 안내가 떠도 안내만 보이고 뒤로 가면 나간다", async () => {
+  let minimum = "1.0.0";
+  const pathname = await open(() => Response.json({ android: minimum }));
+  await press("link", "소개");
+  await wait(100);
+  await press("button", "오픈소스 라이선스");
+  expect(pathname()).toBe("/about");
+  expect(screen.getByTestId("dialog")).toBeOnTheScreen();
+
+  minimum = "1.1.0";
+  await returnAfter(60 * MINUTE);
+  expect(updating()).toBeOnTheScreen();
+  expect(screen.queryByTestId("dialog")).toBeNull();
+  expect(heading("면책 안내")).toBeNull();
+  expect(await goBack()).toBe(false);
+
+  // 웹이 값을 되돌리면 홈부터 다시 선다
+  minimum = "1.0.0";
+  await returnAfter(60 * MINUTE);
+  expect(updating()).toBeNull();
+  expect(screen.queryByTestId("dialog")).toBeNull();
+  expect(heading("지금 진행 중")).toBeOnTheScreen();
+  expect(await goBack()).toBe(false);
 });
 
 test("안내가 뜬 뒤에는 돌아올 때 읽지 못해도 안내가 남는다", async () => {

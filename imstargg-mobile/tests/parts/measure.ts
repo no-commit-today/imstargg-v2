@@ -9,7 +9,7 @@ export type Measured = {
   height: number;
   /** 바탕과 테두리. 그리는 차례대로. 한 요소가 둘 다 칠하면 둘로 나눈다. */
   fills: (Box & { radius: number[]; color: string; opacity: number })[];
-  /** 보이는 글자 한 줄씩. 투명한 글자는 세지 않는다. 입력 칸은 적은 값이나 안내 글 하나이고, 글을 적을 수 있는 폭(room)도 잰다. */
+  /** 보이는 글자 한 줄씩. 투명한 글자는 세지 않는다. 입력 칸은 적은 값이나 안내 글 하나이고, 글을 적을 수 있는 폭(room)도 잰다. 여러 줄 칸은 적은 글 전체가 하나이고 자리는 첫 줄의 것이다. */
   texts: { text: string; x: number; width: number; room?: number; baseline: number; size: number; weight: string; color: string; opacity: number }[];
   /** 아이콘(svg)과 그림(img). */
   marks: (Box & { type: string; color: string; opacity: number })[];
@@ -92,6 +92,16 @@ export function measure(root: Element): Measured {
     out.texts.push({ text, x: box.x + left, width, room: box.width - left - right, baseline: middle + (ascent - descent) / 2, ...look(shown, faded) });
   };
 
+  /** 여러 줄 칸의 줄마다의 자리는 읽을 수 없다. 글과 글자와 폭이 같으면 같은 자리에서 꺾인다. */
+  const writeLines = (el: HTMLTextAreaElement, style: CSSStyleDeclaration, opacity: number) => {
+    if (!el.value) return;
+    const { fontBoundingBoxAscent: ascent, fontBoundingBoxDescent: descent } = letters(el.value, style);
+    const [top, left, right, line] = [style.paddingTop, style.paddingLeft, style.paddingRight, style.lineHeight].map(parseFloat) as [number, number, number, number];
+    const box = place(el.getBoundingClientRect());
+    const room = box.width - left - right;
+    out.texts.push({ text: el.value, x: box.x + left, width: room, room, baseline: box.y + top + (line + ascent - descent) / 2, ...look(style, opacity) });
+  };
+
   /** 외곽선 글자는 같은 글을 겹쳐 그린다. 맨 위의 채움이 시안의 글자 하나와 같은 자리다. */
   const writeSvg = (el: SVGTextElement, opacity: number) => {
     const { x, y } = el.getStartPositionOfChar(0).matrixTransform(el.getScreenCTM()!);
@@ -113,6 +123,7 @@ export function measure(root: Element): Measured {
     }
     fill(style, el.getBoundingClientRect(), opacity);
     if (el instanceof HTMLInputElement) return writeInput(el, style, opacity);
+    if (el instanceof HTMLTextAreaElement) return writeLines(el, style, opacity);
     pseudo(el, "::before", opacity);
     for (const node of el.childNodes) {
       if (node instanceof Element) visit(node, opacity);

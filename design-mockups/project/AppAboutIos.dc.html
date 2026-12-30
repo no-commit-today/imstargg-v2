@@ -24,17 +24,37 @@ body{margin:0}
 .l-toc { position: sticky; top: var(--space-24); display: grid; }
 .l-toc > a { display: flex; align-items: center; min-height: 36px; color: var(--ink-3); text-decoration: none; }
 .l-toc > a[aria-current] { color: var(--ink); }
+/* 라이선스 창: 긴 저작권 줄은 낱말 가운데에서도 꺾인다 */
+.l-library { overflow-wrap: anywhere; }
 </style>
 </helmet>
 <div class="l-page" data-platform="ios" data-theme="{{theme}}" data-board="mobile">
   <div class="l-top"><dc-import name="AppTopBarIos" back="{{true}}" current="none" hint-size="100%,110px"></dc-import></div>
   <main class="l-main-mobile " style="flex: 1; padding-top: var(--space-24); padding-bottom: var(--space-32)">
-    <article class="l-article l-stack-24"><h1 class="title-2 l-reset">소개</h1><div class="l-stack-12"><p class="title-section l-reset">다음 판, 조금 더 이기고 싶다면</p><p class="isg-prose l-reset">ImStarGG는 브롤스타즈를 좋아하는 사람이 만든 비공식 팬 앱이에요. 이번 맵에서 잘 나가는 브롤러가 누군지, 내 최근 25판은 어땠는지, 친구는 어떤 브롤러로 트로피를 올렸는지 태그 하나로 바로 볼 수 있어요.</p><p class="isg-prose l-reset">공략을 외울 필요는 없어요. 숫자는 ImStarGG가 챙길게요. 여러분은 다음 판만 생각하세요.</p></div><section class="l-stack-12" aria-labelledby="about-disclaimer"><h2 id="about-disclaimer" class="title-section l-reset">면책 안내</h2><p class="isg-prose l-reset">ImStarGG는 Supercell과 무관한 비공식 팬 앱이며, Supercell로부터 제휴·후원·승인을 받지 않았습니다. 본 앱의 콘텐츠는 Supercell의 <a class="l-inlink" href="#fan-content-policy">팬 콘텐츠 정책</a>을 따릅니다. 브롤스타즈(Brawl Stars) 및 관련 명칭·이미지의 모든 권리는 Supercell에 있습니다.</p><p class="isg-prose l-reset l-muted">This content is not affiliated with, endorsed, sponsored, or specifically approved by Supercell and Supercell is not responsible for it.</p></section><section class="l-stack-12" aria-labelledby="about-contact"><h2 id="about-contact" class="title-section l-reset">문의</h2><p class="isg-prose l-reset">서비스 관련 문의, 오류 제보, 데이터 정정 요청은 아래 이메일로 보내주세요. 앱의 “의견 보내기” 메뉴로도 의견을 보낼 수 있습니다.</p><p class="isg-prose l-reset">이메일: <a class="l-inlink" href="mailto:nocommittoday@gmail.com">nocommittoday@gmail.com</a></p><div><button class="isg-btn isg-btn--secondary" type="button" aria-haspopup="dialog">의견 보내기</button></div></section></article>
+    <article class="l-article l-stack-24"><h1 class="title-2 l-reset">소개</h1><div class="l-stack-12"><p class="title-section l-reset">다음 판, 조금 더 이기고 싶다면</p><p class="isg-prose l-reset">ImStarGG는 브롤스타즈를 좋아하는 사람이 만든 비공식 팬 앱이에요. 이번 맵에서 잘 나가는 브롤러가 누군지, 내 최근 25판은 어땠는지, 친구는 어떤 브롤러로 트로피를 올렸는지 태그 하나로 바로 볼 수 있어요.</p><p class="isg-prose l-reset">공략을 외울 필요는 없어요. 숫자는 ImStarGG가 챙길게요. 여러분은 다음 판만 생각하세요.</p></div><section class="l-stack-12" aria-labelledby="about-disclaimer"><h2 id="about-disclaimer" class="title-section l-reset">면책 안내</h2><p class="isg-prose l-reset">ImStarGG는 Supercell과 무관한 비공식 팬 앱이며, Supercell로부터 제휴·후원·승인을 받지 않았습니다. 본 앱의 콘텐츠는 Supercell의 <a class="l-inlink" href="#fan-content-policy">팬 콘텐츠 정책</a>을 따릅니다. 브롤스타즈(Brawl Stars) 및 관련 명칭·이미지의 모든 권리는 Supercell에 있습니다.</p><p class="isg-prose l-reset l-muted">This content is not affiliated with, endorsed, sponsored, or specifically approved by Supercell and Supercell is not responsible for it.</p></section><section class="l-stack-12" aria-labelledby="about-contact"><h2 id="about-contact" class="title-section l-reset">문의</h2><p class="isg-prose l-reset">서비스 관련 문의, 오류 제보, 데이터 정정 요청은 아래 이메일로 보내주세요. 앱의 “의견 보내기” 메뉴로도 의견을 보낼 수 있습니다.</p><p class="isg-prose l-reset">이메일: <a class="l-inlink" href="mailto:nocommittoday@gmail.com">nocommittoday@gmail.com</a></p><div><button class="isg-btn isg-btn--secondary" type="button" aria-haspopup="dialog">의견 보내기</button></div></section><section class="l-stack-12" aria-labelledby="about-app"><h2 id="about-app" class="title-section l-reset">앱 정보</h2><p class="isg-prose l-reset">버전 1.0.0</p><div><button class="isg-btn isg-btn--secondary" type="button" aria-haspopup="dialog">오픈소스 라이선스</button></div></section></article>
   </main>
   <dc-import name="AppFooterIos" hint-size="100%,270px"></dc-import>
+  <sc-if value="{{licensesOpen}}" hint-placeholder-val="{{false}}">
+  <div class="isg-scrim">
+    <section class="isg-dialog isg-float" role="dialog" aria-modal="true" aria-labelledby="licenses-title">
+      <header class="isg-dialog__head">
+        <h2 class="isg-dialog__title" id="licenses-title">오픈소스 라이선스</h2>
+        <button class="isg-btn isg-btn--icon" type="button" aria-label="닫기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+      </header>
+      <div class="isg-dialog__body" tabindex="0" role="region" aria-labelledby="licenses-title">
+        <section class="l-stack-8">
+          <h3 class="title-4 l-reset">MIT</h3>
+          <sc-for list="{{libraries}}" as="l" hint-placeholder-count="12">
+          <div class="l-library"><p class="data-strong l-reset">{{l.names}}</p><p class="caption l-reset" style="color: var(--ink-3)">{{l.notice}}</p></div>
+          </sc-for>
+        </section>
+      </div>
+    </section>
+  </div>
+  </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":402,"height":1046}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"licenses":{"editor":"enum","options":["closed","open"],"default":"closed"},"$preview":{"width":402,"height":1184}}'>
 class Component extends DCLogic {
   renderVals() {
     return { ...this.screenVals(), ...this.appVals() };
@@ -51,7 +71,37 @@ class Component extends DCLogic {
     };
   }
   screenVals() {
-    return { theme: this.props.theme ?? 'light' };
+    // licenses: 앱에 쓴 남의 라이브러리의 라이선스 창. 목록의 앞부분만 그린다
+    return {
+      theme: this.props.theme ?? 'light',
+      licensesOpen: this.props.licenses === 'open',
+      libraries: [
+        { names: '@babel/runtime', notice: 'Copyright (c) 2014-present Sebastian McKenzie and other contributors' },
+        { names: '@expo/cli, @expo/metro-runtime, expo, expo-asset, expo-clipboard, expo-constants, expo-file-system, expo-glass-effect, expo-image, expo-linking, expo-modules-core, expo-network, expo-router, expo-status-bar, @expo/dom-webview, @expo/log-box, expo-font, expo-keep-awake, expo-splash-screen, expo-system-ui, Kolibri', notice: 'Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)' },
+        { names: '@radix-ui/react-compose-refs, @radix-ui/react-slot, @radix-ui/utils', notice: 'Copyright (c) 2022 WorkOS' },
+        { names: '@react-native/asset-utils, @react-native/js-polyfills, @react-native/normalize-colors, @react-native/virtualized-lists, react, react-native, scheduler, Metro, Hermes, Yoga, Fresco', notice: 'Copyright (c) Meta Platforms, Inc. and affiliates.' },
+        { names: '@tanstack/query-core, @tanstack/react-query', notice: 'Copyright (c) 2021-present Tanner Linsley' },
+        { names: 'base64-js', notice: 'Copyright (c) 2014 Jameson Little' },
+        { names: 'flow-enums-runtime', notice: 'Copyright (c) Facebook, Inc. and its affiliates.' },
+        { names: 'invariant', notice: 'Copyright (c) 2013-present, Facebook, Inc.' },
+        { names: 'memoize-one', notice: 'Copyright (c) 2019 Alexander Reardon' },
+        { names: 'nanoid', notice: 'Copyright 2017 Andrey Sitnik <andrey@sitnik.ru>' },
+        { names: 'nullthrows', notice: 'Copyright (c) 2016 Andres Suarez' },
+        { names: 'promise', notice: 'Copyright (c) 2014 Forbes Lindesay' },
+        { names: 'react-freeze', notice: 'Copyright (c) 2021 Software Mansion' },
+        { names: 'react-native-gesture-handler, react-native-reanimated', notice: 'Copyright (c) 2016 Software Mansion <swmansion.com>' },
+        { names: 'react-native-is-edge-to-edge', notice: 'Copyright (c) 2024 Mathieu Acthernoene' },
+        { names: 'react-native-safe-area-context', notice: 'Copyright (c) 2019 Th3rd Wave' },
+        { names: 'react-native-screens', notice: 'Copyright (c) 2018 Software Mansion <swmansion.com>' },
+        { names: 'react-native-svg', notice: 'Copyright (c) [2015-2016] [Horcrux]' },
+        { names: 'react-native-worklets', notice: 'Copyright (c) 2024 nobody' },
+        { names: 'regenerator-runtime', notice: 'Copyright (c) 2014-present, Facebook, Inc.' },
+        { names: 'stacktrace-parser', notice: 'Copyright (c) 2014-2019 Georg Tavonius' },
+        { names: 'warn-once', notice: 'Copyright (c) 2022 Satyajit Sahoo' },
+        { names: 'whatwg-fetch', notice: 'Copyright (c) 2014-2023 GitHub, Inc.' },
+        { names: '경쟁전 랭크 그림', notice: 'Copyright (c) 2024 Brawlify' }
+      ]
+    };
   }
 }
 </script>

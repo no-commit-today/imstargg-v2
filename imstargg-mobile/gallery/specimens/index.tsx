@@ -32,6 +32,7 @@ import { TextArea } from "~/ds/TextArea";
 import { TierBadge } from "~/ds/TierBadge";
 import { colors, space, surfaceColors, tierColors } from "~/ds/tokens";
 import { TOUCH_MIN } from "~/ds/touch";
+import { CONTENT_MAX } from "~/features/feedback/FeedbackDialog";
 import { FeedbackButton, FeedbackLink } from "~/features/feedback/FeedbackLink";
 import { Footer } from "~/features/screen/Footer";
 import { StatsFilterBar } from "~/features/stats-filter/StatsFilterBar";
@@ -133,7 +134,7 @@ function OpeningDialog({ label, title, table, children }: OpeningDialogProps) {
 /** 여러 줄을 적는 칸. */
 const Writing = ({ start }: { start: string }) => (
   <Choosing start={start}>
-    {(value, write) => <TextArea label="의견" value={value} onValueChange={write} maxLength={2000} />}
+    {(value, write) => <TextArea label="의견" value={value} onValueChange={write} maxLength={CONTENT_MAX} />}
   </Choosing>
 );
 
@@ -399,12 +400,12 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     "primary-profile": <Surface name="profile"><Button variant="primary" icon="refresh-cw" onPress={ignore}>갱신</Button></Surface>,
     "secondary-canvas": <Button variant="secondary" role="link" onPress={ignore}>홈으로</Button>,
     "secondary-card": <Surface name="card"><Button variant="secondary" onPress={ignore}>더 보기</Button></Surface>,
-    "secondary-float": <Surface name="float"><Button variant="secondary" onPress={ignore}>다시 시도</Button></Surface>,
+    "secondary-float": <Surface name="float"><Button variant="secondary" onPress={ignore}>닫기</Button></Surface>,
     text: <Surface name="card"><Button variant="text" onPress={ignore}>전체 보기</Button></Surface>,
     "text-icon": <Surface name="header"><Button variant="text" icon="circle-question-mark" onPress={ignore}>태그 찾는 법</Button></Surface>,
     busy: <Button variant="primary" icon="loader-circle" busy onPress={ignore}>불러오는 중…</Button>,
-    "busy-no-icon": <Button variant="secondary" busy onPress={ignore}>더 보기</Button>,
-    disabled: <Button variant="primary" disabled onPress={ignore}>검색</Button>,
+    "busy-no-icon": <Surface name="float"><Button variant="primary" busy onPress={ignore}>보내기</Button></Surface>,
+    disabled: <Surface name="float"><Button variant="primary" disabled onPress={ignore}>보내기</Button></Surface>,
   },
   "icon-button": {
     "20": <Surface name="float"><IconButton icon="x" label="닫기" onPress={ignore} /></Surface>,
@@ -565,7 +566,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
   "text-area": {
     empty: <InDialog><Writing start="" /></InDialog>,
     filled: <InDialog><Writing start={OPINION} /></InDialog>,
-    full: <InDialog><Writing start={`${OPINION}\n`.repeat(50).slice(0, 2000)} /></InDialog>,
+    full: <InDialog><Writing start={`${OPINION}\n`.repeat(50).slice(0, CONTENT_MAX)} /></InDialog>,
   },
   select: {
     canvas: TIER_RANGE,

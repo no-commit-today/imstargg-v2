@@ -58,7 +58,7 @@ const LONGEST = "시안에 없는 가장 긴 값이다";
 
 const battle = (name: string) => ({ board: "AppPlayer", at: `.l-battle:has([aria-label="${name} 팀 상세"])` });
 
-const NO_FEEDBACK = "앱 시안에 의견을 적는 창이 없다. 치수를 parts.spec.ts 가 본다";
+const writing = (state: string): Place => ({ board: `AppFeedback?state=${state}`, at: ".isg-dialog__body .l-stack-8", inside: "> * > *" });
 
 const PREVIEW_SIZES = "치수를 parts.spec.ts 가 본다";
 
@@ -183,12 +183,12 @@ export const PLACES: Record<string, Place> = {
   "button/primary-profile": { board: "AppClub", at: ".isg-refresh > .isg-btn" },
   "button/secondary-canvas": { board: "AppError", at: ".isg-btn--secondary" },
   "button/secondary-card": { board: "AppClub", at: ".isg-btn--secondary" },
-  "button/secondary-float": { none: "앱 시안의 떠 있는 창에는 보조 버튼이 없다" },
+  "button/secondary-float": { board: "AppFeedback?state=sent", at: ".isg-dialog .isg-btn--secondary" },
   "button/text": { board: "AppBrawler", at: '.isg-btn--text:text-is("전체 보기")' },
   "button/text-icon": { board: "AppHome", at: ".isg-home__guide > .isg-btn" },
   "button/busy": { board: "AppPlayerNotFound?state=running", at: '.isg-btn[aria-busy="true"]' },
-  "button/busy-no-icon": { none: "시안의 진행 중 버튼에는 모두 아이콘이 있다" },
-  "button/disabled": { none: "시안에 비활성 버튼이 없다" },
+  "button/busy-no-icon": { board: "AppFeedback?state=sending", at: ".isg-btn--primary" },
+  "button/disabled": { board: "AppFeedback?state=empty", at: ".isg-btn--primary" },
 
   "icon-button/20": { board: "AppMatchups", at: ".isg-dialog__head > .isg-btn" },
   "icon-button/16": { board: "AppClub", at: ".isg-profile__tagline > .isg-btn" },
@@ -196,7 +196,7 @@ export const PLACES: Record<string, Place> = {
   "icon-button/filled": { board: "AppPlayerBrawlers", at: ".isg-filters__dir" },
 
   "small-link/link": { board: "AppFooter", at: "a[href='#fan-content-policy']" },
-  "small-link/spaced": { none: "링크 사이는 운영 웹을 따른다. 옆 링크와의 사이를 parts.spec.ts 가 하단에서 본다" },
+  "small-link/spaced": { board: "AppFooter", at: "a[href='#feedback']" },
 
   "segmented-control/fill": { board: "AppClub", at: ".isg-seg", press: "멤버" },
   "segmented-control/canvas": { board: "AppBrawler", at: '.isg-seg[aria-label="상대 목록"]', press: "어려운 상대" },
@@ -218,9 +218,9 @@ export const PLACES: Record<string, Place> = {
   "search-field/tag": { board: "AppSearch?state=tag", at: ".isg-search" },
   "search-field/empty": { board: "AppMeta", at: ".isg-search" },
 
-  "text-area/empty": { none: NO_FEEDBACK },
-  "text-area/filled": { none: NO_FEEDBACK },
-  "text-area/full": { none: NO_FEEDBACK },
+  "text-area/empty": writing("empty"),
+  "text-area/filled": writing("filled"),
+  "text-area/full": { none: "시안에 끝까지 적은 모습이 없다. 칸 안에서 밀리는지 parts.spec.ts 가 본다" },
 
   "select/canvas": { board: "AppMeta", at: ".isg-select" },
   "select/card": { board: "AppPlayer", at: ".isg-card__head > .isg-select" },
@@ -311,10 +311,11 @@ export const PLACES: Record<string, Place> = {
   "table/average-rank-narrow": { none: "시안의 폭에는 전투의 열이 늘 든다" },
   "table/average-rank-waiting": { board: "AppLoadingMap?kind=rank", at: ".isg-table__row:nth-child(1)", inside: "> * > * > * > *" },
 
-  // 고지 글은 parts.spec.ts 가 따로 견준다
-  "footer/all": { none: "링크 사이는 운영 웹을 따른다" },
-  "feedback/empty": { none: "앱 시안에 의견을 적는 창이 없다", press: "의견 보내기", find: "dialog" },
-  "licenses/all": { none: "앱 시안에 라이선스를 보이는 창이 없다", press: "오픈소스 라이선스", find: "dialog" },
+  // 시안의 하단에는 제스처 막대가 있어 내용만 견준다
+  "footer/all": { board: "AppFooter", at: "footer > .l-main-mobile", inside: '[data-testid="footer"] > *' },
+  // 쓴 것부터 보낸 뒤까지는 parts.spec.ts 가 차례로 견준다
+  "feedback/empty": { board: "AppFeedback", at: ".isg-dialog", press: "의견 보내기", find: "dialog" },
+  "licenses/all": { none: "시안은 목록의 앞부분만 그린다. 머리와 첫 줄들을 parts.spec.ts 가 견준다", press: "오픈소스 라이선스", find: "dialog" },
 
   // 창의 자리와 면은 parts.spec.ts 가 따로 잰다
   "dialog/table": { board: "AppMatchups", at: ".isg-dialog", press: "전체 보기", find: "dialog", skip: { fills: ROW_FILLS } },
