@@ -26,5 +26,16 @@ export async function hold(page: Page, url: string | RegExp): Promise<() => void
 /** 미리보기는 밀기가 끝난 것을 100ms 뒤에 한 번 더 알린다. 그 전에 화면을 떠나면 가려진 화면의 자리를 0 으로 읽는다. */
 export const waitForScrollEnd = (page: Page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 150)))));
 
+/** 보이는 그림이 모두 놓이고 받아지기를 기다린다. 미리보기의 그림은 칸이 선 다음 그림에서야 들어온다. */
+export const waitForImages = (page: Page) =>
+  expect
+    .poll(() =>
+      page
+        .locator("[data-expoimage]")
+        .filter({ visible: true })
+        .evaluateAll((all) => all.filter((one) => ![...one.querySelectorAll("img")].some(({ complete, naturalWidth }) => complete && naturalWidth > 0)).length),
+    )
+    .toBe(0);
+
 /** 브라우저가 읽던 줄을 붙잡지 않게 한다. 기기는 위의 것이 바뀌면 그만큼 밀린다. */
 export const withoutAnchor = (page: Page) => page.addStyleTag({ content: "* { overflow-anchor: none !important }" });

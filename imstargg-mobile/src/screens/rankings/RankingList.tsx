@@ -17,7 +17,7 @@ import { Tabs } from "~/ds/Tabs";
 import { motion, sizes, space, textStyles } from "~/ds/tokens";
 import { PLAYER_RANKING_COLUMNS, PlayerRankingRow } from "~/features/ranking-row/PlayerRankingRow";
 import { ScreenList } from "~/features/screen/ScreenList";
-import { CLUB_RANKING_COLUMNS, ClubRankingRow, clubTagFits } from "./ClubRankingRow";
+import { CLUB_RANKING_COLUMNS, clubMembersFit, ClubRankingRow, clubTagFits } from "./ClubRankingRow";
 import { LoadingRows } from "./LoadingRows";
 import type { Ranking, RankingTab, ShownRanking } from "./useRanking";
 
@@ -70,6 +70,7 @@ export function RankingList({ tab, onTabChange, country, onCountryChange, brawle
   const inner = Math.min(width, CONTENT_MAX) - 2 * sizes["gutter-mobile"];
   const isBeside = tab !== "brawlers" && countryFits(inner, scale);
   const showTag = clubTagFits(inner, scale);
+  const showMembersWord = clubMembersFit(inner, scale);
   const columns = tab === "clubs" ? CLUB_RANKING_COLUMNS : PLAYER_RANKING_COLUMNS;
 
   // 앞 결과가 0줄이었으면 새 조건을 받는 동안 없다고 하지 않는다
@@ -80,9 +81,9 @@ export function RankingList({ tab, onTabChange, country, onCountryChange, brawle
   const renderRanking = useCallback(
     ({ item, index }: ListRenderItemInfo<Ranking>) => {
       const shape = { dim, last: index === count - 1 };
-      return "player" in item ? <PlayerRankingRow ranking={item} {...shape} onPress={onPressPlayer} /> : <ClubRankingRow ranking={item} showTag={showTag} {...shape} onPress={onPressClub} />;
+      return "player" in item ? <PlayerRankingRow ranking={item} {...shape} onPress={onPressPlayer} /> : <ClubRankingRow ranking={item} showTag={showTag} showMembersWord={showMembersWord} {...shape} onPress={onPressClub} />;
     },
-    [dim, count, showTag, onPressPlayer, onPressClub],
+    [dim, count, showTag, showMembersWord, onPressPlayer, onPressClub],
   );
   const brawlerOptions = useMemo(() => brawlers?.map(({ id, name, pinImageUrl }) => ({ value: String(id), label: name, image: pinImageUrl })), [brawlers]);
   /** 탭과 셀렉트가 끝나는 자리. */

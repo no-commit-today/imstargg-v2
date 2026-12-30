@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
-import { Keyboard, Platform, RefreshControl, View, type FlatList, type ListRenderItem } from "react-native";
+import { Keyboard, Platform, RefreshControl, useWindowDimensions, View, type FlatList, type ListRenderItem } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Gutter } from "~/ds/Gutter";
-import { space } from "~/ds/tokens";
+import { sizes, space } from "~/ds/tokens";
 import { HEADER_HEIGHT } from "./headerState";
 import { ScreenShell, type ScreenProps } from "./ScreenShell";
 import { useRefresh, useScreenScroll } from "./useScreenScroll";
@@ -34,6 +34,8 @@ export function ScreenList<Item>({ head, renderSticky, onRefresh, data, keyExtra
   const list = useRef<FlatList>(null);
   const { top, bottom } = useSafeAreaInsets();
   const { height } = useSafeAreaFrame();
+  // 화면보다 적게 그리면 덩어리로 찬 화면이 값이 온 순간 잠깐 줄어든다. 줄 높이를 모르면 가장 낮은 줄로 센다
+  const filled = Math.ceil(useWindowDimensions().height / (rowHeight ?? sizes["row-h-mobile"]));
   const { onScroll, onHeadLayout, hideHeader, headerStyle, stickyStyle } = useScreenScroll();
   const refresh = useRefresh(onRefresh);
   const renderRow = useCallback<ListRenderItem<Item>>((info) => <Gutter>{renderItem(info)}</Gutter>, [renderItem]);
@@ -74,6 +76,7 @@ export function ScreenList<Item>({ head, renderSticky, onRefresh, data, keyExtra
         keyExtractor={keyExtractor}
         renderItem={renderRow}
         strictMode
+        initialNumToRender={filled}
         getItemLayout={rowHeight ? (_, index) => ({ index, length: rowHeight, offset: rowHeight * index }) : undefined}
         ListHeaderComponent={
           <>

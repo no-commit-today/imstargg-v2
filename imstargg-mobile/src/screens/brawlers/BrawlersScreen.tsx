@@ -131,6 +131,8 @@ export function BrawlersScreen(): ReactNode {
       renderItem={renderBrawler}
       // 줄이 줄거나 키보드가 떠도 적는 칸이 보인다. 거르기 줄이 8 위라 그만큼만 남겨야 그 끝이 띠 아래에 비치지 않는다
       keepAt={searching || name ? nameY + space[4] : null}
+      // 내린 채 구간이나 역할을 바꿔 줄이 줄면 스크롤이 위로 당겨져 누른 셀렉트가 달아난다
+      reachable={nameY}
       head={
         <Gutter style={styles.head}>
           <StatsFilterBar tierRange={tierRange} onTierRangeChange={setTierRange} patches={patches.data} patchDate={patchDate} onPatchDateChange={setPickedPatch}>

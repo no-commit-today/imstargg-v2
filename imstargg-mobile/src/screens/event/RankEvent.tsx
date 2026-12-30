@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { StyleSheet, useWindowDimensions, type ListRenderItemInfo } from "react-native";
+import { StyleSheet, useWindowDimensions, View, type ListRenderItemInfo } from "react-native";
 import type { BrawlerRankStats } from "@/domains/statistics/model";
 import type { StatsPatch } from "@/domains/statistics/patch";
 import { isDefaultStatsFilter, sameStatsFilter, statsQueries, type StatsFilter } from "@/domains/statistics/queries";
@@ -10,6 +10,7 @@ import { routes } from "@/lib/routes";
 import { useFontScale } from "~/ds/fontScale";
 import { CONTENT_MAX, Gutter } from "~/ds/Gutter";
 import { useDelayed } from "~/ds/motion";
+import { rowHeight } from "~/ds/table/columns";
 import { TableHead } from "~/ds/table/TableHead";
 import { motion, sizes, space } from "~/ds/tokens";
 import { ScreenList } from "~/features/screen/ScreenList";
@@ -36,8 +37,9 @@ export function RankEvent({ shown, initial, onRefresh }: Props): ReactNode {
   const { stats, table, busy } = useRankStats(shown.event.id, filter, patches);
   const [sort, setSort] = useState(DEFAULT_RANK_SORT);
 
+  const scale = useFontScale();
   const { width } = useWindowDimensions();
-  const showBattles = battlesFit(Math.min(width, CONTENT_MAX) - 2 * sizes["gutter-mobile"], useFontScale());
+  const showBattles = battlesFit(Math.min(width, CONTENT_MAX) - 2 * sizes["gutter-mobile"], scale);
   // 고른 정렬은 남아 있다가 열과 함께 돌아온다
   const shownSort = !showBattles && sort.key === "battleCount" ? DEFAULT_RANK_SORT : sort;
   const all = table?.rows ?? NONE;
@@ -54,6 +56,9 @@ export function RankEvent({ shown, initial, onRefresh }: Props): ReactNode {
     ({ item, index }: ListRenderItemInfo<RankStatsRow>) => <RankRow row={item} showBattles={showBattles} waiting={dim} last={index === count - 1} onPress={openBrawler} />,
     [showBattles, dim, count, openBrawler],
   );
+
+  /** 셀렉트가 끝나는 자리. */
+  const [barEnd, setBarEnd] = useState(0);
 
   let foot: ReactNode;
   // 패치가 없으면 통계를 부르지 않는다. 부르지 않은 조회는 연결이 끊길 때 연결 없음이 되므로 준비 중을 먼저 본다
@@ -74,10 +79,13 @@ export function RankEvent({ shown, initial, onRefresh }: Props): ReactNode {
       data={rows}
       keyExtractor={keyOf}
       renderItem={renderRank}
+      rowHeight={rowHeight(scale)}
+      // 0줄이나 실패는 표보다 짧다. 내린 채 바꾸면 스크롤이 위로 당겨져 누른 셀렉트가 달아난다
+      reachable={bar ? barEnd : undefined}
       head={
         <Gutter style={styles.head}>
           <MapHero shown={shown} tracked stats={heroStats} withBest={false} onPressBrawler={openBrawler} />
-          {bar}
+          {bar ? <View collapsable={false} onLayout={({ nativeEvent: { layout } }) => setBarEnd(layout.y + layout.height)}>{bar}</View> : null}
         </Gutter>
       }
       renderSticky={

@@ -51,7 +51,7 @@ async function pass(ms: number) {
 }
 let replies: Record<string, object>;
 let api: ReturnType<typeof mockApi>;
-/** 열고 처음 열 줄이 그려질 때까지 기다린다. replies 를 고치면 다음 답이 바뀐다. */
+/** 열고 첫 줄들이 그려질 때까지 기다린다. replies 를 고치면 다음 답이 바뀐다. */
 async function open(change: Record<string, object> = {}, tab: "players" | "clubs" | "brawlers" = "players") {
   replies = { ...rankingsReplies(), ...change };
   api = mockApi(replies);
@@ -236,7 +236,7 @@ describe("조건", () => {
     }
   });
 
-  test("클럽의 태그는 폭 412 에 있고 360 에는 없다. 끝 줄만 모서리가 둥글다", async () => {
+  test("클럽의 태그는 폭 412 에만 있고, 320 · 1.3배에는 멤버의 수만 있다. 끝 줄만 모서리가 둥글다", async () => {
     const clubs = rankingsReplies()[clubsOf("global")] as { content: { club: { tag: string } }[] };
     await open({ [clubsOf("global")]: { content: clubs.content.slice(0, 3) } }, "clubs");
     const tags = () => screen.queryAllByText(/^#[0-9A-Z]+$/, { includeHiddenElements: true }).length;
@@ -244,7 +244,10 @@ describe("조건", () => {
     expect(tags()).toBe(3);
     expect(corners()).toEqual([undefined, undefined, 16]);
     await resize(360, 1);
-    expect(tags()).toBe(0);
+    const members = () => screen.queryAllByText(/\d\/30$/, { includeHiddenElements: true }).map(({ children }) => children.join(""));
+    expect([tags(), members()]).toEqual([0, ["멤버 20/30", "멤버 21/30", "멤버 22/30"]]);
+    await resize(320, 1.3);
+    expect([tags(), members()]).toEqual([0, ["20/30", "21/30", "22/30"]]);
   });
 
   test("한 탭의 설명이 두 줄이 되는 화면에서는 세 탭의 머리가 모두 두 줄만큼 높다", async () => {

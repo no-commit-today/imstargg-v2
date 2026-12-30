@@ -207,6 +207,22 @@ describe("표", () => {
     expect(blocks()).toEqual(Array(12).fill([52, "100%", 16, 36]));
   });
 
+  test("끝 줄만 모서리가 둥글다", async () => {
+    await open();
+    const corners = () => screen.getAllByRole("link", { name: /, 평균 순위 / }).map((row) => StyleSheet.flatten(row.parent!.parent!.props.style)?.borderBottomLeftRadius);
+    expect(corners()).toEqual([undefined, undefined, undefined, 16]);
+    await choose("패치", "11월 3일 패치");
+    expect(corners()).toEqual([undefined, 16]);
+  });
+
+  test("줄 높이가 모두 같아 그리지 않은 줄의 자리도 안다", async () => {
+    await open();
+    const third = () => screen.getByTestId("scroll").props.getItemLayout(null, 2);
+    expect(third()).toEqual({ index: 2, length: 48, offset: 96 });
+    await resize(412, 1.3);
+    expect(third()).toEqual({ index: 2, length: 52, offset: 104 });
+  });
+
   test("전투로 정렬한 채 열이 사라지면 평균 순위 순으로 보인다", async () => {
     await open();
     await press("전투 정렬");

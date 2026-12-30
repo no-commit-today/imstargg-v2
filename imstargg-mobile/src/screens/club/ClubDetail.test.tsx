@@ -2,7 +2,7 @@ import clubs from "@fixtures/clubs.json";
 import tags from "@fixtures/tags.json";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import { Activity, useEffect, useState } from "react";
-import { AccessibilityInfo, StyleSheet } from "react-native";
+import { AccessibilityInfo, Dimensions, StyleSheet } from "react-native";
 import { clubMemberRoleLabel } from "@/domains/club/labels";
 import { sortMembers } from "@/domains/club/members";
 import { toClub, type Club } from "@/domains/club/model";
@@ -46,6 +46,8 @@ function Detail({ first }: { first: Shown }) {
 async function pass(ms: number) {
   for (let left = ms; left > 0; left -= 100) await act(async () => void (await jest.advanceTimersByTimeAsync(Math.min(100, left))));
 }
+/** 첫 그림에 열 줄이 드는 낮은 화면으로 바꾼다. */
+const lower = () => Dimensions.set({ window: { ...Dimensions.get("window"), height: 480 } });
 /** 열고 줄이 모두 그려질 때까지 기다린다. */
 async function open(club?: Club) {
   await renderScreen(<Detail first={{ club }} />);
@@ -211,7 +213,8 @@ describe("멤버", () => {
   });
 
   test("새 줄이 놓이기 전에 화면을 떠나면 돌아와도 읽기 초점을 옮기지 않는다", async () => {
-    // 화면의 크기를 알기 전에는 처음 열 줄뿐이다
+    // 목록이 제 크기를 알기 전에는 처음 열 줄뿐이다
+    lower();
     await renderScreen(<Detail first={{ club: CLUB }} />);
     await press("button", MORE);
     expect(names()).toHaveLength(10);
@@ -225,6 +228,7 @@ describe("멤버", () => {
 
   // 자리를 모르면 세게 밀 때 중간에 멈춘다
   test("아직 그리지 않은 줄의 자리가 줄의 높이만큼 잡혀 있다", async () => {
+    lower();
     await renderScreen(<Detail first={{ club: CLUB }} />);
     expect(rows()).toHaveLength(10);
     const heights = screen.container.queryAll(({ props }) => props.style).map(({ props }) => StyleSheet.flatten(props.style).height);

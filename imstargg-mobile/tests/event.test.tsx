@@ -152,16 +152,29 @@ describe("주소", () => {
     expect(picked()).toEqual(["티어 구간, 트로피 1,000+", "패치, 11월 11일 패치"]);
   });
 
-  test("같은 이벤트의 조건만 바뀐 주소로 가면 새 조건으로 열리고 한 장이다", async () => {
+  test.each([
+    ["둘 다", "?tier=RANKED_MASTERS_PLUS&patch=2026-11-03", ["티어 구간, 마스터+", "패치, 11월 3일 패치"]],
+    ["구간만", "?tier=RANKED_MASTERS_PLUS", ["티어 구간, 마스터+", "패치, 11월 11일 패치"]],
+    ["패치만", "?patch=2026-11-03", ["티어 구간, 트로피 1,000+", "패치, 11월 3일 패치"]],
+  ])("같은 이벤트의 조건만 바뀐 주소로 가면 새 조건으로 열리고 한 장이다: %s", async (_which, query, filters) => {
     await open(RESULT, {}, "/");
     await go(routes.event(RESULT));
     await pick("티어 구간", "신화+");
     expect(picked()).toEqual(["티어 구간, 신화+", "패치, 11월 11일 패치"]);
-    await go(`${routes.event(RESULT)}?tier=RANKED_MASTERS_PLUS&patch=2026-11-03`);
+    await go(`${routes.event(RESULT)}${query}`);
     expect(heading("인기 급증")).toBeOnTheScreen();
-    expect(picked()).toEqual(["티어 구간, 마스터+", "패치, 11월 3일 패치"]);
+    expect(picked()).toEqual(filters);
     await back();
     expect(view.getPathname()).toBe("/");
+  });
+
+  test("같은 화면의 주소만 다른 이벤트로 바뀌면 고른 구간이 남지 않는다", async () => {
+    await open(RESULT, eventReplies(RANKED_ONLY));
+    await pick("티어 구간", "신화+");
+    await act(async () => router.setParams({ id: String(RANKED_ONLY) }));
+    await wait(100);
+    expect(heading("인기 급증")).toBeNull();
+    expect(picked()).toEqual(["티어 구간, 트로피 1,000+", "패치, 11월 11일 패치"]);
   });
 });
 

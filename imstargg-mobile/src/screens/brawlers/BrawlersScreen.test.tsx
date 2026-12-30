@@ -73,7 +73,7 @@ async function pass(ms: number) {
 }
 let replies: Record<string, object>;
 let api: ReturnType<typeof mockApi>;
-/** 열고 처음 열 줄이 그려질 때까지 기다린다. replies 를 고치면 다음 답이 바뀐다. */
+/** 열고 첫 줄들이 그려질 때까지 기다린다. replies 를 고치면 다음 답이 바뀐다. */
 async function open(change: Record<string, object> = {}) {
   replies = { ...brawlersReplies(), ...change };
   api = mockApi(replies);
@@ -180,7 +180,7 @@ describe("조회", () => {
 
   test("브롤러 목록을 받지 못해도 표가 선다", async () => {
     await open({ [BRAWLERS]: status(400) });
-    expect([look(), names().length, messages(), button(AGAIN)]).toEqual([FROM.recent, 10, [], null]);
+    expect([look(), names().length, messages(), button(AGAIN)]).toEqual([FROM.recent, 20, [], null]);
   });
 
   test("당기면 모두 다시 받는다", async () => {
@@ -215,7 +215,7 @@ describe("거르기와 정렬", () => {
   test("처음은 티어가 높은 순이고 쉬는 열은 내림차순부터다", async () => {
     await open();
     expect(heads()).toEqual(["티어 정렬, 내림차순", "승률 정렬", "픽률 정렬"]);
-    expect(names()).toEqual(["선더 프로그", "빈스", "루", "행크", "멜로디", "미스터 P", "게일", "애쉬", "올리", "엘 프리모"]);
+    expect(names().slice(0, 10)).toEqual(["선더 프로그", "빈스", "루", "행크", "멜로디", "미스터 P", "게일", "애쉬", "올리", "엘 프리모"]);
     await press("승률 정렬");
     expect(heads()).toEqual(["티어 정렬", "승률 정렬, 내림차순", "픽률 정렬"]);
     expect(names().slice(0, 4)).toEqual(["선더 프로그", "빈스", "행크", "루"]);
@@ -472,13 +472,15 @@ describe("자리", () => {
   /** 칸의 위에 거르기 줄까지의 8 만 남긴다. */
   const OFFSET = 48 + LINE_Y - 8;
   const KEPT = OFFSET + 12 + 875;
+  /** 놓으면 거르기 줄까지만이다. 내린 채 줄이 줄어도 셀렉트가 제자리에 있다. */
+  const FREE = 48 + LINE_Y + 875;
   const placeName = () => fireEvent(screen.getByTestId("name-line"), "layout", { nativeEvent: { layout: { x: 16, y: LINE_Y, width: 380, height: 44 } } });
 
   test("칸에 초점이 있거나 글이 있는 동안 위에 붙잡고, 지우고 나가면 놓는다", async () => {
     const toOffset = jest.spyOn(FlatList.prototype, "scrollToOffset");
     await open();
     await placeName();
-    expect([minHeight(), toOffset.mock.calls]).toEqual([undefined, []]);
+    expect([minHeight(), toOffset.mock.calls]).toEqual([FREE, []]);
     await fireEvent(field(), "focus");
     await pass(100);
     expect(minHeight()).toBe(KEPT);
@@ -488,7 +490,7 @@ describe("자리", () => {
     await pass(100);
     expect(minHeight()).toBe(KEPT);
     await type("");
-    expect(minHeight()).toBeUndefined();
+    expect(minHeight()).toBe(FREE);
     // 놓은 뒤에는 다른 칸의 키보드가 떠도 밀지 않는다
     await act(async () => DeviceEventEmitter.emit("keyboardDidShow", { endCoordinates: { height: 300 } }));
     expect(toOffset).toHaveBeenCalledTimes(1);
@@ -505,6 +507,6 @@ describe("자리", () => {
     replies[PATCHES] = patches;
     await press(AGAIN);
     await pass(100);
-    expect([look(), minHeight()]).toEqual([FROM.recent, undefined]);
+    expect([look(), minHeight()]).toEqual([FROM.recent, FREE]);
   });
 });

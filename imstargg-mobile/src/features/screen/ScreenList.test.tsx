@@ -181,6 +181,16 @@ test("줄 높이를 주면 그리지 않은 줄의 자리도 안다", async () =
   expect(screen.getByTestId("scroll").props.getItemLayout).toBeUndefined();
 });
 
+// 화면보다 적게 그리면 덩어리로 찬 화면이 값이 온 순간 잠깐 줄어든다
+test.each([
+  ["줄 높이를 모르면 가장 낮은 줄 48 로 센다", undefined, 20],
+  ["줄 높이를 알면 그것으로 센다", 52, 18],
+])("첫 그림의 줄이 화면을 채우고 그 아래는 그리지 않는다: %s", async (_name, rowHeight, count) => {
+  // 화면의 높이는 915 다
+  await renderScreen(<ScreenList menu="rankings" {...rows} data={Array.from({ length: 100 }, (_, i) => i + 1)} rowHeight={rowHeight} />);
+  expect(screen.getAllByText(/위$/)).toHaveLength(count);
+});
+
 test("끝에 둔 것은 줄 뒤에 오고, 그 아래에 32 와 제스처 막대 자리를 비운다", async () => {
   await renderScreen(<ScreenList menu="rankings" {...rows} foot={<Text type="body-compact">더 보기</Text>} />);
   const texts = screen.getAllByText(/위$|더 보기/).map(({ children }) => children.join(""));

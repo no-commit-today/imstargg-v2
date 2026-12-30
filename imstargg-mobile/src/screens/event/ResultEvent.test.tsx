@@ -102,7 +102,7 @@ function Page({ initial }: { initial: InitialFilter }) {
 }
 let replies: Record<string, object>;
 let api: ReturnType<typeof mockApi>;
-/** 열고 처음 열 줄이 그려질 때까지 기다린다. replies 를 고치면 다음 답이 바뀐다. */
+/** 열고 첫 줄들이 그려질 때까지 기다린다. replies 를 고치면 다음 답이 바뀐다. */
 async function open(change: Record<string, object> = {}, initial: InitialFilter = { tierRange: T1000, patchDate: null }) {
   replies = { ...server(), ...change };
   api = mockApi(replies);

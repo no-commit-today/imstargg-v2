@@ -167,6 +167,48 @@ for (const [scale, wide, narrow] of [[1, 5, 3], [1.3, 4, 2]] as const) {
   });
 }
 
+// 0줄과 실패는 표보다 짧아, 두면 스크롤이 위로 당겨져 셀렉트가 화면의 가운데로 달아난다
+for (const { type, id, url, shrunk } of [
+  { type: "순위형", id: 15000959, url: "**/statistics/brawler/rank?**", shrunk: 0 },
+  // 머리의 셋이 없어지고 생기는 만큼은 함께 옮겨 간다
+  { type: "결과형", id: 15001330, url: "**/statistics/brawler/result?**", shrunk: 80.25 },
+]) {
+  test(`내린 채 구간을 바꿔 0줄이나 실패가 되어도 셀렉트가 손 밑에 있다: ${type}`, async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 780 });
+    await page.route(url, (route) => {
+      const { searchParams } = new URL(route.request().url());
+      if (searchParams.get("tierRange") === "RANKED_MASTERS_PLUS") return route.fulfill({ json: { totalBattleCount: 0, items: [], content: [] } });
+      return searchParams.get("tierRange") === "RANKED_MYTHIC_PLUS" ? route.fulfill({ status: 400 }) : route.fallback();
+    });
+    await page.goto(`/events/${id}`);
+    await expect(rows(page).first()).toBeVisible();
+    await withoutAnchor(page);
+    const tier = select(page, "티어 구간");
+    for (const top of [120, 8]) {
+      // 셀렉트가 화면의 위 끝에서 이만큼 아래에 올 때까지 내린다
+      const by = Math.floor(await topOf(tier)) - top;
+      await scroller(page).evaluate((el, y) => void (el.scrollTop += y), by);
+      await waitForNoHeader(page);
+      await waitForScrollEnd(page);
+      for (const [option, ready] of [
+        ["마스터+", page.getByText("해당 조건에 통계 데이터가 없어요")],
+        ["신화+", page.getByText("통계를 불러오지 못했어요")],
+        ["트로피 1,000+", rows(page).first()],
+      ] as const) {
+        const before = await topOf(tier);
+        await pick(page, "티어 구간", option);
+        await expect(ready).toBeVisible();
+        await waitForScrollEnd(page);
+        const after = await topOf(tier);
+        const what = `${top} · ${option}: ${before} → ${after}`;
+        expect(Math.abs(after - before), what).toBeLessThan(shrunk + 0.5);
+        // 화면 밖으로 나가지도, 도로 나온 헤더에 가리지도 않는다
+        expect(after, what).toBeGreaterThanOrEqual((await topOf(shown(page, "header"))) + 48);
+      }
+    }
+  });
+}
+
 test("내리면 표 머리가 붙고 켜진 메뉴를 누르면 목록이다", async ({ page }) => {
   await page.setViewportSize({ width: 412, height: 780 });
   await page.goto("/events/15001330");
@@ -180,6 +222,7 @@ test("내리면 표 머리가 붙고 켜진 메뉴를 누르면 목록이다", a
   await scrollBy(1);
   await expect.poll(() => topOf(sticky)).toBe(0);
   await scrollBy(800);
+  await waitForScrollEnd(page);
   // 붙은 사본으로 정렬해도 자리는 그대로다
   const y = await scroller(page).evaluate((el) => el.scrollTop);
   await sticky.getByRole("button", { name: "승률 정렬", includeHidden: true }).click();

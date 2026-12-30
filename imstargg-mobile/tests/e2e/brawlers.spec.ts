@@ -123,6 +123,8 @@ test("내리면 머리줄이 붙고, 켜진 메뉴를 다시 누르면 맨 위�
   await scrollBy(1);
   await expect.poll(() => topOf(sticky(page))).toBe(0);
   await scrollBy(1200);
+  // 이어서 올리면 한 번에 내린 것으로 합쳐져 헤더가 나오지 않는다
+  await waitForScrollEnd(page);
   // 올리면 나온 헤더 아래에 선다
   await scrollBy(-20);
   await expect.poll(() => topOf(sticky(page))).toBe(48);
@@ -135,6 +137,32 @@ test("내리면 머리줄이 붙고, 켜진 메뉴를 다시 누르면 맨 위�
   await expect.poll(() => scroller(page).evaluate((el) => el.scrollTop)).toBe(0);
   await expect(sticky(page)).not.toBeInViewport();
   await expect(rows(page).first()).toHaveAccessibleName(/^모티스, /);
+});
+
+test("내린 채 구간과 역할을 바꿔 줄이 줄어도 누른 셀렉트가 제자리다", async ({ page }) => {
+  await page.route("**/statistics/brawler/result?**", (route) => {
+    const range = new URL(route.request().url()).searchParams.get("tierRange");
+    if (range === "RANKED_MASTERS_PLUS") return route.fulfill({ json: { totalBattleCount: 0, items: [] } });
+    return range === "RANKED_MYTHIC_PLUS" ? route.fulfill({ status: 400 }) : route.fallback();
+  });
+  await open(page);
+  await withoutAnchor(page);
+  // 셀렉트가 화면의 위 끝에 거의 닿을 때까지 내린다
+  await scroller(page).evaluate((el) => void (el.scrollTop = 56));
+  await waitForNoHeader(page);
+  await waitForScrollEnd(page);
+  for (const [label, option, ready] of [
+    ["티어 구간", "마스터+", page.getByText("해당 조건에 통계 데이터가 없어요")],
+    ["티어 구간", "신화+", page.getByText("통계를 불러오지 못했어요")],
+    ["티어 구간", "트로피 1,000+", rows(page).first()],
+    // 열한 줄은 한 화면보다 짧다
+    ["역할", "서포터", row(page, "그레이")],
+  ] as const) {
+    await pick(page, label, option);
+    await expect(ready).toBeVisible();
+    await waitForScrollEnd(page);
+    expect(await topOf(select(page, label)), option).toBe(8);
+  }
 });
 
 test("적는 칸이 위쪽에 있다: 360 × 640", async ({ page }) => {

@@ -10,7 +10,7 @@ import type { Locator, Page } from "@playwright/test";
 import { COLT_PATH, waitForBrawler } from "../support/brawlers";
 import { expect, test } from "../support/e2e";
 import { overflowing, overlapping, touchTargets } from "../support/layout";
-import { pick } from "../support/screen";
+import { pick, waitForImages } from "../support/screen";
 
 // 도는 꺾쇠는 잴 때마다 상자가 다르다
 test.use({ contextOptions: { reducedMotion: "reduce" } });
@@ -253,10 +253,23 @@ const ELLIPSIZED = new Set([
   "타오르는 불사조",
   ...brawlerRankings.content.slice(0, 5).map(({ player }) => player.clubName),
 ]);
+/** 숫자가 들었지만 폭 320 에서 줄어도 되는 글: 픽스처의 이름('하늘 모임 1')과, 줄 아는 클럽 멤버의 태그. */
+const NAMES_AT_320 = new Set([
+  ...ELLIPSIZED,
+  ...CLUB.members.flatMap(({ name, tag }) => [name, tag]),
+  ...clubRankings.content.map(({ name }) => name),
+  ...[...playerRankings.content, ...brawlerRankings.content].flatMap(({ player }) => [player.name, player.clubName]),
+]);
+/** 끝이 잘린 값(숫자 · 태그). 이름은 줄어도 읽히지만 값은 틀리게 읽힌다. */
+const cutValues = (lines: string[]) =>
+  lines.filter((line) => {
+    const value = /^말줄임 .* "(.*\d.*)"$/.exec(line)?.[1];
+    return value !== undefined && !NAMES_AT_320.has(value);
+  });
 /** 줄어도 되는 글을 뺀 넘침. 넓고 글자가 작으면 줄어드는 글이 없어야 한다(`strict`). */
 const overflows = async (page: Page, strict = false) => (await page.evaluate(overflowing)).filter((line) => strict || !ELLIPSIZED.has(/^말줄임 .* "(.+)"$/.exec(line)?.[1] ?? ""));
-/** 폭 320 에서 넘치거나 겹치는 줄 아는 것: 무승부인 경쟁전의 날짜(그 폭의 첫 줄을 정하면 뺀다)와, 승률에 걸치는 3인 조합의 둘째 초상. */
-const KNOWN_AT_320 = /^칸 밖 (battle "[\d.]+"|section-matchups "" 10\.0px)|^(버튼 ""|그림) × "[\d.]+%" 3\.0 ×/;
+/** 폭 320 에서 넘치거나 겹치거나 잘리는 줄 아는 것: 무승부인 경쟁전의 날짜(그 폭의 첫 줄을 정하면 뺀다), 승률에 걸치는 3인 조합의 둘째 초상, 펼친 전투의 파워. */
+const KNOWN_AT_320 = /^말줄임 battle-detail "· P\d+"$|^칸 밖 (battle "[\d.]+"|section-matchups "" 10\.0px)|^(버튼 ""|그림) × "[\d.]+%" 3\.0 ×/;
 /** 칸 위에 그림을 얹은 것: 스타플레이어의 별, 한 그림으로 읽히는 배지와 고리, 이벤트의 맵과 그 위의 남은 시간(머리는 색 면 위의 맵까지). */
 const BADGES = '[data-testid="star-player"], [role="img"], [data-testid="hero-map"], [data-testid="card-map"]';
 /** 일부러 겹친 것: 색 면이나 물결 위의 초상(머리 · 표). 글자를 키우면 순위 배지에 변동의 줄 상자가 1 걸치는데, 글자는 닿지 않는다. */
@@ -290,13 +303,14 @@ for (const { name, path, before, ready, targets: wanted, end, dialog } of LOOKS)
     }
   });
 
-  test(`${name}: 폭 320 · 1.3배에서 칸 밖으로 나간 것과 겹친 것이 없고 누르는 범위가 48 이상이다`, async ({ page }) => {
+  test(`${name}: 폭 320 · 1.3배에서 잘린 값과 칸 밖으로 나간 것과 겹친 것이 없고 누르는 범위가 48 이상이다`, async ({ page }) => {
     await before?.(page);
     await page.setViewportSize({ width: 320, height: 6000 });
     await page.goto(`${path}?font-scale=1.3`);
     await ready(page);
-    const over = (await page.evaluate(overflowing)).filter((line) => line.startsWith("칸 밖"));
-    expect.soft([...over, ...(await overlaps(page, rootOf(page)))].filter((line) => !KNOWN_AT_320.test(line))).toEqual([]);
+    const lines = await page.evaluate(overflowing);
+    const over = lines.filter((line) => line.startsWith("칸 밖"));
+    expect.soft([...cutValues(lines), ...over, ...(await overlaps(page, rootOf(page)))].filter((line) => !KNOWN_AT_320.test(line))).toEqual([]);
     expect.soft((await page.evaluate(touchTargets)).filter((one) => one.width < 48 || one.height < 48)).toEqual([]);
   });
 }
@@ -426,6 +440,7 @@ for (const { name: place, path, ready } of NAMED) {
         await page.goto(`${path([...name][0]!)}font-scale=${scale}`);
         await ready(page);
         await page.evaluate(() => document.fonts.ready);
+        await waitForImages(page);
         return scroller(page).evaluate(spotsOf, name);
       };
       const usual = await look("별빛고래");

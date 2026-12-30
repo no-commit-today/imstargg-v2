@@ -145,13 +145,17 @@ test.each(["?brawler=99&country=xx", "?brawler=16000001a", "?brawler=&country=",
   expect([chosen(), shown()]).toEqual([["국가, 글로벌", "브롤러, 쉘리"], ["글로벌 쉘리"]]);
 });
 
-test("열린 화면의 주소가 바뀌면 새 브롤러로 선다", async () => {
+test.each([
+  ["둘 다", "?brawler=16000000", ["국가, 글로벌", "브롤러, 쉘리"], "글로벌 쉘리"],
+  ["브롤러만", "?brawler=16000000&country=kr", ["국가, 한국", "브롤러, 쉘리"], "한국 쉘리"],
+  ["국가만", `?brawler=${COLT}`, ["국가, 글로벌", "브롤러, 콜트"], "글로벌 콜트"],
+])("열린 화면의 주소가 바뀌면 새 브롤러와 국가로 선다: %s", async (_which, query, filters, rows) => {
   await open(routes.home());
   await go(`${routes.brawlerRankings()}?brawler=${COLT}&country=kr`);
   expect(chosen()).toEqual(["국가, 한국", "브롤러, 콜트"]);
   await choose("국가", "일본");
-  await go(`${routes.brawlerRankings()}?brawler=16000000`);
-  expect([chosen(), shown()]).toEqual([["국가, 글로벌", "브롤러, 쉘리"], ["글로벌 쉘리"]]);
+  await go(`${routes.brawlerRankings()}${query}`);
+  expect([chosen(), shown()]).toEqual([filters, [rows]]);
   // 새로 쌓이지 않았다
   await back();
   expect(view.getPathname()).toBe(routes.home());

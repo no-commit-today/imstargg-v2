@@ -3,6 +3,7 @@ import tags from "@fixtures/tags.json";
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/e2e";
 import { overflowing, touchTargets } from "../support/layout";
+import { waitForScrollEnd } from "../support/screen";
 
 const PATH = `/players/${encodeURIComponent(tags.playerOk)}/brawlers`;
 const CLUB = players.content.find(({ tag }) => tag === tags.playerOk)!.club!.name;
@@ -122,12 +123,15 @@ test("역할을 펼치면 머리줄이 붙는 자리도 그만큼 내려간다",
   /** 내용의 이 자리까지 내렸을 때 붙은 사본이 화면에 있는가. */
   const isStuckAt = async (y: number) => {
     await scroller(page).evaluate((el, to) => (el.scrollTop = to), y);
+    // 헤더가 앞에서 이미 숨었으면 사본이 옮겨 오기 전에 잰다
+    await waitForScrollEnd(page);
     await waitForNoHeader(page);
     return (await page.getByTestId("sticky").boundingBox())!.y === 0;
   };
   /** 맨 위에서 잰 표 머리의 자리. 여기까지 내리면 화면의 위 끝에 닿는다. */
   const headTop = async () => {
     await scroller(page).evaluate((el) => (el.scrollTop = 0));
+    await waitForScrollEnd(page);
     return topOf(tableHead(page));
   };
   const folded = await headTop();

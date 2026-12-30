@@ -24,7 +24,7 @@ export async function renderScreen(ui: ReactElement) {
   return { ...view, goTo: (location: string) => view.rerender(root(location)) };
 }
 
-/** 목록에 화면의 크기를 알린다. Jest 는 자리를 재지 않아 처음 열 줄만 그린다. 나머지는 시계를 보내는 동안 열 줄씩 그려진다. */
+/** 목록에 화면의 크기를 알린다. Jest 는 자리를 재지 않아 창의 높이만큼만 그린다. 나머지는 시계를 보내는 동안 열 줄씩 그려진다. */
 export async function layOutList() {
   const list = screen.getByTestId("scroll");
   const { width, height } = Dimensions.get("window");

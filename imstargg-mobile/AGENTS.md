@@ -68,7 +68,8 @@ UI 라이브러리 없이 직접 만든다. 까닭은 [결정 기록](../docs/su
 - 접근성은 `role` 과 `aria-*` 로 적는다. RN 이 모르는 역할(`dialog` · `table` · `row` · `listbox` · `option` 등)은 조용히 사라지므로 쓰지 않는다. 스크롤되는 것(`FlatList` · `ScrollView`)에는 `role` 을 주지 않는다.
 - 떠 있는 창은 앱 뿌리의 `OverlayRoot` 하나에 그린다(`~/ds/overlay`). `Modal` 을 쓰지 않는다. 주소가 바뀌면 닫힌다.
 - 화면은 `~/features/screen` 의 `ScreenScroll`, `ScreenList`(긴 목록), `ScreenSections`(목차로 절을 옮겨 다니는 긴 화면)로 짓는다. 헤더 아래에 붙는 것은 `ScreenList` 의 `renderSticky` 와 `ScreenSections` 의 목차다. 내용 안과 붙은 사본으로 두 번 그려진다.
-- `ScreenList` 의 `rowHeight` 는 줄 높이가 모두 같은 클럽 멤버와 랭킹에만 준다. 펼치는 줄이 있는 목록에는 주지 않는다.
+- `ScreenList` 의 `rowHeight` 는 줄 높이가 모두 같은 클럽 멤버와 랭킹, 순위형 이벤트에만 준다. 펼치는 줄이 있는 목록에는 주지 않는다.
+- 내린 채 셀렉트를 바꿔 내용이 짧아지는 목록에는 `ScreenList` 의 `reachable` 을 준다. 없으면 스크롤이 위로 당겨져 누른 셀렉트가 달아난다.
 - 부품을 더하거나 고치면 갤러리의 견본(`gallery/specimens/`)과 견줄 자리(`tests/parts/boards.ts`)를 함께 고친다. `pnpm test:parts` 가 통과해야 끝난 것이다.
 - 앱이 쓰지 않는 부품과 props 를 갤러리에만 남기지 않는다. `pnpm knip` 은 갤러리가 부르는 것도 쓰는 것으로 보아 알려 주지 않는다.
 

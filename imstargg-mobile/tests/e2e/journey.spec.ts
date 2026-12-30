@@ -123,6 +123,8 @@ test("네 화면을 도는 동안 콘솔 오류가 없다", async ({ page }) => 
   await link(page, new RegExp(`^${PLAYER}, `)).click();
 
   await battles(page).first().getByRole("button").click();
+  // 남은 줄이 그려지는 동안에는 누르는 버튼이 밀린다
+  await expect(battles(page)).toHaveCount(25);
   await button(page, "더 보기").click();
   await expect(page.getByText("더 이상 기록이 없어요")).toBeAttached();
   await button(page, "모드별 승률").click();

@@ -23,15 +23,22 @@ export const CLUB_RANKING_COLUMNS: readonly TableColumn<"rank" | "name" | "troph
 const BESIDE_NAME = 52;
 /** 1배에서 잰 넓은 글자의 열 자 태그와 '· 멤버 30/30' 의 폭. */
 const TAG_AND_MEMBERS = 156.5;
+/** 1배에서 잰 '멤버 30/30' 의 폭 62 와, 안드로이드가 글자 크기를 px 로 올림해 늘어나는 1. */
+const MEMBERS = 63;
 
+/** 이름과 그 아래의 작은 줄이 쓰는 폭. */
+const nameRoom = (tableWidth: number, scale: number) => tableWidth - RANK_WIDTH - columnWidth(TROPHY_WIDTH, scale) - BESIDE_NAME;
 /** 이름 아래에 열 자 태그와 멤버 수가 함께 드는가. 줄마다 달라지지 않게 화면이 한 번 정한다. */
-export const clubTagFits = (tableWidth: number, scale: number): boolean =>
-  TAG_AND_MEMBERS * scale + space[4] <= tableWidth - RANK_WIDTH - columnWidth(TROPHY_WIDTH, scale) - BESIDE_NAME;
+export const clubTagFits = (tableWidth: number, scale: number): boolean => TAG_AND_MEMBERS * scale + space[4] <= nameRoom(tableWidth, scale);
+/** 태그 없이 '멤버 30/30' 이 드는가. 들지 않으면 수의 끝이 잘린다. */
+export const clubMembersFit = (tableWidth: number, scale: number): boolean => MEMBERS * scale <= nameRoom(tableWidth, scale);
 
 type Props = {
   ranking: ClubRanking;
   /** clubTagFits 의 답. 거짓이면 멤버 수만 둔다. */
   showTag: boolean;
+  /** clubMembersFit 의 답. 거짓이면 '멤버' 를 빼고 수만 둔다. 읽는 문장에는 남는다. */
+  showMembersWord?: boolean;
   /** 다른 국가를 받는 동안의 앞 줄. */
   dim: boolean;
   last: boolean;
@@ -40,11 +47,12 @@ type Props = {
 };
 
 /** 클럽 랭킹의 한 줄. 누르면 클럽으로 간다. */
-export const ClubRankingRow = memo(function ClubRankingRow({ ranking, showTag, dim, last, onPress }: Props): ReactNode {
+export const ClubRankingRow = memo(function ClubRankingRow({ ranking, showTag, showMembersWord = true, dim, last, onPress }: Props): ReactNode {
   const { rank, rankChange, tag, name, badgeImageUrl, memberCount, trophies } = ranking;
   // 지난 랭킹에 없던 줄은 변동이 null 로 온다
   const change = rankChange ?? "new";
-  const members = `멤버 ${memberCount}/${CLUB_MAX_MEMBERS}`;
+  const headcount = `${memberCount}/${CLUB_MAX_MEMBERS}`;
+  const members = `멤버 ${headcount}`;
   const count = formatNumber(trophies);
   return (
     <TableRow
@@ -65,8 +73,10 @@ export const ClubRankingRow = memo(function ClubRankingRow({ ranking, showTag, d
                   <Text type="data" color="ink-3" lines={1} style={styles.tag}>{tag}</Text>
                   <Text type="data" color="ink-3" style={styles.members}>{`· ${members}`}</Text>
                 </View>
-              ) : (
+              ) : showMembersWord ? (
                 members
+              ) : (
+                headcount
               )
             }
           />

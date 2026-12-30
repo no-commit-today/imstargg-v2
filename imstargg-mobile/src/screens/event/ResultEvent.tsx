@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { StyleSheet, useWindowDimensions, type ListRenderItemInfo } from "react-native";
+import { StyleSheet, useWindowDimensions, View, type ListRenderItemInfo } from "react-native";
 import { isDefaultStatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_RESULT_SORT, sortResultRows, type ResultSortKey, type ResultStatsRow } from "@/domains/statistics/resultRows";
 import { routes } from "@/lib/routes";
@@ -13,6 +13,7 @@ import { useExpandedRows } from "~/ds/table/useExpandedRows";
 import { motion, sizes, space } from "~/ds/tokens";
 import { brawlerColumns, pickRateFits, type BrawlerColumn } from "~/features/brawler-table/brawlerColumns";
 import { LoadingRows } from "~/features/brawler-table/LoadingRows";
+import { HEADER_HEIGHT } from "~/features/screen/headerState";
 import { ScreenList } from "~/features/screen/ScreenList";
 import { MapHero } from "./MapHero";
 import { ResultRow } from "./ResultRow";
@@ -72,6 +73,9 @@ export function ResultEvent({ shown, initial, onRefresh }: Props): ReactNode {
     [showBan, showPickRate, dim, count, expanded, toggle, openBrawler],
   );
 
+  /** 머리의 카드가 끝나는 자리. 셋이 없어지면 그만큼 위다. */
+  const [heroEnd, setHeroEnd] = useState(0);
+
   let foot: ReactNode;
   // 패치가 없으면 통계를 부르지 않는다. 부르지 않은 조회는 연결이 끊길 때 연결 없음이 되므로 실패보다 먼저 본다
   if (preparing) foot = <StateCard type="preparing" message="통계를 준비하고 있어요" />;
@@ -87,9 +91,14 @@ export function ResultEvent({ shown, initial, onRefresh }: Props): ReactNode {
       data={rows}
       keyExtractor={keyOf}
       renderItem={renderBrawler}
+      // 0줄이나 실패는 표보다 짧다. 내린 채 바꾸면 스크롤이 위로 당겨져 누른 셀렉트가 달아난다.
+      // 그때 머리의 셋도 없어져 셀렉트가 그만큼 올라간다. 헤더에 가리지 않게 셀렉트가 헤더의 바로 아래에 올 때까지만 준다
+      reachable={bar ? heroEnd + space[12] - HEADER_HEIGHT : undefined}
       head={
         <Gutter style={styles.head}>
-          <MapHero shown={shown} tracked stats={loading ? "waiting" : count > 0 ? result : null} withBest onPressBrawler={openBrawler} />
+          <View collapsable={false} onLayout={({ nativeEvent: { layout } }) => setHeroEnd(layout.y + layout.height)}>
+            <MapHero shown={shown} tracked stats={loading ? "waiting" : count > 0 ? result : null} withBest onPressBrawler={openBrawler} />
+          </View>
           {bar}
         </Gutter>
       }
