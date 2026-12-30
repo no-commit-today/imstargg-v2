@@ -112,9 +112,11 @@ export async function overlapping(root: Element, badges?: string): Promise<strin
   return found.flatMap((one, i) =>
     found.slice(i + 1).flatMap((other) => {
       if (one.el.contains(other.el) || other.el.contains(one.el)) return [];
-      if (badges && one.el.closest(badges)?.contains(other.el)) return [];
       const [aside, down] = [Math.min(one.box.right, other.box.right) - Math.max(one.box.left, other.box.left), Math.min(one.box.bottom, other.box.bottom) - Math.max(one.box.top, other.box.top)];
-      return aside > 0.5 && down > 0.5 ? [`${one.name} × ${other.name} ${aside.toFixed(1)} × ${down.toFixed(1)}`] : [];
+      if (aside <= 0.5 || down <= 0.5) return [];
+      // 선택자로 찾는 것은 느려 겹친 것만 본다
+      if (badges && one.el.closest(badges)?.contains(other.el)) return [];
+      return [`${one.name} × ${other.name} ${aside.toFixed(1)} × ${down.toFixed(1)}`];
     }),
   );
 }

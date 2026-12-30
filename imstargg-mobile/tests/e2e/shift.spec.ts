@@ -1,19 +1,24 @@
 import tags from "@fixtures/tags.json";
 import type { Locator, Page } from "@playwright/test";
+import { COLT_PATH, hold, select, waitForBrawler } from "../support/brawlers";
 import { expect, test } from "../support/e2e";
 
 /** 지금 화면의 스크롤. 아래에 깔린 홈의 것은 가려져 있다. */
 const scroller = (page: Page) => page.getByTestId("scroll").filter({ visible: true });
 const topOf = async (one: Locator) => (await one.boundingBox())!.y;
 
+type Still = {
+  path: string;
+  width: number;
+  scale: number;
+  /** 붙들 답. 적지 않으면 모두다. */
+  held?: RegExp;
+  ready: () => Promise<unknown>;
+  places: () => Promise<Record<string, number>>;
+};
 /** 답을 붙든 채 열어 자리를 재고, 놓아준 뒤 다시 잰다. 어긋남은 0.5 까지 봐준다. */
-async function expectStill(page: Page, { path, width, scale, ready, places }: { path: string; width: number; scale: number; ready: () => Promise<unknown>; places: () => Promise<Record<string, number>> }) {
-  let answer!: () => void;
-  const answered = new Promise<void>((resolve) => (answer = resolve));
-  await page.route("**/v1/**", async (route) => {
-    await answered;
-    await route.fallback();
-  });
+async function expectStill(page: Page, { path, width, scale, held = /\/v1\//, ready, places }: Still) {
+  const answer = await hold(page, held);
   await page.setViewportSize({ width, height: 915 });
   await page.goto(`${path}?font-scale=${scale}`);
   await page.evaluate(() => document.fonts.ready);
@@ -79,6 +84,60 @@ for (const width of [360, 412]) {
           제목: await topOf(page.getByRole("heading", { name: "멤버", exact: true })),
           "표 머리": await topOf(page.getByRole("button", { name: "역할 정렬" })),
           "첫 줄": await topOf(rows.first()),
+        }),
+      });
+    });
+  }
+}
+
+for (const width of [360, 412]) {
+  for (const scale of [1, 1.3]) {
+    const where = `폭 ${width} · 글자 ${scale}배`;
+    test(`브롤러 목록은 값이 와도 아래가 밀리지 않는다: ${where}`, async ({ page }) => {
+      const loaded = page.getByRole("link", { name: /, 티어 ., 승률 / }).filter({ visible: true });
+      const rows = loaded.or(page.getByTestId("loading-brawlers").locator("> *"));
+      await expectStill(page, {
+        path: "/brawlers",
+        width,
+        scale,
+        ready: () => expect(loaded.first()).toBeVisible(),
+        places: async () => ({
+          "이름 칸": await topOf(page.getByTestId("name-line")),
+          "전투 수": await topOf(page.getByTestId("stats-line")),
+          "표 머리": await topOf(scroller(page).getByRole("button", { name: /^티어 정렬/ })),
+          "첫 줄": await topOf(rows.first()),
+          "둘째 줄": await topOf(rows.nth(1)),
+        }),
+      });
+    });
+
+    /** 지금 화면의 것. */
+    const shown = (page: Page, id: string) => page.getByTestId(id).filter({ visible: true });
+    const headPlaces = async (page: Page) => ({
+      "지표 카드": await topOf(shown(page, "key-card")),
+      거르기: await topOf(select(page, "티어 구간")),
+      목차: await topOf(scroller(page).getByRole("tablist")),
+    });
+    test(`이름을 모른 채 연 브롤러 상세는 값이 와도 머리가 밀리지 않는다: ${where}`, async ({ page }) => {
+      await expectStill(page, { path: COLT_PATH, width, scale, ready: () => waitForBrawler(page), places: () => headPlaces(page) });
+    });
+    test(`브롤러 상세는 통계가 와도 절과 줄이 밀리지 않는다: ${where}`, async ({ page }) => {
+      // 기다리는 줄은 머리 다음에 온다
+      const first = (loaded: RegExp, waiting: string) => page.getByRole("link", { name: loaded }).or(page.getByTestId(waiting).first().locator("> *").nth(1)).first();
+      await expectStill(page, {
+        path: COLT_PATH,
+        width,
+        scale,
+        held: /\/v1\/(statistics|events)\//,
+        ready: () => waitForBrawler(page),
+        places: async () => ({
+          ...(await headPlaces(page)),
+          "이기는 법": await topOf(page.getByTestId("section-matchups")),
+          "상대의 첫 줄": await topOf(first(/, 승률 .*, 전투 /, "waiting-matchups")),
+          이벤트: await topOf(page.getByTestId("section-maps")),
+          "이벤트의 첫 줄": await topOf(first(/, 전체 대비 /, "waiting-events")),
+          빌드: await topOf(page.getByTestId("section-build")),
+          랭킹: await topOf(page.getByRole("button", { name: "콜트 랭킹 TOP 5" })),
         }),
       });
     });

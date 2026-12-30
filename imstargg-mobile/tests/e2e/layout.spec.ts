@@ -1,7 +1,9 @@
 import clubs from "@fixtures/clubs.json";
 import playerBattles from "@fixtures/player-battles.json";
+import brawlerRankings from "@fixtures/rankings/brawlers.json";
 import tags from "@fixtures/tags.json";
 import type { Locator, Page } from "@playwright/test";
+import { COLT_PATH, pick, waitForBrawler } from "../support/brawlers";
 import { expect, test } from "../support/e2e";
 import { overflowing, overlapping, touchTargets } from "../support/layout";
 
@@ -18,6 +20,8 @@ const heading = (page: Page, name: string) => page.getByRole("heading", { name, 
 const battles = (page: Page) => page.getByTestId("battle");
 /** 끝이 트로피인 줄: 클럽의 멤버와 검색에서 찾은 플레이어 · 클럽. */
 const people = (page: Page) => page.getByRole("link", { name: /, 트로피 [\d,]+$/ }).filter({ visible: true });
+/** 브롤러 목록의 줄. */
+const brawlers = (page: Page) => page.getByRole("link", { name: /, 티어 ., 승률 / }).filter({ visible: true });
 const scroller = (page: Page) => page.getByTestId("scroll").filter({ visible: true });
 
 /** 머리의 값은 저마다 온다. 갱신한 시각까지 기다린다. */
@@ -67,6 +71,44 @@ const LOOKS: readonly Look[] = [
     targets: ["갱신", "트로피 분포", "역할 정렬", "클럽 소개"],
     end: "클럽 소개",
   },
+  {
+    name: "줄을 펼친 브롤러 목록",
+    path: "/brawlers",
+    ready: async (page) => {
+      // 밴률까지 보이는 구간이다
+      await pick(page, "티어 구간", "마스터+");
+      await expect(brawlers(page)).toHaveCount(107);
+      for (const name of ["콜트", "선더 프로그"]) await button(page, `${name} 더 보기`).click();
+      await expect(page.getByTestId("row-detail").getByText("밴률")).toHaveCount(2);
+      await expect(page.getByTestId("row-detail").getByRole("link")).toHaveCount(6);
+    },
+    targets: ["티어 구간, 마스터+", "역할, 전체 역할", "브롤러 이름 검색", "티어 정렬, 내림차순", "승률 정렬", "콜트 더 보기", "밴률 설명", "빈스"],
+    end: "크로우 더 보기",
+  },
+  {
+    name: "브롤러 상세",
+    path: COLT_PATH,
+    ready: waitForBrawler,
+    targets: ["콜트 정보", "티어 구간, 트로피 1,000+", "이기는 법", "3인 조합", "콜트에게 어려운 상대 전체 보기", "조합 승률 설명", "이벤트 2개 더 보기", "트로피 구간, 브롤러 1,000+", "보유율 설명", "기어 4개 더 보기"],
+    end: "콜트 랭킹 TOP 5",
+  },
+  {
+    name: "모두 편 브롤러 상세",
+    path: COLT_PATH,
+    ready: async (page) => {
+      await waitForBrawler(page);
+      await button(page, /^기어 \d+개 더 보기$/).click();
+      await button(page, "콜트 랭킹 TOP 5").click();
+      await expect(page.getByRole("link", { name: /^\d위, / }).filter({ visible: true })).toHaveCount(5);
+      await page.getByRole("radio", { name: "3인 조합" }).click();
+      await pick(page, "티어 구간", "마스터+");
+      await expect(page.getByText("경쟁전 맵").filter({ visible: true })).toBeVisible();
+      await button(page, /^이벤트 \d+개 더 보기$/).click();
+      await expect(page.getByTestId("key-card").filter({ visible: true }).getByText("밴률")).toBeVisible();
+      await expect(scroller(page).locator('[aria-busy="true"]')).toHaveCount(0);
+    },
+    targets: ["밴률 설명", "빈스", "이벤트 접기", "기어 접기", "국가, 글로벌", "전체 랭킹"],
+  },
   { name: "멤버가 없는 클럽", path: clubPath(tags.clubEmpty), ready: (page) => expect(page.getByText("클럽 멤버가 없어요")).toBeVisible(), targets: ["클럽 소개"] },
   // 다른 시험이 불러오지 않는 태그다
   {
@@ -100,19 +142,31 @@ const LOOKS: readonly Look[] = [
   },
 ];
 
-/** … 로 줄어도 되는 글. 전투의 첫 줄은 좁으면 맵부터 줄고, 폭 360 에 글자를 키우면 맵의 자리가 없어져 모드까지 준다. */
+/**
+ * … 로 줄어도 되는 글. 전투의 첫 줄은 좁으면 맵부터 줄고, 폭 360 에 글자를 키우면 맵의 자리가 없어져 모드까지 준다.
+ * 브롤러 목록은 이름 다섯만 줄어든다. 폭 360 에 글자를 키우면 픽률의 열이 빠져 다 든다.
+ */
 const ELLIPSIZED = new Set([
   CLUB.name,
   ...playerBattles.content.flatMap(({ event, teams }) => [event?.mapName.ko, ...teams.flat().map(({ name }) => name)]),
   "바스켓 브롤",
   "바운티",
+  "다이너마이크",
+  "래리 & 로리",
+  "선더 프로그",
+  "스프라우트",
+  "코델리우스",
+  ...brawlerRankings.content.slice(0, 5).map(({ player }) => player.clubName),
 ]);
 /** 줄어도 되는 글을 뺀 넘침. 넓고 글자가 작으면 줄어드는 글이 없어야 한다(`strict`). */
 const overflows = async (page: Page, strict = false) => (await page.evaluate(overflowing)).filter((line) => strict || !ELLIPSIZED.has(/^말줄임 .* "(.+)"$/.exec(line)?.[1] ?? ""));
-/** 폭 320 에서 넘치는 줄 아는 것: 무승부인 경쟁전의 날짜. 그 폭의 첫 줄을 정하면 뺀다. */
-const KNOWN_AT_320 = /^칸 밖 battle "[\d.]+"/;
-/** 칸 위에 그림을 얹은 것: 스타플레이어의 별과, 고리 안의 승률. */
-const BADGES = '[data-testid="star-player"], [role="img"]:has(> svg)';
+/** 폭 320 에서 넘치거나 겹치는 줄 아는 것: 무승부인 경쟁전의 날짜(그 폭의 첫 줄을 정하면 뺀다)와, 승률에 걸치는 3인 조합의 둘째 초상. */
+const KNOWN_AT_320 = /^칸 밖 (battle "[\d.]+"|section-matchups "" 10\.0px)|^(버튼 ""|그림) × "[\d.]+%" 3\.0 ×/;
+/** 칸 위에 그림을 얹은 것: 스타플레이어의 별, 한 그림으로 읽히는 배지와 고리, 읽는 글 위에 그림으로 그린 머리의 이름. */
+const BADGES = '[data-testid="star-player"], [role="img"], :has(> h1 + svg)';
+/** 일부러 겹친 것: 색 면이나 물결 위의 초상(머리 · 표). 글자를 키우면 순위 배지에 변동의 줄 상자가 1 걸치는데, 글자는 닿지 않는다. */
+const LAYERED = /^그림 × 그림 (155\.6 × 96\.0|52\.0 × 32\.0)$|^덩어리 × "(신규|[▲▼]\d+)" [\d.]+ × 1\.0$/;
+const overlaps = async (page: Page) => (await scroller(page).evaluate(overlapping, BADGES)).filter((line) => !LAYERED.test(line));
 
 for (const { name, path, before, ready, targets: wanted, end } of LOOKS) {
   test(`${name}: 네 조합에서 넘치지 않고 겹치지 않고 누르는 범위가 48 이상이다`, async ({ page }) => {
@@ -124,7 +178,7 @@ for (const { name, path, before, ready, targets: wanted, end } of LOOKS) {
       await page.goto(`${path}?font-scale=${scale}`);
       await ready(page);
       expect.soft(await overflows(page, width === 412 && scale === 1), where).toEqual([]);
-      expect.soft(await scroller(page).evaluate(overlapping, BADGES), where).toEqual([]);
+      expect.soft(await overlaps(page), where).toEqual([]);
       const targets = await page.evaluate(touchTargets);
       expect.soft(targets.map((one) => one.name), where).toEqual(expect.arrayContaining([...wanted]));
       expect.soft(targets.filter((one) => one.width < 48 || one.height < 48), where).toEqual([]);
@@ -138,13 +192,14 @@ for (const { name, path, before, ready, targets: wanted, end } of LOOKS) {
     }
   });
 
-  test(`${name}: 폭 320 · 1.3배에서 칸 밖으로 나간 것이 없다`, async ({ page }) => {
+  test(`${name}: 폭 320 · 1.3배에서 칸 밖으로 나간 것과 겹친 것이 없고 누르는 범위가 48 이상이다`, async ({ page }) => {
     await before?.(page);
     await page.setViewportSize({ width: 320, height: 4000 });
     await page.goto(`${path}?font-scale=1.3`);
     await ready(page);
-    const over = await page.evaluate(overflowing);
-    expect(over.filter((line) => line.startsWith("칸 밖") && !KNOWN_AT_320.test(line))).toEqual([]);
+    const over = (await page.evaluate(overflowing)).filter((line) => line.startsWith("칸 밖"));
+    expect.soft([...over, ...(await overlaps(page))].filter((line) => !KNOWN_AT_320.test(line))).toEqual([]);
+    expect.soft((await page.evaluate(touchTargets)).filter((one) => one.width < 48 || one.height < 48)).toEqual([]);
   });
 }
 
@@ -292,7 +347,7 @@ test.describe("넓은 화면에서 보다가 폭 360 으로 접어도 고른 것
   const fold = async (page: Page) => {
     await page.setViewportSize({ width: 360, height: 780 });
     expect(await overflows(page)).toEqual([]);
-    expect(await scroller(page).evaluate(overlapping, BADGES)).toEqual([]);
+    expect(await overlaps(page)).toEqual([]);
   };
 
   test("펼친 전투", async ({ page }) => {
