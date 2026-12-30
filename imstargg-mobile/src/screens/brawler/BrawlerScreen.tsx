@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { StyleSheet } from "react-native";
 import type { Brawler, BrawlerItems } from "@/domains/brawler/model";
@@ -18,6 +17,7 @@ import { space } from "~/ds/tokens";
 import { ScreenFailure } from "~/features/screen/ScreenFailure";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
 import { ScreenSections } from "~/features/screen/ScreenSections";
+import { useOpenMenu } from "~/features/screen/useOpenMenu";
 import { StatsFilterBar } from "~/features/stats-filter/StatsFilterBar";
 import { updateRecent } from "~/platform/recents";
 import { useRetry, type Retry } from "~/platform/useRetry";
@@ -135,7 +135,7 @@ function BrawlerKeyCard({ id, filter, ranked, patches, blocked }: KeyCardProps) 
 }
 
 function NotFound({ onRefresh }: { onRefresh?: () => Promise<unknown> }) {
-  const router = useRouter();
+  const openMenu = useOpenMenu();
   return (
     <ScreenScroll menu={null} onRefresh={onRefresh}>
       <Gutter style={styles.notFound}>
@@ -143,7 +143,7 @@ function NotFound({ onRefresh }: { onRefresh?: () => Promise<unknown> }) {
           type="not-found"
           code="404"
           title="브롤러를 찾을 수 없어요"
-          actions={<Button variant="primary" role="link" onPress={() => router.navigate(routes.brawlers())}>브롤러 목록</Button>}
+          actions={<Button variant="primary" role="link" onPress={() => openMenu(routes.brawlers())}>브롤러 목록</Button>}
         />
       </Gutter>
     </ScreenScroll>

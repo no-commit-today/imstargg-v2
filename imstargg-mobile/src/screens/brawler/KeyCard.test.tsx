@@ -4,7 +4,7 @@ import { Dimensions, StyleSheet } from "react-native";
 import type { BrawlerResponse } from "@/domains/brawler/dto";
 import { toBrawler } from "@/domains/brawler/model";
 import type { BrawlerStatsRow } from "@/domains/statistics/brawlerRows";
-import { colors } from "~/ds/tokens";
+import { colors, textStyles } from "~/ds/tokens";
 import { renderScreen } from "../../../tests/setup/render";
 import { KeyCard, type KeyState } from "./KeyCard";
 
@@ -99,6 +99,16 @@ test("한 줄로 알려도 칸 셋이 선 카드와 높이가 같다", async () 
     Dimensions.set({ window: { ...Dimensions.get("window"), fontScale } });
     await show({ type: "insufficient" });
     expect(StyleSheet.flatten(card().props.style).minHeight).toBeCloseTo(height);
+    await screen.unmount();
+  }
+});
+
+test("좁은 화면에서도 승률이 한 줄에 들 만큼만 커진다", async () => {
+  // '46.2%' 는 1배에서 70 이다. 폭 320 의 칸은 82.7 이고 360 은 96 이다
+  for (const [width, scale] of [[320, 82.7 / 70], [360, 1.3]] as const) {
+    Dimensions.set({ window: { ...Dimensions.get("window"), width, fontScale: 1.3 } });
+    await show({ type: "ok", row: ROW });
+    expect(Number(StyleSheet.flatten(screen.getByText("46.2%").props.style).fontSize) / textStyles["metric-md"].fontSize).toBeCloseTo(scale, 1);
     await screen.unmount();
   }
 });

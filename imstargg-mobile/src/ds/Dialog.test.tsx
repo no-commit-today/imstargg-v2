@@ -98,9 +98,12 @@ test("`table` 이면 본문을 밀지 않고 좌우 여백 없이 둔다", async
 });
 
 // 웹의 글자는 적지 않아도 줄어들어 브라우저의 넘침 검사로는 보이지 않는다
-test("제목이 길면 끝을 … 로 줄이고 닫기 버튼은 밀려나지 않는다", async () => {
+test("제목은 두 줄까지 보이고 닫기 버튼은 밀려나지 않는다. 얼굴이 있으면 한 줄이다", async () => {
   await open();
   expect(screen.getByRole("heading", { name: TITLE }).parent).toHaveStyle({ flex: 1 });
+  expect(screen.getByRole("heading", { name: TITLE })).toHaveProp("numberOfLines", 2);
+  await screen.unmount();
+  await open(<Example leading={<View />} />);
   expect(screen.getByRole("heading", { name: TITLE })).toHaveProp("numberOfLines", 1);
 });
 

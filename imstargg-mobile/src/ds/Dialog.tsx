@@ -40,8 +40,8 @@ export function Dialog({ title, leading, caption, onClose, opener, table = false
         <View testID="dialog" style={[styles.dialog, table && styles.wide, tall && styles.tall]}>
           <View testID="dialog-head" style={[styles.head, !!leading && styles.withFace]}>
             {leading}
-            <View style={styles.title}>
-              <Text ref={heading} type={leading ? "title-4" : "title-section"} role="heading" lines={1}>{title}</Text>
+            <View style={[styles.title, !leading && styles.alone]}>
+              <Text ref={heading} type={leading ? "title-4" : "title-section"} role="heading" lines={leading ? 1 : 2}>{title}</Text>
               {caption === undefined ? null : <Text type="caption" color="ink-3" aria-hidden={caption === null}>{caption ?? NO_BREAK_SPACE}</Text>}
             </View>
             <IconButton icon="x" label="닫기" onPress={onClose} />
@@ -67,6 +67,8 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", gap: space[8], minHeight: 56, paddingLeft: space[16], paddingRight: space[4] },
   withFace: { gap: space[12] },
   title: { flex: 1 },
+  // 두 줄이 되어도 머리의 위아래에 붙지 않는다
+  alone: { paddingVertical: space[8] },
   // 내용이 짧으면 창도 줄고, 길면 창이 화면 안에서 멈추고 본문이 줄어든다
   body: { flexGrow: 0 },
   content: { paddingTop: space[4], paddingHorizontal: space[16], paddingBottom: space[16] },

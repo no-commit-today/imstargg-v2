@@ -37,6 +37,9 @@ type Props = {
 /** 브롤러 상세의 머리. 희귀도의 색은 초상 창과 비스듬한 끝에만 있다. */
 export function BrawlerHero({ brawler, items }: Props): ReactNode {
   const { width } = useWindowDimensions();
+  // 정보 문서가 없는 것을 창을 연 뒤에 알 수 있다. 연 창은 닫을 때까지 둔다
+  const [opened, setOpened] = useState<BrawlerItems | null>(null);
+  const shown = items ?? opened;
   const rarity = brawler ? brawlerRarityKey(brawler.rarity) : null;
   // 재기를 기다리면 긴 이름이 잘린 채 한 번 비친다. 화면의 폭으로 셈한다
   const room = Math.min(width, CONTENT_MAX) - 2 * sizes["gutter-mobile"] - WORDS - space[12];
@@ -61,7 +64,7 @@ export function BrawlerHero({ brawler, items }: Props): ReactNode {
             ) : (
               <Skeleton width={72} height={20} />
             )}
-            {brawler && items ? <InfoButton brawler={brawler} items={items} /> : null}
+            {brawler && shown ? <InfoButton brawler={brawler} items={shown} open={opened !== null} onOpenChange={(open) => setOpened(open ? shown : null)} /> : null}
           </View>
           <View testID="hero-meta" style={[styles.meta, { height: metaHeight }]}>
             {brawler ? (
@@ -78,13 +81,14 @@ export function BrawlerHero({ brawler, items }: Props): ReactNode {
   );
 }
 
-function InfoButton({ brawler, items }: { brawler: Brawler; items: BrawlerItems }) {
+type InfoButtonProps = { brawler: Brawler; items: BrawlerItems; open: boolean; onOpenChange: (open: boolean) => void };
+
+function InfoButton({ brawler, items, open, onOpenChange }: InfoButtonProps) {
   const opener = useRef<HostInstance>(null);
-  const [open, setOpen] = useState(false);
   return (
     <>
-      <IconButton ref={opener} icon="info" label={`${brawler.name} 정보`} color="ink" onPress={() => setOpen(true)} />
-      {open ? <BrawlerInfoDialog brawler={brawler} items={items} opener={opener} onClose={() => setOpen(false)} /> : null}
+      <IconButton ref={opener} icon="info" label={`${brawler.name} 정보`} color="ink" onPress={() => onOpenChange(true)} />
+      {open ? <BrawlerInfoDialog brawler={brawler} items={items} opener={opener} onClose={() => onOpenChange(false)} /> : null}
     </>
   );
 }

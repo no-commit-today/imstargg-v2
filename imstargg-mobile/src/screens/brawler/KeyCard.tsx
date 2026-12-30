@@ -1,17 +1,18 @@
 import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import type { BrawlerStatsRow } from "@/domains/statistics/brawlerRows";
 import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { Button } from "~/ds/Button";
 import { useFontScale } from "~/ds/fontScale";
+import { CONTENT_MAX } from "~/ds/Gutter";
 import { Icon, type IconName } from "~/ds/Icon";
 import { MetricDescription } from "~/ds/MetricDescription";
 import { Skeleton } from "~/ds/Skeleton";
 import { Surface } from "~/ds/Surface";
 import { Text } from "~/ds/Text";
 import { TierBadge } from "~/ds/TierBadge";
-import { colors, radius, space, textStyles } from "~/ds/tokens";
+import { colors, radius, sizes, space, textStyles } from "~/ds/tokens";
 import { StatsMetaLine, WaitingStatsMetaLine } from "~/features/stats-meta/StatsMetaLine";
 
 export type KeyState =
@@ -37,6 +38,9 @@ const PROBLEMS: Record<ProblemState["type"], { icon: IconName; text: string }> =
   offline: { icon: "circle-alert", text: "인터넷에 연결되지 않았어요" },
 };
 
+/** '46.2%' 의 1배 폭. */
+const PERCENT = 70;
+
 /** 전투 수 한 줄과 칸 한 줄에 드는 글 세 줄의 높이. */
 const LINES = textStyles.caption.lineHeight + textStyles.label.lineHeight + textStyles["metric-md"].lineHeight;
 
@@ -54,7 +58,9 @@ function Metrics({ state, ranked, lastBattleAt }: Omit<Props, "state"> & { state
   const row = state.type === "ok" ? state.row : null;
   const now = state.type === "loading" && state.now;
   const waiting = <View style={{ paddingVertical: space[6] * scale }}><Skeleton width={70} now={now} /></View>;
-  const percent = (rate: number) => <Text type="metric-md">{formatPercent(rate)}</Text>;
+  // 칸 셋이 한 줄에 선 폭이다. 좁은 화면에서 글자를 키우면 % 가 다음 줄로 꺾인다
+  const room = (Math.min(useWindowDimensions().width, CONTENT_MAX) - 2 * sizes["gutter-mobile"] - 2 * space[12] - 2 * space[8]) / 3;
+  const percent = (rate: number) => <Text type="metric-md" maxScale={room / PERCENT}>{formatPercent(rate)}</Text>;
   const cells = [
     <KeyCell key="tier" label="티어">
       {row ? (

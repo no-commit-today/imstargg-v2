@@ -165,6 +165,25 @@ describe("주소", () => {
     expect(heading("콜트")).toBeOnTheScreen();
   });
 
+  test("없는 화면에서 연 목록에서 뒤로 가면 없는 화면이 아니라 홈이다", async () => {
+    await open("/", { [DETAIL]: () => status(404), [INFO]: () => status(404) });
+    await go(routes.brawlers());
+    await go(routes.brawler(ID));
+    await press("link", "브롤러 목록");
+    await wait(100);
+    expect(view.getPathname()).toBe(routes.brawlers());
+    await back();
+    expect(view.getPathname()).toBe("/");
+  });
+
+  test("뒤로 버튼이 있고, 켜진 메뉴를 누르면 목록이다", async () => {
+    await open();
+    expect(screen.getByRole("button", { name: "뒤로" })).toBeOnTheScreen();
+    await press("link", "브롤러");
+    await wait(100);
+    expect(view.getPathname()).toBe(routes.brawlers());
+  });
+
   test("같은 화면의 주소만 바뀌면 고른 구간이 남지 않는다", async () => {
     await open(undefined, { [`GET /v1/brawlers/${bull.brawler.id}`]: bull, [`GET /v1/brawlers/${bull.brawler.id}/info`]: info, ...matchups(bull.brawler.id) });
     await pick("티어 구간", "신화+");
@@ -210,7 +229,7 @@ describe("받기", () => {
     await open(undefined, { [DETAIL]: detail.reply });
     expect(screen.getByTestId("brawler-hero")).toBeBusy();
     expect(screen.queryAllByRole("heading")).toEqual([]);
-    expect(screen.getAllByRole("tab")).toHaveLength(4);
+    expect(screen.getAllByRole("tab").map((tab) => tab.children.length && within(tab).getByText(/./).props.children)).toEqual(["개요", "이기는 법", "이벤트", "빌드"]);
     await detail.open();
     await wait(100);
     expect(heading("콜트")).toBeOnTheScreen();
@@ -229,6 +248,19 @@ describe("받기", () => {
     expect(infoButton()).toBeNull();
     await answer.open();
     await wait(100);
+    expect(infoButton()).toBeNull();
+  });
+
+  test("열어 둔 정보 창은 그사이 문서가 없는 것을 알아도 남는다", async () => {
+    const answer = gate(() => status(404));
+    await open(undefined, { [INFO]: answer.reply });
+    await press("button", "콜트 정보");
+    await answer.open();
+    await wait(100);
+    expect(within(screen.getByTestId("dialog")).getByText("정보를 불러오지 못했어요")).toBeOnTheScreen();
+    await press("button", "닫기");
+    await wait(100);
+    expect(screen.queryByTestId("dialog")).toBeNull();
     expect(infoButton()).toBeNull();
   });
 
@@ -262,6 +294,8 @@ describe("거르기", () => {
     shows("60.1%");
     expect(await asked(() => pick("패치", "11월 3일 패치"))).toEqual([statsOf("RANKED_MYTHIC_PLUS", PREVIOUS), matchupOf("enemy", "RANKED_MYTHIC_PLUS", PREVIOUS), matchupOf("pair", "RANKED_MYTHIC_PLUS", PREVIOUS)]);
     shows("55.5%");
+    // 시각도 고른 패치의 것이다
+    shows("최근 업데이트: 2026.11.10");
   });
 
   test("새 패치가 등록되면 고르지 않은 사람은 새 패치로 옮겨 가고, 고른 사람은 남는다", async () => {
