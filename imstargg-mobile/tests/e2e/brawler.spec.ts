@@ -1,7 +1,8 @@
 import type { Locator, Page } from "@playwright/test";
-import { COLT_PATH, hold, pick, select, waitForBrawler, waitForScrollEnd, withoutAnchor } from "../support/brawlers";
+import { COLT_PATH, waitForBrawler } from "../support/brawlers";
 import { expect, test } from "../support/e2e";
 import { overflowing, touchTargets } from "../support/layout";
+import { hold, pick, select, waitForScrollEnd, withoutAnchor } from "../support/screen";
 
 /** 지금 화면의 것. 아래에 깔린 화면의 것은 가려져 있다. */
 const scroller = (page: Page) => page.getByTestId("scroll").filter({ visible: true });

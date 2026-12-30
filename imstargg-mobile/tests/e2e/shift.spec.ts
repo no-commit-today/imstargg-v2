@@ -1,7 +1,9 @@
+import patches from "@fixtures/statistics/patches.json";
 import tags from "@fixtures/tags.json";
 import type { Locator, Page } from "@playwright/test";
-import { COLT_PATH, hold, select, waitForBrawler } from "../support/brawlers";
+import { COLT_PATH, waitForBrawler } from "../support/brawlers";
 import { expect, test } from "../support/e2e";
+import { hold, select } from "../support/screen";
 
 /** 지금 화면의 스크롤. 아래에 깔린 홈의 것은 가려져 있다. */
 const scroller = (page: Page) => page.getByTestId("scroll").filter({ visible: true });
@@ -141,5 +143,70 @@ for (const width of [360, 412]) {
         }),
       });
     });
+
+    test(`이벤트 목록은 값이 와도 카드가 밀리지 않는다: ${where}`, async ({ page }) => {
+      const loaded = page.getByRole("link", { name: / 남음$/ }).filter({ visible: true });
+      // 둘째 묶음은 진행 중인 것이 아홉보다 많으면 내려간다
+      const cards = loaded.or(scroller(page).locator('[aria-busy="true"]').first().locator("> *"));
+      await expectStill(page, {
+        path: "/events",
+        width,
+        scale,
+        ready: () => expect(loaded).toHaveCount(13),
+        places: async () => ({
+          제목: await topOf(page.getByRole("heading", { name: "현재 진행 중" })),
+          "첫 카드": await topOf(cards.first()),
+          // 카드의 폭과 높이도 같다
+          "아홉째 카드": await topOf(cards.nth(8)),
+          "아홉째 카드의 왼쪽": (await cards.nth(8).boundingBox())!.x,
+        }),
+      });
+    });
+
+    for (const { type, id, column, line, waiting } of [
+      { type: "결과형", id: 15000007, column: "티어", line: /, 티어 ., 승률 /, waiting: "loading-brawlers" },
+      { type: "순위형", id: 15000959, column: "평균 순위", line: /, 평균 순위 [\d.]+위, /, waiting: "loading-ranks" },
+    ]) {
+      test(`${type} 이벤트는 통계가 와도 머리와 줄이 밀리지 않는다: ${where}`, async ({ page }) => {
+        // 픽스처의 마지막 전투는 이레가 지나 시각이 날짜로 길어진다. 진행 중인 패치는 늘 방금이다
+        const [latest, ...before] = patches.content;
+        await page.route("**/statistics/patches", (route) => route.fulfill({ json: { content: [{ ...latest, lastBattleAt: new Date().toISOString() }, ...before] } }));
+        const loaded = page.getByRole("link", { name: line }).filter({ visible: true });
+        const rows = loaded.or(page.getByTestId(waiting).locator("> *"));
+        await expectStill(page, {
+          path: `/events/${id}`,
+          width,
+          scale,
+          held: /\/v1\/statistics\//,
+          ready: () => expect(loaded.first()).toBeVisible(),
+          places: async () => ({
+            "머리의 높이": (await shown(page, "map-hero").boundingBox())!.height,
+            거르기: await topOf(select(page, "티어 구간")),
+            "표 머리": await topOf(scroller(page).getByRole("button", { name: new RegExp(`^${column} 정렬`) })),
+            "첫 줄": await topOf(rows.first()),
+            "둘째 줄": await topOf(rows.nth(1)),
+          }),
+        });
+      });
+    }
+
+    for (const [tab, path] of [["플레이어", "/rankings"], ["클럽", "/rankings/clubs"], ["브롤러별", "/rankings/brawlers"]] as const) {
+      test(`${tab} 랭킹은 값이 와도 아래가 밀리지 않는다: ${where}`, async ({ page }) => {
+        const loaded = page.getByRole("link", { name: /^\d+위, / }).filter({ visible: true });
+        const rows = loaded.or(page.getByTestId("loading-rankings").locator("> *"));
+        await expectStill(page, {
+          path,
+          width,
+          scale,
+          ready: () => expect(loaded.first()).toBeVisible(),
+          places: async () => ({
+            탭: await topOf(page.getByRole("tab", { name: tab, exact: true })),
+            국가: await topOf(select(page, "국가")),
+            "첫 줄": await topOf(rows.first()),
+            "둘째 줄": await topOf(rows.nth(1)),
+          }),
+        });
+      });
+    }
   }
 }

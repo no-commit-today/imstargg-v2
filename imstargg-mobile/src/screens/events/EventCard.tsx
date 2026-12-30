@@ -42,7 +42,7 @@ export const EventCard = memo(function EventCard({ event, left, width, onPress }
           <Text type="caption" ink={tone.ink} lines={1}>{event.mapName}</Text>
         </View>
       </View>
-      <View style={styles.map}><EventMap event={event} left={left} /></View>
+      <View testID="card-map" style={styles.map}><EventMap event={event} left={left} /></View>
     </Pressable>
   );
 });

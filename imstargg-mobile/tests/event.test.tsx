@@ -3,6 +3,7 @@ import { onlineManager } from "@tanstack/react-query";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import { router } from "expo-router";
 import { routes } from "@/lib/routes";
+import EventsRoute from "~/app/events";
 import EventRoute from "~/app/events/[id]";
 import { Text } from "~/ds/Text";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
@@ -17,6 +18,8 @@ const [ROTATION, RANKED, PATCHES] = ["/v1/events/rotation", "/v1/events/ranked",
 const detailOf = (id: number) => `/v1/events/${id}`;
 /** 결과형이 기본 조건에서 묻는 두 통계. */
 const resultsOf = (id: number) => [`eventId=${id}&`, ""].map((event) => `/v1/statistics/brawler/result?${event}tierRange=TROPHY_1000_PLUS&patchDate=2026-11-11`);
+/** 순위형이 기본 조건에서 묻는 통계. */
+const RANK_STATS = `/v1/statistics/brawler/rank?eventId=${RANK}&tierRange=TROPHY_1000_PLUS&patchDate=2026-11-11`;
 const get = (path: string) => `GET ${path}`;
 /** 새로 등록될 패치. */
 const NEXT_PATCHES = { content: [{ patchDate: "2026-12-16", lastBattleAt: "2026-12-17T00:00:00Z" }, ...patches.content] };
@@ -48,9 +51,9 @@ function gate(reply: () => Response) {
 /** 이 이벤트가 지금부터 이만큼 뒤에 끝나는 로테이션. */
 const endingIn = (id: number, left: number) => ({ content: [{ event: eventReplies(id)[detailOf(id)], startTime: new Date(0).toISOString(), endTime: new Date(Date.now() + left).toISOString() }] });
 
-/** 다른 화면을 대신한다. 뿌리 레이아웃과 상세의 경로 파일은 진짜다. */
+/** 다른 화면을 대신한다. 뿌리 레이아웃과 목록 · 상세의 경로 파일은 진짜다. */
 const Page = () => <ScreenScroll menu={null} head={<Text type="title-2" role="heading">다른 화면</Text>} />;
-const ROUTES = { index: Page, search: Page, "events/index": Page, "events/[id]": EventRoute };
+const ROUTES = { index: Page, search: Page, "events/index": EventsRoute, "events/[id]": EventRoute };
 
 let replies: Record<string, object>;
 let api: ReturnType<typeof mockApi>;
@@ -69,6 +72,14 @@ const back = async () => {
   expect(await goBack()).toBe(true);
   await wait(100);
 };
+/** 그 일로 새로 보낸 요청. */
+async function asked(work: () => Promise<unknown>) {
+  const before = requestsOf(api).length;
+  await work();
+  await wait(200);
+  return requestsOf(api).slice(before).toSorted();
+}
+const gets = (...paths: string[]) => paths.map(get).toSorted();
 /** 몇 분을 한 번에 보낸다. */
 const pass = (ms: number) => act(async () => void (await jest.advanceTimersByTimeAsync(ms)));
 const connect = (on: boolean) => act(async () => onlineManager.setOnline(on));
@@ -99,6 +110,7 @@ describe("주소", () => {
     expect(requestsOf(api)).toEqual([]);
     await press("link", "이벤트 목록");
     expect(view.getPathname()).toBe(routes.events());
+    expect(heading("이벤트")).toBeOnTheScreen();
   });
 
   test("없는 이벤트는 다시 받는 동안에도 없는 화면이고 [이벤트 목록]으로 간다", async () => {
@@ -122,13 +134,14 @@ describe("주소", () => {
     expect(view.getPathname()).toBe("/");
   });
 
-  test("뒤로 버튼이 있고, 켜진 메뉴를 누르면 목록이다", async () => {
-    await open(RESULT);
+  test.each([["결과형", RESULT], ["순위형", RANK], ["모으지 않는 모드", UNSUPPORTED]])("뒤로 버튼이 있고, 켜진 메뉴를 누르면 목록이다: %s", async (_type, id) => {
+    await open(id);
     expect(screen.getByRole("button", { name: "뒤로" })).toBeOnTheScreen();
     expect(screen.getByRole("link", { name: "이벤트", selected: true })).toBeOnTheScreen();
     await press("link", "이벤트");
     await wait(100);
     expect(view.getPathname()).toBe(routes.events());
+    expect(heading("이벤트")).toBeOnTheScreen();
   });
 
   test.each([["결과형", RESULT], ["순위형", RANK]])("주소의 구간과 패치로 열리고 목록에 없는 패치는 최신이다: %s", async (_type, id) => {
@@ -149,6 +162,34 @@ describe("주소", () => {
     expect(picked()).toEqual(["티어 구간, 마스터+", "패치, 11월 3일 패치"]);
     await back();
     expect(view.getPathname()).toBe("/");
+  });
+});
+
+describe("다시 받기", () => {
+  test.each([
+    ["결과형", RESULT, [PATCHES, ...resultsOf(RESULT)]],
+    ["순위형", RANK, [PATCHES, RANK_STATS]],
+    ["모으지 않는 모드", UNSUPPORTED, []],
+  ])("목록과 오가도 60초 안이면 묻지 않고 지났으면 지난 것만, 당기면 모두 한 번씩 묻는다: %s", async (_type, id, stats) => {
+    await open(id, {}, routes.events());
+    expect(requestsOf(api)).toEqual([ROTATION, RANKED].map(get));
+    const enter = () => go(routes.event(id));
+    // 목록이 받아 둔 둘은 다시 묻지 않는다
+    expect(await asked(enter)).toEqual(gets(detailOf(id), ...stats));
+    expect(await asked(back)).toEqual([]);
+    expect(await asked(enter)).toEqual([]);
+    await go(routes.search());
+    expect(await asked(back)).toEqual([]);
+    await go(routes.search());
+    // 상세와 경쟁전 목록은 한 시간 동안 새것이다
+    expect(await asked(() => pass(MINUTE))).toEqual([]);
+    expect(await asked(back)).toEqual(gets(ROTATION, ...stats));
+    expect(await asked(pull)).toEqual(gets(detailOf(id), ROTATION, RANKED, ...stats));
+    // 목록의 둘은 상세가 함께 받았다
+    expect(await asked(back)).toEqual([]);
+    expect(await asked(pull)).toEqual(gets(ROTATION, RANKED));
+    // 당긴 것은 가려진 통계도 낡게 한다. 볼 때 받는다
+    expect(await asked(enter)).toEqual(gets(detailOf(id), ...stats));
   });
 });
 

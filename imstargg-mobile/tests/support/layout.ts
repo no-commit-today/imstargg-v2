@@ -81,6 +81,7 @@ export async function overflowing(): Promise<string[]> {
 /**
  * 이 안에서 서로 겹친 글 · 그림 · 덩어리와, 채운 버튼의 상자에 걸친 것. `overflowing` 은 제 칸만 보아 겹침을 놓친다.
  * 글은 글자가 차지한 만큼만, 넘친 것을 자르는 상자 안에서는 보이는 만큼만 잰다. 그림뿐인 버튼은 상자를 그리지 않으므로 그림만 본다.
+ * 색이 없는 글은 보지 않는다. 읽기만 하는 글이고, 보이는 것은 위에 겹친 그림이다(`GameText`).
  * `badges`(선택자)는 칸 위에 그림을 얹은 것이다. 그 안의 것끼리는 견주지 않는다.
  * 브라우저 안에서 돈다(`locator.evaluate`). 바깥 이름을 쓰지 않는다.
  */
@@ -98,24 +99,33 @@ export async function overlapping(root: Element, badges?: string): Promise<strin
     }
     return { left, top, right, bottom };
   };
+  const isClear = (color: string) => /^rgba\(.+, 0\)$/.test(color);
   const found: { el: Element; name: string; box: Box }[] = [];
   for (const el of root.querySelectorAll("*")) {
     if (!el.checkVisibility({ visibilityProperty: true }) || el.parentElement!.closest("svg")) continue;
-    const painted = !/^rgba\(.+, 0\)$/.test(getComputedStyle(el).backgroundColor);
+    const style = getComputedStyle(el);
+    const painted = !isClear(style.backgroundColor);
     const button = el.closest('[role="button"], [role="link"]');
     const add = (name: string, box: Box = el.getBoundingClientRect()) => found.push({ el, name, box });
     if (el instanceof SVGElement || el instanceof HTMLImageElement) add("그림");
-    else if ([...el.childNodes].some((node) => node instanceof Text && node.data.trim())) add(`"${el.textContent}"`, letters(el));
-    else if (painted && button) add(`버튼 "${button.textContent}"`);
+    else if ([...el.childNodes].some((node) => node instanceof Text && node.data.trim())) {
+      if (!isClear(style.color)) add(`"${el.textContent}"`, letters(el));
+    } else if (painted && button) add(`버튼 "${button.textContent}"`);
     else if (painted && !el.childElementCount) add("덩어리");
   }
+  /** 두 것을 함께 담은 배지가 있는가. 배지 안에 또 배지(읽는 이름이 있는 그림)가 있다. */
+  const inBadge = (one: Element, other: Element) => {
+    if (!badges) return false;
+    for (let badge = one.closest(badges); badge; badge = badge.parentElement!.closest(badges)) if (badge.contains(other)) return true;
+    return false;
+  };
   return found.flatMap((one, i) =>
     found.slice(i + 1).flatMap((other) => {
       if (one.el.contains(other.el) || other.el.contains(one.el)) return [];
       const [aside, down] = [Math.min(one.box.right, other.box.right) - Math.max(one.box.left, other.box.left), Math.min(one.box.bottom, other.box.bottom) - Math.max(one.box.top, other.box.top)];
       if (aside <= 0.5 || down <= 0.5) return [];
       // 선택자로 찾는 것은 느려 겹친 것만 본다
-      if (badges && one.el.closest(badges)?.contains(other.el)) return [];
+      if (inBadge(one.el, other.el)) return [];
       return [`${one.name} × ${other.name} ${aside.toFixed(1)} × ${down.toFixed(1)}`];
     }),
   );

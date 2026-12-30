@@ -379,4 +379,12 @@ describe("상태", () => {
     await pull();
     expect(written.mock.calls.map(([value]) => value)).toEqual([9_999]);
   });
+
+  test("탭을 오가도 다시 묻지 않고, 당기면 보이는 탭만 묻고 다른 탭은 볼 때 묻는다", async () => {
+    await open();
+    await goTo("클럽");
+    expect(await asked(() => goTo("플레이어"))).toEqual([]);
+    expect(await asked(pull)).toEqual([get(playersOf("global"))]);
+    expect(await asked(() => goTo("클럽"))).toEqual([get(clubsOf("global"))]);
+  });
 });
