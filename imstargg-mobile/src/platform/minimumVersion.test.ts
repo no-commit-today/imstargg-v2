@@ -47,6 +47,7 @@ test("모양이 다른 파일에는 최소 버전이 없다", () => {
     expect(minimumOf(body, "android")).toBeNull();
   }
   expect(minimumOf({ android: "2.0.0", ios: "3.0.0", note: 1 }, "android")).toBe("2.0.0");
+  expect(minimumOf({ android: "2.0.0", ios: "3.0.0", note: 1 }, "ios")).toBe("3.0.0");
 });
 
 test("웹에 둔 파일은 두 기기의 최소 버전을 담고 지금 앱보다 높지 않다", () => {

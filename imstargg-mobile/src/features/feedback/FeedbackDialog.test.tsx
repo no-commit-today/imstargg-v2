@@ -184,6 +184,34 @@ test("보내는 동안 다시 눌러도 한 번이다", async () => {
   expect(requestsOf(api)).toEqual([SEND]);
 });
 
+test("보내는 동안 더 적은 글은 다시 열면 남아 있다", async () => {
+  const { reply, answer } = held();
+  await renderOpeners(reply);
+  await openDialog();
+  await write("만족", OPINION);
+  await fireEvent.press(sendButton());
+  await fireEvent.changeText(input(), `${OPINION}. 오늘 두 번이에요`);
+  await answer(accepted());
+  await screen.findByText(SENT);
+  await closeDialog();
+  await openDialog();
+  expect(input()).toHaveDisplayValue(`${OPINION}. 오늘 두 번이에요`);
+  expect(choice("만족")).toBeChecked();
+});
+
+test("글을 지우고 닫으면 앞의 실패는 다시 보이지 않는다", async () => {
+  await renderOpeners(broken);
+  await openDialog();
+  await write("불만족", OPINION);
+  await fireEvent.press(sendButton());
+  await screen.findByText(FAILED);
+  await fireEvent.changeText(input(), "");
+  await closeDialog();
+  await openDialog();
+  expect(input()).toHaveDisplayValue("");
+  expect(screen.queryByText(FAILED)).toBeNull();
+});
+
 test("보내면 문구로 읽기 초점이 간다", async () => {
   const focus = jest.mocked(AccessibilityInfo.sendAccessibilityEvent);
   const focused = () => (focus.mock.lastCall?.[0] as unknown as { props: { children?: string } } | undefined)?.props.children;

@@ -36,12 +36,21 @@ const SENDING = { mutationKey: ["feedback"] };
 function useSendFeedback() {
   const client = useQueryClient();
   // 창이 없을 때 끝나도 글을 비운다. 결과는 남겨 둔 글처럼 앱을 끌 때까지 기억한다
-  const { mutate } = useMutation({ ...SENDING, mutationFn: createFeedback, onSuccess: clearUnsent, gcTime: Infinity });
+  const { mutate } = useMutation({
+    ...SENDING,
+    mutationFn: createFeedback,
+    onMutate: () => unsent,
+    // 보내는 동안 더 적었으면 그 글은 가지 않았으니 남긴다
+    onSuccess: (_created, _feedback, sending) => {
+      if (unsent === sending) clearUnsent();
+    },
+    gcTime: Infinity,
+  });
   const last = useMutationState({ filters: SENDING }).at(-1);
-  // 열기 전에 다 보낸 것은 이 창의 결과가 아니다
-  const [sentBefore] = useState(last?.status === "success" ? last : undefined);
+  // 열기 전에 다 보낸 것과, 글을 지워 버린 실패는 이 창의 결과가 아니다
+  const [before] = useState(last?.status === "success" || (last?.status === "error" && !unsent.content) ? last : undefined);
   return {
-    status: last && last !== sentBefore ? last.status : "idle",
+    status: last && last !== before ? last.status : "idle",
     send: (rating: FeedbackRating, content: string) => {
       // 버튼은 다음 그림에서야 잠긴다
       if (client.isMutating(SENDING)) return;
