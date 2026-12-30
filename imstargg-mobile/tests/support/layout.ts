@@ -101,7 +101,7 @@ export async function overlapping(root: Element, badges?: string): Promise<strin
   const found: { el: Element; name: string; box: Box }[] = [];
   for (const el of root.querySelectorAll("*")) {
     if (!el.checkVisibility({ visibilityProperty: true }) || el.parentElement!.closest("svg")) continue;
-    const painted = !/, 0\)$/.test(getComputedStyle(el).backgroundColor);
+    const painted = !/^rgba\(.+, 0\)$/.test(getComputedStyle(el).backgroundColor);
     const button = el.closest('[role="button"], [role="link"]');
     const add = (name: string, box: Box = el.getBoundingClientRect()) => found.push({ el, name, box });
     if (el instanceof SVGElement || el instanceof HTMLImageElement) add("그림");

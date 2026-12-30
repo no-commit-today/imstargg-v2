@@ -25,13 +25,14 @@ test("클럽의 문장에는 멤버 수가 있고 태그는 없다", async () =>
   expect(texts()).toEqual(["4", "별빛 클럽", "멤버 28/30", "3,812,345"]);
 });
 
-// 화면의 좌우 16 을 뺀 것이 표의 폭이다
+// 화면의 좌우 16 을 뺀 것이 표의 폭이다. 393 으로 부르는 안드로이드의 폭은 392.727 이다
 test.each([
-  [392, 1, false],
+  [391, 1, false],
+  [1080 / 2.75, 1, true],
   [393, 1, true],
-  [457, 1.3, false],
-  [458, 1.3, true],
-])("열 자 태그가 드는 폭에서만 태그를 보인다: 화면 %d · 글자 %d배면 %s", (screenWidth, scale, fits) => {
+  [456, 1.3, false],
+  [457, 1.3, true],
+])("열 자 태그가 드는 폭에서만 태그를 보인다: 화면 %s · 글자 %s배면 %s", (screenWidth, scale, fits) => {
   expect(clubTagFits(screenWidth - 32, scale)).toBe(fits);
 });
 

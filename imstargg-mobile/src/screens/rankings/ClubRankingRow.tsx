@@ -22,7 +22,7 @@ export const CLUB_RANKING_COLUMNS: readonly TableColumn<"rank" | "name" | "troph
 /** 이름 칸에서 글 밖의 것: 왼쪽 8 · 배지 32 · 사이 8 · 오른쪽 4. */
 const BESIDE_NAME = 52;
 /** 1배에서 잰 넓은 글자의 열 자 태그와 '· 멤버 30/30' 의 폭. */
-const TAG_AND_MEMBERS = 157;
+const TAG_AND_MEMBERS = 156.5;
 
 /** 이름 아래에 열 자 태그와 멤버 수가 함께 드는가. 줄마다 달라지지 않게 화면이 한 번 정한다. */
 export const clubTagFits = (tableWidth: number, scale: number): boolean =>

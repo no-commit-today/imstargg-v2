@@ -207,7 +207,7 @@ for (const { name, path, before, ready, targets: wanted, end } of LOOKS) {
 const faceOf = (one: Locator) =>
   one.evaluate((el) => {
     let face = el;
-    while (/, 0\)$/.test(getComputedStyle(face).backgroundColor)) face = face.parentElement!;
+    while (/^rgba\(.+, 0\)$/.test(getComputedStyle(face).backgroundColor)) face = face.parentElement!;
     const { left, right } = face.getBoundingClientRect();
     return [left, right];
   });

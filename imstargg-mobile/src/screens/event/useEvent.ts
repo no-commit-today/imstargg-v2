@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import type { BattleEvent } from "@/domains/event/model";
 import { eventQueries } from "@/domains/event/queries";
 import { useRetry, type Retry } from "~/platform/useRetry";
@@ -21,7 +22,10 @@ export function useEvent(id: number): { shown: ShownEvent | null | undefined; de
   const detail = useRetry(query);
   const open = useQuery(eventQueries.rotation()).data?.find((one) => one.event.id === id);
   const map = useQuery(eventQueries.ranked()).data?.find((one) => one.id === id);
-  // 다시 시도하는 동안과 연결이 없을 때도 없는 것은 없는 것이라 useRetry 의 값이 아니라 조회의 값을 본다
-  const event = query.data === null ? null : (query.data ?? open?.event ?? map);
+  const known = query.data === null ? null : (query.data ?? open?.event ?? map);
+  // 상세를 받지 못한 이벤트가 로테이션에서 빠져도 보던 화면이 오류로 바뀌지 않게 마지막으로 안 것을 남긴다
+  const [last, setLast] = useState(known);
+  if (known !== undefined && known !== last) setLast(known);
+  const event = known === undefined ? last : known;
   return { shown: event && { event, endTime: open?.endTime ?? null, ranked: map !== undefined }, detail };
 }

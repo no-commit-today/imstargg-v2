@@ -20,7 +20,7 @@ export function measure(root: Element): Measured {
   const origin = root.getBoundingClientRect();
   const ink = document.createElement("canvas").getContext("2d")!;
   const out: Measured = { width: origin.width, height: origin.height, fills: [], texts: [], marks: [] };
-  const clear = (color: string) => /, 0\)$/.test(color);
+  const clear = (color: string) => /^rgba\(.+, 0\)$/.test(color);
   /** 읽기 전용 글자(isg-sr)는 clip-path 로 가린다. */
   const hidden = (el: Element) =>
     !el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || getComputedStyle(el).clipPath === "inset(50%)";

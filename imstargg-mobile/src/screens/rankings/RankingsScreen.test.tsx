@@ -236,6 +236,17 @@ describe("조건", () => {
     }
   });
 
+  test("클럽의 태그는 폭 412 에 있고 360 에는 없다. 끝 줄만 모서리가 둥글다", async () => {
+    const clubs = rankingsReplies()[clubsOf("global")] as { content: { club: { tag: string } }[] };
+    await open({ [clubsOf("global")]: { content: clubs.content.slice(0, 3) } }, "clubs");
+    const tags = () => screen.queryAllByText(/^#[0-9A-Z]+$/, { includeHiddenElements: true }).length;
+    const corners = () => screen.getAllByRole("link", { name: /^\d+위, / }).map((row) => StyleSheet.flatten(row.parent!.parent!.props.style)?.borderBottomLeftRadius);
+    expect(tags()).toBe(3);
+    expect(corners()).toEqual([undefined, undefined, 16]);
+    await resize(360, 1);
+    expect(tags()).toBe(0);
+  });
+
   test("한 탭의 설명이 두 줄이 되는 화면에서는 세 탭의 머리가 모두 두 줄만큼 높다", async () => {
     await open();
     const headHeight = () => StyleSheet.flatten(screen.getByRole("heading", { name: "트로피 랭킹" }).parent!.parent!.props.style).minHeight;
