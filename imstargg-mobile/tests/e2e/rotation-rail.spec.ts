@@ -197,7 +197,7 @@ async function fingerOn(page: Page) {
   let at: Point = [0, 0];
   let clock = 0;
   // 누른 시각을 함께 보낸다. 컴퓨터가 바빠 늦게 닿아도 놓은 빠르기가 같다
-  const send = (type: "touchStart" | "touchMove" | "touchEnd", points: Point[]) =>
+  const send = (type: "touchStart" | "touchMove" | "touchEnd" | "touchCancel", points: Point[]) =>
     cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })), timestamp: (clock += SAMPLE_MS) / 1000 });
   const step = ([x, y]: Point) => {
     at = [at[0] + x, at[1] + y];
@@ -209,6 +209,7 @@ async function fingerOn(page: Page) {
     return send("touchStart", [at]);
   };
   const up = () => send("touchEnd", []);
+  const cancel = () => send("touchCancel", []);
   /** 표본마다 `by` 씩 민다. 하나가 닿은 뒤 다음을 보내 한데 뭉치지 않는다. */
   const move = async (by: Point, samples: number) => {
     for (let i = 0; i < samples; i++) {
@@ -220,6 +221,7 @@ async function fingerOn(page: Page) {
     down,
     move,
     up,
+    cancel,
     /** 밀다가 멈추지 않고 놓는다. 마지막 움직임과 떼는 것을 이어 보낸다. */
     flick: async (by: Point, samples: number) => {
       await move(by, samples - 1);
@@ -322,7 +324,8 @@ test("손을 댄 채 화면이 가려져도 돌아오면 다시 흐른다", asyn
   await page.getByRole("link", { name: "이벤트 전체" }).dispatchEvent("click");
   await expect(page).toHaveURL(/\/events$/);
   await expect(page.getByTestId("rail-line")).toBeHidden();
-  await finger.up();
+  // 떼면 톡 누른 것이 되어 그 자리에 온 목록의 카드가 열린다
+  await finger.cancel();
   await page.goBack();
   await expect(page.getByTestId("rail-line")).toBeVisible();
   const { x } = await lastFrame(page);
