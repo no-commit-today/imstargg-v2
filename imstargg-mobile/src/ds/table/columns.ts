@@ -32,8 +32,10 @@ export const LAST_RATE_WIDTH: TextColumnWidth = { base: 64, text: 42, gap: 18 };
 export const LAST_RATE_DIFF_WIDTH: TextColumnWidth = { base: 122, text: 108, gap: 14 };
 /** 끝 열에 선 전투 수. 일곱 자리가 앞 숫자와 겹치지 않는다. */
 export const LAST_BATTLES_WIDTH: TextColumnWidth = { base: 88, text: 68, gap: 12 };
-/** 평균 순위. 숫자보다 넓은 제목이 폭을 정한다. */
-export const AVERAGE_RANK_WIDTH: TextColumnWidth = { base: 80, text: 66, gap: 6 };
+/** 평균 순위. 숫자보다 넓은 제목이 폭을 정한다. gap 은 제목 뒤의 화살표와 오른쪽 여백이다. */
+export const AVERAGE_RANK_WIDTH: TextColumnWidth = { base: 80, text: 48, gap: 20 };
+/** 끝 열에 선 평균 순위. gap 은 제목 뒤의 화살표와 물음표를 걸 오른쪽 여백이다. */
+export const LAST_AVERAGE_RANK_WIDTH: TextColumnWidth = { base: 96, text: 48, gap: 48 };
 /** 끝 열에 선 클럽의 일곱 자리 트로피. */
 export const TROPHY_WIDTH: TextColumnWidth = { base: 92, text: 71, gap: 16 };
 
@@ -48,6 +50,8 @@ export function rowHeight(scale: number): number {
 
 /** 기기의 글자는 칸을 넘으면 … 로 줄어든다. 긴 숫자('100.0%')가 앞 칸의 빈 여백으로 번질 폭이다. */
 const SPILL = space[12];
+/** 물음표는 글자 뒤의 여백에 건다. 끝 열에서는 화면의 여백 16 까지 더해 누르는 폭 48 이 드는 만큼 비운다. */
+const LAST_DESCRIBED_END = space[32];
 const ALIGN_ITEMS = { start: "flex-start", center: "center", end: "flex-end" } as const;
 
 export function alignOf({ width, align = width === "fill" ? "start" : "end" }: TableColumn) {
@@ -60,7 +64,8 @@ export function cellStyle(columns: readonly TableColumn[], index: number, scale:
   const align = alignOf(column);
   const spill = align === "end" ? SPILL : 0;
   const start = index === 0 ? space[12] : space[8];
-  const end = index === columns.length - 1 ? space[12] : space[4];
+  const lastEnd = column.description ? LAST_DESCRIBED_END : space[12];
+  const end = index === columns.length - 1 ? lastEnd : space[4];
   return [
     styles.cell,
     column.width === "fill" ? styles.fill : { width: columnWidth(column.width, scale) + spill, marginLeft: -spill },

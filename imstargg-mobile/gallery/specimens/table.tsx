@@ -1,12 +1,15 @@
 import type { ReactNode } from "react";
 import { useWindowDimensions, View } from "react-native";
+import type { RankStatsRow } from "@/domains/statistics/rankRows";
 import { useFontScale } from "~/ds/fontScale";
-import { AVERAGE_RANK_WIDTH, LAST_BATTLES_WIDTH, type TableColumn } from "~/ds/table/columns";
 import { TableHead } from "~/ds/table/TableHead";
 import { space } from "~/ds/tokens";
 import { PLAYER_RANKING_COLUMNS, PlayerRankingRow } from "~/features/ranking-row/PlayerRankingRow";
 import { MEMBER_COLUMNS } from "~/screens/club/clubView";
 import { MemberRow, WaitingRow } from "~/screens/club/MemberRow";
+import { LoadingRankRows } from "~/screens/event/LoadingRankRows";
+import { rankColumns } from "~/screens/event/rankColumns";
+import { RankRow } from "~/screens/event/RankRow";
 import { ClubRankingRow, clubTagFits } from "~/screens/rankings/ClubRankingRow";
 import { LoadingRows as RankingLoadingRows } from "~/screens/rankings/LoadingRows";
 import { BRAWLER_TABLES } from "./brawlers";
@@ -27,11 +30,18 @@ function FittingClub() {
   return <Wide><ClubRankingRow ranking={CLUB_RANKINGS[1]!} showTag={clubTagFits(width - space[16] * 2, useFontScale())} dim={false} last={false} onPress={ignore} /></Wide>;
 }
 
-const AVERAGE_RANK_COLUMNS = [
-  { key: "name", title: "브롤러", width: "fill" },
-  { key: "averageRank", title: "평균 순위", width: AVERAGE_RANK_WIDTH, sortable: true, description: "전투를 마친 순위의 평균이에요. 작을수록 좋아요." },
-  { key: "battles", title: "전투", width: LAST_BATTLES_WIDTH, sortable: true },
-] as const satisfies readonly TableColumn[];
+const SHELLY: RankStatsRow = {
+  brawler: {
+    id: 16000000,
+    name: "쉘리",
+    rarity: "STARTING_BRAWLER",
+    role: "DAMAGE_DEALER",
+    portraitImageUrl: "https://cdn.imstargg.com/brawler/portrait/16000000.webp",
+    pinImageUrl: "https://cdn.imstargg.com/brawler/pin/16000000.webp",
+  },
+  averageRank: 2.8,
+  battleCount: 41_208,
+};
 
 export const TABLES = {
   ...BRAWLER_TABLES,
@@ -48,5 +58,13 @@ export const TABLES = {
   "member-head": <Wide><TableHead columns={MEMBER_COLUMNS} sort={{ key: "trophies", order: "descending" }} onSort={ignore} /></Wide>,
   "member-row": <Wide><MemberRow member={CLUB.members[0]!} last={false} onPress={ignore} /></Wide>,
   "member-waiting": <Wide busy><WaitingRow width={72} last={false} /></Wide>,
-  "average-rank-head": <Wide><TableHead columns={AVERAGE_RANK_COLUMNS} sort={{ key: "averageRank", order: "ascending" }} onSort={ignore} /></Wide>,
+  "average-rank-head": <Wide><TableHead columns={rankColumns(true)} sort={{ key: "averageRank", order: "ascending" }} onSort={ignore} /></Wide>,
+  "average-rank-first": <Wide><RankRow row={SHELLY} showBattles waiting={false} last={false} onPress={ignore} /></Wide>,
+  "average-rank-narrow": (
+    <Wide>
+      <TableHead columns={rankColumns(false)} sort={{ key: "averageRank", order: "ascending" }} onSort={ignore} />
+      <RankRow row={SHELLY} showBattles={false} waiting={false} last onPress={ignore} />
+    </Wide>
+  ),
+  "average-rank-waiting": <Wide><LoadingRankRows showBattles /></Wide>,
 } satisfies Record<string, ReactNode>;

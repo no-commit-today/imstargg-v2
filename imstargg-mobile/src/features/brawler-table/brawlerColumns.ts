@@ -22,8 +22,11 @@ const BESIDE_NAME = 76;
 /** 1배에서 잰 세 글자 이름의 폭 36.3 과, 안드로이드가 글자 크기를 px 로 올림해 늘어나는 1. */
 const THREE_LETTERS = 37.3;
 
+/** 이 폭의 이름 칸에 세 글자 이름이 드는가. */
+export const threeLettersFit = (nameWidth: number, scale: number): boolean => nameWidth - BESIDE_NAME >= Math.ceil(THREE_LETTERS * scale);
+
 /** 픽률의 열을 두어도 세 글자 이름이 드는가. 줄마다 달라지지 않게 화면이 한 번 정한다. */
 export function pickRateFits(tableWidth: number, scale: number): boolean {
   const others = TIER_WIDTH + 2 * columnWidth(RATE_WIDTH, scale) + TOGGLE_WIDTH;
-  return tableWidth - others - BESIDE_NAME >= Math.ceil(THREE_LETTERS * scale);
+  return threeLettersFit(tableWidth - others, scale);
 }

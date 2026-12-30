@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { AVERAGE_RANK_WIDTH, cellStyle, columnWidth, LAST_BATTLES_WIDTH, LAST_RATE_DIFF_WIDTH, LAST_RATE_WIDTH, RATE_AFTER_NUMBER_WIDTH, RATE_WIDTH, rowHeight, TROPHY_WIDTH, type TableColumn } from "./columns";
+import { AVERAGE_RANK_WIDTH, cellStyle, columnWidth, LAST_AVERAGE_RANK_WIDTH, LAST_BATTLES_WIDTH, LAST_RATE_DIFF_WIDTH, LAST_RATE_WIDTH, RATE_AFTER_NUMBER_WIDTH, RATE_WIDTH, rowHeight, TROPHY_WIDTH, type TableColumn } from "./columns";
 
 const COLUMNS: readonly TableColumn[] = [
   { key: "name", title: "브롤러", width: "fill" },
@@ -36,7 +36,11 @@ test("트로피 열은 1배에서 92, 1.3배에서 109", () => {
 });
 
 test("평균 순위의 열이 1.3배에서 제목만큼 넓다", () => {
-  expect([columnWidth(AVERAGE_RANK_WIDTH, 1), columnWidth(AVERAGE_RANK_WIDTH, 1.3)]).toEqual([80, 92]);
+  expect([columnWidth(AVERAGE_RANK_WIDTH, 1), columnWidth(AVERAGE_RANK_WIDTH, 1.3)]).toEqual([80, 83]);
+});
+
+test("끝에 선 평균 순위 열은 1배에서 96, 1.3배에서 111", () => {
+  expect([columnWidth(LAST_AVERAGE_RANK_WIDTH, 1), columnWidth(LAST_AVERAGE_RANK_WIDTH, 1.3)]).toEqual([96, 111]);
 });
 
 test("숫자로 적은 폭은 배율을 따르지 않는다", () => {
@@ -51,6 +55,13 @@ test("오른쪽 맞춤 칸은 앞 칸으로 12 번지고, 차지하는 폭은 �
   expect(cell(3)).toMatchObject({ width: 68, marginLeft: -12, alignItems: "flex-end", paddingLeft: 0, paddingRight: 4 });
   expect(cell(3, 1.3)).toMatchObject({ width: 77, marginLeft: -12 });
   expect(cell(4)).toMatchObject({ width: 100, marginLeft: -12, paddingRight: 12 });
+});
+
+// 비우지 않으면 물음표가 표 밖으로 나가고, 누르는 자리가 화면 끝에서 잘린다
+test("물음표가 있는 끝 칸은 물음표를 걸 32 를 오른쪽에 비운다", () => {
+  const columns: readonly TableColumn[] = [COLUMNS[0]!, { key: "averageRank", title: "평균 순위", width: LAST_AVERAGE_RANK_WIDTH, description: "평균이에요" }];
+  expect(StyleSheet.flatten(cellStyle(columns, 1, 1))).toMatchObject({ width: 108, marginLeft: -12, paddingRight: 32 });
+  expect(StyleSheet.flatten(cellStyle([...columns, COLUMNS[4]!], 1, 1))).toMatchObject({ paddingRight: 4 });
 });
 
 test("번진 칸은 앞 칸의 버튼을 가리지 않게 제 안의 것만 누름을 받는다", () => {

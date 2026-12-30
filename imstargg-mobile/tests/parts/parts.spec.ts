@@ -253,10 +253,24 @@ test("머리칸의 물음표는 제 열과 옆 열의 정렬 글자를 덮지 �
     await page.setViewportSize({ width: width!, height: 915 });
     const head = await openSpecimen(page, "table/average-rank-head", `?font-scale=${scale}`);
     const targets = await page.evaluate(touchTargets);
-    const mark = targets.filter(({ name }) => name === "평균 순위 설명").at(-1)!;
+    // 좁은 견본에도 같은 이름의 물음표가 있다
+    const { top, bottom } = await boxOf(head);
+    const mark = targets.find((target) => target.name === "평균 순위 설명" && target.top < bottom && target.bottom > top)!;
     for (const title of ["평균 순위", "전투"]) {
       const { x, width: long } = (await head.getByText(title, { exact: true }).boundingBox())!;
       expect(mark.left >= x + long || mark.right <= x, `${width} · ${scale}배 · ${title}: ${x} ~ ${x + long} · 물음표 ${mark.left} ~ ${mark.right}`).toBe(true);
+    }
+  }
+});
+
+// 숫자 칸은 앞 칸 위로 번지게 두어, 제목이 그만큼 넘어도 넘침으로 세지 않는다
+test("평균 순위의 제목이 이름 칸을 넘지 않는다", async ({ page }) => {
+  for (const id of ["table/average-rank-head", "table/average-rank-narrow"]) {
+    for (const scale of [1, 1.15, 1.3]) {
+      const head = await openSpecimen(page, id, `?font-scale=${scale}`);
+      const name = await boxOf(head.getByText("브롤러", { exact: true }).locator("../.."));
+      const title = await boxOf(head.getByRole("button", { name: "평균 순위 정렬, 오름차순" }));
+      expect.soft(title.left - name.right, `${id} · ${scale}배`).toBeGreaterThanOrEqual(0);
     }
   }
 });

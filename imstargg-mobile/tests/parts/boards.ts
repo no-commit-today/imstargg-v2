@@ -311,6 +311,9 @@ export const PLACES: Record<string, Place> = {
   "table/enemy-row": row("AppBrawler", ':has-text("선더 프로그")'),
   "table/enemy-seven-digits": { none: "시안에 없는 일곱 자리 전투 수를 둔다. 글자를 키우면 앞 숫자와 겹치기 쉽다" },
   "table/average-rank-head": head("AppMap?kind=rank"),
+  "table/average-rank-first": row("AppMap?kind=rank", ":nth-child(1)"),
+  "table/average-rank-narrow": { none: "시안의 폭에는 전투의 열이 늘 든다" },
+  "table/average-rank-waiting": { none: "시안의 불러오는 이벤트는 결과형뿐이다" },
 
   // 고지 글은 parts.spec.ts 가 따로 견준다
   "footer/all": { none: "링크 사이는 운영 웹을 따르고, 소개와 의견 보내기는 갈 곳이 생길 때 넣는다" },

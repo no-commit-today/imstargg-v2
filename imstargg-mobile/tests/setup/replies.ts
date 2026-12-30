@@ -14,11 +14,12 @@ import brawlPassSeasons from "@fixtures/seasons/brawl-pass.json";
 import rankedSeasons from "@fixtures/seasons/ranked.json";
 import enemies from "@fixtures/statistics/enemy/16000001.json";
 import patches from "@fixtures/statistics/patches.json";
+import rank from "@fixtures/statistics/rank.json";
 import brawlerResult from "@fixtures/statistics/result-all.json";
 import eventResult from "@fixtures/statistics/result-event.json";
 import tags from "@fixtures/tags.json";
 import type { RenewalResponse } from "@/domains/renewal/dto";
-import type { StatsTierRange } from "@/domains/statistics/ranges";
+import { STATS_TIER_RANGES, type StatsTierRange } from "@/domains/statistics/ranges";
 import { buildQuery } from "@/lib/http/client";
 import { toUrlPath } from "@/lib/tag";
 
@@ -187,9 +188,11 @@ export function searchReplies(q: string, found: Found = {}, limit: 5 | 20 = 5): 
 
 const EVENTS = [...rotation.content.map(({ event }) => event), ...rankedEvents.content];
 
-/** 이벤트 상세가 묻는 것. 로테이션은 홈의 것과 같다. */
+/** 이벤트 상세가 묻는 것. 로테이션은 홈의 것과 같고, 순위형의 통계는 어느 조건이나 같다. */
 export function eventReplies(id: number): Record<string, object> {
+  const filters = STATS_TIER_RANGES.flatMap((tierRange) => patches.content.map(({ patchDate }) => ({ tierRange, patchDate })));
   return {
+    ...Object.fromEntries(filters.map((filter) => [`/v1/statistics/brawler/rank${buildQuery({ eventId: id, ...filter })}`, rank])),
     [`/v1/events/${id}`]: EVENTS.find((event) => event.id === id)!,
     "/v1/events/rotation": homeReplies()["/v1/events/rotation"]!,
     "/v1/events/ranked": rankedEvents,
