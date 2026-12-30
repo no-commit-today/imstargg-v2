@@ -383,12 +383,12 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     ),
   },
   "game-text": {
-    name: <GameText size="name">콜트</GameText>,
+    name: <GameText size="name" width={200}>콜트</GameText>,
     // 폭 360 인 화면의 머리에서 초상과 정보 버튼을 뺀 자리
     "name-long": <GameText size="name" width={80}>다이너마이크</GameText>,
-    band: <GameText size="band">젬그랩</GameText>,
+    band: <GameText size="band" width={90}>젬그랩</GameText>,
     // 폭 360 인 화면의 이벤트 카드(104)에서 그림과 여백을 뺀 자리
-    "band-long": <View style={{ width: 70 }}><GameText size="band">5대5 클린 아웃</GameText></View>,
+    "band-long": <GameText size="band" width={70}>5대5 클린 아웃</GameText>,
   },
   "highlight-text": {
     name: <HighlightText type="body-compact-strong" text="콜트장인" query="콜트" />,

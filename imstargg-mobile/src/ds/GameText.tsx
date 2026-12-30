@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { StyleSheet, Text as NativeText, View } from "react-native";
 import Svg, { Text as SvgText } from "react-native-svg";
 import { useFontScale } from "./fontScale";
@@ -12,24 +11,22 @@ const SIZES = {
   band: { ...textStyles["game-mode"], baseline: 10, stroke: 2, shadow: 1 },
 };
 
-/** 폭을 준 이름은 이 크기까지 줄여 온전히 보인다. */
+/** 이 크기까지 줄여 온전히 보인다. 그래도 넘치면 끝을 줄인다. */
 const SMALLEST = 13;
 
 type Props = {
   /** name 은 브롤러 머리의 이름, band 는 모드 띠의 모드 이름. 다른 자리에는 쓰지 않는다. */
   size: keyof typeof SIZES;
-  /** 글이 쓸 폭. 주면 재지 않고 처음부터 그 폭에 맞춰 글자를 줄인다. 없으면 놓인 자리를 재어 끝만 줄인다. */
-  width?: number;
+  /** 글이 쓸 폭. 재지 않고 처음부터 이 폭에 맞춰 글자를 줄인다. */
+  width: number;
   children: string;
 };
 
-/** 게임 결 글자: 흰 글자에 검은 외곽선과 아래 그림자. 한 줄이고 넘치면 끝을 줄인다. */
+/** 게임 결 글자: 흰 글자에 검은 외곽선과 아래 그림자. 한 줄이고 넘치면 글자를, 그다음 끝을 줄인다. */
 export function GameText({ size, width, children }: Props) {
   const scale = useFontScale();
-  const [measured, setMeasured] = useState(Infinity);
-  const room = width ?? measured;
   const { fontSize, lineHeight, baseline, stroke, shadow } = SIZES[size];
-  const fit = width === undefined ? scale : Math.min(scale, Math.max(SMALLEST / fontSize, width / (gameTextWidth(children) * fontSize)));
+  const fit = Math.min(scale, Math.max(SMALLEST / fontSize, width / (gameTextWidth(children) * fontSize)));
   const font = { fontFamily: FAMILY, fontSize: fontSize * fit };
   // 글자가 줄어도 줄의 높이는 그대로라 아래가 움직이지 않는다. 글자는 줄의 가운데를 지킨다
   const line = lineHeight * scale;
@@ -37,7 +34,7 @@ export function GameText({ size, width, children }: Props) {
   // 외곽선이 잘리지 않을 자리. 정수라야 글자가 반 픽셀 밀리지 않는다
   const pad = Math.ceil((stroke * fit) / 2);
   // 브라우저는 잰 폭을 정수로 반올림해 준다. 1 을 봐준다
-  const shown = fitGameText(children, (room + 1) / font.fontSize);
+  const shown = fitGameText(children, (width + 1) / font.fontSize);
   // 한 굵기뿐인 글꼴이다. fontWeight 를 주면 가짜로 굵어진다
   const letters = { ...font, x: pad, y };
   return (
@@ -47,7 +44,6 @@ export function GameText({ size, width, children }: Props) {
         allowFontScaling={false}
         numberOfLines={1}
         ellipsizeMode="tail"
-        onLayout={width === undefined ? (event) => setMeasured(event.nativeEvent.layout.width) : undefined}
         style={[styles.reader, font, { lineHeight: line }]}
       >
         {children}
