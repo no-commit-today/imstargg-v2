@@ -54,3 +54,10 @@ test("문의와 하단에서 의견 보내기를 연다", async () => {
     expect(screen.queryByTestId("dialog")).toBeNull();
   }
 });
+
+test("앱 정보에서 라이선스를 연다", async () => {
+  await renderScreen(<AboutScreen />);
+  await fireEvent.press(screen.getByRole("button", { name: "오픈소스 라이선스" }));
+  expect(screen.getByTestId("dialog")).toBeOnTheScreen();
+  expect(screen.getByRole("heading", { name: "오픈소스 라이선스" })).toBeOnTheScreen();
+});

@@ -213,6 +213,7 @@ jobs:
         env:
           EXPO_PUBLIC_API_BASE_URL: https://core-api.test
           EXPO_NO_TELEMETRY: '1'
+      - run: pnpm licenses:sync --check
 
       # app.json 의 글꼴 경로가 틀려도 번들은 통과한다. 안드로이드 SDK 없이 된다
       - name: Prebuild Android

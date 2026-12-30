@@ -19,6 +19,7 @@ pnpm bundle           # 안드로이드와 웹 번들. EXPO_PUBLIC_API_BASE_URL 
 pnpm icons            # 앱 아이콘과 시작 화면 그림을 SVG 에서 다시 뽑는다
 pnpm ds:sync          # 디자인 시스템의 값으로 src/ds/tokens.ts 를 만든다(--check 는 비교만)
 pnpm art:sync         # 웹의 게임 그림과 선 아이콘을 들여온다(--check 는 비교만)
+pnpm licenses:sync    # 앱에 든 라이브러리의 라이선스 목록을 만든다. pnpm bundle 뒤에 부른다(--check 는 비교만)
 node scripts/check-fonts.mjs   # 앱의 글꼴이 지금 웹의 글꼴에서 만든 그대로인지 본다
 ```
 
@@ -27,6 +28,7 @@ node scripts/check-fonts.mjs   # 앱의 글꼴이 지금 웹의 글꼴에서 만
 - 포트: 미리보기 8090(API 4020), E2E 3200(API 4021), 갤러리 8091, `test:parts` 3201 · 3202. 웹의 3100 · 4010 과 겹치지 않는다.
 - 미리보기를 스크립트에서 끌 때는 pnpm 이 아니라 `node scripts/with-mock-api.mjs` 의 PID 에 TERM 을 보낸다.
 - 라이브러리는 `pnpm exec expo install <이름>` 으로 더한다. SDK 58 에 맞는 판을 고른다. 부르는 곳이 없는 worklets · system-ui 를 지우지 않는다(맞지 않는 판이 깔리거나 밝은 테마 고정이 풀린다).
+- 라이브러리를 더하거나 올리면 `pnpm bundle` 뒤에 `pnpm licenses:sync` 를 돌린다. 네이티브 코드가 딸려 오면 CI 가 보지 못하니 그 저작권 줄과 글을 원문에서 `scripts/licenses.extra.json` 에 옮긴다.
 
 ## 화면 확인
 

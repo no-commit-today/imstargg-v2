@@ -314,6 +314,7 @@ export const PLACES: Record<string, Place> = {
   // 고지 글은 parts.spec.ts 가 따로 견준다
   "footer/all": { none: "링크 사이는 운영 웹을 따른다" },
   "feedback/empty": { none: "앱 시안에 의견을 적는 창이 없다", press: "의견 보내기", find: "dialog" },
+  "licenses/all": { none: "앱 시안에 라이선스를 보이는 창이 없다", press: "오픈소스 라이선스", find: "dialog" },
 
   // 창의 자리와 면은 parts.spec.ts 가 따로 잰다
   "dialog/table": { board: "AppMatchups", at: ".isg-dialog", press: "전체 보기", find: "dialog", skip: { fills: ROW_FILLS } },

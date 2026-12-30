@@ -9,6 +9,7 @@ import { Footer } from "~/features/screen/Footer";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
 import { env } from "~/platform/env";
 import { FAN_CONTENT_POLICY, openLink } from "~/platform/openLink";
+import { LicensesButton } from "./LicensesDialog";
 
 /** 소개. 웹의 소개와 같은 글이고 사이트를 앱이라고 부른다. */
 export function AboutScreen() {
@@ -38,6 +39,7 @@ export function AboutScreen() {
         </Section>
         <Section title="앱 정보">
           <Text type="prose">{`버전 ${env.NEXT_PUBLIC_APP_VERSION}`}</Text>
+          <View style={styles.button}><LicensesButton /></View>
         </Section>
       </Gutter>
     </ScreenScroll>

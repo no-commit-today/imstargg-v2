@@ -38,6 +38,7 @@ import { StatsFilterBar } from "~/features/stats-filter/StatsFilterBar";
 import { StatsMetaLine, WaitingStatsMetaLine } from "~/features/stats-meta/StatsMetaLine";
 import { TagCopyButton } from "~/features/tag-copy/TagCopyButton";
 import { TagGuideButton } from "~/features/tag-guide/TagGuideButton";
+import { LicensesButton } from "~/screens/about/LicensesDialog";
 import { TrophyDistribution, WaitingDistribution } from "~/screens/club/TrophyDistribution";
 import { BATTLE_ROW, LOADING_BATTLES, MODE_WIN_RATES, RECENT_SUMMARY } from "./battles";
 import { BRAWLER_HERO, KEY_CARD } from "./brawler";
@@ -787,6 +788,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     all: <View style={{ alignSelf: "stretch", marginHorizontal: -space[16] }}><Footer feedback={<FeedbackLink />} /></View>,
   },
   feedback: { empty: <FeedbackButton /> },
+  licenses: { all: <LicensesButton /> },
   table: TABLES,
   dialog: {
     table: <OpeningDialog label="전체 보기" title="콜트에게 어려운 상대" table>{ENEMY_TABLE}</OpeningDialog>,
