@@ -211,6 +211,8 @@ export const PLACES: Record<string, Place> = {
   "tabs/start": { board: "AppRanking", at: ".isg-tabs", press: "플레이어" },
   "tabs/start-last": { board: "AppSelectLong", at: ".isg-tabs", press: "브롤러별" },
 
+  "page-head/ranking": { board: "AppRanking", at: ".isg-pagehead__text" },
+
   "search-field/filled": { board: "AppSearch", at: ".isg-search" },
   "search-field/tag": { board: "AppSearch?state=tag", at: ".isg-search" },
   "search-field/empty": { board: "AppMeta", at: ".isg-search" },
@@ -285,8 +287,11 @@ export const PLACES: Record<string, Place> = {
   "table/owned-gears": { none: "시안은 기어가 셋이다. 응답은 그 브롤러의 기어를 모두 준다", press: "콜트 더 보기", find: "row-detail" },
   "table/ranking-head": head("AppRanking"),
   "table/ranking-first": row("AppRanking", ":nth-child(1)"),
-  "table/ranking-fifth": row("AppRanking", ":nth-child(5)"),
+  "table/ranking-second": row("AppRanking", ":nth-child(2)"),
+  "table/ranking-new": row("AppRanking", ":nth-child(11)"),
   "table/ranking-club": { none: "시안의 랭킹은 플레이어다. 클럽의 트로피는 일곱 자리다" },
+  "table/ranking-club-narrow": { none: "위와 같다. 태그가 들지 않는 폭의 모습이다" },
+  "table/ranking-waiting": { board: "AppLoadingRanking", at: ".isg-table__row:nth-child(1)", inside: "> * > * > * > *" },
   "table/member-head": head("AppClub"),
   "table/member-row": row("AppClub", ':has-text("별빛토끼")'),
   "table/member-waiting": { board: "AppLoadingClub", at: ".isg-table__row:nth-child(1)", inside: "> * > * > *" },
@@ -435,7 +440,7 @@ export const PLACES: Record<string, Place> = {
 };
 
 /** 누르는 것이 없는 부품. 적지 않은 부품에서 누르는 것을 하나도 찾지 못하면 실패한다. */
-export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar", "tier-badge", "delta", "rank-cell", "chip", "mode-tile", "game-image", "game-text", "highlight-text", "skeleton", "stats-meta", "loading-battles", "recent-summary", "trophy-distribution", "event-map"]);
+export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar", "tier-badge", "delta", "rank-cell", "chip", "mode-tile", "game-image", "game-text", "highlight-text", "skeleton", "stats-meta", "loading-battles", "recent-summary", "trophy-distribution", "event-map", "page-head"]);
 
 /** … 로 줄어들어도 되는 글과 까닭. 부품이 아니라 글로 적어 다른 글의 말줄임은 잡는다. 두 글자 이름은 적지 않는다. */
 export const ELLIPSIZED: Record<string, string> = {
@@ -459,4 +464,6 @@ export const ELLIPSIZED: Record<string, string> = {
   "HelloWorld": "폭 360 의 순위 카드는 두 칸 그대로라 긴 이름이 줄어든다",
   "NightOwl": "위와 같다",
   "선더 프로그": "폭 360 의 이벤트 머리에서 초상 아래의 긴 이름은 칸에서 줄어든다",
+  "Team Nova KR": "폭 320 이거나 폭 360 에 글자를 키운 랭킹에서 긴 클럽 이름은 끝이 줄어든다",
+  "서울 스타즈": "폭 320 에 글자를 키운 랭킹에서는 다섯 글자 클럽 이름도 줄어든다",
 };

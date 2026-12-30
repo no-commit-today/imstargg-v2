@@ -624,8 +624,7 @@ test("랭킹의 제목 · 탭 · 셀렉트 · 표가 시안과 같은 자리에 
     [".isg-tabs", page.getByRole("tablist")],
     [".isg-select", page.getByRole("combobox")],
     ["thead > tr", tableHead(page)],
-    [".isg-table__row:nth-child(1)", rankingRow(page, 1)],
-    [".isg-table__row:nth-child(5)", rankingRow(page, 5)],
+    ...[1, 2, 4, 5, 11].map((rank) => [`.isg-table__row:nth-child(${rank})`, rankingRow(page, rank)] as const),
   ] as const) {
     const design = await openBoard(board, { board: "AppRanking", at });
     expect.soft(await mobile.boundingBox(), at).toEqual(await design.boundingBox());
@@ -731,16 +730,18 @@ test("200줄의 끝까지 세게 내려도 마지막 줄이 온전하고 제스�
 test("랭킹은 좁은 화면과 큰 글자에서도 넘치지 않고 누르는 범위가 48 이상이다", async ({ page }) => {
   // 바쁜 컴퓨터에서는 조합 하나가 5초를 넘는다
   test.setTimeout(90_000);
+  const names = Object.keys(ELLIPSIZED).map((text) => `"${text}"`);
   for (const [width, scale] of [[320, 1], [320, 1.3], [360, 1], [360, 1.3], [412, 1], [412, 1.3]] as const) {
     await page.setViewportSize({ width, height: 915 });
     await openSpecimen(page, "screen/ranking", `?font-scale=${scale}`);
-    // 폭 320 에 글자를 키우면 탭 옆의 셀렉트는 … 로 줄어들고 넘치지만 않는다
-    const allowed = width === 320 && scale > 1 ? /^말줄임 .*"글로벌"$/ : null;
+    // 클럽의 멤버 수는 폭 320 에 글자를 키울 때만 끝이 줄어든다
+    const members = width === 320 && scale > 1 ? /"멤버 \d+\/30"$/ : null;
     const check = async (where: string) => {
       const lines = await page.evaluate(overflowing);
-      expect.soft(lines.filter((line) => !allowed?.test(line)), `${width} · ${scale}배 · ${where}`).toEqual([]);
+      const isAllowed = (line: string) => line.startsWith("말줄임") && (names.some((name) => line.endsWith(name)) || !!members?.test(line));
+      expect.soft(lines.filter((line) => !isAllowed(line)), `${width} · ${scale}배 · ${where}`).toEqual([]);
     };
-    for (const type of ["플레이어", "브롤러별"]) {
+    for (const type of ["플레이어", "클럽", "브롤러별"]) {
       await page.getByRole("tab", { name: type }).tap();
       await check(type);
       const small = (await page.evaluate(touchTargets)).filter((target) => target.width < 48 || target.height < 48);

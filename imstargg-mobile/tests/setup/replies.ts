@@ -7,6 +7,9 @@ import playerBrawlers from "@fixtures/player-brawlers.json";
 import playerBrawlerStats from "@fixtures/player-statistics-brawler.json";
 import playerPercentile from "@fixtures/player-statistics-percentile.json";
 import players from "@fixtures/players.json";
+import brawlerRanking from "@fixtures/rankings/brawlers.json";
+import clubRanking from "@fixtures/rankings/clubs.json";
+import playerRanking from "@fixtures/rankings/players.json";
 import brawlPassSeasons from "@fixtures/seasons/brawl-pass.json";
 import rankedSeasons from "@fixtures/seasons/ranked.json";
 import enemies from "@fixtures/statistics/enemy/16000001.json";
@@ -128,6 +131,34 @@ export const manyColts = {
   players: (count: number) => Array.from({ length: count }, (_, i) => ({ ...COLT.player, tag: tagOf(i), name: `콜트${i + 1}` })),
   clubs: (count: number) => Array.from({ length: count }, (_, i) => ({ ...COLT.club, tag: tagOf(i), name: `콜트 모임${i + 1}` })),
 };
+
+type RankingRow = { rank: number; player: object } | { rank: number; name: string };
+/**
+ * 랭킹이 묻는 것. 글로벌 · 한국 · 일본에 열두 줄씩 있고 중국은 0줄이다. 브롤러별은 쉘리와 콜트만 답한다.
+ * 이름은 '한국 클럽3' 처럼 국가 · 종류 · 순위다. 태그가 겹치면 앞 줄이 화면에 남으므로 국가와 종류마다 다르다.
+ */
+export function rankingsReplies(): Record<string, object> {
+  const kinds: readonly (readonly [path: string, name: string, rows: RankingRow[]])[] = [
+    ["players", "플레이어", playerRanking.content],
+    ["clubs", "클럽", clubRanking.content],
+    ["brawlers/16000000", "쉘리", brawlerRanking.content],
+    ["brawlers/16000001", "콜트", brawlerRanking.content],
+  ];
+  const count = 12;
+  return Object.fromEntries([
+    ["/v1/brawlers", brawlers],
+    ...kinds.flatMap(([path, kind, rows], k) => [
+      ...Object.entries({ global: "글로벌", kr: "한국", jp: "일본" }).map(([country, label], c) => {
+        const content = rows.slice(0, count).map((row, i) => {
+          const own = { tag: tagOf((k * 3 + c) * count + i), name: `${label} ${kind}${row.rank}` };
+          return "player" in row ? { ...row, country, player: { ...row.player, ...own } } : { ...row, country, ...own };
+        });
+        return [`/v1/ranking/${path}?country=${country}`, { content }];
+      }),
+      [`/v1/ranking/${path}?country=cn`, { content: [] }],
+    ]),
+  ]);
+}
 
 type Found = { players?: object[]; clubs?: object[]; brawlers?: object[]; events?: object[] };
 

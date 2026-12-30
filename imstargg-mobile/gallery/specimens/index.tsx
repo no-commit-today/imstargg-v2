@@ -18,6 +18,7 @@ import { ModeTile } from "~/ds/ModeTile";
 import { AnchoredOverlay } from "~/ds/overlay/AnchoredOverlay";
 import { useOverlayRoot } from "~/ds/overlay/OverlayRoot";
 import type { Anchor } from "~/ds/overlay/place";
+import { PageHead } from "~/ds/PageHead";
 import { SearchField } from "~/ds/SearchField";
 import { Select } from "~/ds/Select";
 import { Skeleton } from "~/ds/Skeleton";
@@ -484,6 +485,9 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
         {(current, choose) => <Tabs label="랭킹 종류" items={RANKING_TABS} current={current} onPress={choose} layout="start" />}
       </Choosing>
     ),
+  },
+  "page-head": {
+    ranking: <Line><PageHead title="트로피 랭킹" description="트로피가 가장 많은 플레이어 200명이에요" /></Line>,
   },
   "search-field": {
     filled: (
