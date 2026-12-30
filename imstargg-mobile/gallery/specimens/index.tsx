@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode, type Ref } from "react";
-import { Pressable, View, type HostInstance } from "react-native";
+import { Keyboard, Pressable, View, type HostInstance } from "react-native";
 import type { StatsPatch } from "@/domains/statistics/patch";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
 import { BrawlerAvatar } from "~/ds/BrawlerAvatar";
@@ -22,11 +22,13 @@ import { PageHead } from "~/ds/PageHead";
 import { SearchField } from "~/ds/SearchField";
 import { Select } from "~/ds/Select";
 import { Skeleton } from "~/ds/Skeleton";
+import { SmallLink } from "~/ds/SmallLink";
 import { PageState, StateView } from "~/ds/StateView";
 import { Surface, type ColorName } from "~/ds/Surface";
 import { RankCell } from "~/ds/table/RankCell";
 import { Tabs } from "~/ds/Tabs";
 import { Text, type TextType } from "~/ds/Text";
+import { TextArea } from "~/ds/TextArea";
 import { TierBadge } from "~/ds/TierBadge";
 import { colors, space, surfaceColors, tierColors } from "~/ds/tokens";
 import { TOUCH_MIN } from "~/ds/touch";
@@ -122,6 +124,41 @@ function OpeningDialog({ label, title, table, children }: OpeningDialogProps) {
     <>
       <Button ref={opener} variant="text" onPress={() => setOpen(true)}>{label}</Button>
       {open ? <Dialog title={title} table={table} opener={opener} onClose={() => setOpen(false)}>{children}</Dialog> : null}
+    </>
+  );
+}
+
+/** 여러 줄을 적는 칸. */
+const Writing = ({ start }: { start: string }) => (
+  <Choosing start={start}>
+    {(value, write) => <TextArea label="의견" value={value} onValueChange={write} maxLength={2000} />}
+  </Choosing>
+);
+
+/** 창의 면과 그 안의 폭. */
+const InDialog = ({ children }: { children: ReactNode }) => (
+  <Surface name="float"><View style={{ width: "100%", maxWidth: 346, backgroundColor: colors["surface-float"] }}>{children}</View></Surface>
+);
+
+const HIDDEN_KEYBOARD = { isVisible: Keyboard.isVisible, metrics: Keyboard.metrics };
+const SHOWN_KEYBOARD = { isVisible: () => true, metrics: () => ({ height: 300 }) };
+
+/** 누르면 자판이 떠 있는 채로 창이 열린다. 브라우저에는 자판이 없어 300 을 가린 것으로 답한다. 자판은 그리지 않는다. */
+function OpeningWithKeyboard({ label, title, children }: { label: string; title: string; children: ReactNode }) {
+  const opener = useRef<HostInstance>(null);
+  const [open, setOpen] = useState(false);
+  const show = () => {
+    Object.assign(Keyboard, SHOWN_KEYBOARD);
+    setOpen(true);
+  };
+  const close = () => {
+    Object.assign(Keyboard, HIDDEN_KEYBOARD);
+    setOpen(false);
+  };
+  return (
+    <>
+      <Button ref={opener} variant="text" onPress={show}>{label}</Button>
+      {open ? <Dialog title={title} opener={opener} onClose={close}>{children}</Dialog> : null}
     </>
   );
 }
@@ -247,6 +284,8 @@ const DISTRIBUTION = ([["5만+", 1], ["4.5–5만", 2], ["4–4.5만", 5], ["3.5
   ([label, count]) => ({ label, count, share: count / 9 }),
 );
 
+const OPINION = "콜트로 이겼는데 전적에는 졌다고 나와요.\n다시 갱신해도 그대로예요. 모드는 젬 그랩이에요.";
+
 /** 부품 → 상태 → 견본. 화면에서는 `<부품>/<상태>` 가 testID 다. 글과 값은 시안과 같게 둔다. */
 export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
   text: Object.fromEntries(
@@ -366,6 +405,10 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     "16": <Surface name="profile"><IconButton icon="copy" iconSize={16} label="태그 #2YQ8L0CC 복사" onPress={ignore} /></Surface>,
     failed: <Surface name="profile"><IconButton icon="circle-alert" iconSize={16} color="down" label="태그 #2YQ8L0CC 복사" onPress={ignore} /></Surface>,
     filled: <IconButton icon="arrow-down-wide-narrow" color="ink" filled label="정렬 방향, 내림차순" onPress={ignore} />,
+  },
+  "small-link": {
+    link: <SmallLink onPress={ignore}>Supercell&apos;s Fan Content Policy</SmallLink>,
+    spaced: <SmallLink role="button" spaced onPress={ignore}>의견 보내기</SmallLink>,
   },
   "segmented-control": {
     fill: (
@@ -512,6 +555,11 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
         </Choosing>
       </Line>
     ),
+  },
+  "text-area": {
+    empty: <InDialog><Writing start="" /></InDialog>,
+    filled: <InDialog><Writing start={OPINION} /></InDialog>,
+    full: <InDialog><Writing start={`${OPINION}\n`.repeat(50).slice(0, 2000)} /></InDialog>,
   },
   select: {
     canvas: TIER_RANGE,
@@ -736,6 +784,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
   table: TABLES,
   dialog: {
     table: <OpeningDialog label="전체 보기" title="콜트에게 어려운 상대" table>{ENEMY_TABLE}</OpeningDialog>,
+    keyboard: <OpeningWithKeyboard label="의견 보내기" title="의견 보내기"><Writing start={OPINION} /></OpeningWithKeyboard>,
   },
   home: HOME_PARTS,
   "event-map": EVENT_MAP,

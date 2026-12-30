@@ -133,7 +133,7 @@ type Fiber = { tag: number; return: Fiber | null; memoizedProps: { hitSlop?: num
  */
 export function touchTargets(): { name: string; left: number; top: number; right: number; bottom: number; width: number; height: number }[] {
   const HOST = 5; // React 가 화면 요소에 붙이는 번호(HostComponent)
-  const found = [...document.body.querySelectorAll<HTMLElement>('[tabindex="0"], a[href], button, input')].filter((el) =>
+  const found = [...document.body.querySelectorAll<HTMLElement>('[tabindex="0"], a[href], button, input, textarea')].filter((el) =>
     el.checkVisibility({ visibilityProperty: true }),
   );
   const slopOf = (el: Element) => {

@@ -62,6 +62,8 @@ const LONGEST = "시안에 없는 가장 긴 값이다";
 
 const battle = (name: string) => ({ board: "AppPlayer", at: `.l-battle:has([aria-label="${name} 팀 상세"])` });
 
+const NO_FEEDBACK = "앱 시안에 의견을 적는 창이 없다. 치수를 parts.spec.ts 가 본다";
+
 const PREVIEW_SIZES = "치수를 parts.spec.ts 가 본다";
 
 const ONE_LINE = "시안은 점선이 사이에 있는 모습뿐이다";
@@ -197,6 +199,9 @@ export const PLACES: Record<string, Place> = {
   "icon-button/failed": { none: "복사에 실패한 2초 동안만 보인다. 시안에 없다" },
   "icon-button/filled": { board: "AppPlayerBrawlers", at: ".isg-filters__dir" },
 
+  "small-link/link": { board: "AppFooter", at: "a[href='#fan-content-policy']" },
+  "small-link/spaced": { none: "링크 사이는 운영 웹을 따른다. 옆 링크와의 사이를 parts.spec.ts 가 하단에서 본다" },
+
   "segmented-control/fill": { board: "AppClub", at: ".isg-seg", press: "멤버" },
   "segmented-control/canvas": { board: "AppBrawler", at: '.isg-seg[aria-label="상대 목록"]', press: "어려운 상대" },
   "segmented-control/float": { board: "AppTagGuide?kind=club", at: ".isg-seg", press: "클럽 태그" },
@@ -216,6 +221,10 @@ export const PLACES: Record<string, Place> = {
   "search-field/filled": { board: "AppSearch", at: ".isg-search" },
   "search-field/tag": { board: "AppSearch?state=tag", at: ".isg-search" },
   "search-field/empty": { board: "AppMeta", at: ".isg-search" },
+
+  "text-area/empty": { none: NO_FEEDBACK },
+  "text-area/filled": { none: NO_FEEDBACK },
+  "text-area/full": { none: NO_FEEDBACK },
 
   "select/canvas": { board: "AppMeta", at: ".isg-select" },
   "select/card": { board: "AppPlayer", at: ".isg-card__head > .isg-select" },
@@ -308,6 +317,7 @@ export const PLACES: Record<string, Place> = {
 
   // 창의 자리와 면은 parts.spec.ts 가 따로 잰다
   "dialog/table": { board: "AppMatchups", at: ".isg-dialog", press: "전체 보기", find: "dialog", skip: { fills: ROW_FILLS } },
+  "dialog/keyboard": { none: "시안에 자판이 뜬 모습이 없다. 창이 선 자리를 parts.spec.ts 가 본다", press: "의견 보내기", find: "dialog" },
 
   "home/hero": { board: "AppHome", at: ".isg-home", skip: { room: "시안은 입력 칸이고 앱은 검색 화면으로 가는 링크다" } },
   "home/section": { board: "AppHome", at: ".isg-strip__head", skip: { box: "시안의 머리는 버튼의 여백 12 까지 잰다" } },

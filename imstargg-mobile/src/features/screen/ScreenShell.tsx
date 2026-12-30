@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "~/ds/tokens";
-import { useKeyboardHeight } from "~/platform/useKeyboardHeight";
+import { useKeyboardHeight } from "~/ds/useKeyboardHeight";
 import { Header, type HeaderProps } from "./Header";
 import { HEADER_HEIGHT } from "./headerState";
 import type { useScreenScroll } from "./useScreenScroll";

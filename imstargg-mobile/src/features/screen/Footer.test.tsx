@@ -33,6 +33,11 @@ test("링크는 밑줄이 있고 누르는 동안 진해진다", async () => {
   }
 });
 
+test("하단의 링크가 들지 않으면 다음 줄로 간다", async () => {
+  await renderScreen(<Footer />);
+  expect(screen.getByRole("link", { name: "이용약관" }).parent).toHaveStyle({ flexDirection: "row", flexWrap: "wrap" });
+});
+
 test("바탕을 제스처 막대의 자리까지 칠한다", async () => {
   await renderScreen(<Footer />);
   expect(screen.getByTestId("footer")).toHaveStyle({ backgroundColor: colors.surface, paddingBottom: 24 });

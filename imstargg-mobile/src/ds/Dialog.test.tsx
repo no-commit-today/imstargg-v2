@@ -1,6 +1,6 @@
 import { act, fireEvent, isHiddenFromAccessibility, screen, waitFor } from "@testing-library/react-native";
 import { createRef, useRef, useState, type ComponentProps } from "react";
-import { AccessibilityInfo, BackHandler, Dimensions, Keyboard, Platform, Pressable, StyleSheet, View, type HostInstance, type ScrollViewInstance, type ViewProps } from "react-native";
+import { AccessibilityInfo, BackHandler, DeviceEventEmitter, Dimensions, Keyboard, Platform, Pressable, StyleSheet, View, type HostInstance, type ScrollViewInstance, type ViewProps } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { renderScreen } from "../../tests/setup/render";
 import { Button } from "./Button";
@@ -119,6 +119,33 @@ test("화면 끝에서 16 과 상태 줄 · 제스처 막대 가운데 큰 쪽�
 test("아래의 버튼 막대가 상태 줄보다 높은 기기에서는 그만큼 위아래를 띄운다", async () => {
   await open(<SafeAreaInsetsContext value={{ top: 24, bottom: 48, left: 0, right: 0 }}><Example /></SafeAreaInsetsContext>);
   expect(screen.getByTestId("dialog").parent).toHaveStyle({ paddingVertical: 64 });
+});
+
+test("자판이 뜨면 창이 그 위로 줄고 내려가면 돌아온다", async () => {
+  await open();
+  const area = () => StyleSheet.flatten(screen.getByTestId("dialog").parent!.props.style);
+  const roomy = area();
+  await act(async () => void DeviceEventEmitter.emit("keyboardDidShow", { endCoordinates: { height: 300 } }));
+  // 자판의 높이에는 제스처 막대의 자리 24 가 없다. 위는 그대로다
+  expect(area()).toEqual({ ...roomy, paddingBottom: 300 + 24 + 16 });
+  await act(async () => void DeviceEventEmitter.emit("keyboardDidHide", { endCoordinates: { height: 0 } }));
+  expect(area()).toEqual(roomy);
+});
+
+test("자판이 뜬 채 열면 내려갈 자판을 따라 움직이지 않는다", async () => {
+  await open();
+  const area = () => StyleSheet.flatten(screen.getByTestId("dialog").parent!.props.style);
+  const roomy = area();
+  await fireEvent.press(screen.getByRole("button", { name: "닫기" }));
+  await act(async () => void DeviceEventEmitter.emit("keyboardDidShow", { endCoordinates: { height: 300 } }));
+  await fireEvent.press(screen.getByRole("button", { name: "열기" }));
+  expect(area()).toEqual(roomy);
+  await act(async () => void DeviceEventEmitter.emit("keyboardDidHide", { endCoordinates: { height: 0 } }));
+  expect(area()).toEqual(roomy);
+  // 창 안의 칸을 눌러 다시 뜬 자판은 피한다
+  await act(async () => void DeviceEventEmitter.emit("keyboardDidShow", { endCoordinates: { height: 280 } }));
+  expect(area()).toEqual({ ...roomy, paddingBottom: 280 + 24 + 16 });
+  await act(async () => void DeviceEventEmitter.emit("keyboardDidHide", { endCoordinates: { height: 0 } }));
 });
 
 test("내용은 창의 둥근 모서리 밖으로 나오지 않는다", async () => {

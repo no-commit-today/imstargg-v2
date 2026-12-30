@@ -1,11 +1,12 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { routes } from "@/lib/routes";
 import { siteConfig } from "@/lib/site";
 import { Gutter } from "~/ds/Gutter";
+import { SMALL_LINK_HEIGHT, SmallLink } from "~/ds/SmallLink";
 import { Text } from "~/ds/Text";
 import { colors, space } from "~/ds/tokens";
-import { TOUCH_MIN, touchSlop } from "~/ds/touch";
+import { TOUCH_MIN } from "~/ds/touch";
 import { openLink, WEB_ORIGIN } from "~/platform/openLink";
 
 const POLICY = "Supercell's Fan Content Policy";
@@ -18,41 +19,30 @@ export function Footer() {
     <View testID="footer" style={[styles.footer, { paddingBottom: Math.max(bottom, LINK_ROOM) }]}>
       <Gutter style={styles.content}>
         <View style={styles.links}>
-          <FooterLink spaced url={`${WEB_ORIGIN}${routes.terms()}`}>이용약관</FooterLink>
-          <FooterLink spaced url={`${WEB_ORIGIN}${routes.privacy()}`}>개인정보처리방침</FooterLink>
+          <SmallLink spaced onPress={() => openLink(`${WEB_ORIGIN}${routes.terms()}`)}>이용약관</SmallLink>
+          <SmallLink spaced onPress={() => openLink(`${WEB_ORIGIN}${routes.privacy()}`)}>개인정보처리방침</SmallLink>
         </View>
         <View style={styles.notice}>
           <Text type="caption" color="ink-3">{`${siteConfig.name}는 Supercell과 무관한 비공식 팬 앱입니다.`}</Text>
           <Text type="caption" color="ink-3">
             {`This content is not affiliated with, endorsed, sponsored, or specifically approved by Supercell and Supercell is not responsible for it. For more information see ${POLICY}.`}
           </Text>
-          <FooterLink url={POLICY_URL}>{POLICY}</FooterLink>
+          <SmallLink onPress={() => openLink(POLICY_URL)}>{POLICY}</SmallLink>
         </View>
       </Gutter>
     </View>
   );
 }
 
-/** 바깥을 여는 링크. spaced 는 옆 링크와의 사이를 누르는 자리로 채운다. */
-function FooterLink({ url, spaced, children }: { url: string; spaced?: boolean; children: string }) {
-  return (
-    <Pressable role="link" onPress={() => openLink(url)} hitSlop={LINK_SLOP} style={[styles.link, spaced && styles.spaced]}>
-      {({ pressed }) => <Text type="caption" color={pressed ? "ink" : "ink-2"} underline>{children}</Text>}
-    </Pressable>
-  );
-}
-
-const LINK_HEIGHT = 44;
-const LINK_SLOP = touchSlop({ height: LINK_HEIGHT });
+/** 위아래로 넓힌 누르는 자리가 다음 줄의 것과 겹치지 않는 사이. */
+const LINK_GAP = TOUCH_MIN - SMALL_LINK_HEIGHT;
 /** 마지막 링크를 아래로 넓힌 만큼. 하단의 끝에서 스크롤이 자르므로 비워 둔다. */
-const LINK_ROOM = (TOUCH_MIN - LINK_HEIGHT) / 2;
+const LINK_ROOM = LINK_GAP / 2;
 
 const styles = StyleSheet.create({
   footer: { paddingTop: space[4], backgroundColor: colors.surface },
   content: { gap: space[8] },
   // 첫 글자가 내용의 시작선에 선다
-  links: { flexDirection: "row", marginHorizontal: -space[12] },
+  links: { flexDirection: "row", flexWrap: "wrap", rowGap: LINK_GAP, marginHorizontal: -space[12] },
   notice: { gap: space[4] },
-  link: { alignSelf: "flex-start", justifyContent: "center", minHeight: LINK_HEIGHT },
-  spaced: { paddingHorizontal: space[12] },
 });

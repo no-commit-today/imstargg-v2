@@ -173,6 +173,25 @@ test("태그 찾는 법은 좁은 화면과 큰 글자에서도 마지막 그림
   }
 });
 
+test("자판이 뜨면 창이 그 위에 서고, 낮은 화면에서는 머리가 남고 글의 끝까지 밀린다", async ({ page }) => {
+  for (const [width, height, scale] of [[412, 915, 1], [360, 640, 1.3], [320, 568, 1.3]] as const) {
+    const device = `${width} × ${height} · ${scale}배`;
+    await page.setViewportSize({ width, height });
+    const dialog = await openSpecimen(page, "dialog/keyboard", `?font-scale=${scale}`);
+    const { top, bottom } = await boxOf(dialog);
+    expect(top, device).toBeGreaterThanOrEqual(56);
+    // 자판 300 과 제스처 막대 24 와 16
+    expect(bottom, device).toBeLessThanOrEqual(height - 340);
+    if (height === 915) expect(top - 56, "남는 자리의 가운데").toBeCloseTo(height - 340 - bottom, 0);
+    const count = dialog.getByText(/ \/ 2,000$/);
+    if (height < 915) await expect(count, device).not.toBeInViewport({ ratio: 1 });
+    await count.scrollIntoViewIfNeeded();
+    await expect(count, device).toBeInViewport({ ratio: 1 });
+    expect((await boxOf(count)).bottom, device).toBeLessThan(bottom);
+    await expect(dialog.getByTestId("dialog-head"), device).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test("정보 창은 쓸 수 있는 높이를 다 쓰고 끝까지 밀어도 머리가 남는다", async ({ page }) => {
   const dialog = await openSpecimen(page, "brawler-info/top");
   expect(await dialog.boundingBox()).toEqual({ x: 16, y: 56, width: 380, height: 803 });
@@ -423,6 +442,17 @@ test("하단의 첫 링크는 내용의 시작선에 서고 링크 사이는 24 
   }
 });
 
+test("하단의 링크가 들지 않으면 다음 줄로 가고 누르는 범위가 48 이상이다", async ({ page }) => {
+  await page.setViewportSize({ width: 180, height: 915 });
+  await openSpecimen(page, "footer/all");
+  await page.evaluate(() => document.fonts.ready);
+  const [terms, privacy] = await Promise.all(["이용약관", "개인정보처리방침"].map((name) => boxOf(page.getByRole("link", { name }))));
+  expect(privacy!.left).toBe(terms!.left);
+  expect(privacy!.top).toBeGreaterThanOrEqual(terms!.bottom);
+  const targets = (await page.evaluate(touchTargets)).filter(({ name }) => ["이용약관", "개인정보처리방침"].includes(name));
+  expect(targets.map(({ height }) => height)).toEqual([48, 48]);
+});
+
 test("하단의 링크는 아래 안전 영역이 0 인 기기에서도 누르는 범위가 48 이상이다", async ({ page, device }) => {
   await setInsets(device, 0);
   await openSpecimen(page, "screen/home");
@@ -480,6 +510,26 @@ const boxOf = async (one: Locator) => {
   const { x, y, width, height } = (await one.boundingBox())!;
   return { left: x, top: y, right: x + width, bottom: y + height, width, height };
 };
+
+test("여러 줄 칸은 이름 · 여섯 줄 · 적은 만큼이 8 사이로 서고, 길면 칸 안에서 밀린다", async ({ page }) => {
+  for (const [width, scale] of [[412, 1], [360, 1.3], [320, 1.3]] as const) {
+    const device = `${width} · ${scale}배`;
+    await page.setViewportSize({ width, height: 915 });
+    await openGallery(page, `/text-area?font-scale=${scale}`);
+    for (const [state, written] of [["empty", "0"], ["filled", "50"], ["full", "2,000"]] as const) {
+      const area = page.getByTestId(`text-area/${state}`);
+      const input = area.getByRole("textbox", { name: "의견" });
+      const [label, box, count] = [await boxOf(area.getByText("의견", { exact: true })), await boxOf(input), await boxOf(area.getByText(`${written} / 2,000`))];
+      expect.soft([label.height, box.top - label.bottom, box.height, count.top - box.bottom, count.height].map(Math.round), `${device} · ${state}`).toEqual(
+        [20 * scale, 8, 120 * scale + 24, 8, 16 * scale].map(Math.round),
+      );
+      expect.soft([box.left, count.right], `${device} · ${state}`).toEqual([label.left, box.right]);
+      const hidden = await input.evaluate((el) => el.scrollHeight - el.clientHeight);
+      expect.soft(hidden > 0, `${device} · ${state}: 칸 안에서 밀린다`).toBe(state === "full");
+    }
+    await expect(page.getByTestId("text-area/empty").getByRole("textbox")).toHaveCSS("background-color", "rgb(242, 244, 246)");
+  }
+});
 
 test("미리보기의 머리는 32, 줄은 56, 묶음 사이는 13 이고 글은 결과 표보다 얇고 작다", async ({ page }) => {
   const look = (one: Locator) =>

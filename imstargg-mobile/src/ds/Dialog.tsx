@@ -1,4 +1,4 @@
-import { useRef, type ReactNode, type Ref, type RefObject } from "react";
+import { useRef, useState, type ReactNode, type Ref, type RefObject } from "react";
 import { ScrollView, StyleSheet, View, type HostInstance, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { IconButton } from "./Button";
@@ -6,6 +6,7 @@ import { FLOAT, Overlay } from "./overlay/Overlay";
 import { EDGE } from "./overlay/place";
 import { Text } from "./Text";
 import { radius, space } from "./tokens";
+import { useKeyboardHeight } from "./useKeyboardHeight";
 
 type Props = {
   title: string;
@@ -34,9 +35,14 @@ export function Dialog({ title, leading, caption, onClose, opener, table = false
   const insets = useSafeAreaInsets();
   // 위아래를 큰 쪽으로 같게 띄워야 화면 한가운데에 선다
   const paddingVertical = Math.max(insets.top, insets.bottom) + EDGE;
+  // 안드로이드의 창은 자판이 떠도 줄지 않는다. 자판이 있는 동안은 그 위의 자리만 쓴다
+  const keyboard = useKeyboardHeight();
+  // 열 때 떠 있던 자판은 곧 내려간다. 그 위로 줄였다가 되돌리면 창이 움직인다
+  const [avoids, setAvoids] = useState(keyboard === 0);
+  if (!avoids && keyboard === 0) setAvoids(true);
   return (
     <Overlay onClose={onClose} opener={opener} start={heading} scrim>
-      <View style={[styles.area, { paddingVertical }]}>
+      <View style={[styles.area, { paddingVertical }, avoids && keyboard > 0 && { paddingBottom: keyboard + insets.bottom + EDGE }]}>
         <View testID="dialog" style={[styles.dialog, table && styles.wide, tall && styles.tall]}>
           <View testID="dialog-head" style={[styles.head, !!leading && styles.withFace]}>
             {leading}
