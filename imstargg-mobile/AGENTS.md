@@ -60,16 +60,18 @@ UI 라이브러리 없이 직접 만든다. 까닭은 [결정 기록](../docs/su
 - 누르는 범위는 안드로이드 48 · iOS 44 이상이다. 보이는 크기는 두고 `hitSlop` 으로 넓힌다(`~/ds/touch`).
 - `hitSlop` 이 듣지 않는 자리: 자르는 부모(`overflow: hidden` · 스크롤) 안에서는 부모를, 안드로이드의 입력 칸은 칸을 키운다. 헤더 밑에 붙는 줄은 위가 덮이므로 아래로 다 넓힌다. 표의 머리칸은 첫 줄이 아래도 덮으므로 `headSlop` 으로 위아래를 모두 넓힌다.
 - 안드로이드는 자리만 잡는 `View` 를 만들지 않는다. 역할 · 이름 · `aria-hidden` 을 주거나 자리를 재는 `View`, 이름과 값을 위아래로 두고 옆으로 늘어놓는 칸에는 `collapsable={false}` 를 붙인다. 미리보기에서는 드러나지 않는다.
+- `useSharedValue` 를 JS 에서 `set` 하고 곧바로 `get` 하지 않는다. 기기에서는 UI 가 받은 뒤에야 바뀌어 옛 값이 읽힌다. 바로 읽을 값은 `ref` 로도 든다. 미리보기에서는 드러나지 않는다.
 - 접근성은 `role` 과 `aria-*` 로 적는다. RN 이 모르는 역할(`dialog` · `table` · `row` · `listbox` · `option` 등)은 조용히 사라지므로 쓰지 않는다. 스크롤되는 것(`FlatList` · `ScrollView`)에는 `role` 을 주지 않는다.
 - 떠 있는 창은 앱 뿌리의 `OverlayRoot` 하나에 그린다(`~/ds/overlay`). `Modal` 을 쓰지 않는다. 주소가 바뀌면 닫힌다.
-- 화면은 `~/features/screen` 의 `ScreenScroll` 이나 `ScreenList`(긴 목록)로 짓는다. 헤더 아래에 붙는 줄은 `renderSticky` 로 준다. 내용 안과 붙은 사본으로 두 번 그려진다.
+- 화면은 `~/features/screen` 의 `ScreenScroll`, `ScreenList`(긴 목록), `ScreenSections`(목차로 절을 옮겨 다니는 긴 화면)로 짓는다. 헤더 아래에 붙는 것은 `ScreenList` 의 `renderSticky` 와 `ScreenSections` 의 목차다. 내용 안과 붙은 사본으로 두 번 그려진다.
 - 부품을 더하거나 고치면 갤러리의 견본(`gallery/specimens/`)과 견줄 자리(`tests/parts/boards.ts`)를 함께 고친다. `pnpm test:parts` 가 통과해야 끝난 것이다.
 
 ## 조회와 이동
 
 - 가려진 화면의 조회 · 타이머 · 폴링은 뿌리의 `activityEnabled={1}` 이 멈춘다. 화면에서 따로 멈추지 않는다. 그래서 효과는 화면으로 돌아올 때마다 다시 돈다. 한 번만 할 일은 `useRef` 로 기억한다.
-- 프로필과 클럽의 404 는 오류가 아니라 `null` 이라는 값이다. 한 키를 두 모양으로 쓰지 않는다. 공유 `playerQueries.detail` · `clubQueries.detail` 대신 `~/queries` 의 `playerProfile` · `clubProfile` 을 부른다.
+- 프로필 · 클럽 · 브롤러 상세 · 브롤러 정보 문서의 404 는 오류가 아니라 `null` 이라는 값이다. 한 키를 두 모양으로 쓰지 않는다. 공유 `playerQueries.detail` · `clubQueries.detail` · `brawlerQueries.detail` · `brawlerQueries.info` 대신 `~/queries` 의 `playerProfile` · `clubProfile` · `brawlerDetail` · `brawlerInfo` 를 부른다.
 - 이동은 `router.navigate(routes.…)` 다. 한 박자에 두 번 눌러도 한 장이다. 검색 화면에서 검색을 보낼 때만 `push`, 로고와 [홈으로]는 `dismissTo` 다.
+- 앞 조건의 값을 새 값이 올 때까지 보이는 곳은 값과 그 조건을 한 상태에 묶는다. `keepPreviousData` 로 값만 남기고 조건을 따로 읽으면, 답이 온 순간 조건을 또 바꿀 때 앞 값이 새 조건의 것으로 보인다. `useBrawlerStats` 가 본보기다.
 - 당기기는 `client.invalidateQueries()` 다. 보이는 것은 바로, 안 보이는 탭과 앞 화면은 볼 때 다시 받는다.
 
 ## 웹과 함께 쓰는 코드

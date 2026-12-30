@@ -1115,6 +1115,30 @@ test("브롤러 머리의 색 면과 초상과 정보 버튼이 시안과 같은
   expect(mobile.marks[2]).toEqual(icon);
 });
 
+test("폭 360 의 긴 이름이 시안과 같은 크기로 줄어 온전하다", async ({ page, context }) => {
+  const board = await context.newPage();
+  for (const one of [page, board]) await one.setViewportSize({ width: 360, height: 915 });
+  const place = placeOf("brawler-hero/long")!;
+  const design = await (await openBoard(board, place)).evaluate(measure);
+  const mobile = await (await openSpecimen(page, "brawler-hero/long")).evaluate(measure);
+  // 이름 칸 80.4 를 1배의 폭 115.2 로 나눈 만큼이다
+  expect(mobile.texts[0]).toMatchObject({ text: "다이너마이크", size: expect.closeTo((20 * 80.4) / 115.2, 1) });
+  // 브라우저는 글꼴의 위아래를 정수로 반올림해 줄의 가운데를 잡고, 앱은 반올림하지 않는다
+  expect(differences(design, mobile, place.skip)).toEqual(['texts[0] "다이너마이크".baseline: 시안 41 · 앱 41.79']);
+});
+
+test("이름을 모르는 머리의 색 면과 덩어리가 시안과 같은 자리다", async ({ page, context }) => {
+  const design = await openBoard(await context.newPage(), placeOf("brawler-hero/waiting")!);
+  // 시안의 덩어리도 늦게 나타난다. 앱의 것을 기다린 뒤에 함께 잰다
+  const mobile = await openSpecimen(page, "brawler-hero/waiting");
+  const [want, got] = [await design.evaluate(measure), await mobile.evaluate(measure)];
+  const tone = want.fills.splice(1, 1)[0]!;
+  const { x, y, width, height, color } = got.marks.shift()!;
+  expect({ x, y, width, height, color }).toEqual({ x: tone.x, y: tone.y, width: expect.closeTo(tone.width, 1), height: tone.height, color: `선 none · 채움 ${tone.color}` });
+  expect(want.fills).toHaveLength(3);
+  expect(differences(want, got)).toEqual([]);
+});
+
 /** 이벤트 머리를 시안의 이 보드와 견준다. 색 면은 시안이 바탕으로, 앱이 그림으로 칠해 따로 견준다. */
 async function heroDifferences(page: Page, board: Page, name: string, id: string) {
   const design = await openBoard(board, { board: name, at: ".isg-maphero" });
@@ -1218,6 +1242,19 @@ test("기다리는 상대의 다섯 줄이 시안과 같다", async ({ page, con
     await board.waitForTimeout(600);
     // 표 머리 다음의 줄에서 바탕을 칠하는 면의 안쪽
     const mobile = page.getByTestId("waiting-matchups").locator("> *").nth(n).locator("> *");
+    expect.soft(differences(await design.evaluate(measure), await mobile.evaluate(measure)), `${n}째 줄`).toEqual([]);
+  }
+});
+
+test("기다리는 이벤트의 세 줄이 시안과 같다", async ({ page, context }) => {
+  const board = await context.newPage();
+  await openSpecimen(page, "best-events/waiting");
+  for (const n of [1, 2, 3]) {
+    const design = await openBoard(board, { board: "AppLoadingBrawler?rest=shown", at: `#maps .isg-table__row:nth-child(${n})` });
+    // 시안의 덩어리도 300ms 뒤에 나타난다
+    await board.waitForTimeout(600);
+    // 표 머리 다음의 줄에서 바탕을 칠하는 면의 안쪽
+    const mobile = page.getByTestId("waiting-events").locator("> *").nth(n).locator("> *");
     expect.soft(differences(await design.evaluate(measure), await mobile.evaluate(measure)), `${n}째 줄`).toEqual([]);
   }
 });

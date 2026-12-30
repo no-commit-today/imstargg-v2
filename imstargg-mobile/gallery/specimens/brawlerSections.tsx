@@ -32,8 +32,8 @@ const IN_ROTATION = [
   eventOf(15001330, "인기 급증", BRAWL_BALL, 8, 0.474, 1.2),
   eventOf(15000548, "오픈 필드", KNOCKOUT, 2, 0.467, 0.5),
 ];
-/** 이름이 긴 모드와 색을 정하지 않은 모드. 시안에는 없다. */
-const MORE = [...IN_ROTATION, eventOf(15000920, "대형 전투 분지", ["5대5 클린 아웃", null, "22.webp"], 21, 0.466, 0.4), eventOf(15000118, "핀볼 드림", BRAWL_BALL, 21, 0.463, 0.1)];
+/** 셋이 넘고 이름이 긴 모드가 있다. */
+const MORE = [...IN_ROTATION, eventOf(15000920, "대형 전투 분지", ["5대5 클린 아웃", "clean-out", "31.webp"], 21, 0.466, 0.4), eventOf(15000118, "핀볼 드림", BRAWL_BALL, 21, 0.463, 0.1)];
 const RANKED = [eventOf(15000022, "은신처", ["바운티", "bounty", "3.webp"], null, 0.484, 2.2), eventOf(15000548, "오픈 필드", KNOCKOUT, null, 0.467, 0.5)];
 
 const Events = ({ rows, tierRange = "TROPHY_1000_PLUS" }: { rows: readonly EventRow[]; tierRange?: StatsTierRange }) => (

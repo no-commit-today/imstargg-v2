@@ -16,9 +16,12 @@
 body{margin:0}
 /* 조절 '구간'(밴률 결정 기록 70장): 밴률은 경쟁전 구간에만 값이 있다. 트로피 구간(기본)이면 열 · 펼친 줄 · 칸을 두지 않는다('–' 없음) */
 .l-page:not([data-range="ranked"]) .l-ban, .l-page:not([data-range="ranked"]) .isg-table .l-ban { display: none; }
+/* 조절 '픽률'(결정 기록 103장): 세 글자 이름이 들지 않는 좁은 화면은 픽률 열을 빼고 펼친 내용의 첫 항목으로 둔다 */
+.l-page[data-pick="hidden"] .l-pick, .l-page:not([data-pick="hidden"]) .l-pick-detail { display: none; }
+.l-page[data-pick="hidden"] .l-ban > .l-help > .l-desc { left: auto; right: 0; }
 </style>
 </helmet>
-<div class="l-page" data-platform="ios" data-theme="{{theme}}" data-range="{{range}}">
+<div class="l-page" data-platform="ios" data-theme="{{theme}}" data-range="{{range}}" data-pick="{{pick}}">
   <div class="l-top"><dc-import name="AppTopBarIos" current="brawlers" hint-size="100%,110px"></dc-import></div>
   <main class="l-grow">
   <header class="isg-pagehead isg-pagehead--desktop" data-shape="mobile"><div class="isg-pagehead__in"><div class="isg-pagehead__text"><h1 class="isg-page-title">브롤러</h1><p class="isg-pagehead__desc data">브롤러를 누르면 어려운 상대와 좋은 조합, 빌드까지 볼 수 있어요</p><sc-if value="{{showMeta}}" hint-placeholder-val="{{true}}"><p class="isg-pagehead__meta">1,284,302전투 · 최근 업데이트: 2시간 전</p></sc-if></div><div class="isg-pagehead__art" aria-hidden="true"><img src="/_blob/2ff8bc087ba5eaf379d18222325ff615" alt="" style="--h: 106px"><img src="/_blob/1712a9a71438c297db3850e46768d4fa" alt="" style="--h: 108px"><img src="/_blob/fef1d472f16b3438897f3617eeef8e87" alt="" style="--h: 86px"></div></div></header>
@@ -47,7 +50,7 @@ body{margin:0}
             <th class="isg-col-name" scope="col">브롤러</th>
             <th class="isg-col-tier" scope="col" aria-sort="descending"><button class="isg-table__sort" type="button">티어<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
             <th class="isg-col-num isg-num" scope="col"><button class="isg-table__sort" type="button">승률<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
-            <th class="isg-col-num isg-num" scope="col"><button class="isg-table__sort" type="button">픽률<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button class="isg-metric-btn" type="button" aria-label="픽률 설명" aria-describedby="tip-5"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg></button><span class="isg-metric-desc isg-float l-desc" id="tip-5" role="tooltip">전투 100판에 이 브롤러가 나온 횟수예요.</span></th>
+            <th class="isg-col-num isg-num l-pick" scope="col"><button class="isg-table__sort" type="button">픽률<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button class="isg-metric-btn" type="button" aria-label="픽률 설명" aria-describedby="tip-5"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg></button><span class="isg-metric-desc isg-float l-desc" id="tip-5" role="tooltip">전투 100판에 이 브롤러가 나온 횟수예요.</span></th>
             <th class="isg-col-wide isg-col-ban isg-num l-ban" scope="col"><button class="isg-table__sort" type="button">밴률<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button class="isg-metric-btn" type="button" aria-label="밴률 설명" aria-describedby="tip-6"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg></button><span class="isg-metric-desc isg-float l-desc" id="tip-6" role="tooltip">경쟁전에서 이 브롤러가 밴된 비율이에요.</span></th>
             <th class="isg-col-wide isg-col-star isg-num" scope="col"><button class="isg-table__sort" type="button">스타플레이어<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button class="isg-metric-btn" type="button" aria-label="스타플레이어 설명" aria-describedby="tip-7"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg></button><span class="isg-metric-desc isg-float l-desc" id="tip-7" role="tooltip">스타플레이어로 뽑힌 비율이에요.</span></th>
             <th class="isg-col-wide isg-num" scope="col"><button class="isg-table__sort" type="button">전투<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
@@ -64,15 +67,16 @@ body{margin:0}
               </td>
               <td><span class="isg-tier {{r.tierClass}}" role="img" aria-label="{{r.tierLabel}}">{{r.tier}}</span></td>
               <td class="isg-num"><span class="isg-table__strong">{{r.win}}</span></td>
-              <td class="isg-num">{{r.pick}}</td>
+              <td class="isg-num l-pick">{{r.pick}}</td>
               <td class="isg-col-wide isg-num l-ban">{{r.ban}}</td>
               <td class="isg-col-wide isg-num">{{r.star}}</td>
               <td class="isg-col-wide isg-num">{{r.games}}</td>
               <td class="isg-col-toggle"><button class="isg-table__toggle" type="button" aria-label="{{r.name}} 더 보기" aria-expanded="{{r.expanded}}" aria-controls="{{r.detailId}}"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></td>
             </tr>
             <tr class="isg-table__detail" id="{{r.detailId}}" hidden="{{r.collapsed}}">
-              <td colspan="5">
+              <td colspan="{{span}}">
                 <dl class="isg-table__dl">
+                  <div class="l-pick-detail"><dt class="l-help">픽률<button class="isg-metric-btn" type="button" aria-label="픽률 설명" aria-describedby="tip-9"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg></button><span class="isg-metric-desc isg-float l-desc l-desc--start" id="tip-9" role="tooltip">전투 100판에 이 브롤러가 나온 횟수예요.</span></dt><dd>{{r.pick}}</dd></div>
                   <div class="l-ban"><dt class="l-help">밴률<button class="isg-metric-btn" type="button" aria-label="밴률 설명" aria-describedby="tip-8"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg></button><span class="isg-metric-desc isg-float l-desc l-desc--start" id="tip-8" role="tooltip">경쟁전에서 이 브롤러가 밴된 비율이에요.</span></dt><dd>{{r.ban}}</dd></div>
                   <div><dt>전투</dt><dd>{{r.games}}</dd></div>
                   <div class="isg-table__dl-full"><dt>상대하기 어려운 브롤러</dt><dd>
@@ -111,12 +115,26 @@ body{margin:0}
       <p class="isg-state__msg" role="status">통계를 준비하고 있어요</p>
     </div></div>
     </sc-if>
+    <sc-if value="{{failed}}" hint-placeholder-val="{{false}}">
+    <div class="isg-card"><div class="isg-state" data-type="error">
+      <img class="isg-state__pin" src="/_blob/28186d2be722ca8192c36da2814e8242" alt="">
+      <p class="isg-state__msg" role="status">통계를 불러오지 못했어요</p>
+      <button class="isg-btn isg-btn--secondary" type="button">다시 시도</button>
+    </div></div>
+    </sc-if>
+    <sc-if value="{{offline}}" hint-placeholder-val="{{false}}">
+    <div class="isg-card"><div class="isg-state" data-type="offline">
+      <img class="isg-state__pin" src="/_blob/31dc634303430e75dd6b4ebf310c86f4" alt="">
+      <p class="isg-state__msg" role="status">인터넷에 연결되지 않았어요</p>
+      <button class="isg-btn isg-btn--secondary" type="button">다시 시도</button>
+    </div></div>
+    </sc-if>
   </div>
   </main>
   <dc-import name="AppGestureBarIos" hint-size="100%,34px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["normal","no-match","no-result","no-data","busy"],"default":"normal"},"open":{"editor":"enum","options":["none","tier","role","patch"],"default":"none"},"range":{"editor":"enum","options":["trophy","ranked"],"default":"trophy"},"$preview":{"width":402,"height":1164}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["normal","no-match","no-result","no-data","busy","failed","offline"],"default":"normal"},"open":{"editor":"enum","options":["none","tier","role","patch"],"default":"none"},"range":{"editor":"enum","options":["trophy","ranked"],"default":"trophy"},"pick":{"editor":"enum","options":["shown","hidden"],"default":"shown"},"$preview":{"width":402,"height":1164}}'>
 class Component extends DCLogic {
   renderVals() {
     return { ...this.screenVals(), ...this.appVals() };
@@ -135,11 +153,12 @@ class Component extends DCLogic {
   screenVals() {
     // 예시 데이터: 와이어프레임 Meta 보드와 같다. 첫 행(콜트)만 펼친 상태로 그린다.
     // state: normal(표) · no-match(이름 칸 '가나다' 로 0건, 이름 거르기 문구 + 검색어 지우기) · no-result(이름 칸이 빈 채 필터로 0건, 해당 조건 문구 + 초기화)
-    //        · no-data(통계 준비 중) · busy(필터를 바꾸는 중, 표 aria-busy). 이름 칸에 글자가 있으면 원인은 이름이다(디자인 시스템 StateView, 2026-12-07 점검 F13)
+    //        · no-data(통계 준비 중) · busy(필터를 바꾸는 중, 표 aria-busy) · failed(통계를 받지 못함) · offline(연결 없음). 이름 칸에 글자가 있으면 원인은 이름이다(디자인 시스템 StateView, 2026-12-07 점검 F13)
     const state = this.props.state ?? 'normal';
     // range: trophy 트로피 1,000+(기본, 밴률 열 · 줄 없음) · ranked 마스터+(밴률 열 · 펼친 줄 첫 항목, 결정 기록 70장).
     // 밴률은 와이어프레임 SPEC 6장의 예시 값이다(승률 · 픽률과 같은 구간의 실제 값이 아니다).
     const range = this.props.range ?? 'trophy';
+    // pick: 표의 픽률 열. shown 열로 · hidden 펼친 내용의 첫 항목으로(폭이 좁거나 글자를 키운 기기)
     // 이름·희귀도·역할·번호는 서비스 값이다(imstargg.com/brawlers, 2026-12-05). 그림은 CDN 에서 받은 파일이다.
     const ids = { '쉘리': '16000000', '콜트': '16000001', '불': '16000002', '브록': '16000003', '스파이크': '16000005', '엘 프리모': '16000010',
       '모티스': '16000011', '크로우': '16000012', '파이퍼': '16000015', '팸': '16000016', '대릴': '16000018', '프랭크': '16000020', '틱': '16000022',
@@ -162,6 +181,8 @@ class Component extends DCLogic {
       tierOpen: open === 'tier' ? 'true' : 'false', tierClosed: open !== 'tier', roleOpen: open === 'role' ? 'true' : 'false', roleClosed: open !== 'role', patchOpen: open === 'patch' ? 'true' : 'false', patchClosed: open !== 'patch',
       theme: this.props.theme ?? 'light',
       range: range,
+      pick: this.props.pick ?? 'shown',
+      span: this.props.pick === 'hidden' ? 4 : 5, // 펼친 줄이 덮는 열의 수
       rangeLabel: range === 'ranked' ? '마스터+' : '트로피 1,000+',
       rangeIcon: (this.props.range ?? 'trophy') === 'ranked' ? '/_blob/2447d5d9ec258c9bfe1b3a101058aeb7' : '/_blob/f50c798cd61b03670820b1e49add0b3c',
       showTable: state === 'normal' || state === 'busy',
@@ -169,7 +190,9 @@ class Component extends DCLogic {
       noMatch: state === 'no-match',
       noResult: state === 'no-result',
       noData: state === 'no-data',
-      showMeta: state !== 'no-data',
+      failed: state === 'failed',
+      offline: state === 'offline',
+      showMeta: !['no-data', 'failed', 'offline'].includes(state),
       nameValue: state === 'no-match' ? '가나다' : '',
       rows: [
         row(1, '콜트', '대미지 딜러', 'rare', 'S', '55.8%', '9.4%', '120,640', ['불', '대릴', '엘 프리모'], '4.1%', '18.2%'),

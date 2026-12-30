@@ -38,10 +38,6 @@ const HEAD_ONLY = "카드의 내용이 화면마다 달라 머리만 견준다. 
 
 const ANCHORED = "셀렉트의 목록과 지표 설명이 뜨는 바탕이다. 내용이 든 창은 그 부품의 견본에서 견준다";
 
-const NO_KEYS = "시안의 지표 카드에는 모두 값이 있다";
-
-const NOT_WAITING = "시안의 불러오는 화면은 이기는 법에서 끝난다";
-
 const HERO_TONE = "앱은 색 면을 svg 로, 시안은 가짜 요소로 칠한다. 색 면 · 초상 · 버튼의 자리는 parts.spec.ts 가 견준다";
 
 const MAP_TONE = "앱은 색 면을 svg 로, 시안은 가짜 요소로 칠한다. 색 면과 나머지 그림 · 바탕의 자리는 parts.spec.ts 가 견준다";
@@ -110,11 +106,11 @@ export const PLACES: Record<string, Place> = {
   "icon/chevron-right": { board: "AppSearch?state=tag", at: ".l-go > svg" },
   "icon/chevrons-up-down": { board: "AppClub", at: ".isg-table__sort-idle" },
   "icon/circle-alert": { board: "AppPlayerNotFound?state=failed", at: '[role="status"] > svg' },
-  "icon/circle-dashed": { none: NO_KEYS },
+  "icon/circle-dashed": { board: "AppBrawler?state=insufficient", at: ".isg-keycard__state > svg" },
   "icon/circle-question-mark": { board: "AppBrawler", at: ".isg-metric-btn > svg" },
   "icon/copy": { board: "AppClub", at: ".isg-profile__tagline svg" },
   "icon/flame": { board: "AppPlayer", at: '.l-stat > .l-ico:has(path[d^="M8.5"])' },
-  "icon/hourglass": { none: NO_KEYS },
+  "icon/hourglass": { board: "AppBrawler?state=preparing", at: ".isg-keycard__state > svg" },
   "icon/info": { board: "AppBrawler", at: ".isg-hero__title > .isg-btn > svg" },
   "icon/loader-circle": { board: "AppPlayerNotFound?state=running", at: '[aria-busy="true"] > svg' },
   "icon/refresh-cw": { board: "AppClub", at: ".isg-refresh svg" },
@@ -175,7 +171,7 @@ export const PLACES: Record<string, Place> = {
   "game-image/tint": { none: "시안에서 고른 칸은 그림이 없는 '전체' 다" },
 
   "game-text/name": { board: "AppBrawler", at: ".isg-hero__name", skip: { box: "앱은 외곽선이 차지할 폭을 정수로 올린다", weight: ONE_WEIGHT } },
-  "game-text/name-long": { none: "시안의 이름은 줄이지 않아도 들어간다. 줄어드는 것은 폭 360 의 머리다" },
+  "game-text/name-long": { none: "시안의 폭 412 에서는 제 크기로 든다. 폭 360 의 머리를 parts.spec.ts 가 견준다" },
   "game-text/band": { board: "AppMaps", at: '.isg-mode--band > .label:text-is("젬그랩")', skip: { box: "시안의 이름은 띠에 남는 폭을 다 쓴다", weight: ONE_WEIGHT } },
   "game-text/band-long": { none: "시안의 폭 412 에서는 다 들어간다. 줄어드는 것은 폭 360 의 이벤트 카드다" },
 
@@ -262,7 +258,7 @@ export const PLACES: Record<string, Place> = {
   "state-view/error": { board: "AppPlayer?listState=error", at: ".isg-state" },
   "state-view/empty": { board: "AppPlayer?listState=empty", at: ".isg-state" },
   "state-view/no-result": { board: "AppMeta?state=no-match", at: ".isg-state" },
-  "state-view/insufficient": { none: "앱 시안의 통계에는 모두 데이터가 넉넉하다" },
+  "state-view/insufficient": { board: "AppBrawler?state=insufficient", at: ".isg-state" },
   "state-view/preparing": { board: "AppMeta?state=no-data", at: ".isg-state" },
   "state-view/unsupported": { board: "AppMap?kind=unsupported", at: ".isg-state" },
 
@@ -280,8 +276,8 @@ export const PLACES: Record<string, Place> = {
   "table/brawler-row": row("AppMeta", ':has-text("콜트")'),
   "table/brawler-detail": { board: "AppMeta?range=ranked", at: ".isg-table__detail > td", press: "콜트 더 보기", find: "row-detail", skip: { fills: ROW_FILLS } },
   "table/brawlers": { none: "머리와 줄을 붙이고, 시안의 줄에 없는 긴 이름과 가장 긴 승률을 둔다" },
-  "table/brawler-narrow": { none: "시안의 폭에는 픽률의 열이 늘 든다" },
-  "table/brawler-narrow-detail": { none: "위와 같다. 픽률이 첫 항목이다", press: "콜트 더 보기", find: "row-detail" },
+  "table/brawler-narrow": { ...row("AppMeta?pick=hidden", ':has-text("콜트")'), inside: "> * > :nth-child(2)" },
+  "table/brawler-narrow-detail": { board: "AppMeta?range=ranked&pick=hidden", at: ".isg-table__detail > td", press: "콜트 더 보기", find: "row-detail", skip: { fills: ROW_FILLS } },
   "table/brawler-long-enemies": { none: "시안의 상대는 이름이 짧아 한 줄이다. 두 줄로 꺾여도 누르는 범위가 겹치지 않는다" },
   "table/brawler-waiting": { board: "AppLoadingMeta", at: ".isg-table__row:nth-child(1)", inside: "> * > * > * > *" },
   "table/owned-head": head("AppPlayerBrawlers"),
@@ -408,26 +404,27 @@ export const PLACES: Record<string, Place> = {
 
   "brawler-hero/colt": { board: "AppBrawler", at: ".isg-hero__card", skip: { fills: HERO_TONE, marks: HERO_TONE, weight: ONE_WEIGHT } },
   "brawler-hero/ultra": { none: "시안에 울트라 전설 브롤러가 없다" },
-  "brawler-hero/long": { none: "시안의 이름은 줄이지 않아도 들어간다. 줄어드는 것은 폭 360 의 머리다" },
-  "brawler-hero/waiting": { none: "시안은 이름을 아는 채로 기다린다" },
+  "brawler-hero/long": { board: "AppBrawler?who=long", at: ".isg-hero__card", skip: { fills: HERO_TONE, marks: HERO_TONE, weight: ONE_WEIGHT } },
+  "brawler-hero/waiting": { board: "AppLoadingBrawler?who=unknown", at: ".isg-hero__card", skip: { fills: HERO_TONE, marks: HERO_TONE } },
   "key-card/trophy": { board: "AppBrawler", at: ".isg-keycard" },
   "key-card/ranked": { board: "AppBrawler?range=ranked", at: ".isg-keycard" },
   "key-card/waiting": { board: "AppLoadingBrawler", at: ".isg-keycard", skip: { fills: "전투 수의 덩어리만 앱의 다른 글 자리처럼 12 로 낮다. 나머지는 parts.spec.ts 가 견준다" } },
-  "key-card/insufficient": { none: NO_KEYS },
-  "key-card/preparing": { none: NO_KEYS },
-  "key-card/failed": { none: NO_KEYS },
+  "key-card/insufficient": { board: "AppBrawler?state=insufficient", at: ".isg-keycard" },
+  "key-card/preparing": { board: "AppBrawler?state=preparing", at: ".isg-keycard" },
+  "key-card/failed": { board: "AppBrawler?state=failed", at: ".isg-keycard" },
   "matchups/enemy": { board: "AppBrawler", at: ".l-mcard", skip: { fills: ROW_FILLS } },
   "matchups/trio": { board: "AppBrawler?combo=three", at: '.l-combo[data-c="three"] > .l-mcard', skip: { fills: ROW_FILLS } },
   // 덩어리는 parts.spec.ts 가 줄마다 견준다
   "matchups/waiting": { board: "AppLoadingBrawler", at: ".l-mcard", skip: { fills: ROW_FILLS } },
-  "matchups/insufficient": { none: "시안의 상대와 조합은 모두 다섯 줄이 넘는다" },
-  "matchup-dialog/trio": { none: "시안은 상대의 창뿐이다", press: "전체 보기", find: "dialog" },
+  "matchups/insufficient": { board: "AppBrawler?state=insufficient", at: ".l-mcard" },
+  "matchup-dialog/trio": { board: "AppMatchups?kind=trio", at: ".isg-dialog", press: "전체 보기", find: "dialog", skip: { fills: ROW_FILLS, weight: "시안의 초상 아래 이름은 600 이고 앱은 보통 굵기다" } },
   "best-events/trophy": { board: "AppBrawler", at: "#maps", skip: { fills: ROW_FILLS } },
   "best-events/ranked": { board: "AppBrawler?range=ranked", at: "#maps", skip: { fills: ROW_FILLS } },
-  "best-events/more": { none: "시안의 이벤트는 셋까지다. 이름이 긴 모드를 함께 본다", press: "이벤트 2개 더 보기" },
-  "best-events/waiting": { none: NOT_WAITING },
+  "best-events/more": { board: "AppBrawler?events=open", at: "#maps", press: "이벤트 2개 더 보기", skip: { fills: ROW_FILLS } },
+  // 시안은 패치도 받는 중이라 칩이 없다. 표와 더 보기의 자리를 견주고, 덩어리는 parts.spec.ts 가 줄마다 견준다
+  "best-events/waiting": { board: "AppLoadingBrawler?rest=shown", at: "#maps > [aria-busy]", inside: '[data-testid="waiting-events"]', skip: { fills: ROW_FILLS } },
   "build/colt": { board: "AppBrawler", at: "#build" },
-  "build/waiting": { none: NOT_WAITING },
+  "build/waiting": { board: "AppLoadingBrawler?rest=shown", at: "#build" },
   "top-ranking/open": { board: "AppBrawler", at: "#ranking", press: "콜트 랭킹 TOP 5", skip: { fills: ROW_FILLS } },
 
   "trophy-distribution/middle": { board: "AppClub?view=dist", at: ".l-view-dist", skip: { fills: "시안의 점선은 가짜 요소라 재지 않는다" } },

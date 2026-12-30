@@ -11,6 +11,11 @@
 .l-page:has(.l-toc) .isg-table th { position: relative; top: auto; }
 .l-page:has(.l-toc) section[id] { scroll-margin-top: calc(var(--table-sticky-top) + var(--touch-min) + var(--space-8)); }
 
+/* 브롤러 머리의 긴 이름(결정 기록 103장, 답을 기다린다): 이름 칸보다 길면 글자를 13 까지 줄여 온전히 보이고, 그래도 넘칠 때만 줄임표다. 글자 폭(글자 크기의 배수)은 보드가 --name-em 으로 준다.
+   이름 칸은 카드에서 색 면과 여백, 정보 버튼(44)과 그 앞의 틈을 뺀 것이다. 버튼이 늦게 와도 이름의 크기가 바뀌지 않는다. */
+.l-hero-fit .isg-hero__card { container-type: inline-size; }
+.l-hero-fit .isg-hero__name { font-size: clamp(13px, calc((100cqw - var(--hero-art) - var(--hero-cut) - var(--space-4) - var(--space-12) - var(--space-2) - var(--touch-min)) / var(--name-em)), var(--fs-name)); }
+
 /* 전투 행(디자인 시스템에 없는 조립): 줄 어디를 눌러도 펼친다. 버튼은 그대로 하나이고 누르는 범위만 줄 전체다. */
 .l-battle__row { position: relative; }
 .l-battle__row > .isg-table__toggle::after { content: ""; position: absolute; inset: 0; cursor: pointer; }

@@ -41,7 +41,7 @@ const TRIOS: readonly MatchupRow[] = [
   rowOf([MELODIE, fighter(16000107, "노리", "LEGENDARY")], 0.688, 1_536),
   rowOf([LOU, VINCE], 0.681, 303),
   // 초상 아래의 이름이 긴 둘
-  rowOf([fighter(16000009, "다이너마이크", "SUPER_RARE"), fighter(16000010, "엘 프리모", "RARE")], 0.612, 1_234_567),
+  rowOf([fighter(16000009, "다이너마이크", "SUPER_RARE"), fighter(16000010, "엘 프리모", "RARE")], 0.612, 1_204),
 ];
 
 const ENEMY_COLUMNS = matchupColumns("상대", "승률", enemyWinRateDescription("콜트"));
