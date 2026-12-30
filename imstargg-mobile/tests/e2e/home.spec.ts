@@ -78,8 +78,8 @@ test("둘 다 받지 못하면 머리와 하단만 있고 하단이 화면 끝�
   await page.route("**/v1/**", (route) => route.fulfill({ status: 404 }));
   await page.goto("/");
   await expect(page.getByRole("heading")).toHaveText([TITLE]);
-  await expect(page.getByRole("button")).toHaveText(["태그 찾는 법"]);
-  await expect(page.getByRole("link")).toHaveText(["브롤러", "이벤트", "랭킹", "#태그 또는 이름", "검색", "이용약관", "개인정보처리방침", "Supercell's Fan Content Policy"]);
+  await expect(page.getByRole("button")).toHaveText(["태그 찾는 법", "의견 보내기"]);
+  await expect(page.getByRole("link")).toHaveText(["브롤러", "이벤트", "랭킹", "#태그 또는 이름", "검색", "소개", "이용약관", "개인정보처리방침", "Supercell's Fan Content Policy"]);
   expect((await edges(footerOf(page))).bottom).toBe(page.viewportSize()!.height);
 });
 

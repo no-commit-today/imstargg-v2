@@ -5,12 +5,14 @@ import { searchGroupEmptyText, searchGroupFailedText } from "@/features/search/g
 import type { RecentEntry } from "@/lib/recentEntry";
 import { Card, FoldCard } from "~/ds/Card";
 import { colors } from "~/ds/tokens";
+import { FeedbackLink } from "~/features/feedback/FeedbackLink";
 import { UpdateScreen } from "~/features/root/UpdateScreen";
 import { Footer } from "~/features/screen/Footer";
 import { ScreenFailure } from "~/features/screen/ScreenFailure";
 import { ScreenList } from "~/features/screen/ScreenList";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
 import { ScreenSections } from "~/features/screen/ScreenSections";
+import { AboutScreen } from "~/screens/about/AboutScreen";
 import { ClubDetail } from "~/screens/club/ClubDetail";
 import { recentGroup, waitingGroups, type PanelGroup, type PanelRow } from "~/screens/search/panelGroups";
 import { SearchHead } from "~/screens/search/SearchHead";
@@ -154,7 +156,8 @@ const Recents = ({ recents }: { recents: readonly RecentEntry[] }) => (
 
 /** 여백 없이 화면 전체에 하나만 놓는 견본. 주소는 `/screen/<이름>`, testID 는 `screen/<이름>` 이다. */
 export const SCREENS: Record<string, ReactNode> = {
-  home: <ScreenScroll menu={null} variant="home" footer={<Footer />} />,
+  home: <ScreenScroll menu={null} variant="home" footer={<Footer feedback={<FeedbackLink />} />} />,
+  about: <AboutScreen />,
   search: <Recents recents={RECENTS} />,
   "search-empty": <Recents recents={[]} />,
   "search-preview": <Search value="콜트" panel={<SearchPanel groups={PREVIEW} onPick={ignore} />} />,

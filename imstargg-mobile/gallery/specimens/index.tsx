@@ -32,6 +32,7 @@ import { TextArea } from "~/ds/TextArea";
 import { TierBadge } from "~/ds/TierBadge";
 import { colors, space, surfaceColors, tierColors } from "~/ds/tokens";
 import { TOUCH_MIN } from "~/ds/touch";
+import { FeedbackButton, FeedbackLink } from "~/features/feedback/FeedbackLink";
 import { Footer } from "~/features/screen/Footer";
 import { StatsFilterBar } from "~/features/stats-filter/StatsFilterBar";
 import { StatsMetaLine, WaitingStatsMetaLine } from "~/features/stats-meta/StatsMetaLine";
@@ -783,8 +784,9 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
   },
   footer: {
     // 띠는 화면 끝까지 뻗는다
-    all: <View style={{ alignSelf: "stretch", marginHorizontal: -space[16] }}><Footer /></View>,
+    all: <View style={{ alignSelf: "stretch", marginHorizontal: -space[16] }}><Footer feedback={<FeedbackLink />} /></View>,
   },
+  feedback: { empty: <FeedbackButton /> },
   table: TABLES,
   dialog: {
     table: <OpeningDialog label="전체 보기" title="콜트에게 어려운 상대" table>{ENEMY_TABLE}</OpeningDialog>,

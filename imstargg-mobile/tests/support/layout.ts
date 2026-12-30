@@ -129,6 +129,7 @@ type Fiber = { tag: number; return: Fiber | null; memoizedProps: { hitSlop?: num
  * 안드로이드의 규칙(TouchTargetHelper)대로 셈한다: 넘친 것을 자르는 조상의 밖은 닿지 않고, 겹치면 위에 그린 것이 받는다.
  * 위에 그린 것은 zIndex 가 크거나, 같으면 뒤에 오는 것이다. 덮이고 남은 자리에서는 짧은 변이 가장 긴 네모를 낸다.
  * 더 밀어야 다 보이는 것과 창이 덮은 뒤 화면(aria-hidden)은 내지 않는다. 밀 수 없는데 잘린 것은 잘린 크기로 낸다.
+ * 글 속의 링크는 줄의 높이 그대로라 내지 않는다(design-system 의 README).
  * 글꼴을 기다리지 않는다. 화면을 막 열었으면 `overflowing` 뒤에 부른다.
  */
 export function touchTargets(): { name: string; left: number; top: number; right: number; bottom: number; width: number; height: number }[] {
@@ -148,7 +149,7 @@ export function touchTargets(): { name: string; left: number; top: number; right
     const shown = el.getBoundingClientRect();
     const slop = slopOf(el);
     const area = { left: shown.left - slop("left"), top: shown.top - slop("top"), right: shown.right + slop("right"), bottom: shown.bottom + slop("bottom") };
-    let skipped = shown.bottom < -1000 || !!el.closest('[aria-hidden="true"]'); // 화면 밖으로 치운 것과 덮인 것
+    let skipped = shown.bottom < -1000 || !!el.closest('[aria-hidden="true"]') || getComputedStyle(el).display === "inline"; // 화면 밖으로 치운 것 · 덮인 것 · 글 속의 링크
     for (let up = el.parentElement; up; up = up.parentElement) {
       const { overflowX, overflowY } = getComputedStyle(up);
       if (overflowX === "visible") continue;

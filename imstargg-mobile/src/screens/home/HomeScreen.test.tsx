@@ -69,7 +69,7 @@ test("머리 · 진행 중 · 티어 상위 · 하단의 차례로 읽힌다", a
     ...["브롤스타즈 전적 · 브롤러 통계", "통합 검색", "검색", "태그 찾는 법"],
     ...[EVENTS, "이벤트 전체", ...MAPS],
     ...[TOPS, "브롤러 전체", ...TOP_NAMES],
-    ...["이용약관", "개인정보처리방침", "Supercell's Fan Content Policy"],
+    ...["소개", "이용약관", "개인정보처리방침", "의견 보내기", "Supercell's Fan Content Policy"],
   ]);
 });
 
@@ -102,7 +102,7 @@ test("받는 동안 제목과 전체 버튼은 진짜이고 카드는 읽히지 
     await fireEvent.press(screen.getByRole("link", { name: more }));
     expect(mockNavigate).toHaveBeenLastCalledWith(href);
   }
-  expect(read(["link"])).toEqual(["브롤러", "이벤트", "랭킹", "통합 검색", "검색", "이벤트 전체", "브롤러 전체", "이용약관", "개인정보처리방침", "Supercell's Fan Content Policy"]);
+  expect(read(["link"])).toEqual(["브롤러", "이벤트", "랭킹", "통합 검색", "검색", "이벤트 전체", "브롤러 전체", "소개", "이용약관", "개인정보처리방침", "Supercell's Fan Content Policy"]);
 });
 
 test.each([
@@ -139,7 +139,7 @@ test("연결이 없으면 카드 하나로 알리고 검색 칸은 눌린다", a
     ...["브롤러", "이벤트", "랭킹"],
     ...["브롤스타즈 전적 · 브롤러 통계", "통합 검색", "검색", "태그 찾는 법"],
     "다시 시도",
-    ...["이용약관", "개인정보처리방침", "Supercell's Fan Content Policy"],
+    ...["소개", "이용약관", "개인정보처리방침", "의견 보내기", "Supercell's Fan Content Policy"],
   ]);
   await fireEvent.press(screen.getByRole("link", { name: "통합 검색" }));
   expect(mockNavigate.mock.calls).toEqual([["/search"]]);
@@ -206,4 +206,10 @@ test("새 패치가 등록되면 그 통계가 올 때까지 앞 패치의 카�
   await act(async () => answer(Response.json({ content: [] })));
   await pass(100);
   expect(heading(TOPS)).toBeNull();
+});
+
+test("하단에서 의견 보내기를 연다", async () => {
+  await open();
+  await fireEvent.press(screen.getByRole("button", { name: "의견 보내기" }));
+  expect(within(screen.getByTestId("dialog")).getByRole("heading", { name: "의견 보내기" })).toBeOnTheScreen();
 });

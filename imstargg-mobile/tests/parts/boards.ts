@@ -312,7 +312,8 @@ export const PLACES: Record<string, Place> = {
   "table/average-rank-waiting": { none: "시안의 불러오는 이벤트는 결과형뿐이다" },
 
   // 고지 글은 parts.spec.ts 가 따로 견준다
-  "footer/all": { none: "링크 사이는 운영 웹을 따르고, 소개와 의견 보내기는 갈 곳이 생길 때 넣는다" },
+  "footer/all": { none: "링크 사이는 운영 웹을 따른다" },
+  "feedback/empty": { none: "앱 시안에 의견을 적는 창이 없다", press: "의견 보내기", find: "dialog" },
 
   // 창의 자리와 면은 parts.spec.ts 가 따로 잰다
   "dialog/table": { board: "AppMatchups", at: ".isg-dialog", press: "전체 보기", find: "dialog", skip: { fills: ROW_FILLS } },
@@ -438,6 +439,8 @@ export const PLACES: Record<string, Place> = {
   "tag-copy/idle": { board: "AppPlayer", at: ".isg-profile__tagline > .isg-btn" },
 
   "screen/home": { board: "AppHome", at: ".isg-header", find: "header" },
+  // 글과 버튼의 자리는 parts.spec.ts 가 따로 견준다
+  "screen/about": { board: "AppAbout", at: ".isg-header", find: "header" },
   // 최근 검색의 줄은 parts.spec.ts 가 따로 견준다. 이벤트의 글과 초상 · 모드 칸의 색이 시안과 다르다
   "screen/search": { board: "AppSearchRecent", at: ".isg-header", find: "header" },
   "screen/search-empty": { board: "AppSearch?state=recent-empty", at: ".isg-searchdrop", find: "search-panel" },

@@ -1,3 +1,5 @@
+import { useRouter } from "expo-router";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { routes } from "@/lib/routes";
@@ -7,27 +9,29 @@ import { SMALL_LINK_HEIGHT, SmallLink } from "~/ds/SmallLink";
 import { Text } from "~/ds/Text";
 import { colors, space } from "~/ds/tokens";
 import { TOUCH_MIN } from "~/ds/touch";
-import { openLink, WEB_ORIGIN } from "~/platform/openLink";
+import { FAN_CONTENT_POLICY, openLink, WEB_ORIGIN } from "~/platform/openLink";
 
 const POLICY = "Supercell's Fan Content Policy";
-const POLICY_URL = "https://www.supercell.com/fan-content-policy";
 
-/** 홈과 소개의 끝. 바탕을 제스처 막대의 자리까지 칠한다. */
-export function Footer() {
+/** 홈과 소개의 끝. 바탕을 제스처 막대의 자리까지 칠한다. `feedback` 은 마지막 링크 자리에 놓는 의견 보내기다. */
+export function Footer({ feedback }: { feedback: ReactNode }) {
+  const router = useRouter();
   const { bottom } = useSafeAreaInsets();
   return (
     <View testID="footer" style={[styles.footer, { paddingBottom: Math.max(bottom, LINK_ROOM) }]}>
       <Gutter style={styles.content}>
         <View style={styles.links}>
+          <SmallLink first spaced onPress={() => router.navigate(routes.about())}>소개</SmallLink>
           <SmallLink spaced onPress={() => openLink(`${WEB_ORIGIN}${routes.terms()}`)}>이용약관</SmallLink>
           <SmallLink spaced onPress={() => openLink(`${WEB_ORIGIN}${routes.privacy()}`)}>개인정보처리방침</SmallLink>
+          {feedback}
         </View>
         <View style={styles.notice}>
           <Text type="caption" color="ink-3">{`${siteConfig.name}는 Supercell과 무관한 비공식 팬 앱입니다.`}</Text>
           <Text type="caption" color="ink-3">
             {`This content is not affiliated with, endorsed, sponsored, or specifically approved by Supercell and Supercell is not responsible for it. For more information see ${POLICY}.`}
           </Text>
-          <SmallLink onPress={() => openLink(POLICY_URL)}>{POLICY}</SmallLink>
+          <SmallLink onPress={() => openLink(FAN_CONTENT_POLICY)}>{POLICY}</SmallLink>
         </View>
       </Gutter>
     </View>

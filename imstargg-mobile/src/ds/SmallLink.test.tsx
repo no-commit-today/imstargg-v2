@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { createRef } from "react";
-import type { HostInstance } from "react-native";
+import { createRef, type ReactElement } from "react";
+import type { HostInstance, PressableProps } from "react-native";
 import { SMALL_LINK_HEIGHT, SmallLink } from "./SmallLink";
 import { colors } from "./tokens";
 
@@ -30,4 +30,16 @@ test("보이지 않는 칸은 44 이고, `spaced` 면 옆 링크와의 사이까
   expect(plain).toHaveStyle({ minHeight: SMALL_LINK_HEIGHT, alignSelf: "flex-start" });
   expect(plain).not.toHaveStyle({ paddingHorizontal: 12 });
   expect(spaced).toHaveStyle({ minHeight: SMALL_LINK_HEIGHT, paddingHorizontal: 12 });
+});
+
+// 최소 크기는 파일을 읽을 때 정해져 다시 읽는다
+test.each([["android", { top: 2, right: 0, bottom: 2, left: 4 }], ["ios", { left: 0 }]] as const)("%s 에서 줄의 첫 링크는 왼쪽 여백까지 눌린다", (os, slop) => {
+  jest.isolateModules(() => {
+    /* eslint-disable @typescript-eslint/no-require-imports */
+    jest.replaceProperty((require("react-native") as typeof import("react-native")).Platform, "OS", os);
+    const { SmallLink: Link } = require("./SmallLink") as typeof import("./SmallLink");
+    /* eslint-enable @typescript-eslint/no-require-imports */
+    const { props } = Link({ children: "소개", first: true, spaced: true, onPress: jest.fn() }) as ReactElement<PressableProps>;
+    expect(props.hitSlop).toEqual(slop);
+  });
 });

@@ -445,36 +445,62 @@ test("하단은 내용이 짧아도 화면 끝까지 닿고, 고지 글이 시�
   }
 });
 
+const FOOTER_LINKS = ["소개", "이용약관", "개인정보처리방침", "의견 보내기"];
+
 test("하단의 첫 링크는 내용의 시작선에 서고 링크 사이는 24 다", async ({ page }) => {
   for (const [screen, start] of [[412, 16], [800, 116]] as const) {
     await page.setViewportSize({ width: screen, height: 915 });
     await openSpecimen(page, "screen/home");
-    const [terms, privacy] = await Promise.all(["이용약관", "개인정보처리방침"].map((name) => page.getByText(name, { exact: true }).boundingBox()));
-    expect(terms!.x, `${screen}`).toBe(start);
-    expect(privacy!.x - (terms!.x + terms!.width), `${screen}`).toBeCloseTo(24);
+    const links = await Promise.all(FOOTER_LINKS.map((name) => boxOf(page.getByText(name, { exact: true }))));
+    expect(links[0]!.left, `${screen}`).toBe(start);
+    links.slice(1).forEach(({ left }, i) => expect(left - links[i]!.right, `${screen} · ${FOOTER_LINKS[i]} 뒤`).toBeCloseTo(24));
     expect(await page.getByTestId("footer").boundingBox(), `${screen}`).toMatchObject({ x: 0, width: screen });
   }
 });
 
 test("하단의 링크가 들지 않으면 다음 줄로 가고 누르는 범위가 48 이상이다", async ({ page }) => {
-  await page.setViewportSize({ width: 180, height: 915 });
-  await openSpecimen(page, "footer/all");
+  await page.setViewportSize({ width: 360, height: 915 });
+  await openSpecimen(page, "footer/all", "?font-scale=1.3");
   await page.evaluate(() => document.fonts.ready);
-  const [terms, privacy] = await Promise.all(["이용약관", "개인정보처리방침"].map((name) => boxOf(page.getByRole("link", { name }))));
-  expect(privacy!.left).toBe(terms!.left);
-  expect(privacy!.top).toBeGreaterThanOrEqual(terms!.bottom);
-  const targets = (await page.evaluate(touchTargets)).filter(({ name }) => ["이용약관", "개인정보처리방침"].includes(name));
-  expect(targets.map(({ height }) => height)).toEqual([48, 48]);
+  const links = await Promise.all(FOOTER_LINKS.map((name) => boxOf(page.getByText(name, { exact: true }))));
+  expect(links.map(({ top }) => top - links[0]!.top)).toEqual([0, 0, 0, 48]);
+  expect(links[3]!.left).toBe(links[0]!.left);
+  const targets = (await page.evaluate(touchTargets)).filter(({ name }) => FOOTER_LINKS.includes(name));
+  expect(targets.map(({ height }) => height)).toEqual([48, 48, 48, 48]);
 });
 
 test("하단의 링크는 아래 안전 영역이 0 인 기기에서도 누르는 범위가 48 이상이다", async ({ page, device }) => {
   await setInsets(device, 0);
   await openSpecimen(page, "screen/home");
   const targets = await page.evaluate(touchTargets);
-  for (const name of ["이용약관", "개인정보처리방침", "Supercell's Fan Content Policy"]) {
+  for (const name of [...FOOTER_LINKS, "Supercell's Fan Content Policy"]) {
     const { width, height } = targets.find((one) => one.name === name)!;
     expect.soft(Math.min(width, height), name).toBeGreaterThanOrEqual(48);
   }
+});
+
+test("소개의 제목 · 글 · 버튼이 시안과 같은 자리에 같은 모양으로 선다", async ({ page, context }) => {
+  const board = await context.newPage();
+  await openBoard(board, { board: "AppAbout", at: "article" });
+  await openSpecimen(page, "screen/about");
+  // 앱의 글은 낱말 가운데에서도 꺾인다. 줄마다 견주게 시안처럼 낱말에서만 꺾는다
+  await page.addStyleTag({ content: "* { word-break: keep-all }" });
+  const sectionOf = (title: string) => page.getByRole("heading", { name: title, exact: true }).locator("..");
+  for (const [at, one] of [
+    ["h1", page.getByRole("heading", { name: "소개", exact: true })],
+    ["article > div.l-stack-12", page.getByText("다음 판, 조금 더 이기고 싶다면").locator("..")],
+    ["[aria-labelledby='about-disclaimer']", sectionOf("면책 안내")],
+    ["[aria-labelledby='about-contact']", sectionOf("문의")],
+  ] as const) {
+    const design = await drawn(board.locator(at));
+    const mobile = await drawn(one);
+    expect(differences(await design.evaluate(measure), await mobile.evaluate(measure)), at).toEqual([]);
+    // 시안은 문서가, 앱은 본문이 밀린다
+    const [want, got] = await Promise.all([design.evaluate((el) => el.getBoundingClientRect().top + scrollY), mobile.evaluate((el) => el.getBoundingClientRect().top + el.closest('[data-testid="scroll"]')!.scrollTop)]);
+    expect(got, at).toBeCloseTo(want, 0);
+  }
+  const [contact, app] = [await boxOf(sectionOf("문의")), await boxOf(sectionOf("앱 정보"))];
+  expect(app.top - contact.bottom, "시안에 없는 절도 같은 사이로 선다").toBe(24);
 });
 
 test("켜진 메뉴를 다시 누르면 맨 위로 올라가고 헤더가 보인다", async ({ page }) => {

@@ -8,6 +8,7 @@ import { Card } from "~/ds/Card";
 import { Gutter } from "~/ds/Gutter";
 import { StateView } from "~/ds/StateView";
 import { space } from "~/ds/tokens";
+import { FeedbackLink } from "~/features/feedback/FeedbackLink";
 import { Footer } from "~/features/screen/Footer";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
 import { useIsOnline } from "~/platform/useIsOnline";
@@ -31,7 +32,7 @@ export function HomeScreen() {
   const eventCards = rotation ? rotation.length > 0 && <RotationRail rotation={rotation} /> : !offline && !failed && <RotationRailSkeleton />;
   const topCards = tops.data ? tops.data.length > 0 && <TopBrawlers tops={tops.data} /> : online && !tops.isError && <TopBrawlersSkeleton />;
   return (
-    <ScreenScroll menu={null} variant="home" head={<HomeHero />} onRefresh={() => client.invalidateQueries()} footer={<Footer />}>
+    <ScreenScroll menu={null} variant="home" head={<HomeHero />} onRefresh={() => client.invalidateQueries()} footer={<Footer feedback={<FeedbackLink />} />}>
       <Gutter style={styles.content}>
         {offline && !tops.data ? (
           <Card flush>
