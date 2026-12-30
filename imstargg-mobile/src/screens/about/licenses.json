@@ -230,6 +230,12 @@
       },
       {
         "names": [
+          "abort-controller"
+        ],
+        "notice": "Copyright (c) 2017 Toru Nagashima"
+      },
+      {
+        "names": [
           "bezier-easing"
         ],
         "notice": "Copyright (c) 2014 Gaëtan Renaudeau"

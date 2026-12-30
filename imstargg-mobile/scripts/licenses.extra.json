@@ -8,6 +8,7 @@
   {"license": "MIT", "names": ["Node.js util"], "notice": "Copyright Joyent, Inc. and other Node contributors.", "file": "scripts/licenses/MIT.txt", "from": "@react-native/js-polyfills/console.js"},
   {"license": "MIT", "names": ["Deno"], "notice": "Copyright 2018-2023 the Deno authors. All rights reserved. MIT license.", "file": "scripts/licenses/MIT.txt", "from": "@expo/metro-runtime/build/location/Location.native.js"},
   {"license": "MIT", "names": ["web-streams-polyfill"], "notice": "Copyright (c) 2024 Mattias Buelens\nCopyright (c) 2016 Diwank Singh Tomer", "file": "scripts/licenses/MIT.txt", "from": "https://github.com/MattiasBuelens/web-streams-polyfill/blob/v4.1.0/LICENSE"},
+  {"license": "MIT", "names": ["abort-controller"], "notice": "Copyright (c) 2017 Toru Nagashima", "file": "scripts/licenses/MIT.txt", "from": "react-native/src/private/webapis/dom/abort-api/AbortController.js"},
   {"license": "MIT", "names": ["bezier-easing"], "notice": "Copyright (c) 2014 Gaëtan Renaudeau", "file": "scripts/licenses/MIT.txt", "from": "https://github.com/gre/bezier-easing/blob/master/LICENSE"},
   {"license": "MIT", "names": ["regex-weburl.js"], "notice": "Copyright (c) 2010-2018 Diego Perini (http://www.iport.it)", "file": "scripts/licenses/MIT.txt", "from": "https://gist.github.com/dperini/729294"},
   {"license": "MIT", "names": ["culori"], "notice": "Copyright (c) 2018 Dan Burzo", "file": "scripts/licenses/MIT.txt", "from": "https://github.com/Evercoder/culori/blob/v4.0.1/LICENSE"},
