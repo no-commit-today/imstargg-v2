@@ -55,6 +55,8 @@ export const MAP_HERO: Record<string, ReactNode> = {
   "both-tags": <Hero shown={COMEBACK} stats={{ battles: 1_290_962, lastBattleAt: "2026-11-10T14:59:59Z", best: [rowOf(DYNAMIKE, 12.4), rowOf(FROG, 11.1), rowOf(AMBER, 10)] }} />,
   "no-image": <Hero shown={{ ...SURGE, event: { ...SURGE.event, mapImageUrl: null } }} stats={{ ...STATS, best: STATS.best.slice(0, 2) }} />,
   waiting: <Hero shown={SURGE} stats="waiting" />,
+  "rank-waiting": <Hero shown={FANTASY} stats="waiting" withBest={false} />,
+  unknown: <Hero shown={undefined} stats="waiting" tracked={false} withBest={false} />,
 };
 
 /** 누르면 펼쳐지는 줄. */

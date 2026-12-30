@@ -297,8 +297,8 @@ export const PLACES: Record<string, Place> = {
   "table/ranking-first": row("AppRanking", ":nth-child(1)"),
   "table/ranking-second": row("AppRanking", ":nth-child(2)"),
   "table/ranking-new": row("AppRanking", ":nth-child(11)"),
-  "table/ranking-club": { none: "시안의 랭킹은 플레이어다. 클럽의 트로피는 일곱 자리다" },
-  "table/ranking-club-narrow": { none: "위와 같다. 태그가 들지 않는 폭의 모습이다" },
+  "table/ranking-club": row("AppRanking?tab=clubs", ":nth-child(2)"),
+  "table/ranking-club-narrow": row("AppRanking?tab=clubs&tag=hidden", ":nth-child(2)"),
   "table/ranking-waiting": { board: "AppLoadingRanking", at: ".isg-table__row:nth-child(1)", inside: "> * > * > * > *" },
   "table/member-head": head("AppClub"),
   "table/member-row": row("AppClub", ':has-text("별빛토끼")'),
@@ -309,7 +309,7 @@ export const PLACES: Record<string, Place> = {
   "table/average-rank-head": head("AppMap?kind=rank"),
   "table/average-rank-first": row("AppMap?kind=rank", ":nth-child(1)"),
   "table/average-rank-narrow": { none: "시안의 폭에는 전투의 열이 늘 든다" },
-  "table/average-rank-waiting": { none: "시안의 불러오는 이벤트는 결과형뿐이다" },
+  "table/average-rank-waiting": { board: "AppLoadingMap?kind=rank", at: ".isg-table__row:nth-child(1)", inside: "> * > * > * > *" },
 
   // 고지 글은 parts.spec.ts 가 따로 견준다
   "footer/all": { none: "링크 사이는 운영 웹을 따른다" },
@@ -342,12 +342,14 @@ export const PLACES: Record<string, Place> = {
   "event-card/waiting": { board: "AppLoadingMaps", at: ".isg-event" },
 
   "map-hero/result": mapHero("AppMap"),
-  "map-hero/rank": { none: "시안에는 응답에 없는 전투 수가 있다. 그것만 다른지를 parts.spec.ts 가 본다" },
+  "map-hero/rank": mapHero("AppMap?kind=rank"),
   "map-hero/unsupported": mapHero("AppMap?kind=unsupported"),
   "map-hero/empty": mapHero("AppMap?kind=empty"),
   "map-hero/both-tags": { none: "시안에 없는 회색 모드와 가장 긴 값이다" },
   "map-hero/no-image": { none: "시안의 이벤트에는 모두 맵 그림이 있다" },
   "map-hero/waiting": mapHero("AppLoadingMap"),
+  "map-hero/rank-waiting": mapHero("AppLoadingMap?kind=rank"),
+  "map-hero/unknown": mapHero("AppLoadingMap?kind=unknown"),
 
   "search-result/brawler": row("AppSearch", ":has(.isg-tier)"),
   "search-result/event": { none: NO_SUCH_RESULT },

@@ -20,9 +20,10 @@ body{margin:0}
 <div class="l-page l-screen" data-platform="android" data-theme="{{theme}}" data-board="mobile">
   <div class="l-top"><dc-import name="AppTopBar" current="ranking" hint-size="100%,88px"></dc-import></div>
   <main class="l-grow">
-  <header class="isg-pagehead" data-shape="mobile"><div class="isg-pagehead__in"><div class="isg-pagehead__text"><h1 class="isg-page-title"><img class="isg-pagehead__icon" src="/_blob/e1b1e73918331f71fcaa48cf540cd271" alt="">트로피 랭킹</h1><p class="isg-pagehead__desc data">트로피가 가장 많은 플레이어 200명이에요</p></div><div class="isg-pagehead__art" aria-hidden="true"><img src="/_blob/e932e9828b9e8294848c9766e31056b4" alt="" style="--h: 104px"></div></div></header>
+  <header class="isg-pagehead" data-shape="mobile"><div class="isg-pagehead__in"><div class="isg-pagehead__text"><h1 class="isg-page-title"><img class="isg-pagehead__icon" src="/_blob/e1b1e73918331f71fcaa48cf540cd271" alt="">트로피 랭킹</h1><p class="isg-pagehead__desc data">{{desc}}</p></div><div class="isg-pagehead__art" aria-hidden="true"><img src="/_blob/e932e9828b9e8294848c9766e31056b4" alt="" style="--h: 104px"></div></div></header>
   <div class="l-main-mobile l-stack-12" style="padding-top: var(--space-12); padding-bottom: var(--space-32)">
-    <div class="isg-tabrow"><nav class="isg-tabs" data-shape="mobile" aria-label="랭킹 종류"><a class="isg-tabs__tab" href="#" aria-current="page"><span class="isg-tabs__name" data-label="플레이어">플레이어</span></a><a class="isg-tabs__tab" href="#"><span class="isg-tabs__name" data-label="클럽">클럽</span></a><a class="isg-tabs__tab" href="#"><span class="isg-tabs__name" data-label="브롤러별">브롤러별</span></a></nav><div class="isg-filterbar" data-shape="mobile" role="group" aria-label="거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">국가 </span><span class="isg-select__value">글로벌</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div></div>
+    <div class="isg-tabrow"><nav class="isg-tabs" data-shape="mobile" aria-label="랭킹 종류"><a class="isg-tabs__tab" href="#" aria-current="{{current.players}}"><span class="isg-tabs__name" data-label="플레이어">플레이어</span></a><a class="isg-tabs__tab" href="#" aria-current="{{current.clubs}}"><span class="isg-tabs__name" data-label="클럽">클럽</span></a><a class="isg-tabs__tab" href="#" aria-current="{{current.brawlers}}"><span class="isg-tabs__name" data-label="브롤러별">브롤러별</span></a></nav><sc-if value="{{beside}}" hint-placeholder-val="{{true}}"><div class="isg-filterbar" data-shape="mobile" role="group" aria-label="거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">국가 </span><span class="isg-select__value">글로벌</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div></sc-if></div>
+    <sc-if value="{{below}}" hint-placeholder-val="{{false}}"><div class="isg-filterbar" data-shape="mobile" role="group" aria-label="거르기"><button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="isg-sr">국가 </span><span class="isg-select__value">글로벌</span><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><span class="isg-skeleton l-wait-select" style="width: 88px; height: 36px"></span></div></sc-if>
     <div class="isg-table-wrap" aria-busy="true">
       <table class="isg-table isg-table--ranking" data-shape="mobile" aria-label="글로벌 플레이어 트로피 랭킹">
         <thead><tr><th class="isg-col-rank" scope="col">순위</th><th class="isg-col-name" scope="col">플레이어</th><th class="isg-col-count isg-num" scope="col">트로피</th><th class="isg-col-club isg-col-desktop" scope="col">클럽</th></tr></thead>
@@ -34,7 +35,7 @@ body{margin:0}
   <div class="l-gesture"><dc-import name="AppGestureBar" hint-size="100%,24px"></dc-import></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":412,"height":915}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"tab":{"editor":"enum","options":["players","brawlers"],"default":"players"},"$preview":{"width":412,"height":915}}'>
 class Component extends DCLogic {
   renderVals() {
     return { ...this.screenVals(), ...this.appVals() };
@@ -51,7 +52,13 @@ class Component extends DCLogic {
     };
   }
   screenVals() {
-    return { theme: this.props.theme ?? 'light' };
+    // tab: brawlers 는 주소로 바로 열어 브롤러 목록도 아직 없는 때다. 브롤러 셀렉트의 자리에 덩어리를 둔다(결정 기록 108장)
+    const below = this.props.tab === 'brawlers';
+    return {
+      theme: this.props.theme ?? 'light', beside: !below, below,
+      desc: below ? '브롤러마다 트로피가 가장 높은 플레이어 200명이에요' : '트로피가 가장 많은 플레이어 200명이에요',
+      current: { players: below ? undefined : 'page', brawlers: below ? 'page' : undefined }
+    };
   }
 }
 </script>

@@ -723,6 +723,41 @@ test("랭킹의 제목 · 탭 · 셀렉트 · 표가 시안과 같은 자리에 
   }
 });
 
+test("클럽 랭킹의 설명 · 탭 · 셀렉트 · 표가 시안과 같은 자리에 같은 모양으로 선다", async ({ page, context }) => {
+  const board = await context.newPage();
+  await openSpecimen(page, "screen/ranking");
+  await page.getByRole("tab", { name: "클럽" }).tap();
+  await drawn(page.getByTestId("scroll"));
+  for (const [at, mobile] of [
+    [".isg-pagehead__text", page.getByRole("heading", { name: "트로피 랭킹" }).locator("..")],
+    [".isg-tabs", page.getByRole("tablist")],
+    [".isg-select", page.getByRole("combobox")],
+    ["thead > tr", tableHead(page)],
+    ...[1, 2, 3, 4].map((rank) => [`.isg-table__row:nth-child(${rank})`, rankingRow(page, rank)] as const),
+  ] as const) {
+    const design = await openBoard(board, { board: "AppRanking?tab=clubs", at });
+    expect.soft(await mobile.boundingBox(), at).toEqual(await design.boundingBox());
+    const skip = at === "thead > tr" ? { fills: ROW_FILLS } : {};
+    expect.soft(differences(await design.evaluate(measure), await mobile.evaluate(measure), skip), at).toEqual([]);
+  }
+});
+
+test("국가가 탭 옆에 들지 않으면 시안처럼 탭 아래의 거르기 줄로 간다", async ({ page, context }) => {
+  const board = await context.newPage();
+  // 보드의 글자는 커지지 않으므로 1배에서 들지 않는 폭으로 견준다
+  for (const one of [page, board]) await one.setViewportSize({ width: 290, height: 915 });
+  await openSpecimen(page, "screen/ranking");
+  const design = await openBoard(board, { board: "AppRanking?country=below", at: ".isg-select" });
+  const country = page.getByRole("combobox");
+  expect(differences(await design.evaluate(measure), await country.evaluate(measure))).toEqual([]);
+  // 설명이 두 줄인 탭이 있는 폭이라 앱은 머리를 더 높게 잡는다. 탭에서부터 잰다
+  const below = async (select: Locator, tabs: Locator) => {
+    const [one, from] = [(await select.boundingBox())!, (await tabs.boundingBox())!];
+    return { x: one.x, y: one.y - from.y };
+  };
+  expect(await below(country, page.getByRole("tablist"))).toEqual(await below(design, board.locator(".isg-tabs")));
+});
+
 test("브롤러별 랭킹은 거르기 줄과 열린 목록의 자리가 시안과 같다", async ({ page, context }) => {
   const board = await context.newPage();
   await openSpecimen(page, "screen/ranking");
@@ -1180,15 +1215,10 @@ async function heroDifferences(page: Page, board: Page, name: string, id: string
 
 test("이벤트 머리의 색 면 · 그림 · 덩어리가 시안과 같은 자리다", async ({ page, context }) => {
   const board = await context.newPage();
-  for (const state of ["result", "unsupported", "empty", "waiting"]) {
+  for (const state of ["result", "rank", "unsupported", "empty", "waiting", "rank-waiting", "unknown"]) {
     const id = `map-hero/${state}`;
     expect.soft(await heroDifferences(page, board, placeOf(id)!.board, id), id).toEqual([]);
   }
-});
-
-test("순위형 이벤트의 머리는 전투 수만 시안과 다르다", async ({ page, context }) => {
-  const found = await heroDifferences(page, await context.newPage(), "AppMap?kind=rank", "map-hero/rank");
-  expect(found).toEqual(['texts[3] "205,968전투·2시간전".text: 시안 205,968전투·2시간전 · 앱 2시간전', expect.stringMatching(/^texts\[3\] "205,968전투·2시간전"\.width: /)]);
 });
 
 test("값이 와도 이벤트 머리의 높이가 같다", async ({ page }) => {
@@ -1197,6 +1227,7 @@ test("값이 와도 이벤트 머리의 높이가 같다", async ({ page }) => {
     await page.setViewportSize({ width, height: 915 });
     await openGallery(page, `/map-hero?font-scale=${scale}`);
     expect.soft(await heightOf(page, "map-hero/waiting"), `${width} · ${scale}배`).toBeCloseTo(await heightOf(page, "map-hero/result"), 0);
+    expect.soft(await heightOf(page, "map-hero/rank-waiting"), `${width} · ${scale}배 · 순위형`).toBeCloseTo(await heightOf(page, "map-hero/rank"), 0);
   }
 });
 
@@ -1219,6 +1250,15 @@ test("이벤트 머리의 글과 그림이 겹치거나 넘치지 않고 누르�
     expect.soft(targets, device).toHaveLength(8);
     expect.soft(targets.filter((target) => target.width < 48 || target.height < 48), device).toEqual([]);
   }
+});
+
+test("글자를 키운 좁은 화면의 이벤트 카드는 시안처럼 한 줄에 둘이다", async ({ page, context }) => {
+  const board = await context.newPage();
+  for (const one of [page, board]) await one.setViewportSize({ width: 360, height: 915 });
+  await openGallery(page, "/event-card?font-scale=1.3");
+  const design = await openBoard(board, { board: "AppMaps?columns=two", at: ".isg-event" });
+  const { width } = (await page.getByTestId("event-card/gem-grab").getByRole("link").boundingBox())!;
+  expect(width).toBeCloseTo((await design.boundingBox())!.width, 1);
 });
 
 // 칩은 흐름에서 뺀 것이라 overflowing 이 보지 않는다. 미리보기는 카드에서 멈추지만 기기는 칸의 폭까지 커져 8 만큼 잘린다
