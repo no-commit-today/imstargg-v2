@@ -50,7 +50,7 @@ const LONG_ENEMIES = [
 ];
 
 /** 화면처럼 폭과 배율로 픽률의 열을 정한다. */
-function Fitting({ busy, children }: { busy?: boolean; children: (showPickRate: boolean) => ReactNode }) {
+export function Fitting({ busy, children }: { busy?: boolean; children: (showPickRate: boolean) => ReactNode }) {
   const { width } = useWindowDimensions();
   return <Wide busy={busy}>{children(pickRateFits(width - space[16] * 2, useFontScale()))}</Wide>;
 }

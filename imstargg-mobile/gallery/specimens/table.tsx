@@ -10,6 +10,7 @@ import { MemberRow, WaitingRow } from "~/screens/club/MemberRow";
 import { ClubRankingRow, clubTagFits } from "~/screens/rankings/ClubRankingRow";
 import { LoadingRows as RankingLoadingRows } from "~/screens/rankings/LoadingRows";
 import { BRAWLER_TABLES } from "./brawlers";
+import { EVENT_TABLES } from "./event";
 import { CLUB } from "./heads";
 import { ENEMY_TABLES } from "./matchups";
 import { OWNED_TABLES } from "./ownedBrawlers";
@@ -36,6 +37,7 @@ export const TABLES = {
   ...BRAWLER_TABLES,
   ...ENEMY_TABLES,
   ...OWNED_TABLES,
+  ...EVENT_TABLES,
   "ranking-head": <Wide><TableHead columns={PLAYER_RANKING_COLUMNS} /></Wide>,
   "ranking-first": <Wide><PlayerRankingRow ranking={PLAYER_RANKINGS[0]!} onPress={ignore} /></Wide>,
   "ranking-second": <Wide><PlayerRankingRow ranking={PLAYER_RANKINGS[1]!} onPress={ignore} /></Wide>,

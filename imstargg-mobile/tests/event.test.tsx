@@ -15,6 +15,8 @@ import { goBack, openAt, press, wait } from "./setup/router";
 const [RESULT, BOTH, RANKED_ONLY, RANK, UNSUPPORTED] = [15001330, 15000007, 15000053, 15000959, 15000920];
 const [ROTATION, RANKED, PATCHES] = ["/v1/events/rotation", "/v1/events/ranked", "/v1/statistics/patches"];
 const detailOf = (id: number) => `/v1/events/${id}`;
+/** 결과형이 기본 조건에서 묻는 두 통계. */
+const resultsOf = (id: number) => [`eventId=${id}&`, ""].map((event) => `/v1/statistics/brawler/result?${event}tierRange=TROPHY_1000_PLUS&patchDate=2026-11-11`);
 const get = (path: string) => `GET ${path}`;
 /** 새로 등록될 패치. */
 const NEXT_PATCHES = { content: [{ patchDate: "2026-12-16", lastBattleAt: "2026-12-17T00:00:00Z" }, ...patches.content] };
@@ -155,11 +157,13 @@ describe("이벤트", () => {
     const detail = gate(() => Response.json(eventReplies(id)[detailOf(id)]));
     await open(id, { [detailOf(id)]: detail.reply });
     expect(heading(name)).toBeOnTheScreen();
-    // 종류를 알아 거르기도 바로 선다
+    // 종류를 알아 거르기도 바로 서고 통계도 묻는다
     expect(picked()).toHaveLength(2);
+    const asked = [detailOf(id), ROTATION, RANKED, PATCHES, ...resultsOf(id)].map(get);
+    expect(requestsOf(api)).toEqual(asked);
     await detail.open();
     expect(heading(name)).toBeOnTheScreen();
-    expect(requestsOf(api)).toEqual([detailOf(id), ROTATION, RANKED, PATCHES].map(get));
+    expect(requestsOf(api)).toEqual(asked);
   });
 
   test("상세만 받지 못해도 아는 이벤트면 보인다", async () => {

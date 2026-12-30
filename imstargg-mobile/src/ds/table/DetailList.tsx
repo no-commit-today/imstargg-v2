@@ -18,8 +18,9 @@ type DetailItem = {
 /** 펼친 줄에 보이는 숨은 열의 값. 한 줄에 둘씩 놓는다. */
 export function DetailList({ items }: { items: readonly DetailItem[] }) {
   const color = useValueColor();
+  const stacked = items.some(({ description }, i) => description && items[i + 2]?.description);
   return (
-    <View style={styles.list}>
+    <View style={[styles.list, stacked && styles.stacked]}>
       {items.map(({ term, description, full, value }, i) => (
         // 이름은 겹칠 수 있다
         <View key={i} collapsable={false} style={full ? styles.full : styles.half}>
@@ -36,6 +37,8 @@ export function DetailList({ items }: { items: readonly DetailItem[] }) {
 
 const styles = StyleSheet.create({
   list: { flexDirection: "row", flexWrap: "wrap", gap: space[8] },
+  // 물음표가 위아래로 이어지면 넓힌 누르는 범위가 겹치지 않게 벌린다
+  stacked: { rowGap: space[12] },
   // 한 줄에 셋은 들지 않고, 둘이 남는 폭을 똑같이 나눈다
   half: { flexBasis: "40%", flexGrow: 1 },
   full: { flexBasis: "100%" },

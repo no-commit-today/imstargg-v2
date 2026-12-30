@@ -1,11 +1,13 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import type { Brawler } from "@/domains/brawler/model";
 import type { BattleEvent } from "@/domains/event/model";
 import type { ResultStatsRow } from "@/domains/statistics/resultRows";
 import { MapHero, type HeroStats } from "~/screens/event/MapHero";
+import { ResultRow } from "~/screens/event/ResultRow";
 import type { ShownEvent } from "~/screens/event/useEvent";
 import { brawlerOf } from "./brawlerInfo";
+import { Fitting } from "./brawlers";
 import { minutesAgo } from "./heads";
 
 const CDN = "https://cdn.imstargg.com/event";
@@ -54,3 +56,26 @@ export const MAP_HERO: Record<string, ReactNode> = {
   "no-image": <Hero shown={{ ...SURGE, event: { ...SURGE.event, mapImageUrl: null } }} stats={{ ...STATS, best: STATS.best.slice(0, 2) }} />,
   waiting: <Hero shown={SURGE} stats="waiting" />,
 };
+
+/** 누르면 펼쳐지는 줄. */
+function Row({ showBan, showPickRate }: { showBan: boolean; showPickRate: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <ResultRow
+      row={{ ...rowOf(FROG, 4), winRate: 0.716, overallWinRate: 0.676, pickRate: 0.053, banRate: 0.62 }}
+      showBan={showBan}
+      showPickRate={showPickRate}
+      waiting={false}
+      last
+      open={open}
+      onToggle={() => setOpen(!open)}
+      onPress={ignore}
+    />
+  );
+}
+
+export const EVENT_TABLES = {
+  "event-open": <Fitting>{(fits) => <Row showBan={false} showPickRate={fits} />}</Fitting>,
+  "event-ranked-open": <Fitting>{(fits) => <Row showBan showPickRate={fits} />}</Fitting>,
+  "event-narrow": <View style={{ width: "100%" }}><Row showBan showPickRate={false} /></View>,
+} satisfies Record<string, ReactNode>;

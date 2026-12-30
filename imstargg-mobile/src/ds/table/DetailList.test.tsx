@@ -42,6 +42,18 @@ test("설명이 있는 이름에만 물음표가 서고, 누르면 뜻이 뜬다
   expect(screen.getByText(DESCRIPTION)).toBeOnTheScreen();
 });
 
+// 한 줄이 36 이라 사이가 8 이면 물음표끼리 44 떨어져 48 인 누르는 범위가 겹친다
+test("물음표가 위아래로 이어질 때만 줄 사이가 넓다", async () => {
+  const gapOf = async (described: boolean[]) => {
+    await renderScreen(<DetailList items={described.map((has, i) => ({ term: `항목${i}`, description: has ? DESCRIPTION : undefined, value: "1" }))} />);
+    const { rowGap, gap } = StyleSheet.flatten(screen.getByText("항목0").parent!.parent!.parent!.props.style);
+    await screen.unmount();
+    return rowGap ?? gap;
+  };
+  expect(await gapOf([true, true, true, false])).toBe(12);
+  expect(await gapOf([true, true, false, false])).toBe(8);
+});
+
 // 정보 창에는 이름을 모르는 수치(`?`)가 한 묶음에 둘 있다
 test("이름이 같은 항목 둘을 모두 그리고 React 가 경고하지 않는다", async () => {
   const error = jest.spyOn(console, "error").mockImplementation(() => undefined);

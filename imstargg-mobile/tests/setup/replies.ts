@@ -15,6 +15,7 @@ import rankedSeasons from "@fixtures/seasons/ranked.json";
 import enemies from "@fixtures/statistics/enemy/16000001.json";
 import patches from "@fixtures/statistics/patches.json";
 import brawlerResult from "@fixtures/statistics/result-all.json";
+import eventResult from "@fixtures/statistics/result-event.json";
 import tags from "@fixtures/tags.json";
 import type { RenewalResponse } from "@/domains/renewal/dto";
 import type { StatsTierRange } from "@/domains/statistics/ranges";
@@ -188,5 +189,27 @@ export function eventReplies(id: number): Record<string, object> {
     "/v1/events/rotation": homeReplies()["/v1/events/rotation"]!,
     "/v1/events/ranked": rankedEvents,
     "/v1/statistics/patches": patches,
+    ...resultEventReplies(id),
+  };
+}
+
+/**
+ * 결과형 이벤트의 통계가 묻는 것. 최신 패치 · 앞 패치 · 마스터+ 의 전투 수와 승률이 저마다 달라, 다른 조건끼리 빼면 어느 조건에도 없는 차이가 나온다.
+ * 밴률은 마스터+ 에만 있다.
+ */
+export function resultEventReplies(id: number): Record<string, object> {
+  const repliesOf = (tierRange: StatsTierRange, patch: number, totalBattleCount: number, ups: { event: number; overall: number }) => {
+    const filter = { tierRange, patchDate: patches.content[patch]!.patchDate };
+    const isRanked = tierRange === "RANKED_MASTERS_PLUS";
+    const itemsOf = (items: { winRate: number; pickRate: number }[], up: number) => items.map((item) => ({ ...item, winRate: item.winRate + up, banRate: isRanked ? item.pickRate : null }));
+    return {
+      [`/v1/statistics/brawler/result${buildQuery({ eventId: id, ...filter })}`]: { totalBattleCount, items: itemsOf(eventResult.items, ups.event) },
+      [`/v1/statistics/brawler/result${buildQuery(filter)}`]: { ...brawlerResult, items: itemsOf(brawlerResult.items, ups.overall) },
+    };
+  };
+  return {
+    ...repliesOf("TROPHY_1000_PLUS", 0, eventResult.totalBattleCount, { event: 0, overall: 0 }),
+    ...repliesOf("TROPHY_1000_PLUS", 1, 184_207, { event: 0.02, overall: -0.01 }),
+    ...repliesOf("RANKED_MASTERS_PLUS", 0, 61_530, { event: -0.03, overall: 0.01 }),
   };
 }
