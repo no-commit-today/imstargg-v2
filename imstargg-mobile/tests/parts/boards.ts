@@ -40,6 +40,8 @@ const ANCHORED = "셀렉트의 목록과 지표 설명이 뜨는 바탕이다. �
 
 const NO_KEYS = "시안의 지표 카드에는 모두 값이 있다";
 
+const NOT_WAITING = "시안의 불러오는 화면은 이기는 법에서 끝난다";
+
 const HERO_TONE = "앱은 색 면을 svg 로, 시안은 가짜 요소로 칠한다. 색 면 · 초상 · 버튼의 자리는 parts.spec.ts 가 견준다";
 
 const NO_SUCH_RESULT = "시안에 이벤트 묶음과 실패가 없다";
@@ -382,6 +384,13 @@ export const PLACES: Record<string, Place> = {
   "matchups/waiting": { board: "AppLoadingBrawler", at: ".l-mcard", skip: { fills: ROW_FILLS } },
   "matchups/insufficient": { none: "시안의 상대와 조합은 모두 다섯 줄이 넘는다" },
   "matchup-dialog/trio": { none: "시안은 상대의 창뿐이다", press: "전체 보기", find: "dialog" },
+  "best-events/trophy": { board: "AppBrawler", at: "#maps", skip: { fills: ROW_FILLS } },
+  "best-events/ranked": { board: "AppBrawler?range=ranked", at: "#maps", skip: { fills: ROW_FILLS } },
+  "best-events/more": { none: "시안의 이벤트는 셋까지다. 이름이 긴 모드를 함께 본다", press: "이벤트 2개 더 보기" },
+  "best-events/waiting": { none: NOT_WAITING },
+  "build/colt": { board: "AppBrawler", at: "#build" },
+  "build/waiting": { none: NOT_WAITING },
+  "top-ranking/open": { board: "AppBrawler", at: "#ranking", press: "콜트 랭킹 TOP 5", skip: { fills: ROW_FILLS } },
 
   "trophy-distribution/middle": { board: "AppClub?view=dist", at: ".l-view-dist", skip: { fills: "시안의 점선은 가짜 요소라 재지 않는다" } },
   "trophy-distribution/top": { none: ONE_LINE },

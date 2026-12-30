@@ -6,11 +6,10 @@ import { brawlerQueries } from "@/domains/brawler/queries";
 import { findBrawlerRow } from "@/domains/statistics/brawlerRows";
 import { resolvePatchDate, type StatsPatch } from "@/domains/statistics/patch";
 import { statsQueries, toStatsFilter, type StatsFilter } from "@/domains/statistics/queries";
-import { DEFAULT_TIER_RANGE, isRankedRange } from "@/domains/statistics/ranges";
+import { DEFAULT_TIER_RANGE, DEFAULT_TROPHY_RANGE, isRankedRange } from "@/domains/statistics/ranges";
 import { recentOf } from "@/features/search/recentOf";
 import { routes } from "@/lib/routes";
 import { Button } from "~/ds/Button";
-import { Card } from "~/ds/Card";
 import { Gutter } from "~/ds/Gutter";
 import { PageState } from "~/ds/StateView";
 import { space } from "~/ds/tokens";
@@ -23,8 +22,11 @@ import { updateRecent } from "~/platform/recents";
 import { useRetry, type Retry } from "~/platform/useRetry";
 import { brawlerDetail, brawlerInfo } from "~/queries/brawler";
 import { BrawlerHero } from "./BrawlerHero";
+import { BuildCard } from "./BuildCard";
+import { EventsCard } from "./EventsCard";
 import { KeyCard, type KeyState } from "./KeyCard";
 import { MatchupSection } from "./MatchupSection";
+import { RankingCard } from "./RankingCard";
 
 /** 브롤러 상세. 숫자가 아닌 주소의 id 는 null 이고 조회를 만들지 않는다. */
 export function BrawlerScreen({ id }: { id: number | null }): ReactNode {
@@ -72,6 +74,7 @@ function BrawlerContent({ id, brawler, items, onRefresh }: ContentProps) {
   const filter = toStatsFilter({ tierRange, patchDate });
   // 거의 모든 브롤러에 문서가 있다. 기다리면 버튼이 늘 뒤늦게 나타나므로, 모르는 동안에는 있는 것으로 본다
   const hasInfo = useQuery(brawlerInfo(id)).data !== null;
+  const [trophy, setTrophy] = useState(DEFAULT_TROPHY_RANGE);
 
   return (
     <ScreenSections
@@ -97,10 +100,16 @@ function BrawlerContent({ id, brawler, items, onRefresh }: ContentProps) {
       }
       sections={[
         { key: "matchups", label: "이기는 법", body: (title) => brawler && <MatchupSection brawler={brawler} filter={patches && filter} blocked={blocked} titleRef={title} /> },
-        { key: "maps", label: "이벤트", body: (title) => brawler && <Card title="잘 맞는 이벤트" titleRef={title} flush>{null}</Card> },
-        { key: "build", label: "빌드", body: (title) => brawler && <Card title="빌드" titleRef={title} flush>{null}</Card> },
+        { key: "maps", label: "이벤트", body: (title) => brawler && <EventsCard brawler={brawler} filter={filter} patches={patches} blocked={blocked} titleRef={title} /> },
+        {
+          key: "build",
+          label: "빌드",
+          body: (title) => brawler && <BuildCard brawler={brawler} items={items} hasInfo={hasInfo} trophy={trophy} onTrophyChange={setTrophy} titleRef={title} />,
+        },
       ]}
-    />
+    >
+      {brawler ? <RankingCard brawler={brawler} /> : null}
+    </ScreenSections>
   );
 }
 

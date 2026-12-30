@@ -38,6 +38,7 @@ import { TrophyDistribution, WaitingDistribution } from "~/screens/club/TrophyDi
 import { BATTLE_ROW, LOADING_BATTLES, MODE_WIN_RATES, RECENT_SUMMARY } from "./battles";
 import { BRAWLER_HERO, KEY_CARD } from "./brawler";
 import { BRAWLER_INFO } from "./brawlerInfo";
+import { BRAWLER_SECTIONS } from "./brawlerSections";
 import { EVENT_MAP } from "./eventMap";
 import { minutesAgo, PLAYER_HEAD, PROFILE_HERO } from "./heads";
 import { HOME as HOME_PARTS } from "./home";
@@ -745,6 +746,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
   "brawler-hero": BRAWLER_HERO,
   "key-card": KEY_CARD,
   ...MATCHUPS,
+  ...BRAWLER_SECTIONS,
   "trophy-distribution": {
     middle: <Line><TrophyDistribution rows={DISTRIBUTION} requiredAt={5} requiredTrophies={30_000} /></Line>,
     top: <Line><TrophyDistribution rows={DISTRIBUTION} requiredAt={0} requiredTrophies={60_000} /></Line>,

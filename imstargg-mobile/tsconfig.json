@@ -9,6 +9,7 @@
       "@/lib/http/rethrow": ["./src/platform/rethrow.ts"],
       "@/lib/*": ["../imstargg-frontend/src/lib/*"],
       "@/domains/*": ["../imstargg-frontend/src/domains/*"],
+      "@/features/best-events/bestEvents": ["../imstargg-frontend/src/features/best-events/bestEvents.ts"],
       "@/features/owned-brawlers/ownedRows": ["../imstargg-frontend/src/features/owned-brawlers/ownedRows.ts"],
       "@/features/renewal/listOpen": ["../imstargg-frontend/src/features/renewal/listOpen.ts"],
       "@/features/search/groupText": ["../imstargg-frontend/src/features/search/groupText.ts"],
