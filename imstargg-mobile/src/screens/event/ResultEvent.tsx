@@ -5,7 +5,6 @@ import { isDefaultStatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_RESULT_SORT, sortResultRows, type ResultSortKey, type ResultStatsRow } from "@/domains/statistics/resultRows";
 import { routes } from "@/lib/routes";
 import type { TableSort } from "@/lib/sort";
-import { Button } from "~/ds/Button";
 import { useFontScale } from "~/ds/fontScale";
 import { CONTENT_MAX, Gutter } from "~/ds/Gutter";
 import { useDelayed } from "~/ds/motion";
@@ -17,7 +16,7 @@ import { LoadingRows } from "~/features/brawler-table/LoadingRows";
 import { ScreenList } from "~/features/screen/ScreenList";
 import { MapHero } from "./MapHero";
 import { ResultRow } from "./ResultRow";
-import { FailureCard, StateCard } from "./StateCard";
+import { FailureCard, NoStatsCard, StateCard } from "./StateCard";
 import type { ShownEvent } from "./useEvent";
 import { useResultStats } from "./useResultStats";
 import { useStatsFilterState, type InitialFilter } from "./useStatsFilterState";
@@ -78,7 +77,7 @@ export function ResultEvent({ shown, initial, onRefresh }: Props): ReactNode {
   if (preparing) foot = <StateCard type="preparing" message="통계를 준비하고 있어요" />;
   else if (failure) foot = <FailureCard {...failure} />;
   else if (loading) foot = <Gutter><LoadingRows showPickRate={showPickRate} /></Gutter>;
-  else if (result && count === 0) foot = isDefaultStatsFilter(result.filter, patches) ? <StateCard type="insufficient" message="데이터가 부족해요" /> : <NoResult onReset={reset} />;
+  else if (result && count === 0) foot = <NoStatsCard isDefault={isDefaultStatsFilter(result.filter, patches)} onReset={reset} />;
 
   return (
     <ScreenList
@@ -103,9 +102,5 @@ export function ResultEvent({ shown, initial, onRefresh }: Props): ReactNode {
     />
   );
 }
-
-const NoResult = ({ onReset }: { onReset: () => void }) => (
-  <StateCard type="no-result" message="해당 조건에 통계 데이터가 없어요" action={<Button variant="secondary" onPress={onReset}>초기화</Button>} />
-);
 
 const styles = StyleSheet.create({ head: { gap: space[12], paddingVertical: space[12] } });

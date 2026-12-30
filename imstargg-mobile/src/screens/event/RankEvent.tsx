@@ -7,7 +7,6 @@ import type { StatsPatch } from "@/domains/statistics/patch";
 import { isDefaultStatsFilter, sameStatsFilter, statsQueries, type StatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_RANK_SORT, sortRankRows, toRankRows, type RankSortKey, type RankStatsRow } from "@/domains/statistics/rankRows";
 import { routes } from "@/lib/routes";
-import { Button } from "~/ds/Button";
 import { useFontScale } from "~/ds/fontScale";
 import { CONTENT_MAX, Gutter } from "~/ds/Gutter";
 import { useDelayed } from "~/ds/motion";
@@ -19,7 +18,7 @@ import { LoadingRankRows } from "./LoadingRankRows";
 import { MapHero, type HeroStats } from "./MapHero";
 import { battlesFit, rankColumns, type RankColumn } from "./rankColumns";
 import { RankRow } from "./RankRow";
-import { FailureCard, StateCard } from "./StateCard";
+import { FailureCard, NoStatsCard, StateCard } from "./StateCard";
 import type { ShownEvent } from "./useEvent";
 import { useStatsFilterState, type InitialFilter } from "./useStatsFilterState";
 
@@ -61,7 +60,7 @@ export function RankEvent({ shown, initial, onRefresh }: Props): ReactNode {
   if (preparing) foot = <StateCard type="preparing" message="통계를 준비하고 있어요" />;
   else if (failure) foot = <FailureCard {...failure} />;
   else if (loading) foot = <Gutter><LoadingRankRows showBattles={showBattles} /></Gutter>;
-  else if (count === 0) foot = <NoRanks isDefault={isDefaultStatsFilter(filter, patches)} onReset={reset} />;
+  else if (count === 0) foot = <NoStatsCard isDefault={isDefaultStatsFilter(filter, patches)} onReset={reset} />;
 
   let heroStats: HeroStats | "waiting" | null = null;
   if (loading) heroStats = "waiting";
@@ -126,12 +125,6 @@ function useRankStats(eventId: number, filter: StatsFilter | null, patches: read
       ? { rows, lastBattleAt: patches.find((patch) => patch.patchDate === kept.filter.patchDate)?.lastBattleAt ?? null }
       : null;
   return { stats, table, busy: table !== null && !isKept };
-}
-
-/** 이 조건의 통계가 0줄일 때 표의 자리. */
-function NoRanks({ isDefault, onReset }: { isDefault: boolean; onReset: () => void }) {
-  if (isDefault) return <StateCard type="insufficient" message="데이터가 부족해요" />;
-  return <StateCard type="no-result" message="해당 조건에 통계 데이터가 없어요" action={<Button variant="secondary" onPress={onReset}>초기화</Button>} />;
 }
 
 const styles = StyleSheet.create({ head: { gap: space[12], paddingVertical: space[12] } });

@@ -24,3 +24,9 @@ export function FailureCard({ offline, retrying, retry }: Pick<Retry<unknown>, "
     />
   );
 }
+
+/** 이 조건의 통계가 0줄이다. 기본 조건이면 바꿀 것이 없어 [초기화]가 없다. */
+export function NoStatsCard({ isDefault, onReset }: { isDefault: boolean; onReset: () => void }): ReactNode {
+  if (isDefault) return <StateCard type="insufficient" message="데이터가 부족해요" />;
+  return <StateCard type="no-result" message="해당 조건에 통계 데이터가 없어요" action={<Button variant="secondary" onPress={onReset}>초기화</Button>} />;
+}
