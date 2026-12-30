@@ -11,14 +11,15 @@ type Props = {
   onValueChange: (value: string) => void;
   /** 이보다 길게 적지 못한다. 적은 만큼과 함께 아래에 보인다. */
   maxLength: number;
-  /** 보이는 줄 수. 더 길면 칸 안에서 민다. */
-  lines?: number;
 };
+
+/** 보이는 줄 수. 더 길면 칸 안에서 민다. */
+const LINES = 6;
 
 const count = (length: number) => length.toLocaleString("en-US");
 
 /** 여러 줄을 적는 칸. */
-export function TextArea({ label, value, onValueChange, maxLength, lines = 6 }: Props) {
+export function TextArea({ label, value, onValueChange, maxLength }: Props) {
   const colors = useColors();
   const scale = useFontScale();
   return (
@@ -39,7 +40,7 @@ export function TextArea({ label, value, onValueChange, maxLength, lines = 6 }: 
         style={[
           textStyle("field", scale),
           styles.input,
-          { height: lines * textStyles.field.lineHeight * scale + 2 * space[12], color: colors.ink, backgroundColor: colors["control-bg"] },
+          { height: LINES * textStyles.field.lineHeight * scale + 2 * space[12], color: colors.ink, backgroundColor: colors["control-bg"] },
         ]}
       />
       <Text type="caption" color="ink-3" align="right">{`${count(value.length)} / ${count(maxLength)}`}</Text>

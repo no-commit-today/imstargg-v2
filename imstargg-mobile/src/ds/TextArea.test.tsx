@@ -56,11 +56,6 @@ test("글자를 키우면 칸도 같은 배율로 커진다", async () => {
   expect(input()).toHaveStyle({ fontSize: 16 * 1.3, lineHeight: 20 * 1.3, height: 6 * 20 * 1.3 + 24 });
 });
 
-test("`lines` 만큼 보인다", async () => {
-  await render(<TextArea {...base} lines={3} />);
-  expect(input()).toHaveStyle({ height: 3 * 20 + 24 });
-});
-
 test("놓인 면의 채움을 쓴다", async () => {
   await render(<TextArea {...base} />);
   expect(input()).toHaveStyle({ backgroundColor: surfaceColors.canvas["control-bg"] });
