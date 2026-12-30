@@ -23,13 +23,13 @@ pnpm licenses:sync    # 앱에 든 라이브러리의 라이선스 목록을 만
 node scripts/check-fonts.mjs   # 앱의 글꼴이 지금 웹의 글꼴에서 만든 그대로인지, 게임 글꼴이 원본과 같은지 본다
 ```
 
-- API 주소는 `EXPO_PUBLIC_API_BASE_URL` 로 준다. `http://` 나 `https://` 로 시작하지 않으면(빈 값 포함) 번들을 만들 때 멈춘다. 운영은 `https://api.imstargg.com`, 검사는 `https://core-api.test` 다.
+- API 주소는 `EXPO_PUBLIC_API_BASE_URL` 로 준다. `http://` 나 `https://` 로 시작하지 않거나(빈 값 포함) 끝에 `/` 나 경로가 붙으면 번들을 만들 때 멈춘다. 운영은 `https://api.imstargg.com`, 검사는 `https://core-api.test` 다.
 - 앱의 글꼴은 웹의 글꼴에서 만든다: `uv run --with fonttools==4.60.1 --with brotli==1.1.0 python scripts/make_fonts.py`.
 - 게임 글꼴(브롤 고딕체)은 웹에 있는 원본을 그대로 넣는다. 글자를 줄이거나 이름표를 바꾸지 않는다. 배포처는 Supercell 의 [팬 키트](https://fankit.supercell.com/d/dBLRCDUGZHpd)이고, [사용 가이드](https://supr.cl/3QVGXqp)는 게임 가이드 앱에 쓰는 것을 허용하고 글꼴을 고치거나 배포하는 것을 금한다.
 - 포트: 미리보기 8090(API 4020), E2E 3200(API 4021), 갤러리 8091, `test:parts` 3201 · 3202. 웹의 3100 · 4010 과 겹치지 않는다.
 - 미리보기를 스크립트에서 끌 때는 pnpm 이 아니라 `node scripts/with-mock-api.mjs` 의 PID 에 TERM 을 보낸다.
 - 라이브러리는 `pnpm exec expo install <이름>` 으로 더한다. SDK 58 에 맞는 판을 고른다. 부르는 곳이 없는 worklets · system-ui 를 지우지 않는다(맞지 않는 판이 깔리거나 밝은 테마 고정이 풀린다).
-- 라이브러리를 더하거나 올리면 `pnpm bundle` 뒤에 `pnpm licenses:sync` 를 돌린다. 네이티브 코드가 딸려 오면 CI 가 보지 못하니 그 저작권 줄과 글을 원문에서 `scripts/licenses.extra.json` 에 옮긴다.
+- 라이브러리를 더하거나 올리면 `pnpm bundle` 뒤에 `pnpm licenses:sync` 를 돌린다. 네이티브 코드나 소스에 품은 남의 코드가 딸려 오면 CI 가 보지 못하니 그 저작권 줄과 글을 원문에서 `scripts/licenses.extra.json` 에 옮긴다.
 
 ## 화면 확인
 
@@ -111,7 +111,7 @@ UI 라이브러리 없이 직접 만든다. 까닭은 [결정 기록](../docs/su
 export JAVA_HOME=$HOME/.sdkman/candidates/java/17.0.15-tem ANDROID_HOME=$HOME/Library/Android/sdk
 EXPO_PUBLIC_API_BASE_URL=https://api.imstargg.com pnpm prebuild:android
 (cd android && EXPO_PUBLIC_API_BASE_URL=https://api.imstargg.com ./gradlew :app:bundleRelease)
-node scripts/check-release.mjs   # 권한 · 버전 · API 주소 · 갤러리 · 소스맵과, AAB 가 이 번들로 만든 것인지 본다
+node scripts/check-release.mjs   # 권한 · 버전 · API 주소 · 갤러리 · 소스맵과, AAB 가 이 번들로 모든 휴대폰에 맞게 만든 것인지 본다
 ```
 
 환경 변수를 바꾸면 프리빌드부터 다시 한다. Gradle 은 바뀐 것을 모르고 앞의 번들을 그대로 쓴다.

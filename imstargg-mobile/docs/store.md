@@ -219,7 +219,7 @@ ImStarGG의 첫 버전이에요.
    zip -d ~/imstargg-release/1.0.0-1/app-release.aab 'META-INF/*'
    ```
 
-2. 업로드 키로 서명한다. 비밀번호를 묻고 `jar signed.` 가 보이면 된 것이다. 아래에 뜨는 `self-signed` 경고는 괜찮다.
+2. 업로드 키로 서명한다. 비밀번호를 묻고 `jar signed.` 가 보이면 된 것이다. 아래에 뜨는 `self-signed` 와 `POSIX file permission` 두 경고는 괜찮다.
 
    ```bash
    ~/.sdkman/candidates/java/17.0.15-tem/bin/jarsigner -keystore ~/keys/imstargg-upload.jks ~/imstargg-release/1.0.0-1/app-release.aab upload
