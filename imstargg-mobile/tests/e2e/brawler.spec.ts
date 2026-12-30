@@ -87,6 +87,37 @@ test("이름도 모르는 동안 누른 절은 값이 다 와도 목차 아래�
   expect(await scrollTop(page)).toBe(y);
 });
 
+test("목록에서 와 읽는 중에 아이템을 받지 못해도 내려 둔 자리가 그대로고, 다시 받으면 빌드가 채워진다", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 640 });
+  let isBroken = true;
+  await page.route("**/v1/brawlers/16000001", (route) => (isBroken ? route.fulfill({ status: 500 }) : route.fallback()));
+  const answer = await hold(page, "**/v1/brawlers/16000001");
+  await page.goto("/brawlers");
+  await page.getByRole("link", { name: /^콜트, / }).click();
+  await expect(heading(page, "콜트")).toBeVisible();
+  await withoutAnchor(page);
+  await page.getByRole("radio", { name: "쉬운 상대" }).click();
+  const card = heading(page, "콜트에게 쉬운 상대");
+  await expect(card).toBeVisible();
+  await expect(section(page, "matchups").getByRole("link")).toHaveCount(10);
+  await scrollBy(page, (await topOf(card)) - 20);
+  await waitForScrollEnd(page);
+  const [y, top] = [await topOf(card), await scrollTop(page)];
+  expect(y).toBeCloseTo(20, 0);
+
+  answer();
+  await expect(section(page, "build").getByText("통계를 불러오지 못했어요")).toBeVisible();
+  await waitForScrollEnd(page);
+  expect([await topOf(card), await scrollTop(page)]).toEqual([y, top]);
+
+  isBroken = false;
+  // 누르려고 화면을 밀지 않는다
+  await section(page, "build").getByRole("button", { name: "다시 시도" }).evaluate((el: HTMLElement) => el.click());
+  await expect(button(page, /^기어 \d+개 더 보기$/)).toBeVisible();
+  await waitForScrollEnd(page);
+  expect([await topOf(card), await scrollTop(page)]).toEqual([y, top]);
+});
+
 test("받는 중에 누른 절은 위의 카드가 짧아져도 목차 아래에 있다", async ({ page }) => {
   await page.route("**/brawler/event/result?**", (route) => route.fulfill({ json: { content: [] } }));
   const answer = await hold(page, /\/v1\/(statistics|events)\//);

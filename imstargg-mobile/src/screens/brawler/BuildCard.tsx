@@ -19,7 +19,7 @@ import { useColors } from "~/ds/Surface";
 import { Text } from "~/ds/Text";
 import { radius, sizes, space } from "~/ds/tokens";
 import { BrawlerInfoDialog } from "~/features/brawler-info/BrawlerInfoDialog";
-import { useRetry } from "~/platform/useRetry";
+import { useRetry, type Retry } from "~/platform/useRetry";
 import { CardFailure } from "./CardFailure";
 
 /** 펼치기 전에 보이는 기어. */
@@ -31,8 +31,10 @@ const NO_OWNERSHIP: ItemOwnership = { gadgets: [], starPowers: [], hyperCharges:
 
 type Props = {
   brawler: Brawler;
-  /** 받는 중이면 undefined. */
+  /** 받는 중이거나 받지 못했으면 undefined. */
   items: BrawlerItems | undefined;
+  /** 아이템을 받지 못했다. */
+  blocked: Retry<unknown> | null;
   /** 정보 문서가 있다. 기어 밖의 줄을 누르면 정보 창이 열린다. */
   hasInfo: boolean;
   /** 이 카드의 보유율만 좁힌다. */
@@ -42,17 +44,26 @@ type Props = {
 };
 
 /** 아이템마다의 보유율. */
-export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, titleRef }: Props): ReactNode {
+export function BuildCard({ brawler, items, blocked, hasInfo, trophy, onTrophyChange, titleRef }: Props): ReactNode {
   const ownership = useRetry(useQuery(statsQueries.itemOwnership(brawler.id, trophy)));
-  const { data, offline, failed } = ownership;
+  const { data } = ownership;
+  const missed = [blocked, ownership.offline || ownership.failed ? ownership : null].filter((one) => one !== null);
   const sections = useMemo(() => items && toBuildSections(items, data ?? NO_OWNERSHIP), [items, data]);
   const [gearsOpen, setGearsOpen] = useState(false);
   const [hadValues, setHadValues] = useState(false);
 
   let body: ReactNode;
   let hasValues = false;
-  if (offline || failed) body = <CardFailure {...ownership} />;
-  else if (sections?.length === 0) body = <StateView type="insufficient" message="데이터가 부족해요" />;
+  if (missed.length > 0) {
+    body = (
+      <CardFailure
+        offline={missed.some(({ offline }) => offline)}
+        retrying={missed.some(({ retrying }) => retrying)}
+        // 버튼 하나가 받지 못한 것만 다시 받는다
+        retry={() => missed.forEach(({ retry }) => retry())}
+      />
+    );
+  } else if (sections?.length === 0) body = <StateView type="insufficient" message="데이터가 부족해요" />;
   else {
     const isWaiting = !sections || !data;
     // 받는 동안에는 바로 앞에 값이 보였는지를 그대로 둔다

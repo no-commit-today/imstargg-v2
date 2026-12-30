@@ -37,7 +37,8 @@ export function BrawlerScreen({ id }: { id: number | null }): ReactNode {
 function StoredBrawler({ id }: { id: number }) {
   const client = useQueryClient();
   const detail = useQuery(brawlerDetail(id));
-  const { offline, failed, retrying, retry } = useRetry(detail);
+  const missed = useRetry(detail);
+  const blocked = missed.offline || missed.failed ? missed : null;
   // 목록에서 왔으면 이름과 초상을 이미 안다. 여기서 받지는 않는다
   const { data: known } = useQuery({ ...brawlerQueries.list(), enabled: false });
 
@@ -49,20 +50,24 @@ function StoredBrawler({ id }: { id: number }) {
 
   const onRefresh = () => client.invalidateQueries();
   if (detail.data === null) return <NotFound onRefresh={onRefresh} />;
-  if (offline || failed) return <ScreenFailure retrying={retrying} onRetry={retry} />;
   const brawler = detail.data?.brawler ?? known?.find((one) => one.id === id);
-  return <BrawlerContent id={id} brawler={brawler} items={detail.data?.items} onRefresh={onRefresh} />;
+  // 이름을 알면 아이템을 쓰는 빌드만 알린다. 화면을 갈면 읽던 것과 고른 것이 사라진다
+  if (blocked && !brawler) return <ScreenFailure retrying={blocked.retrying} onRetry={blocked.retry} />;
+  return <BrawlerContent id={id} brawler={brawler} items={detail.data?.items} itemsBlocked={blocked} onRefresh={onRefresh} />;
 }
 
 type ContentProps = {
   id: number;
   /** 이름도 모르는 동안에는 undefined. */
   brawler: Brawler | undefined;
+  /** 받는 중이거나 받지 못했으면 undefined. */
   items: BrawlerItems | undefined;
+  /** 아이템을 받지 못했다. */
+  itemsBlocked: Retry<unknown> | null;
   onRefresh: () => Promise<unknown>;
 };
 
-function BrawlerContent({ id, brawler, items, onRefresh }: ContentProps) {
+function BrawlerContent({ id, brawler, items, itemsBlocked, onRefresh }: ContentProps) {
   const patchList = useRetry(useQuery(statsQueries.patches()));
   const patches = patchList.data;
   /** 패치 목록을 받지 못했다. 통계의 자리마다 이것으로 알린다. */
@@ -104,7 +109,7 @@ function BrawlerContent({ id, brawler, items, onRefresh }: ContentProps) {
         {
           key: "build",
           label: "빌드",
-          body: (title) => brawler && <BuildCard brawler={brawler} items={items} hasInfo={hasInfo} trophy={trophy} onTrophyChange={setTrophy} titleRef={title} />,
+          body: (title) => brawler && <BuildCard brawler={brawler} items={items} blocked={itemsBlocked} hasInfo={hasInfo} trophy={trophy} onTrophyChange={setTrophy} titleRef={title} />,
         },
       ]}
     >

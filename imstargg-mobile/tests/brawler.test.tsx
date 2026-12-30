@@ -181,6 +181,12 @@ describe("주소", () => {
     expect(heading("콜트")).toBeOnTheScreen();
   });
 
+  test("목록에서 이름을 알아도 없는 브롤러는 없는 화면이다", async () => {
+    await open("/", { [DETAIL]: () => status(404), [INFO]: () => status(404) }, { index: Listed });
+    await go(routes.brawler(ID));
+    expect([heading(NO_BRAWLER), heading("콜트")]).toEqual([expect.anything(), null]);
+  });
+
   test("없는 화면에서 연 목록에서 뒤로 가면 없는 화면이 아니라 홈이다", async () => {
     await open("/", { [DETAIL]: () => status(404), [INFO]: () => status(404) });
     await go(routes.brawlers());
@@ -449,8 +455,8 @@ describe("상태", () => {
     expect(heading("콜트")).toBeOnTheScreen();
   });
 
-  test("연결 없이 열면 연결 없음이고 이어지면 받는다", async () => {
-    await open("/", {}, { index: Listed });
+  test("이름을 모른 채 연결 없이 열면 연결 없음이고 이어지면 받는다", async () => {
+    await open("/");
     await connect(false);
     await go(routes.brawler(ID));
     expect(heading(OFFLINE)).toBeOnTheScreen();
@@ -458,6 +464,46 @@ describe("상태", () => {
     await wait(100);
     expect(heading("콜트")).toBeOnTheScreen();
     shows("46.2%");
+  });
+
+  // 화면을 갈면 고른 것과 내려 둔 자리가 처음으로 돌아간다
+  test.each([
+    ["끊기면", { online: false, text: OFFLINE, recover: () => connect(true) }],
+    ["500 이면", { online: true, text: NOT_LOADED, recover: () => press("button", "다시 시도") }],
+  ])("이름을 알면 아이템을 받지 못해도 읽던 것과 고른 것이 남고 빌드만 알린다: %s", async (_when, { online, text, recover }) => {
+    const detail = gate(() => status(500));
+    await open("/", { [DETAIL]: detail.reply }, { index: Listed });
+    await go(routes.brawler(ID));
+    await pick("티어 구간", "신화+");
+    await press("radio", "쉬운 상대");
+    const frame = scroll();
+    /** 읽던 것과 고른 것. */
+    const expectKept = () => {
+      expect([heading("콜트"), heading("콜트에게 쉬운 상대")]).not.toContain(null);
+      shows("60.1%");
+      expect(picked()).toEqual(["티어 구간, 신화+", "패치, 11월 11일 패치"]);
+      expect(scroll() === frame).toBe(true);
+    };
+    const build = () => within(screen.getByTestId("section-build"));
+
+    await connect(online);
+    await detail.open();
+    await wait(1_100);
+    expectKept();
+    expect(build().getByText(text)).toBeOnTheScreen();
+    expect(screen.getAllByText(text)).toHaveLength(1);
+    // 정보 창에 줄 아이템은 아직 모른다
+    expect(infoButton()).toBeNull();
+
+    replies[DETAIL] = colt;
+    const requests = await asked(async () => {
+      await recover();
+      await wait(1_100);
+    });
+    expect(requests).toEqual([DETAIL]);
+    expectKept();
+    expect(build().getByRole("button", { name: "쾌속 장전기, 보유율 97.8%" })).toBeOnTheScreen();
+    expect([screen.queryByText(text), infoButton() !== null]).toEqual([null, true]);
   });
 });
 

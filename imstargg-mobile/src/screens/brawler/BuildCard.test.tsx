@@ -41,7 +41,7 @@ type Props = ComponentProps<typeof BuildCard>;
 /** 트로피 구간을 가지는 화면의 몫. */
 function Screen(props: Partial<Props>) {
   const [trophy, setTrophy] = useState<BrawlerTrophyRange>("TROPHY_1000_PLUS");
-  return <BuildCard brawler={COLT} items={ITEMS} hasInfo trophy={trophy} onTrophyChange={setTrophy} {...props} />;
+  return <BuildCard brawler={COLT} items={ITEMS} blocked={null} hasInfo trophy={trophy} onTrophyChange={setTrophy} {...props} />;
 }
 let replies: Record<string, object>;
 let api: ReturnType<typeof mockApi>;
@@ -177,6 +177,17 @@ test("받지 못하면 셀렉트를 남기고 알린다. 다시 시도는 보유
   await pressButton("다시 시도");
   expect(labels()[0]).toBe(OTHERS[0]);
   expect(requestsOf(api)).toEqual([R1000, R1000].map((path) => `GET ${path}`));
+});
+
+test("아이템도 보유율도 받지 못하면 버튼 하나가 둘을 다시 받는다", async () => {
+  const retry = jest.fn();
+  await open({ [R1000]: status(400) }, { items: undefined, blocked: { offline: false, failed: true, retrying: false, retry, data: undefined } });
+  expect([screen.getAllByText(FAILED).length, screen.getAllByRole("button", { name: "다시 시도" }).length]).toEqual([1, 1]);
+  replies[R1000] = ownership;
+  await pressButton("다시 시도");
+  expect([retry.mock.calls.length, requestsOf(api)]).toEqual([1, [R1000, R1000].map((path) => `GET ${path}`)]);
+  // 하나가 와도 남은 것을 받지 못했다
+  expect(screen.getByText(FAILED)).toBeOnTheScreen();
 });
 
 test("연결 없이 구간을 바꾸면 알리고 이어지면 스스로 받는다", async () => {
