@@ -44,8 +44,10 @@ export function PlayerScreen({ tag, tab }: Props): ReactNode {
  * 내용 · 없음 화면 · 실패를 가른다. 차례는 클럽 화면과 같다. 한쪽을 고치면 다른 쪽도 고친다.
  * `useRenewal` 은 내용과 없음 화면 가운데 그려진 쪽에서만 부른다.
  */
-function StoredPlayer({ tag, tab }: Props) {
+function StoredPlayer({ tag, tab: first }: Props) {
   const client = useQueryClient();
+  // 프로필을 기다리는 동안에도 탭을 옮길 수 있다. 내용에 두면 오류로 바뀌었다 돌아올 때 처음 탭이 된다
+  const [tab, setTab] = useState(first);
   const staleTime = useFreshOnOpen();
   const profile = useQuery({ ...playerProfile(tag), staleTime });
   const renewal = useQuery(renewalQueries.get("player", tag));
@@ -65,16 +67,21 @@ function StoredPlayer({ tag, tab }: Props) {
   } else if (profileRetry.offline || profileRetry.failed) {
     return <ScreenFailure retrying={profileRetry.retrying} onRetry={profileRetry.retry} />;
   }
-  return <PlayerContent tag={tag} tab={tab} staleTime={staleTime} onRefresh={onRefresh} />;
+  return <PlayerContent tag={tag} tab={tab} onTabChange={setTab} staleTime={staleTime} onRefresh={onRefresh} />;
 }
 
-type ContentProps = Props & { staleTime: ReturnType<typeof useFreshOnOpen>; onRefresh: () => Promise<unknown> };
+type ContentProps = {
+  tag: string;
+  tab: Tab;
+  onTabChange: (tab: Tab) => void;
+  staleTime: ReturnType<typeof useFreshOnOpen>;
+  onRefresh: () => Promise<unknown>;
+};
 
 /** 저장된 플레이어. 받는 동안에는 같은 틀에 덩어리다. */
-function PlayerContent({ tag, tab: first, staleTime, onRefresh }: ContentProps) {
+function PlayerContent({ tag, tab, onTabChange, staleTime, onRefresh }: ContentProps) {
   const router = useRouter();
   const online = useIsOnline();
-  const [tab, setTab] = useState(first);
   // 조회는 안쪽 부품의 것부터 적힌 차례로 나가고, 안드로이드는 한 서버에 다섯까지만 함께 보낸다.
   // 탭의 것 바로 뒤에 화면을 가르는 프로필을 여기서도 불러 두고, 개수에만 쓰는 브롤러 목록을 맨 끝에 둔다
   const { data: player } = useQuery({ ...playerProfile(tag), staleTime });
@@ -99,7 +106,7 @@ function PlayerContent({ tag, tab: first, staleTime, onRefresh }: ContentProps) 
     <>
       <PlayerHead tag={tag} player={player ?? undefined} percentile={optional(percentile.data, percentile)} renewal={renewal} onPressClub={openClub} />
       <Gutter style={styles.below}>
-        <Tabs label="플레이어 보기" items={[{ key: "battles", label: "배틀" }, { key: "brawlers", label: "브롤러", count }]} current={tab} onPress={setTab} />
+        <Tabs label="플레이어 보기" items={[{ key: "battles", label: "배틀" }, { key: "brawlers", label: "브롤러", count }]} current={tab} onPress={onTabChange} />
       </Gutter>
     </>
   );

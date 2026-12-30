@@ -311,6 +311,25 @@ describe("실패", () => {
     expect(heading(PLAYER.name)).toBeOnTheScreen();
   });
 
+  // 전투와 브롤러는 따로 와서 프로필을 기다리는 동안에도 읽고 옮길 수 있다
+  test.each([
+    ["끊기면", { online: false, title: OFFLINE, recover: () => connect(true) }],
+    ["500 이면", { online: true, title: ERROR, recover: () => press("button", "다시 시도") }],
+  ])("프로필을 기다리며 옮긴 탭은 화면이 오류로 바뀌었다 돌아와도 남는다: %s", async (_when, { online, title, recover }) => {
+    const profile = gate(() => status(500));
+    await open(undefined, { [PROFILE]: profile.reply });
+    await press("tab", /^브롤러/);
+    await connect(online);
+    await profile.open();
+    await wait(1_100);
+    expect(heading(title)).toBeOnTheScreen();
+    replies[PROFILE] = () => Response.json(PLAYER);
+    await recover();
+    await wait(1_100);
+    expect(heading(PLAYER.name)).toBeOnTheScreen();
+    expect(screen.getByRole("tab", { name: "브롤러 14/109" })).toBeSelected();
+  });
+
   // 저장된 적 없다고도, 기다리라고도 하지 않는다
   test("갱신 기록이 없어도 프로필의 오류는 없음 화면이 아니라 오류다", async () => {
     record = null;
