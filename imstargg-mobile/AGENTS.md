@@ -17,6 +17,7 @@ pnpm gallery          # 부품을 상태마다 늘어놓은 갤러리를 http://
 pnpm test:parts       # 갤러리의 견본을 앱 시안과 재어 견준다(로컬에서만)
 pnpm bundle           # 안드로이드와 웹 번들. EXPO_PUBLIC_API_BASE_URL 이 있어야 한다
 pnpm icons            # 앱 아이콘과 시작 화면 그림을 SVG 에서 다시 뽑는다
+pnpm store:images     # 스토어에 올릴 아이콘과 휴대폰 화면을 store/ 에 뽑는다. 픽스처로 찍고 게임 그림만 CDN 에서 받는다
 pnpm ds:sync          # 디자인 시스템의 값으로 src/ds/tokens.ts 를 만든다(--check 는 비교만)
 pnpm art:sync         # 웹의 게임 그림과 선 아이콘을 들여온다(--check 는 비교만)
 pnpm licenses:sync    # 앱에 든 라이브러리의 라이선스 목록을 만든다. pnpm bundle 뒤에 부른다(--check 는 비교만)
