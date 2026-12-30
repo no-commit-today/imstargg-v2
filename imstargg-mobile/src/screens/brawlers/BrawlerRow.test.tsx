@@ -88,8 +88,8 @@ test("밴률이 있는 표에서만 밴률 항목이 있고, 한 칸만 비면 �
 
 test("펼치기 전에는 상대를 묻지 않는다", async () => {
   function Screen() {
-    const { isExpanded, toggle } = useExpandedRows();
-    return <BrawlerRow {...propsOf()} open={isExpanded("16000001")} onToggle={toggle} />;
+    const { expanded, toggle } = useExpandedRows();
+    return <BrawlerRow {...propsOf()} open={expanded.has("16000001")} onToggle={toggle} />;
   }
   const api = mockApi({ [ENEMIES]: enemies });
   await renderScreen(<Screen />);

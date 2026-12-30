@@ -96,7 +96,7 @@ test("펼칠 것이 없는 줄은 펼침 칸을 비운다", async () => {
 
 test("펼친 줄은 떼었다 붙여도 펼쳐져 있다", async () => {
   function Screen() {
-    const { isExpanded, toggle: onToggle } = useExpandedRows();
+    const { expanded, toggle: onToggle } = useExpandedRows();
     const [near, setNear] = useState(true);
     return (
       <>
@@ -107,7 +107,7 @@ test("펼친 줄은 떼었다 붙여도 펼쳐져 있다", async () => {
             cells={CELLS}
             label={LABEL}
             onPress={jest.fn()}
-            expand={{ ...expand, open: isExpanded("16000001"), onToggle: () => onToggle("16000001") }}
+            expand={{ ...expand, open: expanded.has("16000001"), onToggle: () => onToggle("16000001") }}
           />
         ) : null}
       </>

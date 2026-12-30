@@ -1,7 +1,6 @@
 import { useCallback, useState } from "react";
 
 type ExpandedRows = {
-  isExpanded: (key: string) => boolean;
   toggle: (key: string) => void;
   /** 바뀔 때마다 새것이라 목록이 줄을 다시 그리게 넘길 수 있다. */
   expanded: ReadonlySet<string>;
@@ -19,5 +18,5 @@ export function useExpandedRows(): ExpandedRows {
       }),
     [],
   );
-  return { isExpanded: (key) => expanded.has(key), toggle, expanded };
+  return { toggle, expanded };
 }

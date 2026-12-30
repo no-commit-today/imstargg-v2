@@ -67,7 +67,7 @@ const SEVEN_GEARS = [
 function Line({ row }: { row: OwnedRow }) {
   const { width } = useWindowDimensions();
   const scale = useFontScale();
-  const { isExpanded, toggle } = useExpandedRows();
+  const { expanded, toggle } = useExpandedRows();
   return (
     <Wide>
       <OwnedBrawlerRow
@@ -76,7 +76,7 @@ function Line({ row }: { row: OwnedRow }) {
         trophyPercentile="4.52"
         waiting={false}
         last={false}
-        open={isExpanded(String(row.brawler.id))}
+        open={expanded.has(String(row.brawler.id))}
         powerFits={powerFits(width - space[16] * 2, scale)}
         onToggle={toggle}
         onPress={ignore}
