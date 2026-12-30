@@ -42,6 +42,7 @@ import { BRAWLER_INFO } from "./brawlerInfo";
 import { BRAWLER_SECTIONS } from "./brawlerSections";
 import { MAP_HERO } from "./event";
 import { EVENT_MAP } from "./eventMap";
+import { EVENT_CARD } from "./events";
 import { minutesAgo, PLAYER_HEAD, PROFILE_HERO } from "./heads";
 import { HOME as HOME_PARTS } from "./home";
 import { ENEMY_TABLE, MATCHUPS } from "./matchups";
@@ -738,6 +739,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
   },
   home: HOME_PARTS,
   "event-map": EVENT_MAP,
+  "event-card": EVENT_CARD,
   "map-hero": MAP_HERO,
   "search-result": SEARCH_RESULT,
   "profile-hero": PROFILE_HERO,

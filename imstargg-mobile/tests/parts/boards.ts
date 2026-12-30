@@ -325,6 +325,12 @@ export const PLACES: Record<string, Place> = {
   // 경쟁전 맵처럼 남은 시간이 없는 모습이다
   "event-map/ended": { board: "AppMaps", at: '.isg-event:has-text("뜨거운 감자") > .isg-event__map' },
 
+  "event-card/gem-grab": { board: "AppMaps", at: '.isg-event:has-text("암석 광산")', skip: { weight: ONE_WEIGHT } },
+  "event-card/no-color": { board: "AppMaps", at: '.isg-event:has-text("역전")', skip: { weight: ONE_WEIGHT } },
+  "event-card/ranked": { board: "AppMaps", at: '.isg-event:has-text("뜨거운 감자")', skip: { weight: ONE_WEIGHT } },
+  "event-card/long": { none: LONGEST },
+  "event-card/waiting": { board: "AppLoadingMaps", at: ".isg-event" },
+
   "map-hero/result": mapHero("AppMap"),
   "map-hero/rank": { none: "시안에는 응답에 없는 전투 수가 있다. 그것만 다른지를 parts.spec.ts 가 본다" },
   "map-hero/unsupported": mapHero("AppMap?kind=unsupported"),
@@ -469,4 +475,5 @@ export const ELLIPSIZED: Record<string, string> = {
   "선더 프로그": "폭 360 의 이벤트 머리에서 초상 아래의 긴 이름은 칸에서 줄어든다",
   "Team Nova KR": "폭 320 이거나 폭 360 에 글자를 키운 랭킹에서 긴 클럽 이름은 끝이 줄어든다",
   "서울 스타즈": "폭 320 에 글자를 키운 랭킹에서는 다섯 글자 클럽 이름도 줄어든다",
+  "수천 걸음의 여정": "폭 360 이거나 폭 412 에 글자를 키운 이벤트 카드의 띠보다 길다",
 };

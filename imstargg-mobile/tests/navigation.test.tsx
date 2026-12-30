@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { AccessibilityInfo, Keyboard, Platform, StatusBar, type HostInstance } from "react-native";
 import * as rootLayout from "~/app/_layout";
 import BrawlersRoute from "~/app/brawlers";
+import EventsRoute from "~/app/events";
 import { Button } from "~/ds/Button";
 import { Dialog } from "~/ds/Dialog";
 import { MetricDescription } from "~/ds/MetricDescription";
@@ -15,7 +16,7 @@ import { ScreenScroll } from "~/features/screen/ScreenScroll";
 import { createQueryClient } from "~/platform/queryClient";
 import { HomeScreen } from "~/screens/home/HomeScreen";
 import { mockApi, requestsOf } from "./setup/api";
-import { homeReplies } from "./setup/replies";
+import { eventsReplies, homeReplies } from "./setup/replies";
 import { goBack, openAt, press, wait } from "./setup/router";
 
 // ds/motion 은 읽힐 때 한 번만 듣기 시작한다. 시험 사이에 mock 의 기록이 비워져도 되게 여기서 받아 둔다
@@ -198,12 +199,20 @@ test("홈에서 온 목록은 다시 묻지 않는다", async () => {
 
 test("이벤트 전체는 메뉴와 같은 목록이고 뒤로 가면 홈이다", async () => {
   jest.replaceProperty(Platform, "OS", "android");
-  await openHome();
+  mockApi({ ...homeReplies(), ...eventsReplies() });
+  router = await openAt({ ...ROUTES, index: HomeScreen, "events/index": () => <EventsRoute /> }, "/");
+  await wait(100);
   for (const name of ["이벤트", "이벤트 전체"]) {
     await press("link", name);
+    await wait(100);
     expect(router.getPathname()).toBe("/events");
-    expect(await goBack()).toBe(true);
-    expect(router.getPathname()).toBe("/");
+    expect(screen.getByRole("heading", { name: "현재 진행 중" })).toBeOnTheScreen();
+    await pressTwice("뜨거운 감자, 하이스트");
+    expect(router.getPathname()).toBe("/events/15000053");
+    for (const path of ["/events", "/"]) {
+      expect(await goBack()).toBe(true);
+      expect(router.getPathname()).toBe(path);
+    }
   }
   expect(await goBack()).toBe(false);
 });

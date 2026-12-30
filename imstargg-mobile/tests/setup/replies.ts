@@ -41,6 +41,11 @@ export function homeReplies(): Record<string, object> {
   };
 }
 
+/** 이벤트 목록이 묻는 둘. 로테이션은 홈의 것과 같다. */
+export function eventsReplies(): Record<string, object> {
+  return { "/v1/events/rotation": homeReplies()["/v1/events/rotation"]!, "/v1/events/ranked": rankedEvents };
+}
+
 /** 상대만 답하는 브롤러. 티어가 가장 높아 어느 조건에서도 첫 줄이다. */
 const FROG = 16000111;
 

@@ -1107,6 +1107,26 @@ test("이벤트 머리의 글과 그림이 겹치거나 넘치지 않고 누르�
   }
 });
 
+// 칩은 흐름에서 뺀 것이라 overflowing 이 보지 않는다. 미리보기는 카드에서 멈추지만 기기는 칸의 폭까지 커져 8 만큼 잘린다
+test("가장 긴 남은 시간도 카드 안에 들고, 값이 와도 카드의 크기가 같다", async ({ page }) => {
+  for (const [width, scale] of [[320, 1], [320, 1.3], [360, 1], [360, 1.15], [360, 1.3], [412, 1], [412, 1.3]] as const) {
+    const device = `${width} · ${scale}배`;
+    await page.setViewportSize({ width, height: 915 });
+    await openGallery(page, `/event-card?font-scale=${scale}`);
+    const card = page.getByTestId("event-card/long").getByRole("link");
+    const { right } = await boxOf(card);
+    const written = await card.getByText("1분 미만 남음").evaluate((text) => {
+      const line = document.createRange();
+      line.selectNodeContents(text);
+      return line.getBoundingClientRect().right;
+    });
+    // 칩의 오른쪽 여백 8 까지다
+    expect.soft(written + 8, device).toBeLessThanOrEqual(right);
+    const [waiting, shown] = await Promise.all(["event-card/waiting", "event-card/long"].map((id) => boxOf(page.getByTestId(id).locator("> *"))));
+    expect.soft([waiting!.right, waiting!.height], device).toEqual([shown!.right, shown!.height].map((value) => expect.closeTo(value, 0)));
+  }
+});
+
 test("기다리는 지표 카드는 전투 수 덩어리의 높이만 시안과 다르다", async ({ page, context }) => {
   const design = await openBoard(await context.newPage(), placeOf("key-card/waiting")!);
   // 시안의 덩어리도 늦게 나타난다. 앱의 것을 기다린 뒤에 함께 잰다
