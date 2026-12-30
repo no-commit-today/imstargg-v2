@@ -22,7 +22,7 @@ describe("이용약관", () => {
     renderWithRouter(<TermsPage />);
     const main = screen.getByRole("main");
     expect(within(main).getByRole("heading", { level: 1, name: "이용약관" })).toBeInTheDocument();
-    expect(within(main).getByText("최종 업데이트: 2026년 6월 17일")).toBeInTheDocument();
+    expect(within(main).getByText("최종 업데이트: 2026년 12월 30일")).toBeInTheDocument();
     expect(within(main).getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(SECTIONS);
     for (const name of SECTIONS) expect(within(main).getByRole("region", { name })).toBeInTheDocument();
     expect(within(main).getByRole("region", { name: "금지 행위" }).querySelectorAll("li")).toHaveLength(4);
@@ -31,6 +31,12 @@ describe("이용약관", () => {
     const links = within(toc).getAllByRole("link");
     expect(links.map((a) => a.textContent)).toEqual(SECTIONS);
     links.forEach((a, i) => expect(a).toHaveAttribute("href", `#terms-${i + 1}`));
+  });
+
+  it("웹사이트와 모바일 앱을 함께 다룬다", () => {
+    renderWithRouter(<TermsPage />);
+    expect(screen.getByRole("region", { name: "서비스 소개" })).toHaveTextContent("ImStarGG(웹사이트와 모바일 앱을 함께 이르며, 이하 “사이트”)가 제공하는");
+    expect(screen.getByRole("region", { name: "저작권 및 팬 콘텐츠 정책" })).toHaveTextContent("비공식 팬 사이트 및 앱이며");
   });
 
   it("목차의 지금 칸(aria-current=location)은 읽고 있는 절을 따른다", () => {
