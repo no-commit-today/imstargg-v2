@@ -53,13 +53,20 @@ export function BuildCard({ brawler, items, hasInfo, trophy, onTrophyChange, tit
   let hasValues = false;
   if (offline || failed) body = <CardFailure {...ownership} />;
   else if (sections?.length === 0) body = <StateView type="insufficient" message="데이터가 부족해요" />;
-  else if (items && sections && data) {
-    hasValues = true;
-    body = <BuildRows sections={sections} brawler={brawler} infoItems={hasInfo ? items : null} gearsOpen={gearsOpen} onGearsOpenChange={setGearsOpen} />;
-  } else {
+  else {
+    const isWaiting = !sections || !data;
     // 받는 동안에는 바로 앞에 값이 보였는지를 그대로 둔다
-    hasValues = hadValues;
-    body = <WaitingBuild sections={sections} gearsOpen={gearsOpen} now={hadValues} />;
+    hasValues = isWaiting ? hadValues : true;
+    body = (
+      <BuildRows
+        sections={sections}
+        waiting={isWaiting ? { now: hadValues } : undefined}
+        brawler={brawler}
+        infoItems={(hasInfo && items) || null}
+        gearsOpen={gearsOpen}
+        onGearsOpenChange={setGearsOpen}
+      />
+    );
   }
   if (hadValues !== hasValues) setHadValues(hasValues);
   return <BuildPanel trophy={trophy} onTrophyChange={onTrophyChange} titleRef={titleRef}>{body}</BuildPanel>;
@@ -77,8 +84,16 @@ export function BuildPanel({ trophy, onTrophyChange, titleRef, children }: Panel
   return <Card flush title="빌드" titleRef={titleRef} action={range}>{children}</Card>;
 }
 
+/** 아이템을 모르는 동안의 모양. 버피가 있는 브롤러는 셋에 하나라 넣지 않는다. */
+const USUAL = ([["gadgets", "가젯", 2], ["starPowers", "스타파워", 2], ["hyperCharge", "하이퍼차지", 1], ["gears", "기어", 6]] as const).map(
+  ([key, title, count]) => ({ key, title, items: Array.from({ length: count }, () => null) }),
+);
+
 type RowsProps = {
-  sections: readonly BuildSection[];
+  /** 아이템을 아직 모르면 undefined. */
+  sections: readonly BuildSection[] | undefined;
+  /** 값이 올 자리를 비워 둔다. 아이템을 알면 그 수만큼이라 값이 와도 아래가 밀리지 않는다. */
+  waiting?: { /** 보이던 값을 다시 받는다. */ now: boolean };
   brawler: Brawler;
   /** 정보 창에 줄 아이템. 문서가 없으면 null 이고 줄이 눌리지 않는다. */
   infoItems: BrawlerItems | null;
@@ -86,32 +101,14 @@ type RowsProps = {
   onGearsOpenChange: (open: boolean) => void;
 };
 
-/** 묶음마다의 아이템과 보유율. */
-export function BuildRows({ sections, brawler, infoItems, gearsOpen, onGearsOpenChange }: RowsProps): ReactNode {
+/** 묶음마다의 아이템과 보유율. 기어는 셋까지 보이고 나머지를 편다. 받는 동안에도 같은 부품이라 연 보유율의 뜻이 닫히지 않는다. */
+export function BuildRows({ sections, waiting, brawler, infoItems, gearsOpen, onGearsOpenChange }: RowsProps): ReactNode {
+  const groups: readonly { key: string; title: string; items: readonly (BrawlerDisplayItem | null)[] }[] = sections ?? USUAL;
   return (
-    <Groups
-      groups={sections}
-      gearsOpen={gearsOpen}
-      renderRow={(item) => <BuildRow key={item.key} item={item} brawler={brawler} infoItems={item.type === "gear" ? null : infoItems} />}
-      renderMore={(count) => <Button variant="text" onPress={() => onGearsOpenChange(!gearsOpen)}>{gearsOpen ? "기어 접기" : `기어 ${count}개 더 보기`}</Button>}
-    />
-  );
-}
-
-type GroupsProps<T> = {
-  groups: readonly { key: string; title: string; items: readonly T[] }[];
-  gearsOpen: boolean;
-  renderRow: (item: T, index: number) => ReactNode;
-  /** 셋을 넘는 기어의 수를 받는다. */
-  renderMore: (count: number) => ReactNode;
-};
-
-/** 묶음의 이름과 줄. 기어는 셋까지 보이고 나머지를 편다. */
-function Groups<T>({ groups, gearsOpen, renderRow, renderMore }: GroupsProps<T>) {
-  return (
-    <View style={styles.groups}>
+    <View testID={waiting && "waiting-build"} aria-busy={!!waiting} style={styles.groups}>
       {groups.map(({ key, title, items }, i) => {
         const more = key === "gears" ? items.length - GEARS : 0;
+        const shown = more > 0 && !gearsOpen ? items.slice(0, GEARS) : items;
         return (
           <View key={key} style={styles.group}>
             <View style={styles.head}>
@@ -121,8 +118,20 @@ function Groups<T>({ groups, gearsOpen, renderRow, renderMore }: GroupsProps<T>)
                 {i === 0 ? <MetricDescription metric="보유율" text={METRIC_DESCRIPTION.ownershipRate} /> : null}
               </View>
             </View>
-            <View>{(more > 0 && !gearsOpen ? items.slice(0, GEARS) : items).map(renderRow)}</View>
-            {more > 0 ? <View style={styles.more}>{renderMore(more)}</View> : null}
+            <View>
+              {shown.map((item, at) =>
+                waiting || !item ? (
+                  <WaitingRow key={at} at={at} now={waiting?.now} />
+                ) : (
+                  <BuildRow key={item.key} item={item} brawler={brawler} infoItems={item.type === "gear" ? null : infoItems} />
+                ),
+              )}
+            </View>
+            {more > 0 ? (
+              <View style={styles.more}>
+                {waiting ? <View style={styles.moreSlot} /> : <Button variant="text" onPress={() => onGearsOpenChange(!gearsOpen)}>{gearsOpen ? "기어 접기" : `기어 ${more}개 더 보기`}</Button>}
+              </View>
+            ) : null}
           </View>
         );
       })}
@@ -130,11 +139,21 @@ function Groups<T>({ groups, gearsOpen, renderRow, renderMore }: GroupsProps<T>)
   );
 }
 
+const WaitingRow = ({ at, now }: { at: number; now: boolean | undefined }) => (
+  <View style={styles.row}>
+    <Skeleton shape="avatar" width={28} height={28} now={now} />
+    <View style={styles.name}><Skeleton width={96 - 16 * (at % 2)} now={now} /></View>
+    <Skeleton width={44} now={now} />
+  </View>
+);
+
 type RowProps = { item: BrawlerDisplayItem; brawler: Brawler; infoItems: BrawlerItems | null };
 
 function BuildRow({ item: { type, name, imageUrl, ownership }, brawler, infoItems }: RowProps) {
   const opener = useRef<HostInstance>(null);
-  const [open, setOpen] = useState(false);
+  // 정보 문서가 없는 것을 창을 연 뒤에 알 수 있다. 연 창은 닫을 때까지 둔다
+  const [opened, setOpened] = useState<BrawlerItems | null>(null);
+  const shown = infoItems ?? opened;
   const pressedBg = useColors()["surface-hover"];
   const itemName = type === "buffy" ? `${name} 버피` : name;
   const rate = ownership && formatPercent(ownership.rate);
@@ -146,41 +165,14 @@ function BuildRow({ item: { type, name, imageUrl, ownership }, brawler, infoItem
       <Text type="data-strong">{rate ?? "–"}</Text>
     </>
   );
-  if (!infoItems) return <View accessible aria-label={label} style={styles.row}>{cells}</View>;
+  if (!shown) return <View accessible aria-label={label} style={styles.row}>{cells}</View>;
   return (
     <>
-      <Pressable ref={opener} role="button" aria-label={label} onPress={() => setOpen(true)} style={({ pressed }) => [styles.row, pressed && { backgroundColor: pressedBg }]}>
+      <Pressable ref={opener} role="button" aria-label={label} onPress={() => setOpened(shown)} style={({ pressed }) => [styles.row, pressed && { backgroundColor: pressedBg }]}>
         {cells}
       </Pressable>
-      {open ? <BrawlerInfoDialog brawler={brawler} items={infoItems} atItems opener={opener} onClose={() => setOpen(false)} /> : null}
+      {opened ? <BrawlerInfoDialog brawler={brawler} items={shown} atItems opener={opener} onClose={() => setOpened(null)} /> : null}
     </>
-  );
-}
-
-/** 아이템을 모르는 동안의 모양. 아이템이 다 있는 브롤러의 것이다. */
-const USUAL = ([["gadgets", "가젯", 2], ["starPowers", "스타파워", 2], ["hyperCharge", "하이퍼차지", 1], ["gears", "기어", 6], ["buffies", "버피", 3]] as const).map(
-  ([key, title, count]) => ({ key, title, items: Array.from({ length: count }, () => null) }),
-);
-
-type WaitingProps = { sections?: readonly BuildSection[]; gearsOpen: boolean; /** 보이던 값을 다시 받는다. */ now: boolean };
-
-/** 값이 올 자리. 아이템을 알면 그 수만큼이라 값이 와도 아래가 밀리지 않는다. */
-export function WaitingBuild({ sections, gearsOpen, now }: WaitingProps): ReactNode {
-  return (
-    <View testID="waiting-build" aria-busy>
-      <Groups<unknown>
-        groups={sections ?? USUAL}
-        gearsOpen={gearsOpen}
-        renderRow={(_, i) => (
-          <View key={i} style={styles.row}>
-            <Skeleton shape="avatar" width={28} height={28} now={now} />
-            <View style={styles.name}><Skeleton width={96 - 16 * (i % 2)} now={now} /></View>
-            <Skeleton width={44} now={now} />
-          </View>
-        )}
-        renderMore={() => <View style={styles.moreSlot} />}
-      />
-    </View>
   );
 }
 

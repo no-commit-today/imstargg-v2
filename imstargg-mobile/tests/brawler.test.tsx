@@ -267,17 +267,17 @@ describe("받기", () => {
     expect(infoButton()).toBeNull();
   });
 
-  test("열어 둔 정보 창은 그사이 문서가 없는 것을 알아도 남는다", async () => {
+  test.each(["콜트 정보", "쾌속 장전기, 보유율 97.8%"])("열어 둔 정보 창은 그사이 문서가 없는 것을 알아도 남는다: %s", async (button) => {
     const answer = gate(() => status(404));
     await open(undefined, { [INFO]: answer.reply });
-    await press("button", "콜트 정보");
+    await press("button", button);
     await answer.open();
     await wait(100);
     expect(within(screen.getByTestId("dialog")).getByText("정보를 불러오지 못했어요")).toBeOnTheScreen();
     await press("button", "닫기");
     await wait(100);
     expect(screen.queryByTestId("dialog")).toBeNull();
-    expect(infoButton()).toBeNull();
+    expect(screen.queryByRole("button", { name: button })).toBeNull();
   });
 
   test("정보 문서를 받지 못한 것은 없는 것이 아니다", async () => {
@@ -540,6 +540,15 @@ describe("이벤트 · 빌드 · 랭킹", () => {
     await go(routes.search());
     await back();
     expect(screen.getByRole("combobox", { name: "트로피 구간, 브롤러 2,000+" })).toBeOnTheScreen();
+  });
+
+  test("당겨서 새 값이 오면 이벤트의 줄도 새 값이다", async () => {
+    await open();
+    const first = () => screen.getAllByRole("link", { name: /, 전체 대비 / })[0]!.props.accessibilityLabel;
+    expect(first()).toContain("승률 49.7%");
+    replies[eventsOf()] = { content: eventResult.content.map((item) => ({ ...item, winRate: item.winRate + 0.05 })) };
+    await asked(pull);
+    expect(first()).toContain("승률 54.7%");
   });
 
   test("이벤트의 줄은 고른 구간과 패치를 실은 주소로 가고 그 조건으로 열린다", async () => {

@@ -103,6 +103,16 @@ test("보유율의 뜻은 첫 묶음에만 있다", async () => {
   expect(screen.getByText(METRIC_DESCRIPTION.ownershipRate)).toBeOnTheScreen();
 });
 
+test("받는 동안 연 보유율의 뜻은 값이 와도 닫히지 않는다", async () => {
+  const late = held(ownership);
+  await open({ [R1000]: late.reply });
+  await pressButton("보유율 설명");
+  await late.open();
+  // 뜻이 떠 있는 동안 뒤의 것은 읽히지 않는다
+  expect(screen.getByLabelText(OTHERS[0]!, { includeHiddenElements: true })).toBeOnTheScreen();
+  expect(screen.getByText(METRIC_DESCRIPTION.ownershipRate)).toBeOnTheScreen();
+});
+
 test("보유율이 없으면 0% 가 아니다", async () => {
   await open();
   expect(labels().slice(-3)).toEqual(["가젯 버피, 보유율 30.0%", "스타파워 버피, 보유율 20.0%", "하이퍼차지 버피, 보유율 기록 없음"]);
@@ -147,8 +157,9 @@ test("다른 구간을 받는 동안에는 앞 값 없이 바로 덩어리이고
 
 test("처음 받는 동안에는 아이템을 몰라도 자리를 비워 두고 덩어리는 늦게 나타난다", async () => {
   await open({ [R1000]: held(ownership).reply }, { items: undefined });
-  expect(groups()).toEqual(["가젯", "스타파워", "하이퍼차지", "기어", "버피"]);
-  expect(blocks()).toEqual(Array(11).fill(undefined));
+  // 버피가 있는 브롤러는 셋에 하나다. 있는 것으로 보면 나머지의 아래가 올라온다
+  expect(groups()).toEqual(["가젯", "스타파워", "하이퍼차지", "기어"]);
+  expect(blocks()).toEqual(Array(8).fill(undefined));
 });
 
 test("등록된 아이템이 없으면 빈 카드가 아니다", async () => {

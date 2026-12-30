@@ -1,5 +1,6 @@
 import colt from "@fixtures/brawlers/16000001.json";
 import rankings from "@fixtures/rankings/brawlers.json";
+import { onlineManager } from "@tanstack/react-query";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 import type { BrawlerResponse } from "@/domains/brawler/dto";
@@ -120,4 +121,15 @@ test("받지 못하면 국가를 남기고 알리고, 다시 시도로 받는다
   replies[GLOBAL] = rankings;
   await press("button", "다시 시도");
   expect([messages(), names()]).toEqual([[], TOP]);
+});
+
+test("연결 없이 국가를 바꾸면 알리고 이어지면 스스로 받는다", async () => {
+  await open();
+  await fold();
+  await act(async () => onlineManager.setOnline(false));
+  await choose("한국");
+  expect([screen.queryByText("인터넷에 연결되지 않았어요") !== null, waiting(), names()]).toEqual([true, false, []]);
+  await act(async () => onlineManager.setOnline(true));
+  await pass(100);
+  expect(names()).toEqual(KOREANS.content.slice(0, 5).map(({ player }) => player.name));
 });

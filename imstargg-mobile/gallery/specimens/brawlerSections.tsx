@@ -7,7 +7,7 @@ import type { BrawlerDisplayItem, BuildSection } from "@/domains/statistics/item
 import { DEFAULT_TROPHY_RANGE, isRankedRange, type StatsTierRange } from "@/domains/statistics/ranges";
 import type { EventRow } from "@/features/best-events/bestEvents";
 import { FoldCard } from "~/ds/Card";
-import { BuildPanel, BuildRows, WaitingBuild } from "~/screens/brawler/BuildCard";
+import { BuildPanel, BuildRows } from "~/screens/brawler/BuildCard";
 import { EventRows, EventsPanel, WaitingEvents } from "~/screens/brawler/EventsCard";
 import { TopPanel, TopRows } from "~/screens/brawler/RankingCard";
 import { brawlerOf, NO_ITEMS } from "./brawlerInfo";
@@ -92,17 +92,18 @@ function Build({ children }: { children: (gearsOpen: boolean, onGearsOpenChange:
   return <BuildPanel trophy={trophy} onTrophyChange={setTrophy}>{children(gearsOpen, setGearsOpen)}</BuildPanel>;
 }
 
+const COLT_BUILD = { brawler: brawlerOf(16000001, "콜트", "DAMAGE_DEALER"), infoItems: NO_ITEMS };
 const BUILD: Record<string, ReactNode> = {
   colt: (
     <Wide>
       <Build>
         {(gearsOpen, onGearsOpenChange) => (
-          <BuildRows sections={COLT_SECTIONS} brawler={brawlerOf(16000001, "콜트", "DAMAGE_DEALER")} infoItems={NO_ITEMS} gearsOpen={gearsOpen} onGearsOpenChange={onGearsOpenChange} />
+          <BuildRows {...COLT_BUILD} sections={COLT_SECTIONS} gearsOpen={gearsOpen} onGearsOpenChange={onGearsOpenChange} />
         )}
       </Build>
     </Wide>
   ),
-  waiting: <Wide busy><Build>{(gearsOpen) => <WaitingBuild gearsOpen={gearsOpen} now={false} />}</Build></Wide>,
+  waiting: <Wide busy><Build>{(gearsOpen) => <BuildRows {...COLT_BUILD} sections={undefined} waiting={{ now: false }} gearsOpen={gearsOpen} onGearsOpenChange={ignore} />}</Build></Wide>,
 };
 
 const rankingOf = (rank: number, rankChange: number, name: string, clubName: string, trophies: number, icon: number | null): BrawlerRanking => ({
