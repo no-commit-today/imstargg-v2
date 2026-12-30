@@ -1,4 +1,4 @@
-// 스토어에 올릴 아이콘과 휴대폰 화면을 store/ 에 뽑는다. 사용: pnpm store:images (Playwright 의 크로미움과 인터넷이 있어야 한다)
+// 스토어에 올릴 아이콘과 가로 그림, 휴대폰 화면을 store/ 에 뽑는다. 사용: pnpm store:images (Playwright 의 크로미움과 인터넷이 있어야 한다)
 // 화면은 픽스처로 찍어 닉네임과 태그가 모두 지어낸 것이다. 게임 그림만 운영의 CDN 에서 받는다.
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -18,8 +18,12 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MB = 1024 * 1024;
 
 const ICON = { width: 512, height: 512, limit: MB };
+const FEATURE = { width: 1024, height: 500, limit: 15 * MB };
 const PHONE = { width: 1080, height: 1920, limit: 8 * MB };
 const SCALE = 2.5;
+/** 디자인 시스템의 밝은 테마 색. */
+const { tokens } = JSON.parse(readFileSync(path.join(ROOT, "../design-system/project/tokens.json"), "utf8")).color;
+const [BRAND, INK] = ["brand", "ink"].map((name) => tokens.find((token) => token.name === name).value).map((value) => value.light ?? value);
 /** 안드로이드의 상태 줄. 어두운 띠만 선다. */
 const STATUS = 24;
 
@@ -78,7 +82,10 @@ await Promise.race([once(server.stdout, "data"), once(server, "exit").then(() =>
 await fetch(`${API}/v1/players/%23${PLAYER}/renewal`, { method: "POST" });
 
 const browser = await chromium.launch();
-const images = [["icon.png", check("icon.png", await drawIcon(), ICON)]];
+const images = [
+  ["icon.png", check("icon.png", await drawIcon(), ICON)],
+  ["feature.png", check("feature.png", await drawFeature(), FEATURE)],
+];
 // 하나씩 찍는다. 앞의 장이 틀리면 거기서 멈춘다
 for (const screen of SCREENS) images.push([screen.file, check(screen.file, await shoot(screen), PHONE)]);
 await browser.close();
@@ -102,6 +109,30 @@ async function drawIcon() {
   const url = `data:image/png;base64,${readFileSync(path.join(ROOT, "assets/icon.png")).toString("base64")}`;
   await page.setContent(`<body style="margin:0"><img src="${url}" width="${ICON.width}" height="${ICON.height}" style="display:block"></body>`);
   await page.locator("img").evaluate((img) => img.decode());
+  return page.screenshot();
+}
+
+/** 스토어 맨 위의 가로 그림. 게임의 그림과 이름은 넣지 않는다. 가장자리는 잘릴 수 있어 가운데에 모은다. */
+async function drawFeature() {
+  const embed = (file, type) => `data:${type};base64,${readFileSync(path.join(ROOT, file)).toString("base64")}`;
+  const tile = (kind, text = "") => `<div class="tile ${kind}"><span>${text}</span></div>`;
+  const page = await browser.newPage({ viewport: { width: FEATURE.width, height: FEATURE.height } });
+  await page.setContent(`<style>
+    @font-face { font-family: sans; font-weight: 800; src: url(${embed("src/ds/fonts/ImstarggSans-800.ttf", "font/ttf")}) }
+    * { box-sizing: border-box; margin: 0 }
+    body { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: ${BRAND}; color: ${INK}; font: 800 62px/76px sans; letter-spacing: -0.02em; -webkit-font-smoothing: antialiased }
+    .tiles { display: flex; gap: 14px; margin-bottom: 40px; font-size: 42px }
+    .tile { width: 88px; height: 88px; border-radius: 20px; display: grid; place-items: center; transform: skewX(-8deg) }
+    .tile span { transform: skewX(8deg) }
+    .win { background: ${INK}; color: #fff }
+    .loss { background: ${INK}24 }
+    .next { background: #fff }
+    img { display: block; margin-top: 32px }
+  </style>
+  <div class="tiles">${tile("loss", "패")}${tile("win", "승")}${tile("loss", "패")}${tile("win", "승")}${tile("win", "승")}${tile("next")}</div>
+  다음 판, 조금 더 이기고 싶다면
+  <img src="${embed("../design-system/project/assets/Logos/logo-black.svg", "image/svg+xml")}" width="240">`);
+  await page.evaluate(() => Promise.all([document.fonts.ready, document.images[0].decode()]));
   return page.screenshot();
 }
 
