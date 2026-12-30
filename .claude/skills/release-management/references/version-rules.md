@@ -65,6 +65,7 @@
 ## 모바일 앱
 
 - mobile 은 Play 에 올리는 릴리즈에서만 SNAPSHOT 을 뗀다. 올리지 않는 릴리즈에서는 `main` 에도 SNAPSHOT 으로 남는다.
+- 버전을 정할 때 'Play 에 올린다' 는 정식 출시를 말한다. 내부 · 비공개 테스트에는 SNAPSHOT 인 채로 `versionCode` 만 올려 보내고, 정식으로 옮기는 릴리즈에서 뗀다. 테스트를 통과한 AAB 를 그대로 옮기고 다시 만들지 않는다. 앱과 스토어에는 처음부터 `-SNAPSHOT` 없이 보인다(`imstargg-mobile/app.config.js` 가 뗀다). 올리는 차례는 [스토어에 올리기](../../../../imstargg-mobile/docs/store.md)에 있다.
 - 처음 출시하기 전까지는 `1.0.0-SNAPSHOT` 이다. major kind 라 어떤 bump 도 바꾸지 않는다.
 - 노트의 버전 표에는 남겨 둔 버전 뒤에 까닭을 붙여 `1.0.0-SNAPSHOT (출시 전)` 으로 적는다(첫 출시 뒤에는 `1.1.0-SNAPSHOT (스토어에 올리지 않음)`).
 - SNAPSHOT 으로 남은 앱이 mobile 뿐이고 이번에 Play 에 올리지 않으면 릴리즈 노트를 만들지 않는다. mobile 만 Play 에 올리는 릴리즈에서는 노트를 만든다.
