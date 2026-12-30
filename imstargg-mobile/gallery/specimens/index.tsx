@@ -143,22 +143,26 @@ const InDialog = ({ children }: { children: ReactNode }) => (
 const HIDDEN_KEYBOARD = { isVisible: Keyboard.isVisible, metrics: Keyboard.metrics };
 const SHOWN_KEYBOARD = { isVisible: () => true, metrics: () => ({ height: 300 }) };
 
-/** 누르면 자판이 떠 있는 채로 창이 열린다. 브라우저에는 자판이 없어 300 을 가린 것으로 답한다. 자판은 그리지 않는다. */
+/** 누르면 창이 열리고 이어서 자판이 뜬다. 브라우저에는 자판이 없어 300 을 가린 것으로 답한다. 자판은 그리지 않는다. */
 function OpeningWithKeyboard({ label, title, children }: { label: string; title: string; children: ReactNode }) {
   const opener = useRef<HostInstance>(null);
-  const [open, setOpen] = useState(false);
+  const [state, setState] = useState<"closed" | "open" | "typing">("closed");
   const show = () => {
-    Object.assign(Keyboard, SHOWN_KEYBOARD);
-    setOpen(true);
+    setState("open");
+    // 창은 열 때 떠 있던 자판을 피하지 않는다. 창이 선 뒤에 띄운다
+    requestAnimationFrame(() => {
+      Object.assign(Keyboard, SHOWN_KEYBOARD);
+      setState("typing");
+    });
   };
   const close = () => {
     Object.assign(Keyboard, HIDDEN_KEYBOARD);
-    setOpen(false);
+    setState("closed");
   };
   return (
     <>
       <Button ref={opener} variant="text" onPress={show}>{label}</Button>
-      {open ? <Dialog title={title} opener={opener} onClose={close}>{children}</Dialog> : null}
+      {state === "closed" ? null : <Dialog title={title} opener={opener} onClose={close}>{children}</Dialog>}
     </>
   );
 }

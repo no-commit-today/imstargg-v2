@@ -178,10 +178,10 @@ test("자판이 뜨면 창이 그 위에 서고, 낮은 화면에서는 머리�
     const device = `${width} × ${height} · ${scale}배`;
     await page.setViewportSize({ width, height });
     const dialog = await openSpecimen(page, "dialog/keyboard", `?font-scale=${scale}`);
+    // 창이 선 뒤에 자판이 뜬다. 자판 300 과 제스처 막대 24 와 16 이다
+    await expect.poll(async () => (await boxOf(dialog)).bottom, device).toBeLessThanOrEqual(height - 340);
     const { top, bottom } = await boxOf(dialog);
     expect(top, device).toBeGreaterThanOrEqual(56);
-    // 자판 300 과 제스처 막대 24 와 16
-    expect(bottom, device).toBeLessThanOrEqual(height - 340);
     if (height === 915) expect(top - 56, "남는 자리의 가운데").toBeCloseTo(height - 340 - bottom, 0);
     const count = dialog.getByText(/ \/ 2,000$/);
     if (height < 915) await expect(count, device).not.toBeInViewport({ ratio: 1 });
