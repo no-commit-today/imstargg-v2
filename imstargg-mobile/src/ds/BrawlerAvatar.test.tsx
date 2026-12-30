@@ -71,6 +71,17 @@ test("초상의 폭은 높이마다 39 · 52 · 104 이고 나머지는 정사�
   expect(screen.getByRole("img")).toHaveStyle({ width: 32, height: 32 });
 });
 
+test("폭을 채운 초상도 모서리와 첫 글자는 32 칸의 것이다", async () => {
+  await render(<BrawlerAvatar name="콜트" imageUrl={null} rarity="rare" size="column" />);
+  const { width, aspectRatio, borderRadius } = StyleSheet.flatten(screen.getByRole("img").props.style);
+  expect([width, aspectRatio, borderRadius]).toEqual(["100%", 1000 / 617, 6]);
+  expect(screen.getByText("콜")).toHaveStyle({ fontSize: 14 });
+  // 홈의 카드는 모서리를 카드가 자르고 첫 글자가 크다
+  await screen.rerender(<BrawlerAvatar name="콜트" imageUrl={null} rarity="rare" size="fill" />);
+  expect(StyleSheet.flatten(screen.getByRole("img").props.style).borderRadius).toBeUndefined();
+  expect(screen.getByText("콜")).toHaveStyle({ fontSize: 24 });
+});
+
 test("핀은 그림이 없을 때만 원을 두른다", async () => {
   const ring = () => screen.getByRole("img").queryAll(({ props }) => StyleSheet.flatten(props.style)?.borderWidth === 1);
   await render(<BrawlerAvatar type="pin" name="콜트" imageUrl={null} />);

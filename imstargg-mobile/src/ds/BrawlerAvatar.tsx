@@ -15,12 +15,17 @@ const SIZES = {
   32: { corner: radius[6], initial: "badge" },
   64: { corner: radius[8], initial: "badge-large" },
 } as const;
+/** 부모의 폭을 채운 칸의 첫 글자와 원은 이 높이의 칸의 것이다. */
+const FILLED = { fill: 64, column: 32 } as const;
 
 type Props = {
   name: string;
   imageUrl: string | null | undefined;
-  /** 칸의 높이. fill 은 부모의 폭을 다 쓰고 높이가 초상의 비율을 따르며, 모서리는 부모가 자른다. */
-  size?: keyof typeof SIZES | "fill";
+  /**
+   * 칸의 높이. fill 과 column 은 부모의 폭을 다 쓰고 높이가 초상의 비율을 따른다.
+   * fill 의 모서리는 부모가 자르고, column 의 모서리는 32 칸의 것이다.
+   */
+  size?: keyof typeof SIZES | keyof typeof FILLED;
   /** 이름이 옆에 보이는 자리에서는 읽지 않는다. */
   decorative?: boolean;
 } & ({ type?: "portrait"; rarity: Rarity | null } | { type: "pin" | "player" | "club"; rarity?: never });
@@ -30,8 +35,7 @@ export function BrawlerAvatar({ name, imageUrl, size = 32, decorative = false, t
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const palette = useColors();
   const missing = !imageUrl || failedUrl === imageUrl;
-  // 폭을 채운 칸의 첫 글자와 원은 64 칸의 크기다
-  const height = size === "fill" ? 64 : size;
+  const height = typeof size === "string" ? FILLED[size] : size;
   const { corner, initial } = SIZES[height];
   const tone = rarity ? rarityColors[rarity] : { bg: palette.fill, ink: palette["ink-2"] };
 
@@ -42,8 +46,8 @@ export function BrawlerAvatar({ name, imageUrl, size = 32, decorative = false, t
   const borderRadius = type === "pin" ? pinCorner : corner;
   const borderColor = emptyPin ? palette["line-control"] : palette.line;
   const box: ViewStyle =
-    size === "fill"
-      ? { width: "100%", aspectRatio: PORTRAIT_RATIO }
+    typeof size === "string"
+      ? { width: "100%", aspectRatio: PORTRAIT_RATIO, borderRadius: size === "column" ? borderRadius : undefined }
       : { width: type === "portrait" ? Math.round(size * PORTRAIT_RATIO) : size, height: size, borderRadius };
 
   return (

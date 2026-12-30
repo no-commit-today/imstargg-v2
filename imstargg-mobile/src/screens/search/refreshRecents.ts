@@ -1,12 +1,11 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { brawlerQueries } from "@/domains/brawler/queries";
-import { eventQueries } from "@/domains/event/queries";
 import { recentOf, type RecentInput } from "@/features/search/recentOf";
 import type { RecentEntry } from "@/lib/recentEntry";
 import { deleteRecent, updateRecent } from "~/platform/recents";
 import { clubProfile } from "~/queries/club";
+import { eventDetail } from "~/queries/event";
 import { playerProfile } from "~/queries/player";
-import { whenNotFound } from "~/queries/whenNotFound";
 
 /** 지금의 값. 없어졌으면 null 이다. */
 function fetchCurrent(client: QueryClient, { type, key }: RecentEntry): Promise<RecentInput | null> {
@@ -16,7 +15,7 @@ function fetchCurrent(client: QueryClient, { type, key }: RecentEntry): Promise<
     case "club":
       return client.fetchQuery(clubProfile(key)).then((club) => club && recentOf.club(club));
     case "event":
-      return client.fetchQuery(eventQueries.detail(key)).then(recentOf.event).catch(whenNotFound(null));
+      return client.fetchQuery(eventDetail(key)).then((event) => event && recentOf.event(event));
     case "brawler":
       // 목록 하나를 함께 쓴다. 브롤러마다 불러도 요청은 한 번이다
       return client.fetchQuery(brawlerQueries.list()).then((brawlers) => {

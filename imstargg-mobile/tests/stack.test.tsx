@@ -2,11 +2,11 @@ import { focusManager, useQuery, useQueryClient } from "@tanstack/react-query";
 import { act, screen } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { Platform } from "react-native";
-import { eventQueries } from "@/domains/event/queries";
 import { routes } from "@/lib/routes";
 import { Text } from "~/ds/Text";
 import { ScreenScroll } from "~/features/screen/ScreenScroll";
 import { useFreshOnOpen } from "~/platform/useFreshOnOpen";
+import { eventDetail } from "~/queries/event";
 import { HomeScreen } from "~/screens/home/HomeScreen";
 import { mockApi, requestsOf } from "./setup/api";
 import { homeReplies } from "./setup/replies";
@@ -26,7 +26,7 @@ const drawnOf = (id: string) => drawn.mock.calls.filter(([of]) => of === id).map
 function Detail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const client = useQueryClient();
-  const { data, isError } = useQuery({ ...eventQueries.detail(id), staleTime: useFreshOnOpen() });
+  const { data, isError } = useQuery({ ...eventDetail(id), staleTime: useFreshOnOpen() });
   const text = data?.mapName ?? (isError ? "실패" : "기다림");
   drawn(id, text);
   return (

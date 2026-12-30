@@ -11,6 +11,7 @@ const IMAGES: Record<string, string> = {
   "player/icon": "player/",
   "club/badge": "club/",
   "event/mode/icon": "event/mode/",
+  "event/map": "event/map/",
   gadget: "item/gadget-",
   starpower: "item/starpower-",
   hypercharge: "item/hypercharge-",

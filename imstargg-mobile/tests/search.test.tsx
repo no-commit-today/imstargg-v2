@@ -13,6 +13,7 @@ import { ScreenScroll } from "~/features/screen/ScreenScroll";
 import { addRecent, clearRecents } from "~/platform/recents";
 import { useFreshOnOpen } from "~/platform/useFreshOnOpen";
 import { clubProfile } from "~/queries/club";
+import { eventDetail } from "~/queries/event";
 import { playerProfile } from "~/queries/player";
 import { mockApi, requestsOf } from "./setup/api";
 import { layOutList } from "./setup/render";
@@ -40,7 +41,9 @@ function useDetail(query: { data?: { name: string } | null }) {
 }
 const PlayerDetail = () => useDetail(useQuery({ ...playerProfile(useLocalSearchParams<{ tag: string }>().tag), staleTime: useFreshOnOpen() }));
 const ClubDetail = () => useDetail(useQuery({ ...clubProfile(useLocalSearchParams<{ tag: string }>().tag), staleTime: useFreshOnOpen() }));
-const ROUTES = { index: Page, search: Search, "players/[tag]": PlayerDetail, "clubs/[tag]": ClubDetail };
+const EventDetail = () =>
+  useDetail(useQuery({ ...eventDetail(useLocalSearchParams<{ id: string }>().id), select: (event) => event && { name: event.mapName } }));
+const ROUTES = { index: Page, search: Search, "players/[tag]": PlayerDetail, "clubs/[tag]": ClubDetail, "events/[id]": EventDetail };
 
 const realTick = setImmediate;
 /** act 없이 돌아온다. act 는 그린 뒤에 할 일까지 한 번에 끝내 그사이의 그림이 드러나지 않는다. */
@@ -283,6 +286,19 @@ test.each([["미리보기", "/search"], ["결과", "/search?q=콜트"]])("%s에�
     expect(requestsOf(api)[before]).toBe(`GET ${path}`);
     await back();
   }
+});
+
+test.each([["미리보기", "/search"], ["결과", "/search?q=콜트"]])("검색에서 누른 이벤트는 첫 그림부터 이름이 있다: %s", async (from, url) => {
+  await open(url);
+  if (from === "미리보기") await fireEvent.changeText(field(), "콜트");
+  await wait(300);
+  const before = requestsOf(api).length;
+  await press("link", RESULT[1]!);
+  await wait(100);
+  expect(view.getPathname()).toBe(`/events/${COLT.event.id}`);
+  expect(detailNames).toEqual(["콜트 금고"]);
+  // 검색의 이벤트는 상세의 응답과 같다. 한 시간 안에는 다시 묻지 않는다
+  expect(requestsOf(api).slice(before)).toEqual([]);
 });
 
 test.each([["2pq9l8yv", "미리보기"], ["2pq9l8yv", "결과"], ["#2pq9l8yv", "미리보기"], ["#2pq9l8yv", "결과"]])("%s 로 찾은 클럽도 %s에서 첫 그림에 이름이 있다", async (tag, from) => {

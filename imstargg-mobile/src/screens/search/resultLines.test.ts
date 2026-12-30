@@ -137,11 +137,11 @@ test("고른 줄은 그 상세로 가고, 불러오기만 최근 검색에 더�
   ]);
 });
 
-test("찾은 플레이어와 클럽의 줄만 상세의 앞 값을 준다", () => {
+test("찾은 이벤트 · 플레이어 · 클럽의 줄만 상세의 앞 값을 준다", () => {
   const load = resultLines({ ...BY_TAG, players: ok(), loadable: { player: true, club: false } });
   expect([...resultLines(FOUND), ...load].flatMap((line) => linkOf(line) ?? []).map(({ found }) => found)).toEqual([
     undefined,
-    undefined,
+    { type: "event", value: event },
     { type: "player", value: player },
     { type: "club", value: club },
     undefined,

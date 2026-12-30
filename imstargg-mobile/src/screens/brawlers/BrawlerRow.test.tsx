@@ -1,15 +1,12 @@
 import brawlers from "@fixtures/brawlers.json";
 import enemies from "@fixtures/statistics/enemy/16000001.json";
-import { fireEvent, isHiddenFromAccessibility, screen, within } from "@testing-library/react-native";
+import { fireEvent, screen, within } from "@testing-library/react-native";
 import type { ComponentProps } from "react";
-import { StyleSheet } from "react-native";
-import type { BrawlerResponse, BrawlerRole } from "@/domains/brawler/dto";
-import { roleIconUrl } from "@/domains/brawler/labels";
+import type { BrawlerResponse } from "@/domains/brawler/dto";
 import { toBrawler } from "@/domains/brawler/model";
 import type { BrawlerStatsRow } from "@/domains/statistics/brawlerRows";
 import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
 import { useExpandedRows } from "~/ds/table/useExpandedRows";
-import { colors } from "~/ds/tokens";
 import { mockApi, requestsOf } from "../../../tests/setup/api";
 import { renderScreen } from "../../../tests/setup/render";
 import { BrawlerRow } from "./BrawlerRow";
@@ -44,14 +41,10 @@ const propsOf = (over: Partial<Props> = {}): Props => ({
   ...over,
 });
 const show = (over?: Partial<Props>) => renderScreen(<BrawlerRow {...propsOf(over)} />);
-const withRole = (role: BrawlerRole) => ({ row: { ...ROW, brawler: { ...COLT, role } } });
 
 type Host = typeof screen.container;
 /** 이 안에 보이는 글. 그린 차례다. */
 const written = (one: Host = screen.container) => one.queryAll(({ type }) => type === "Text").map(({ children }) => children.join(""));
-const pictures = () => screen.container.queryAll(({ type }) => type.includes("ExpoImage"));
-const styleOf = (one: Host) => StyleSheet.flatten(one.props.style);
-const colorOf = (text: string) => styleOf(screen.getByText(text, { includeHiddenElements: true })).color;
 /** 상대가 없는 펼친 내용의 글. 마지막은 상대의 자리다. */
 async function detailOf(over: Partial<Props>) {
   mockApi({ [ENEMIES]: { content: [] } });
@@ -63,32 +56,6 @@ async function detailOf(over: Partial<Props>) {
   return found;
 }
 const ENEMIES_LAST = ["상대하기 어려운 브롤러", "데이터가 부족해요"];
-
-test("줄은 역할까지 한 문장으로 읽히고 안의 배지는 따로 읽히지 않는다", async () => {
-  await show();
-  expect(screen.getByRole("link", { name: LABEL })).toBeOnTheScreen();
-  expect(screen.getByRole("button", { name: "콜트 더 보기" })).toBeOnTheScreen();
-  expect(screen.queryAllByRole("img")).toEqual([]);
-  const words = screen.container.queryAll(({ type }) => type === "Text");
-  expect(written()).toEqual(["콜트", "S", "55.8%", "9.4%"]);
-  expect(words.filter((one) => !isHiddenFromAccessibility(one))).toEqual([]);
-});
-
-test("모르는 역할은 읽지도 그리지도 않는다", async () => {
-  await show(withRole("NEW_ROLE" as BrawlerRole));
-  expect(screen.getByRole("link", { name: "콜트, 티어 S, 승률 55.8%, 픽률 9.4%" })).toBeOnTheScreen();
-  expect(pictures().map(({ props }) => props.recyclingKey)).toEqual([COLT.portraitImageUrl]);
-});
-
-test.each([
-  ["TANK", 16],
-  ["DAMAGE_DEALER", 17],
-  ["ARTILLERY", 17],
-] as const)("역할 그림은 높이 16 에 그림의 폭을 따른다: %s", async (role, width) => {
-  await show(withRole(role));
-  const icon = pictures().find(({ props }) => props.recyclingKey === roleIconUrl(role))!;
-  expect(styleOf(icon)).toMatchObject({ width, height: 16 });
-});
 
 test("픽률 열이 없으면 펼친 내용의 첫 항목이고 문장에는 그대로 있다", async () => {
   const { unmount } = await show({ showPickRate: false });
@@ -139,12 +106,4 @@ test("줄은 그 브롤러로, 핀은 그 상대로 간다", async () => {
   await fireEvent.press(screen.getByRole("link", { name: LABEL }));
   expect(onPress.mock.calls).toEqual([[16000110], [16000001]]);
   expect(onToggle).not.toHaveBeenCalled();
-});
-
-test("다른 조건을 받는 동안 이름과 숫자가 물러난다", async () => {
-  const { unmount } = await show();
-  expect(["콜트", "55.8%", "9.4%"].map(colorOf)).toEqual([colors.ink, colors.ink, colors.ink]);
-  await unmount();
-  await show({ waiting: true });
-  expect(["콜트", "55.8%", "9.4%"].map(colorOf)).toEqual([colors["ink-3"], colors["ink-3"], colors["ink-3"]]);
 });

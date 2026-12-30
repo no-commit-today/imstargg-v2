@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { cellStyle, columnWidth, LAST_BATTLES_WIDTH, LAST_RATE_DIFF_WIDTH, LAST_RATE_WIDTH, RATE_AFTER_NUMBER_WIDTH, RATE_WIDTH, rowHeight, TROPHY_WIDTH, type TableColumn } from "./columns";
+import { AVERAGE_RANK_WIDTH, cellStyle, columnWidth, LAST_BATTLES_WIDTH, LAST_RATE_DIFF_WIDTH, LAST_RATE_WIDTH, RATE_AFTER_NUMBER_WIDTH, RATE_WIDTH, rowHeight, TROPHY_WIDTH, type TableColumn } from "./columns";
 
 const COLUMNS: readonly TableColumn[] = [
   { key: "name", title: "브롤러", width: "fill" },
@@ -33,6 +33,10 @@ test("끝에 선 전투 수 열은 1배에서 88, 1.3배에서 101", () => {
 
 test("트로피 열은 1배에서 92, 1.3배에서 109", () => {
   expect([columnWidth(TROPHY_WIDTH, 1), columnWidth(TROPHY_WIDTH, 1.3)]).toEqual([92, 109]);
+});
+
+test("평균 순위의 열이 1.3배에서 제목만큼 넓다", () => {
+  expect([columnWidth(AVERAGE_RANK_WIDTH, 1), columnWidth(AVERAGE_RANK_WIDTH, 1.3)]).toEqual([80, 92]);
 });
 
 test("숫자로 적은 폭은 배율을 따르지 않는다", () => {

@@ -28,7 +28,10 @@ function joinTexts(texts: Measured["texts"], gap: number): Measured["texts"] {
 
 /** 시안의 섞은 색(color-mix)은 `color(srgb …)` 로 나온다. 크로미움이 여섯 자리에서 잘라 적어, 247.5 가 247 이 되지 않게 조금 올려 반올림한다. */
 const toRgb = (color: string) =>
-  color.replace(/color\(srgb ([\d. ]+)\)/g, (_, parts: string) => `rgb(${parts.split(" ").map((part) => Math.round(Number(part) * 255 + 0.01)).join(", ")})`);
+  color.replace(/color\(srgb ([\d. ]+?)(?: \/ ([\d.]+))?\)/g, (_, parts: string, alpha?: string) => {
+    const rgb = parts.split(" ").map((part) => Math.round(Number(part) * 255 + 0.01)).join(", ");
+    return alpha ? `rgba(${rgb}, ${alpha})` : `rgb(${rgb})`;
+  });
 
 /** 같은 모습을 다르게 적은 것을 맞춘다. 시안은 한 글의 사이에 읽기 전용 글자를 끼워 둘로 가른다. */
 function normalize({ fills, texts, marks, ...size }: Measured): Measured {

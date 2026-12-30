@@ -103,7 +103,7 @@ export function linkOf(line: SearchLine): LineLink | null {
     case "brawler":
       return toLink(recentOf.brawler(line.row.brawler));
     case "event":
-      return toLink(recentOf.event(line.event));
+      return toLink(recentOf.event(line.event), { type: "event", value: line.event });
     case "player":
       return toLink(recentOf.player(line.player), { type: "player", value: line.player });
     case "club":

@@ -97,10 +97,10 @@ test("플레이어의 작은 글은 태그와 랭크뿐이다", () => {
   ]);
 });
 
-test("브롤러 · 이벤트 · 최근 검색의 줄은 상세의 앞 값을 주지 않는다", () => {
-  const groups = previewGroups({ ...NONE, brawlers: ok([{ brawler, tier: null, winRate: null }]), events: ok([event]) });
+test("브롤러 · 최근 검색의 줄은 상세의 앞 값을 주지 않는다", () => {
+  const groups = previewGroups({ ...NONE, brawlers: ok([{ brawler, tier: null, winRate: null }]) });
   const rows = [...groups.flatMap(({ rows }) => rows), ...rowsOf(...ALL)];
-  expect(rows).toHaveLength(6);
+  expect(rows).toHaveLength(5);
   for (const row of rows) expect(row).not.toHaveProperty("found");
 });
 
@@ -113,7 +113,7 @@ test("티어가 없는 브롤러는 끝이 빈다", () => {
 
 test("이벤트의 작은 글과 그림은 모드의 것이고, 모드를 모르면 빈다", () => {
   const rows = previewGroups({ ...NONE, events: ok([event, { ...event, id: 2, mode: null }]) })[3]!.rows;
-  expect(rows[0]).toMatchObject({ type: "event", href: "/events/15000053", name: "콜트 금고", sub: "하이스트", imageUrl: event.mode!.iconImageUrl, label: "콜트 금고, 하이스트" });
+  expect(rows[0]).toMatchObject({ type: "event", href: "/events/15000053", name: "콜트 금고", sub: "하이스트", imageUrl: event.mode!.iconImageUrl, label: "콜트 금고, 하이스트", found: { type: "event", value: event } });
   expect(rows[1]).toMatchObject({ sub: null, imageUrl: null, label: "콜트 금고" });
   expect(rows.map(({ end }) => end)).toEqual([undefined, undefined]);
 });

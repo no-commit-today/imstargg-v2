@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Keyboard, type HostInstance, type ListRenderItemInfo } from "react-native";
 import { clubQueries } from "@/domains/club/queries";
+import { eventQueries } from "@/domains/event/queries";
 import { playerQueries } from "@/domains/player/queries";
 import type { GroupState, SearchView } from "@/features/search/runSearch";
 import { pagedQueryOf } from "@/features/search/searchView";
@@ -35,10 +36,11 @@ type Props = {
 
 /** 고른 줄이 가는 곳과 최근 검색에 더할 값, 상세의 앞 값. */
 type RowLink = Pick<PanelRow, "href" | "recent" | "found">;
-/** from 은 찾은 플레이어나 클럽을 받은 검색의 키다. */
+/** from 은 found 를 받은 검색의 키다. */
 type OnPick = (link: RowLink, from?: QueryKey) => void;
 
-const QUERIES = { player: playerQueries, club: clubQueries };
+/** 찾은 것마다의 검색. 이벤트는 쪽이 없어 미리보기와 결과가 같은 것을 쓴다. */
+const QUERIES = { player: playerQueries, club: clubQueries, event: { searchPreview: eventQueries.search, search: eventQueries.search } };
 
 /** 받은 묶음의 줄. 받지 못했으면 없다. */
 const itemsOf = <T,>(state: GroupState<T> | undefined) => (state?.status === "ok" ? state.items : undefined);

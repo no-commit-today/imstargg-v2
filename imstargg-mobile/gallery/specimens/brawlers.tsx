@@ -9,10 +9,10 @@ import type { TableColumn } from "~/ds/table/columns";
 import { TableHead } from "~/ds/table/TableHead";
 import { TableRow } from "~/ds/table/TableRow";
 import { space } from "~/ds/tokens";
-import { brawlerColumns, pickRateFits } from "~/screens/brawlers/brawlerColumns";
+import { brawlerColumns, pickRateFits } from "~/features/brawler-table/brawlerColumns";
+import { LoadingRows } from "~/features/brawler-table/LoadingRows";
 import { BrawlerDetail, BrawlerRow } from "~/screens/brawlers/BrawlerRow";
 import { EnemyPins } from "~/screens/brawlers/HardEnemies";
-import { LoadingRows } from "~/screens/brawlers/LoadingRows";
 
 const CDN = "https://cdn.imstargg.com";
 const ignore = () => undefined;

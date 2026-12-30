@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 import { BrawlerAvatar } from "~/ds/BrawlerAvatar";
 import { NameCell, NumberCell } from "~/ds/table/cells";
-import { LAST_BATTLES_WIDTH, TROPHY_WIDTH, type TableColumn } from "~/ds/table/columns";
+import { AVERAGE_RANK_WIDTH, LAST_BATTLES_WIDTH, TROPHY_WIDTH, type TableColumn } from "~/ds/table/columns";
 import { RankCell } from "~/ds/table/RankCell";
 import { TableHead } from "~/ds/table/TableHead";
 import { TableRow } from "~/ds/table/TableRow";
@@ -36,7 +36,7 @@ const CLUB_RANKING_COLUMNS = [
 
 const AVERAGE_RANK_COLUMNS = [
   { key: "name", title: "브롤러", width: "fill" },
-  { key: "averageRank", title: "평균 순위", width: 80, sortable: true, description: "전투를 마친 순위의 평균이에요. 작을수록 좋아요." },
+  { key: "averageRank", title: "평균 순위", width: AVERAGE_RANK_WIDTH, sortable: true, description: "전투를 마친 순위의 평균이에요. 작을수록 좋아요." },
   { key: "battles", title: "전투", width: LAST_BATTLES_WIDTH, sortable: true },
 ] as const satisfies readonly TableColumn[];
 

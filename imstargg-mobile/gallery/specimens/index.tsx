@@ -38,6 +38,7 @@ import { TrophyDistribution, WaitingDistribution } from "~/screens/club/TrophyDi
 import { BATTLE_ROW, LOADING_BATTLES, MODE_WIN_RATES, RECENT_SUMMARY } from "./battles";
 import { BRAWLER_HERO, KEY_CARD } from "./brawler";
 import { BRAWLER_INFO } from "./brawlerInfo";
+import { EVENT_MAP } from "./eventMap";
 import { minutesAgo, PLAYER_HEAD, PROFILE_HERO } from "./heads";
 import { HOME as HOME_PARTS } from "./home";
 import { ENEMY_TABLE, MATCHUPS } from "./matchups";
@@ -222,6 +223,8 @@ const TAG_GUIDE = <Button variant="text" icon="circle-question-mark" onPress={ig
 
 /** 홈의 카드 셋이 380 을 사이 8 로 나눈 폭. */
 const BEST_CARD = (380 - space[8] * 2) / 3;
+/** 이벤트 상세의 머리에서 초상 셋이 236 을 사이 8 로 나눈 폭. */
+const BEST_PICK = (236 - space[8] * 2) / 3;
 
 const PLAYER_TABS = [
   { key: "battles", label: "배틀" },
@@ -281,6 +284,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     initial: <BrawlerAvatar name="콜트" rarity="rare" imageUrl={null} />,
     "24": <BrawlerAvatar name="콜트" rarity="rare" size={24} imageUrl={COLT} />,
     fill: <View style={{ width: BEST_CARD }}><BrawlerAvatar name="콜트" rarity="rare" size="fill" imageUrl={COLT} /></View>,
+    column: <View style={{ width: BEST_PICK }}><BrawlerAvatar name="앰버" rarity="legendary" size="column" imageUrl={`${PORTRAIT}/16000040.webp`} /></View>,
     pin: <BrawlerAvatar name="불" type="pin" size={24} imageUrl={`${PIN}/16000002.webp`} />,
     "pin-initial": <BrawlerAvatar name="스튜" type="pin" size={24} imageUrl={null} />,
     player: <BrawlerAvatar name="Moonlight" type="player" imageUrl="https://cdn.imstargg.com/player/icon/28000624.png" />,
@@ -727,6 +731,7 @@ export const SPECIMENS: Record<string, Record<string, ReactNode>> = {
     table: <OpeningDialog label="전체 보기" title="콜트에게 어려운 상대" table>{ENEMY_TABLE}</OpeningDialog>,
   },
   home: HOME_PARTS,
+  "event-map": EVENT_MAP,
   "search-result": SEARCH_RESULT,
   "profile-hero": PROFILE_HERO,
   "player-head": PLAYER_HEAD,

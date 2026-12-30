@@ -20,13 +20,13 @@ import { StateView } from "~/ds/StateView";
 import { TableHead } from "~/ds/table/TableHead";
 import { useExpandedRows } from "~/ds/table/useExpandedRows";
 import { motion, sizes, space } from "~/ds/tokens";
+import { brawlerColumns, pickRateFits, type BrawlerColumn } from "~/features/brawler-table/brawlerColumns";
+import { LoadingRows } from "~/features/brawler-table/LoadingRows";
 import { ScreenFailure } from "~/features/screen/ScreenFailure";
 import { ScreenList } from "~/features/screen/ScreenList";
 import { StatsFilterBar } from "~/features/stats-filter/StatsFilterBar";
 import { StatsMetaLine, WaitingStatsMetaLine } from "~/features/stats-meta/StatsMetaLine";
-import { brawlerColumns, pickRateFits, type BrawlerColumn } from "./brawlerColumns";
 import { BrawlerRow } from "./BrawlerRow";
-import { LoadingRows } from "./LoadingRows";
 import { useBrawlerStats } from "./useBrawlerStats";
 
 const ALL = "ALL";

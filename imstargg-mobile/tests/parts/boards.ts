@@ -129,6 +129,7 @@ export const PLACES: Record<string, Place> = {
   "brawler-avatar/initial": { none: "시안의 초상에는 모두 그림이 있다" },
   "brawler-avatar/24": { board: "AppPlayer", at: '.isg-avatar--24[data-rarity="rare"]' },
   "brawler-avatar/fill": { board: "AppHome", at: '.isg-best__card > .isg-avatar[data-rarity="rare"]' },
+  "brawler-avatar/column": { board: "AppMap", at: ".isg-maphero__pick > .isg-avatar" },
   "brawler-avatar/pin": { board: "AppMeta", at: ".isg-avatar--pin" },
   "brawler-avatar/pin-initial": { none: "그림이 없는 핀은 접힌 줄 안에만 있어 보이지 않는다" },
   "brawler-avatar/player": { board: "AppRanking", at: ".isg-avatar--neutral" },
@@ -305,6 +306,12 @@ export const PLACES: Record<string, Place> = {
   "home/top-few": { none: "시안은 셋이 다 있다" },
   "home/top-loading": { board: "AppLoadingHome", at: ".isg-best" },
 
+  "event-map/portrait": { board: "AppMaps", at: '.isg-event:has-text("암석 광산") > .isg-event__map' },
+  "event-map/square": { board: "AppMaps", at: '.isg-event:has-text("수천 걸음의 여정") > .isg-event__map' },
+  "event-map/no-image": { none: "시안의 이벤트에는 모두 맵 그림이 있다" },
+  // 경쟁전 맵처럼 남은 시간이 없는 모습이다
+  "event-map/ended": { board: "AppMaps", at: '.isg-event:has-text("뜨거운 감자") > .isg-event__map' },
+
   "search-result/brawler": row("AppSearch", ":has(.isg-tier)"),
   "search-result/event": { none: NO_SUCH_RESULT },
   "search-result/player": row("AppSearch", ':has-text("#Y2R8QPL9C")'),
@@ -408,7 +415,7 @@ export const PLACES: Record<string, Place> = {
 };
 
 /** 누르는 것이 없는 부품. 적지 않은 부품에서 누르는 것을 하나도 찾지 못하면 실패한다. */
-export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar", "tier-badge", "delta", "rank-cell", "chip", "mode-tile", "game-image", "game-text", "highlight-text", "skeleton", "stats-meta", "loading-battles", "recent-summary", "trophy-distribution"]);
+export const NOT_PRESSABLE: ReadonlySet<string> = new Set(["text", "icon", "brawler-avatar", "tier-badge", "delta", "rank-cell", "chip", "mode-tile", "game-image", "game-text", "highlight-text", "skeleton", "stats-meta", "loading-battles", "recent-summary", "trophy-distribution", "event-map"]);
 
 /** … 로 줄어들어도 되는 글과 까닭. 부품이 아니라 글로 적어 다른 글의 말줄임은 잡는다. 두 글자 이름은 적지 않는다. */
 export const ELLIPSIZED: Record<string, string> = {

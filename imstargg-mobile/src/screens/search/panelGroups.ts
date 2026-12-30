@@ -37,7 +37,7 @@ export interface PanelRow {
   label: string;
   /** 고르면 최근 검색에 더할 값. 더하지 않는 줄은 null 이다. */
   recent: RecentInput | null;
-  /** 찾은 플레이어나 클럽. 고르면 상세의 앞 값이 된다. */
+  /** 찾은 플레이어 · 클럽 · 이벤트. 고르면 상세의 앞 값이 된다. */
   found?: FoundProfile;
 }
 
@@ -145,6 +145,7 @@ const eventRow = (event: BattleEvent, highlight: Highlight): PanelRow => ({
   highlight,
   label: eventLabel(event),
   recent: recentOf.event(event),
+  found: { type: "event", value: event },
 });
 
 /** 아직 모으지 않은 태그. 이름을 몰라 최근 검색에 더하지 않는다. */
