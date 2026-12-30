@@ -9,3 +9,12 @@ test("주소가 같아도 방법까지 적은 답이 먼저다", async () => {
   expect(await renewalApi.renew("player", "#2PP")).toEqual(requested);
   expect(requestsOf(api)).toEqual([`GET ${path}`, `POST ${path}`]);
 });
+
+test("뿌리가 웹에 묻는 것은 우리 API 의 요청으로 세지 않는다", async () => {
+  const url = "https://imstargg.com/mobile/minimum-version.json";
+  const api = mockApi({ [url]: { android: "1.0.0" }, "/v1/brawlers": {} });
+  await fetch(url);
+  await fetch("https://core-api.test/v1/brawlers");
+  expect(api).toHaveBeenCalledTimes(2);
+  expect(requestsOf(api)).toEqual(["GET /v1/brawlers"]);
+});

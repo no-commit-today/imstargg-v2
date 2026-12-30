@@ -19,5 +19,5 @@ export function mockApi(replies: Record<string, Reply>): Fetch {
   });
 }
 
-/** 부른 차례의 요청. `"GET /v1/events/rotation"` 처럼 적는다. */
-export const requestsOf = (api: Fetch): string[] => api.mock.calls.map((call) => request(call).line);
+/** 우리 API 를 부른 차례의 요청. `"GET /v1/events/rotation"` 처럼 적는다. 뿌리가 웹에 묻는 최소 버전은 뺀다. */
+export const requestsOf = (api: Fetch): string[] => api.mock.calls.map(request).filter(({ path }) => path.startsWith("/")).map(({ line }) => line);

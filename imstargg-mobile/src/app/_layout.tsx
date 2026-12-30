@@ -6,7 +6,9 @@ import { useStill } from "~/ds/motion";
 import { colors } from "~/ds/tokens";
 import { RootProviders } from "~/features/root/RootProviders";
 import { ScreenProviders } from "~/features/root/ScreenProviders";
+import { UpdateScreen } from "~/features/root/UpdateScreen";
 import { ScreenCrash } from "~/features/screen/ScreenCrash";
+import { useOutdated } from "~/platform/minimumVersion";
 import { createQueryClient } from "~/platform/queryClient";
 import { setUpQueryManagers } from "~/platform/queryManagers";
 
@@ -23,18 +25,24 @@ export default function RootLayout() {
   const [client] = useState(createQueryClient);
   const location = usePathname();
   const still = useStill();
+  const outdated = useOutdated();
   return (
     <RootProviders client={client} location={location}>
       <StatusBar barStyle="light-content" />
-      {/* 가려진 화면은 모습만 남기고 조회 · 타이머 · 폴링을 멈춘다. 돌아오면 효과가 다시 돌고 낡은 조회만 받는다 */}
-      <Stack
-        activityEnabled={1}
-        screenLayout={({ children }) => <ScreenProviders>{children}</ScreenProviders>}
-        screenOptions={{ headerShown: false, animation: still ? "none" : "default", contentStyle: { backgroundColor: colors.canvas } }}
-      >
-        {/* 결과는 같은 모양의 화면이라 옆에서 밀려오면 칸이 두 번 지나간다. 검색어가 없으면 위에서 정한 움직임을 덮지 않게 비운다 */}
-        <Stack.Screen name="search" options={({ route: { params } }) => (params && "q" in params && params.q ? { animation: "none" } : {})} />
-      </Stack>
+      {/* 화면들 위에 덮으면 아래의 조회가 계속 돌고 뒤로 가기가 아래 화면을 닫는다 */}
+      {outdated ? (
+        <UpdateScreen />
+      ) : (
+        // 가려진 화면은 모습만 남기고 조회 · 타이머 · 폴링을 멈춘다. 돌아오면 효과가 다시 돌고 낡은 조회만 받는다
+        <Stack
+          activityEnabled={1}
+          screenLayout={({ children }) => <ScreenProviders>{children}</ScreenProviders>}
+          screenOptions={{ headerShown: false, animation: still ? "none" : "default", contentStyle: { backgroundColor: colors.canvas } }}
+        >
+          {/* 결과는 같은 모양의 화면이라 옆에서 밀려오면 칸이 두 번 지나간다. 검색어가 없으면 위에서 정한 움직임을 덮지 않게 비운다 */}
+          <Stack.Screen name="search" options={({ route: { params } }) => (params && "q" in params && params.q ? { animation: "none" } : {})} />
+        </Stack>
+      )}
     </RootProviders>
   );
 }

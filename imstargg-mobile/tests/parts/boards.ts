@@ -453,6 +453,8 @@ export const PLACES: Record<string, Place> = {
   // 숨은 헤더의 자리는 parts.spec.ts 가 따로 잰다. 여기서는 그 아래에 붙은 목차를 견준다
   "screen/brawler": { board: "AppScrolled", at: ".l-toc", find: "sticky", scroll: 612 },
   "screen/failure": { none: "상태는 `page-state/error` 에서, 놓인 자리는 parts.spec.ts 가 따로 견준다" },
+  // 상태 줄의 띠 아래 전부다. 시안의 상태 줄에는 시각과 아이콘이 있어 뺀다
+  "screen/update": { board: "AppUpdate", at: "main", inside: "> * > :last-child" },
 
   "anchored-overlay/start": { none: ANCHORED, press: "트로피 1,000+", find: "float" },
   "anchored-overlay/end": { none: ANCHORED, press: "승률", find: "float" },

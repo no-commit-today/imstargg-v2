@@ -5,6 +5,7 @@ import { searchGroupEmptyText, searchGroupFailedText } from "@/features/search/g
 import type { RecentEntry } from "@/lib/recentEntry";
 import { Card, FoldCard } from "~/ds/Card";
 import { colors } from "~/ds/tokens";
+import { UpdateScreen } from "~/features/root/UpdateScreen";
 import { Footer } from "~/features/screen/Footer";
 import { ScreenFailure } from "~/features/screen/ScreenFailure";
 import { ScreenList } from "~/features/screen/ScreenList";
@@ -166,4 +167,5 @@ export const SCREENS: Record<string, ReactNode> = {
   "club-empty": <ClubScreen club={{ ...CLUB, trophies: 0, members: [] }} />,
   brawler: <Brawler />,
   failure: <ScreenFailure retrying={false} onRetry={ignore} />,
+  update: <UpdateScreen />,
 };
