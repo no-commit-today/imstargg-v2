@@ -47,6 +47,7 @@ jobs:
               - 'imstargg-frontend/tests/fixtures/api/**'
               - 'imstargg-frontend/eslint/boundaries.mjs'
               - 'imstargg-frontend/app/fonts/**'
+              - 'imstargg-frontend/src/web/og/fonts/**'
               - 'imstargg-frontend/public/assets/**'
               - 'imstargg-frontend/public/mobile/**'
               - 'design-system/**'
