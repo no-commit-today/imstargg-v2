@@ -118,7 +118,7 @@ node scripts/check-release.mjs   # 권한 · 버전 · API 주소 · 갤러리 �
 
 환경 변수를 바꾸면 프리빌드부터 다시 한다. Gradle 은 바뀐 것을 모르고 앞의 번들을 그대로 쓴다.
 
-받는 크기는 arm64 에서 15.3MB 다(2026-12-30). AAB 의 크기(71.5MB)가 아니라 bundletool 의 `get-size total --dimensions=ABI,SDK` 에서 `32-,arm64-v8a` 줄로 견준다. 1MB 넘게 늘면 무엇이 늘었는지 찾는다.
+받는 크기는 arm64 에서 15.9MB 다(2026-12-30). AAB 의 크기(72.1MB)가 아니라 bundletool 의 `get-size total --dimensions=ABI,SDK` 에서 `32-,arm64-v8a` 줄로 견준다. 1MB 넘게 늘면 무엇이 늘었는지 찾는다.
 
 쓰지 않는 권한은 `app.json` 의 `blockedPermissions` 로 뺀다. `expo-network` 를 올리면 새 코드가 `ACCESS_WIFI_STATE` 를 쓰는지 다시 본다.
 
