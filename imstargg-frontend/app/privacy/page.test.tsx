@@ -42,10 +42,12 @@ describe("개인정보처리방침 (이용약관 보드 틀)", () => {
   /** 절의 글. 제목은 뺀다. */
   const textOf = (title: string) => screen.getByRole("heading", { level: 2, name: title }).parentElement!.textContent!;
 
-  it("의견 보내기로 받는 것과 보관 · 삭제를 적는다", () => {
+  it("최근 검색의 태그가 다시 전송되는 것과, 의견 보내기로 받는 것과 보관 · 삭제를 적는다", () => {
     renderWithRouter(<PrivacyPage />);
     const collected = textOf("수집하는 정보와 목적");
     expect(collected).toContain("사이트와 앱은 회원 가입을 요구하지 않으며");
+    expect(collected).toContain("최근 검색을 열 때 목록의 정보를 새로 고치기 위해 해당 태그가 다시 전송됩니다.");
+    expect(collected).not.toContain("전송되지 않습니다");
     expect(collected).toContain("의견 보내기 — 이용자가 고른 만족도와 직접 적은 의견");
     expect(collected).toContain("앱에서 보낸 의견에는 앱 버전과 운영체제 버전이 함께 저장됩니다.");
     expect(collected).toContain("이메일로 요청하면 삭제합니다.");
