@@ -8,6 +8,7 @@
     "start": "expo start",
     "preview": "node scripts/with-mock-api.mjs --port 4020 expo start --web --localhost --port 8090",
     "android": "expo run:android",
+    "iphone": "EXPO_GO=1 EXPO_PUBLIC_API_BASE_URL=https://api.imstargg.com expo start --go --lan --port 8092 --no-dev --minify",
     "typecheck": "tsc --noEmit",
     "lint": "eslint --max-warnings 0 .",
     "knip": "knip",

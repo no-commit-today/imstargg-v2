@@ -13,4 +13,11 @@ config.watchFolders = [...config.watchFolders, path.resolve(__dirname, "../imsta
 // 앱의 설정과 버전은 웹 미리보기의 번들에 박히는데 변환 캐시는 그 변화를 모른다
 config.cacheVersion += JSON.stringify([require("./app.json"), require("./package.json").version]);
 
+// Expo Go 에는 앱의 글꼴이 들어 있지 않다. pnpm iphone 으로 열 때만 글꼴을 올리는 뿌리로 바꾼다
+if (process.env.EXPO_GO === "1") {
+  const root = path.join(__dirname, "expo-go/RootProviders.tsx");
+  config.resolver.resolveRequest = (context, name, platform) =>
+    name === "~/features/root/RootProviders" && context.originModulePath !== root ? { type: "sourceFile", filePath: root } : context.resolveRequest(context, name, platform);
+}
+
 module.exports = config;

@@ -8,6 +8,7 @@
 
 ```bash
 pnpm preview          # 웹의 픽스처 API(4020)를 띄우고 브라우저 미리보기를 http://localhost:8090 에 연다
+pnpm iphone           # 아이폰의 Expo Go 로 여는 QR 코드를 띄운다. 운영 API 를 부른다
 pnpm typecheck        # tsc --noEmit
 pnpm lint             # ESLint(층 경계 포함)
 pnpm knip             # 안 쓰는 파일 · export · 의존성 0 건
@@ -27,7 +28,7 @@ node scripts/check-fonts.mjs   # 앱의 글꼴이 지금 웹의 글꼴에서 만
 - API 주소는 `EXPO_PUBLIC_API_BASE_URL` 로 준다. `http://` 나 `https://` 로 시작하지 않거나(빈 값 포함) 끝에 `/` 나 경로가 붙으면 번들을 만들 때 멈춘다. 운영은 `https://api.imstargg.com`, 검사는 `https://core-api.test` 다.
 - 앱의 글꼴은 웹의 글꼴에서 만든다: `uv run --with fonttools==4.60.1 --with brotli==1.1.0 python scripts/make_fonts.py`.
 - 게임 글꼴(브롤 고딕체)은 웹에 있는 원본을 그대로 넣는다. 글자를 줄이거나 이름표를 바꾸지 않는다. 배포처는 Supercell 의 [팬 키트](https://fankit.supercell.com/d/dBLRCDUGZHpd)이고, [사용 가이드](https://supr.cl/3QVGXqp)는 게임 가이드 앱에 쓰는 것을 허용하고 글꼴을 고치거나 배포하는 것을 금한다.
-- 포트: 미리보기 8090(API 4020), E2E 3200(API 4021), 갤러리 8091, `test:parts` 3201 · 3202. 웹의 3100 · 4010 과 겹치지 않는다.
+- 포트: 미리보기 8090(API 4020), 아이폰 8092, E2E 3200(API 4021), 갤러리 8091, `test:parts` 3201 · 3202. 웹의 3100 · 4010 과 겹치지 않는다.
 - 미리보기를 스크립트에서 끌 때는 pnpm 이 아니라 `node scripts/with-mock-api.mjs` 의 PID 에 TERM 을 보낸다.
 - 라이브러리는 `pnpm exec expo install <이름>` 으로 더한다. SDK 58 에 맞는 판을 고른다. 부르는 곳이 없는 worklets · system-ui 를 지우지 않는다(맞지 않는 판이 깔리거나 밝은 테마 고정이 풀린다).
 - 라이브러리를 더하거나 올리면 `pnpm bundle` 뒤에 `pnpm licenses:sync` 를 돌린다. 네이티브 코드나 소스에 품은 남의 코드가 딸려 오면 CI 가 보지 못하니 그 저작권 줄과 글을 원문에서 `scripts/licenses.extra.json` 에 옮긴다.
@@ -35,6 +36,8 @@ node scripts/check-fonts.mjs   # 앱의 글꼴이 지금 웹의 글꼴에서 만
 ## 화면 확인
 
 에뮬레이터를 쓰지 않는다. 만드는 동안은 브라우저 미리보기로 보고, 아래는 **실제 휴대폰에서만** 믿는다: 뒤로 가기, 누르는 범위(`hitSlop`), 아래로 당기기, 키보드, 상태 줄, 스크롤, 글꼴의 굵기, `Alert`. 휴대폰에서 볼 목록은 `docs/phone-check.md` 다. 만들다 더 찾으면 거기에 줄을 더한다.
+
+안드로이드 휴대폰이 없으면 `pnpm iphone` 으로 아이폰에서 먼저 본다. 준비와 볼 수 없는 것은 `docs/phone-check.md` 의 '아이폰으로 볼 때' 에 있다. Expo Go 에는 앱의 글꼴이 들어 있지 않아 `expo-go/RootProviders.tsx` 가 글꼴을 올린 뒤에 그린다. `EXPO_GO=1` 일 때만 앱의 뿌리와 바뀌고 출시하는 번들에는 들어가지 않는다. Expo Go 에 없는 네이티브 라이브러리를 더하면 이 길은 막힌다.
 
 화면의 기준은 앱 시안이다. 안드로이드는 `design-mockups/project/App<화면>.dc.html`, iOS 는 `App<화면>Ios.dc.html` 이고 따로 관리한다. 코드는 함께 쓰고, 달라지는 자리는 `Platform.OS` 로 가른다.
 
