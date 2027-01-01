@@ -22,7 +22,7 @@ describe("이용약관", () => {
     renderWithRouter(<TermsPage />);
     const main = screen.getByRole("main");
     expect(within(main).getByRole("heading", { level: 1, name: "이용약관" })).toBeInTheDocument();
-    expect(within(main).getByText("최종 업데이트: 2026년 12월 30일")).toBeInTheDocument();
+    expect(within(main).getByText("최종 업데이트: 2027년 1월 1일")).toBeInTheDocument();
     expect(within(main).getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(SECTIONS);
     for (const name of SECTIONS) expect(within(main).getByRole("region", { name })).toBeInTheDocument();
     expect(within(main).getByRole("region", { name: "금지 행위" }).querySelectorAll("li")).toHaveLength(4);

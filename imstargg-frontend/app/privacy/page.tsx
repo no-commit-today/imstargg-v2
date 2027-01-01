@@ -20,7 +20,7 @@ export const metadata: Metadata = buildMetadata({
   path: "/privacy",
 });
 
-const LAST_UPDATED = "2026년 12월 30일";
+const LAST_UPDATED = "2027년 1월 1일";
 
 // 보드가 없어 이용약관 보드(TermsDesktop · TermsMobile)의 틀 · 글자 단계를 그대로 쓴다.
 /** 절 제목: title-section → title-3(--fs-card-title). */

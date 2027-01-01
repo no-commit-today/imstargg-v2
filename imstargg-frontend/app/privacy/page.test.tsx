@@ -23,7 +23,7 @@ describe("개인정보처리방침 (이용약관 보드 틀)", () => {
     renderWithRouter(<PrivacyPage />);
     const main = screen.getByRole("main");
     expect(within(main).getByRole("heading", { level: 1, name: "개인정보처리방침" })).toBeInTheDocument();
-    expect(within(main).getByText("최종 업데이트: 2026년 12월 30일")).toBeInTheDocument();
+    expect(within(main).getByText("최종 업데이트: 2027년 1월 1일")).toBeInTheDocument();
     expect(within(main).getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(SECTIONS);
 
     const toc = within(main).getByRole("navigation", { name: "목차" });
