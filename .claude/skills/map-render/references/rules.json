@@ -489,8 +489,8 @@
       "unit": "mode",
       "candidate": "'1'은 팀 고리, '2'는 그리지 않음",
       "alternativeDescription": "'2' 보스 아이콘",
-      "basis": "objects 조사(M, 이름만): BigGame '2'=icon_hud_spawn_big_game, BossFight '2'=icon_hud_spawn_boss_fight. BossFight·RoboRumble·CoopCooking·MechaVan 은 TeamCount 1 이라 두 팀 규칙 범위 밖(CoopCooking·MechaVan 은 IsPVE, 화면 없음. MechaVan '2' 는 맵마다 하나, 뜻 모름). 보스 아이콘의 위치 근거가 없어 '2' 는 그리지 않음",
-      "resolveBy": "BigGame·BossFight·CoopCooking·MechaVan 화면",
+      "basis": "objects 조사(M, 이름만): BigGame '2'=icon_hud_spawn_big_game, BossFight '2'=icon_hud_spawn_boss_fight. BossFight·MegaBoss5P·RoboRumble·CoopCooking·MechaVan 은 TeamCount 1 이라 두 팀 규칙 범위 밖(MegaBoss5P·CoopCooking·MechaVan 은 IsPVE, 화면 없음. MegaBoss5P 15001234 는 '1' 다섯으로 TeamSize 5 와 같고 '2' 셋은 뜻 모름. MechaVan '2' 는 맵마다 하나, 뜻 모름). 보스 아이콘의 위치 근거가 없어 '2' 는 그리지 않음",
+      "resolveBy": "BigGame·BossFight·MegaBoss5P·CoopCooking·MechaVan 화면",
       "names": ["icon_hud_spawn_team"],
       "alternative": null
     },

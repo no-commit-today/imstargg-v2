@@ -78,7 +78,7 @@ SHOWDOWN_LETTER = {"Showdown": "1", "DuoShowdown": "2", "TrioShowdown": "3"}
 FFA_MODES = frozenset({"Takedown", "Extraction", "DeathmatchFFA", "LoadedShowdown", "LoadedDuoShowdown",
                        "LargeShowdown", "LargeShowdownDuo"})
 LOADED_SHOWDOWN_MODES = frozenset({"LoadedShowdown", "LoadedDuoShowdown"})  # whose maps hold the solo, duo and trio '3's
-PVE_MODES = frozenset({"BigGame", "BossFight", "RoboRumble", "CoopCooking", "MechaVan"})
+PVE_MODES = frozenset({"BigGame", "BossFight", "MegaBoss5P", "RoboRumble", "CoopCooking", "MechaVan"})
 LARGE_SHOWDOWN_MODES = frozenset({"LargeShowdown", "LargeShowdownDuo"})
 UNSCREENED_RESPAWN_MODES = frozenset({"VolleyBrawl", "PaintBall", "Deathmatch5v5", "SuperHockey"})
 MODE_MARKERS = frozenset("g5<>+-9!?(")

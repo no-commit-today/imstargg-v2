@@ -1069,7 +1069,7 @@ class MarkerTest(unittest.TestCase):
                 unknown = hit(result, "unknown_symbol")
                 self.assertEqual((unknown["group"], unknown["decision"], unknown["cells"]),
                                  (f"{mode}:3", {"code": "3", "mode": mode, "draw": "none"}, [[2, 0]]))
-        for mode in ("BigGame", "BossFight", "RoboRumble", "CoopCooking", "MechaVan"):
+        for mode in ("BigGame", "BossFight", "MegaBoss5P", "RoboRumble", "CoopCooking", "MechaVan"):
             with self.subTest(mode):
                 result = build_objects(["12"], mode=mode)
                 self.assertEqual(placed(result), [("icon_hud_spawn_team", [0, 0])])
