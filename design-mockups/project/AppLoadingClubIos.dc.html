@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>불러오는 중 — 클럽 — iOS</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+/* 조립 부품(디자인 시스템에 없음, 결정 기록 26장). 값은 토큰만 쓴다 */
+.l-row-6 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); }
+.l-ellipsis { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-num { font-variant-numeric: tabular-nums; text-align: right; justify-self: end; }
+.l-tag { display: inline-flex; align-items: center; flex: none; height: 20px; padding: 0 var(--space-8); border-radius: var(--radius-6); background: var(--control-bg); color: var(--ink-2); }
+/* 최근 25전투에서 나온 카드(요약 · 모드별 승률): 목록 상태가 '기록 없음' · '불러오기 실패'면 숨긴다(디자인 시스템 RecentSummary) */
+:is([data-list="empty"], [data-list="error"]) .l-recent { display: none; }
+/* 필터 아래 요약은 고른 유형의 전투로 센다. 고른 유형에 전투가 없으면(no-result) 두지 않는다. (점검 F2).
+   모드 셀렉트는 '최근 전투' 카드 머리(요약보다 아래)라 목록만 좁힌다: 요약은 유형 칩만 따른다(요청 15) */
+[data-list="no-result"] .l-filtered { display: none; }
+/* 백분위(조절 '백분위', 결정 기록 69장): 값이 없으면 줄 · 구절 · 항목을 두지 않는다. l-no-pct 는 값이 없을 때만 보이는 것(표 칸의 –) */
+.l-no-pct { display: none; }
+[data-pct="none"] .l-has-pct { display: none; }
+[data-pct="none"] .l-no-pct { display: inline; }
+[data-pct="none"] .isg-profile__sub.l-no-pct { display: block; }
+[data-pct="none"] [data-shape="desktop"] .isg-profile__sub.l-no-pct.isg-profile__narrow { display: none; }
+/* 경쟁전(조절 rankState, 결정 기록 71장): 기록이 없거나 지금 랭크가 없으면 칸을 두지 않는다 */
+[data-rank="shown"] .l-rank-none, [data-rank="none"] .l-rank-shown { display: none; }
+/* 클럽 상세(Task 17). 머리는 디자인 시스템 ProfileHero 다 */
+.l-contain { object-fit: contain; }
+.isg-profile__who > .l-tag { justify-self: start; }
+.l-more { display: flex; justify-content: center; padding: var(--space-4) var(--space-16) var(--space-12); }
+.l-col-role { width: 88px; }
+.isg-table[data-shape="mobile"] .l-col-role { width: 64px; }
+.l-role { color: var(--ink-2); }
+.l-count { color: var(--ink-2); }
+.l-head { display: flex; align-items: baseline; gap: var(--space-8); }
+/* 트로피 분포 */
+/* 행 폭은 480 까지: 1024 에서 카드가 넓어져도 막대가 824 까지 늘지 않게(점검 F11) */
+.l-dist { display: grid; gap: var(--space-8); list-style: none; padding: 0; max-width: 480px; }
+.l-dist__row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 40px; align-items: center; column-gap: var(--space-8); }
+.l-dist__label { color: var(--ink-2); }
+.l-dist__track { height: 8px; border-radius: var(--radius-pill); background: var(--fill); overflow: hidden; }
+.l-dist__bar { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--ink-2); }
+.l-dist__line { display: flex; align-items: center; gap: var(--space-8); color: var(--ink-3); }
+.l-dist__line::before, .l-dist__line::after { content: ""; flex: 1; border-top: 1px dashed var(--line-control); }
+/* 모바일 보기 전환(조절 view): 멤버 · 트로피 분포 가운데 하나만 */
+[data-view="members"] .l-view-dist, [data-view="dist"] .l-view-members { display: none; }
+.l-seg-full > .isg-seg__opt { flex: 1 1 0; }
+</style>
+</helmet>
+<div class="l-page l-screen" data-platform="ios" data-theme="{{theme}}" data-board="mobile" data-view="{{view}}">
+  <div class="l-top"><dc-import name="AppTopBarIos" back="{{true}}" current="ranking" detail="{{true}}" hint-size="100%,110px"></dc-import></div>
+  <main class="l-grow">
+  <section class="isg-profile" data-shape="mobile" aria-label="클럽" aria-busy="true"><div class="isg-profile__band"><div class="isg-profile__inner" data-theme="dark"><div class="isg-profile__row"><span class="isg-skeleton isg-skeleton--avatar" style="width: 64px; height: 64px"></span><div class="isg-profile__who"><span class="isg-skeleton" style="width: 120px; height: 20px; margin-block: var(--space-4)"></span><div class="isg-profile__tagline"><span>#2YQ8L0CC</span></div><span class="isg-skeleton" style="width: 84px; height: 20px"></span></div><div class="isg-refresh isg-refresh--end"><span class="isg-skeleton" style="width: 84px; height: 44px; border-radius: var(--radius-12)"></span><div class="isg-refresh__info"><span class="isg-skeleton" style="width: 110px; height: 12px; margin-block: var(--space-2)"></span></div></div></div></div></div><div class="isg-profile__inner"><dl class="isg-profile__records"><div class="isg-profile__record"><dt class="isg-profile__label">총 트로피</dt><dd class="isg-profile__value"><span class="isg-skeleton" style="width: 104px; height: 20px; margin-block: var(--space-4)"></span></dd></div><div class="isg-profile__record"><dt class="isg-profile__label">멤버</dt><dd class="isg-profile__value"><span class="isg-skeleton" style="width: 104px; height: 20px; margin-block: var(--space-4)"></span></dd><dd class="isg-profile__sub"><span class="isg-skeleton" style="width: 48px; height: 12px; margin-block: var(--space-2)"></span></dd></div><div class="isg-profile__record"><dt class="isg-profile__label">평균 트로피</dt><dd class="isg-profile__value"><span class="isg-skeleton" style="width: 104px; height: 20px; margin-block: var(--space-4)"></span></dd></div><div class="isg-profile__record"><dt class="isg-profile__label">필요 트로피</dt><dd class="isg-profile__value"><span class="isg-skeleton" style="width: 104px; height: 20px; margin-block: var(--space-4)"></span></dd></div></dl></div></section>
+  <div class="l-main-mobile l-stack-16" style="padding-top: var(--space-16); padding-bottom: var(--space-32)">
+    <div class="isg-seg l-seg-full" role="radiogroup" aria-label="보기 전환"><button class="isg-seg__opt" type="button" role="radio" aria-checked="{{membersChecked}}">멤버</button><button class="isg-seg__opt" type="button" role="radio" aria-checked="{{distChecked}}">트로피 분포</button></div>
+    <section class="l-stack-8 l-view-members" aria-labelledby="members-title"><h2 id="members-title" class="title-section l-reset l-head">멤버</h2><div class="isg-card" data-shape="mobile"><div class="isg-table-wrap" aria-busy="true"><table class="isg-table" data-shape="mobile" aria-label="클럽 멤버 목록"><thead><tr><th class="isg-col-rank isg-col-desktop" scope="col">순위</th><th scope="col">멤버</th><th class="l-col-role" scope="col"><button class="isg-table__sort" type="button">역할<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th><th class="isg-col-count isg-num" scope="col" aria-sort="descending"><button class="isg-table__sort" type="button">트로피<svg class="isg-icon isg-icon--sm isg-table__sort-idle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg><svg class="isg-icon isg-icon--sm isg-table__sort-on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th></tr></thead><tbody><tr class="isg-table__row" aria-hidden="true"><td class="isg-table__rank isg-col-rank isg-col-desktop"></td><td><div class="isg-table__who"><span class="isg-skeleton isg-skeleton--avatar"></span><span class="l-wait"><span class="isg-skeleton" style="width: 72px"></span><span class="isg-skeleton" style="width: 72px"></span></span></div></td><td class="l-col-role"><span class="isg-skeleton" style="width: 40px"></span></td><td class="isg-num"><span class="isg-skeleton" style="width: 48px; margin-left: auto"></span></td></tr><tr class="isg-table__row" aria-hidden="true"><td class="isg-table__rank isg-col-rank isg-col-desktop"></td><td><div class="isg-table__who"><span class="isg-skeleton isg-skeleton--avatar"></span><span class="l-wait"><span class="isg-skeleton" style="width: 90px"></span><span class="isg-skeleton" style="width: 72px"></span></span></div></td><td class="l-col-role"><span class="isg-skeleton" style="width: 40px"></span></td><td class="isg-num"><span class="isg-skeleton" style="width: 48px; margin-left: auto"></span></td></tr><tr class="isg-table__row" aria-hidden="true"><td class="isg-table__rank isg-col-rank isg-col-desktop"></td><td><div class="isg-table__who"><span class="isg-skeleton isg-skeleton--avatar"></span><span class="l-wait"><span class="isg-skeleton" style="width: 56px"></span><span class="isg-skeleton" style="width: 72px"></span></span></div></td><td class="l-col-role"><span class="isg-skeleton" style="width: 40px"></span></td><td class="isg-num"><span class="isg-skeleton" style="width: 48px; margin-left: auto"></span></td></tr><tr class="isg-table__row" aria-hidden="true"><td class="isg-table__rank isg-col-rank isg-col-desktop"></td><td><div class="isg-table__who"><span class="isg-skeleton isg-skeleton--avatar"></span><span class="l-wait"><span class="isg-skeleton" style="width: 84px"></span><span class="isg-skeleton" style="width: 72px"></span></span></div></td><td class="l-col-role"><span class="isg-skeleton" style="width: 40px"></span></td><td class="isg-num"><span class="isg-skeleton" style="width: 48px; margin-left: auto"></span></td></tr><tr class="isg-table__row" aria-hidden="true"><td class="isg-table__rank isg-col-rank isg-col-desktop"></td><td><div class="isg-table__who"><span class="isg-skeleton isg-skeleton--avatar"></span><span class="l-wait"><span class="isg-skeleton" style="width: 64px"></span><span class="isg-skeleton" style="width: 72px"></span></span></div></td><td class="l-col-role"><span class="isg-skeleton" style="width: 40px"></span></td><td class="isg-num"><span class="isg-skeleton" style="width: 48px; margin-left: auto"></span></td></tr><tr class="isg-table__row" aria-hidden="true"><td class="isg-table__rank isg-col-rank isg-col-desktop"></td><td><div class="isg-table__who"><span class="isg-skeleton isg-skeleton--avatar"></span><span class="l-wait"><span class="isg-skeleton" style="width: 92px"></span><span class="isg-skeleton" style="width: 72px"></span></span></div></td><td class="l-col-role"><span class="isg-skeleton" style="width: 40px"></span></td><td class="isg-num"><span class="isg-skeleton" style="width: 48px; margin-left: auto"></span></td></tr><tr class="isg-table__row" aria-hidden="true"><td class="isg-table__rank isg-col-rank isg-col-desktop"></td><td><div class="isg-table__who"><span class="isg-skeleton isg-skeleton--avatar"></span><span class="l-wait"><span class="isg-skeleton" style="width: 60px"></span><span class="isg-skeleton" style="width: 72px"></span></span></div></td><td class="l-col-role"><span class="isg-skeleton" style="width: 40px"></span></td><td class="isg-num"><span class="isg-skeleton" style="width: 48px; margin-left: auto"></span></td></tr><tr class="isg-table__row" aria-hidden="true"><td class="isg-table__rank isg-col-rank isg-col-desktop"></td><td><div class="isg-table__who"><span class="isg-skeleton isg-skeleton--avatar"></span><span class="l-wait"><span class="isg-skeleton" style="width: 88px"></span><span class="isg-skeleton" style="width: 72px"></span></span></div></td><td class="l-col-role"><span class="isg-skeleton" style="width: 40px"></span></td><td class="isg-num"><span class="isg-skeleton" style="width: 48px; margin-left: auto"></span></td></tr></tbody></table></div></div></section>
+  </div>
+  </main>
+  <div class="l-gesture"><dc-import name="AppGestureBarIos" hint-size="100%,34px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"view":{"editor":"enum","options":["members","dist"],"default":"members"},"$preview":{"width":402,"height":874}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { ...this.screenVals(), ...this.appVals() };
+  }
+  // 앱: 같은 기기의 보드끼리 잇는 링크
+  appVals() {
+    const to = (name) => 'App' + name + 'Ios.dc.html';
+    return {
+      go: {
+        home: to('Home'), search: to('SearchRecent'), player: to('Player'), playerBrawlers: to('PlayerBrawlers'),
+        playerNotFound: to('PlayerNotFound'), club: to('Club'), meta: to('Meta'), brawler: to('Brawler'),
+        maps: to('Maps'), map: to('Map'), ranking: to('Ranking'), about: to('About')
+      }
+    };
+  }
+  screenVals() {
+    // view: 보기 전환(세그먼트). members 멤버 표 · dist 트로피 분포
+    return { theme: this.props.theme ?? 'light', view: this.props.view ?? 'members', membersChecked: (this.props.view ?? 'members') === 'members' ? 'true' : 'false', distChecked: (this.props.view ?? 'members') === 'dist' ? 'true' : 'false' };
+  }
+}
+</script>
+</body>
+</html>

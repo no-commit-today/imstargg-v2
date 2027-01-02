@@ -16,7 +16,8 @@
 | core-api | `imstargg-backend/gradle.properties` `coreApiVersion` |
 | core-batch | `imstargg-backend/gradle.properties` `coreBatchVersion` |
 | core-worker | `imstargg-backend/gradle.properties` `coreWorkerVersion` |
-| frontend | `imstargg-frontend/package.json` `version` |
+| frontend | `imstargg-frontend/web/package.json` `version` |
+| mobile | `imstargg-frontend/mobile/package.json` `version`(정수 버전은 `imstargg-frontend/mobile/app.json` 의 `android.versionCode`). Play 에 올리는 릴리즈에서만 확정한다 |
 
 ## 인덱스
 

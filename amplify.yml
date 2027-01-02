@@ -17,4 +17,4 @@ applications:
         paths:
           - .next/cache/**/*
           - node_modules/**/*
-    appRoot: imstargg-frontend
+    appRoot: imstargg-frontend/web

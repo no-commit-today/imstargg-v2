@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>업데이트 안내 — 안드로이드</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="l-page l-screen" data-platform="android">
+  <dc-import name="AppStatusBar" hint-size="100%,40px"></dc-import>
+  <main class="l-main-mobile" style="flex: 1; display: grid; align-content: center">
+    <div class="isg-state isg-state--page" data-type="update" data-shape="mobile">
+      <span class="isg-state__art"><img src="/_blob/2f78436e70ab4c9933bd0ed56cdac4e6" alt="" width="128" height="128"></span>
+      <h1 class="isg-state__title">업데이트가 필요해요</h1>
+      <div class="isg-state__actions"><button class="isg-btn isg-btn--primary" type="button">업데이트</button></div>
+    </div>
+  </main>
+  <div class="l-gesture"><dc-import name="AppGestureBar" hint-size="100%,24px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

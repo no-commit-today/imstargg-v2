@@ -39,7 +39,7 @@ Example:
 | core-api | `imstargg-backend/gradle.properties` `coreApiVersion` |
 | core-batch | `imstargg-backend/gradle.properties` `coreBatchVersion` |
 | core-worker | `imstargg-backend/gradle.properties` `coreWorkerVersion` |
-| imstargg-frontend | `imstargg-frontend/package.json` `version` |
+| imstargg-frontend | `imstargg-frontend/web/package.json` `version` |
 
 Use the helper script to read the current version:
 

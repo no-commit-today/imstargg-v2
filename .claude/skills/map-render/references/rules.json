@@ -489,8 +489,8 @@
       "unit": "mode",
       "candidate": "'1'은 팀 고리, '2'는 그리지 않음",
       "alternativeDescription": "'2' 보스 아이콘",
-      "basis": "objects 조사(M, 이름만): BigGame '2'=icon_hud_spawn_big_game, BossFight '2'=icon_hud_spawn_boss_fight. BossFight·RoboRumble·CoopCooking·MechaVan 은 TeamCount 1 이라 두 팀 규칙 범위 밖(CoopCooking·MechaVan 은 IsPVE, 화면 없음. MechaVan '2' 는 맵마다 하나, 뜻 모름). 보스 아이콘의 위치 근거가 없어 '2' 는 그리지 않음",
-      "resolveBy": "BigGame·BossFight·CoopCooking·MechaVan 화면",
+      "basis": "objects 조사(M, 이름만): BigGame '2'=icon_hud_spawn_big_game, BossFight '2'=icon_hud_spawn_boss_fight. BossFight·MegaBoss·MegaBoss2P·MegaBoss5P·MegaBoss20P·RoboRumble·CoopCooking·MechaVan 은 TeamCount 1 이라 두 팀 규칙 범위 밖(MegaBoss 계열·CoopCooking·MechaVan 은 IsPVE, 화면 없음. MegaBoss 계열은 30행 모두 '1' 의 수가 TeamSize(3·2·5·20)와 같고 '2' 는 하나에서 셋. MechaVan '2' 는 맵마다 하나, 뜻 모름). 보스 아이콘의 위치 근거가 없어 '2' 는 그리지 않음",
+      "resolveBy": "BigGame·BossFight·MegaBoss 계열·CoopCooking·MechaVan 화면",
       "names": ["icon_hud_spawn_team"],
       "alternative": null
     },
@@ -522,7 +522,7 @@
       "tier": "element",
       "unit": "mode",
       "candidate": "그리지 않음",
-      "basis": "3절 6·7 안 그림 H 의 범위는 BB5v5·3대3 BB·하키. VolleyBrawl·PaintBall·Deathmatch5v5·SuperHockey 는 범위 밖(SuperHockey 는 하키와 6·7 자리가 같으나 화면 없음)",
+      "basis": "3절 6·7 안 그림 H 의 범위는 BB5v5·3대3 BB·하키. GemGrab2v2·VolleyBrawl·PaintBall·Deathmatch5v5·SuperHockey 는 범위 밖(SuperHockey 는 하키와 6·7 자리가 같으나 화면 없음)",
       "resolveBy": "VolleyBrawl·PaintBall·SuperHockey 화면",
       "names": [],
       "alternative": null
@@ -583,13 +583,13 @@
       "alternative": null
     },
     "goal_mode_unscreened": {
-      "label": "화면 없는 골 모드의 골대(SuperHockey)",
+      "label": "화면 없는 골 모드의 골대(SuperHockey·BrawlBall2v2·BrawlBallV2·AirHockey2v2·AirHockey5v5)",
       "grade": "inferred-no-screen",
       "tier": "element",
       "unit": "mode",
-      "candidate": "AirHockey 와 같이 테마 Goal1 (120,40)·Goal2 (120,600)",
-      "basis": "SuperHockey 는 game_mode_variations 에서 AirHockey 와 TeamCount·TeamSize·골 효과가 같고 6·7 자리도 같다. 운반물만 AirDisc→ChargePuck 로 다르다. 슈퍼 하키 화면 없음",
-      "resolveBy": "SuperHockey 화면 1장",
+      "candidate": "3대3 격자는 BrawlBall·AirHockey 와 같이 테마 Goal1 (120,40)·Goal2 (120,600), AirHockey5v5 는 BrawlBall5v5 와 같이 Goal2 (260,420)·Goal1 (920,420)",
+      "basis": "SuperHockey 는 game_mode_variations 에서 AirHockey 와 TeamCount·TeamSize·골 효과가 같고 6·7 자리도 같다. 운반물만 AirDisc→ChargePuck 로 다르다. 슈퍼 하키 화면 없음. BrawlBall2v2·BrawlBallV2·AirHockey2v2 는 21×33 에 부활 행이 0·32 로 3대3 과 같고, AirHockey5v5 는 60×60 에 부활 열이 10·49 로 BrawlBall5v5 와 같다. 이 모드들의 화면도 없음",
+      "resolveBy": "모드마다 화면 1장",
       "names": [],
       "alternative": null
     },
@@ -601,6 +601,17 @@
       "candidate": "테마 Ball 열",
       "basis": "AirHockey 와 같은 테마 Ball 열 규칙. 운반물이 ChargePuck 이라 게임 미리보기 그림이 다를 수 있음. 슈퍼 하키 화면 없음",
       "resolveBy": "SuperHockey 화면 1장",
+      "names": [],
+      "alternative": null
+    },
+    "twin_objective": {
+      "label": "화면 없는 2대2·슈퍼볼·5대5 하키의 목표물",
+      "grade": "inferred-no-screen",
+      "tier": "element",
+      "unit": "mode",
+      "candidate": "화면으로 맞춘 형제 모드와 같은 그림·자리: GemGrab2v2=GemGrab 의 구멍, BrawlBall2v2·BrawlBallV2=BrawlBall 의 공, AirHockey2v2=AirHockey 의 퍽, AirHockey5v5=BrawlBall5v5 의 공 자리(590,590)에 테마 Ball 열, BasketBrawl2v2=BasketBrawl 21×33 의 코트",
+      "basis": "70.648 에서 2대2 네 모드의 격자가 모두 3대3 과 같은 21×33 이고 '8' 이 있으면 (10,16) 한 칸이다. AirHockey5v5 4행은 60×60 에 '8' 이 없고 부활 열이 10·49 로 BrawlBall5v5 와 같다. BrawlBallV2 는 1행에만 '8' 이 있다. 이 모드들의 화면은 없다",
+      "resolveBy": "모드마다 화면 1장",
       "names": [],
       "alternative": null
     },
@@ -799,7 +810,7 @@
       "tier": "element",
       "unit": "mode",
       "candidate": "그리지 않음",
-      "basis": "3절 CTF·아레나·인베이전 등 모름: 그림 이름·위치. '(' ArenaConnector, 쇼다운 밖 '4', 대형 쇼다운 '4'·'5'·'6'·'7'(5·7 은 PreviewIcon=powerup_barrel 이나 위치 모름), Invasion·Extraction·BombHeist 'g', Takedown·Extraction·TreasureHunt·BombHeist '8', RoboRumble '5', Arena '<>+-89!?', SuperHockey 'g'(골 앞 두 칸, MetaData id 0·1), LoadedDuoShowdown '4'(crate_powerup_loaded 그림은 있으나 자리 근거 없음)·'6', Cooking·CoopCooking 'g'(재료가 나오는 칸으로 보이나 그림 없음)",
+      "basis": "3절 CTF·아레나·인베이전 등 모름: 그림 이름·위치. '(' ArenaConnector, 쇼다운 밖 '4', 대형 쇼다운 '4'·'5'·'6'·'7'(5·7 은 PreviewIcon=powerup_barrel 이나 위치 모름), Invasion·Extraction·BombHeist 'g', Takedown·Extraction·TreasureHunt·BombHeist '8', RoboRumble '5', Arena '<>+-89!?', SuperHockey 'g'(골 앞 두 칸, MetaData id 0·1), LoadedDuoShowdown '4'(crate_powerup_loaded 그림은 있으나 자리 근거 없음)·'6', Cooking·CoopCooking 'g'(재료가 나오는 칸으로 보이나 그림 없음). BrawlBallV2 'g'(SuperHockey 와 같은 두 칸, MetaData id 0·1), MegaBoss 'g'",
       "resolveBy": "모드마다 화면 1장",
       "names": [],
       "alternative": null

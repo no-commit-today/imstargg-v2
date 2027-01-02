@@ -72,7 +72,7 @@ class LayoutTest(unittest.TestCase):
 
     def test_the_markers_of_invasion_and_bomb_heist_take_their_metadata_id(self):
         metadata = {"data": [{"x": 1, "y": 0, "id": 7}]}
-        for mode in ("Invasion", "BombHeist"):
+        for mode in ("Invasion", "BombHeist", "SuperHockey", "BrawlBallV2", "MegaBoss"):
             with self.subTest(mode):
                 layout = self.event(self.fixture(["1g2"], [mode], metadata))
                 self.assertEqual(layout["objects"], [{"x": 1, "y": 0, "code": "g", "kind": "marker", "markerId": 7}])

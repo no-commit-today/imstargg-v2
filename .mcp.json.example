@@ -2,16 +2,16 @@
   "mcpServers": {
     "victoria-metrics-mcp": {
       "type": "http",
-      "url": "https://vmauth.zooneon.dev:5443/victoria-metrics-mcp/mcp",
+      "url": "https://{vmauth-host}/victoria-metrics-mcp/mcp",
       "headers": {
-        "Authorization": "Bearer {key}"
+        "Authorization": "Bearer {victoria-metrics-key}"
       }
     },
     "victoria-logs-mcp": {
       "type": "http",
-      "url": "https://vmauth.zooneon.dev:5443/victoria-logs-mcp/mcp",
+      "url": "https://{vmauth-host}/victoria-logs-mcp/mcp",
       "headers": {
-        "Authorization": "Bearer {key}"
+        "Authorization": "Bearer {victoria-logs-key}"
       }
     }
   }
