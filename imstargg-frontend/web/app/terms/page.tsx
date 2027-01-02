@@ -18,7 +18,7 @@ export const metadata: Metadata = buildMetadata({
   path: "/terms",
 });
 
-const LAST_UPDATED = "2027년 1월 1일";
+const LAST_UPDATED = "2027년 1월 2일";
 const FAN_CONTENT_POLICY = "https://www.supercell.com/fan-content-policy";
 
 // 보드 TermsDesktop · TermsMobile 의 글자 단계. 744 에서 바뀌는 쌍은 DS 의 모양별 변수를 쓴다.
