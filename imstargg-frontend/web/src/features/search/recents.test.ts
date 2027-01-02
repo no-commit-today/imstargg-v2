@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
-import { server } from "../../../tests/setup/msw";
+import { server } from "../../../../shared/tests/setup/msw";
 import { RouterProvider, fakeRouter } from "../../../tests/setup/nextRouter";
 import type { RecentEntry } from "@/lib/recentEntry";
 import { RECENTS_KEY } from "@/web/recentSearchStorage";

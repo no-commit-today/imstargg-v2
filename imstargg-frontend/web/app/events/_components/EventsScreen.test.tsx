@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { delay, http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import type { BattleEvent, RotationEvent } from "@/domains/event/model";
-import { server } from "../../../tests/setup/msw";
+import { server } from "../../../../shared/tests/setup/msw";
 import { RouterProvider, fakeRouter } from "../../../tests/setup/nextRouter";
 import type { EventsPageData } from "../_lib/loadEventsPage";
 import { EventsScreen } from "./EventsScreen";

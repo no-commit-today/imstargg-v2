@@ -1,12 +1,12 @@
-// 픽스처 API: tests/fixtures/api 의 합성 JSON 을 백엔드 모양 그대로 낸다. Node 내장 http 만 쓴다.
-//   node scripts/e2e-mock-api.mjs [--port 4010]
+// 픽스처 API: 옆의 fixtures/api 에 있는 합성 JSON 을 백엔드 모양 그대로 낸다. Node 내장 http 만 쓴다.
+//   node mockApi.mjs [--port 4010]
 //   GET /__control/health · POST /__control/reset[?type=player|club](갱신 상태 초기화)
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../tests/fixtures/api");
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures/api");
 
 function parsePort() {
   const i = process.argv.indexOf("--port");

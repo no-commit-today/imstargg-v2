@@ -5,7 +5,7 @@ import type { BattleResponse } from "@/domains/battle/dto";
 import { toBattle } from "@/domains/battle/model";
 import type { Player } from "@/domains/player/model";
 import { isListOpen, takeListOpen } from "@/features/renewal/listOpen";
-import { server } from "../../../../tests/setup/msw";
+import { server } from "../../../../../shared/tests/setup/msw";
 import { fakeRouter, RouterProvider } from "../../../../tests/setup/nextRouter";
 import { renderWithPagesRouter } from "../../../../tests/setup/pagesRouter";
 import { BattlesTab } from "./BattlesTab";

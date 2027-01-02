@@ -9,7 +9,7 @@ import { isRenewalActive, type RenewalType } from "@/domains/renewal/model";
 import { useRenewal } from "@/domains/renewal/queries";
 import { routes } from "@/lib/routes";
 import { isValidTag } from "@/lib/tag";
-import { isListOpen, takeListOpen } from "./listOpen";
+import { isListOpen, takeListOpen } from "@/features/renewal/listOpen";
 
 export interface EntityNotFoundProps {
   type: RenewalType;

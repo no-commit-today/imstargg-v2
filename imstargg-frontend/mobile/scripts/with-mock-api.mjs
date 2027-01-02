@@ -1,4 +1,4 @@
-// 웹의 픽스처 API 를 띄워 두고 명령을 실행한다. 사용: node scripts/with-mock-api.mjs --port <n> <명령…>
+// 픽스처 API 를 띄워 두고 명령을 실행한다. 사용: node scripts/with-mock-api.mjs --port <n> <명령…>
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,7 +20,7 @@ if (await healthy()) {
   console.error(`[with-mock-api] ${port} 에 이미 픽스처 API 가 떠 있다. 끄고 다시 실행한다`);
   process.exit(1);
 }
-const api = spawn(process.execPath, [path.join(root, "../imstargg-frontend/scripts/e2e-mock-api.mjs"), "--port", port], { stdio: "inherit" });
+const api = spawn(process.execPath, [path.join(root, "../shared/tests/mockApi.mjs"), "--port", port], { stdio: "inherit" });
 let child = null;
 // 뜨는 중에 끄라는 신호가 와도 픽스처 API 를 남기지 않는다. 명령이 돌고 있으면 명령을 끄고, 그것이 끝날 때 API 를 끈다.
 for (const signal of ["SIGINT", "SIGTERM"]) {

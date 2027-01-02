@@ -13,7 +13,7 @@ import { expect, test, type Page } from "@playwright/test";
  * - 360 · 1440 머리의 '상위 N%' 그림이 글자와 같은 줄이고 경쟁전 점수가 하나만 보인다. 띠는 헤더에 붙고 기록 띠가 32px 걸친다.
  */
 
-const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../fixtures/api/tags.json"), "utf8")) as Record<string, string>;
+const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../../../shared/tests/fixtures/api/tags.json"), "utf8")) as Record<string, string>;
 const url = (tag: string, tab = "") => `/players/${encodeURIComponent(tag)}${tab}`;
 const OK = url(TAGS.playerOk);
 const OK_BRAWLERS = url(TAGS.playerOk, "/brawlers");

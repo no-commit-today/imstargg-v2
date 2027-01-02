@@ -6,8 +6,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const APP = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SOURCE = path.join(APP, "../imstargg-frontend/app/fonts");
-const GAME_SOURCE = path.join(APP, "../imstargg-frontend/src/web/og/fonts/KoBrawl_Gothic40.otf");
+const SOURCE = path.join(APP, "../web/app/fonts");
+const GAME_SOURCE = path.join(APP, "../web/src/web/og/fonts/KoBrawl_Gothic40.otf");
 const BUILT = path.join(APP, "src/ds/fonts");
 const GAME = "KoBrawlGothic40.otf";
 

@@ -34,3 +34,13 @@ CLAUDE.local.md
 # 디자인 시스템 견본 그림(서비스 CDN 에서 받는다: design-system/tools/fetch_samples.py)
 design-system/project/assets/Samples/*
 !design-system/project/assets/Samples/README.md
+
+# 프런트를 web · mobile · shared 로 나누기 전의 자리. 받아 둔 저장소에는 설치한 것과 함께 환경 변수 · 서명 키가 남아 있을 수 있다
+/imstargg-mobile/
+/imstargg-frontend/*
+!/imstargg-frontend/web/
+!/imstargg-frontend/mobile/
+!/imstargg-frontend/shared/
+# shared 에는 설치하지 않는다
+/imstargg-frontend/shared/node_modules/
+/imstargg-frontend/shared/.env*

@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { useQuery } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { eventQueries } from "@/domains/event/queries";
-import { server } from "../../../tests/setup/msw";
+import { server } from "../../../../shared/tests/setup/msw";
 import { QueryProvider } from "./QueryProvider";
 
 /** 이벤트 하나를 받는 클라이언트 쿼리. 실패하면 'failed' 를 그린다. */

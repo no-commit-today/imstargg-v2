@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { toBrawlerWithItems } from "@/domains/brawler/model";
 import { toItemOwnership } from "@/domains/statistics/model";
-import coltDetail from "../../../../tests/fixtures/api/brawlers/16000001.json";
-import coltOwnership from "../../../../tests/fixtures/api/statistics/item-ownership/16000001.json";
+import coltDetail from "../../../../../shared/tests/fixtures/api/brawlers/16000001.json";
+import coltOwnership from "../../../../../shared/tests/fixtures/api/statistics/item-ownership/16000001.json";
 import { GEAR_ROWS_MOBILE, TROPHY_OPTIONS, buildGroups } from "./buildRows";
 
 const { items } = toBrawlerWithItems(coltDetail as Parameters<typeof toBrawlerWithItems>[0]);

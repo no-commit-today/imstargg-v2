@@ -11,7 +11,7 @@ import {
   type ClubRanking,
   type PlayerRanking,
 } from "@/domains/ranking/model";
-import { server } from "../../../tests/setup/msw";
+import { server } from "../../../../shared/tests/setup/msw";
 import { renderWithProviders } from "../../../tests/setup/renderWithProviders";
 import { BrawlerRankingScreen } from "./BrawlerRankingScreen";
 import { ClubRankingScreen } from "./ClubRankingScreen";

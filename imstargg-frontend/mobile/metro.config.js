@@ -6,10 +6,10 @@ if (!/^https?:\/\/[^/]+$/.test(process.env.EXPO_PUBLIC_API_BASE_URL ?? "")) {
   throw new Error("EXPO_PUBLIC_API_BASE_URL 은 http(s):// 로 시작하고 도메인에서 끝나는 주소여야 해요");
 }
 
-// 공유 코드(웹의 src)를 읽는다. 별칭(`~/` · `@/lib` · `@/domains`)과 react · react-query 를 모바일 앱 것으로 푸는 일은
+// 공유 코드를 읽는다. 별칭(`~/` · `@/`)과 react · react-query 를 모바일 앱 것으로 푸는 일은
 // Expo 가 tsconfig.json 의 paths 를 읽어 한다.
 const config = getDefaultConfig(__dirname);
-config.watchFolders = [...config.watchFolders, path.resolve(__dirname, "../imstargg-frontend/src")];
+config.watchFolders = [...config.watchFolders, path.resolve(__dirname, "../shared/src")];
 // 앱의 설정과 버전은 웹 미리보기의 번들에 박히는데 변환 캐시는 그 변화를 모른다
 config.cacheVersion += JSON.stringify([require("./app.json"), require("./package.json").version]);
 

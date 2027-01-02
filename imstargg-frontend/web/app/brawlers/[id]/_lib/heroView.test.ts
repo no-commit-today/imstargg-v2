@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Brawler } from "@/domains/brawler/model";
 import { toBrawlerResultStats } from "@/domains/statistics/model";
-import resultAll from "../../../../tests/fixtures/api/statistics/result-all.json";
+import resultAll from "../../../../../shared/tests/fixtures/api/statistics/result-all.json";
 import { heroMeta, heroMetrics, withPartner } from "./heroView";
 
 const stats = toBrawlerResultStats(resultAll as Parameters<typeof toBrawlerResultStats>[0]);

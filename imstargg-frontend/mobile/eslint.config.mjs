@@ -5,7 +5,7 @@ import { boundaryBlocks } from "./eslint/boundaries.mjs";
 const codeRules = [
   {
     selector: "CallExpression[callee.name=/^use(Query|InfiniteQuery)$/] Property[key.name='queryKey'] > ArrayExpression",
-    message: "queryKey 는 queryKeys.* 로만 만드세요 (웹의 src/domains/queryKeys.ts).",
+    message: "queryKey 는 queryKeys.* 로만 만드세요 (shared/src/domains/queryKeys.ts).",
   },
   {
     selector: "ImportExpression",

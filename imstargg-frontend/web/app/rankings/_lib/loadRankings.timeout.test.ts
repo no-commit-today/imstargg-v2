@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { delay, http, HttpResponse } from "msw";
-import { server } from "../../../tests/setup/msw";
+import { server } from "../../../../shared/tests/setup/msw";
 import { loadPlayerRankingPage, SIDE_TIMEOUT_MS } from "./loadRankings";
 
 /* 서버 환경(node)이라 apiFetch 의 다시 시도와 중단 신호가 살아 있다(jsdom 은 다시 시도 0 · 신호를 뗀다). */

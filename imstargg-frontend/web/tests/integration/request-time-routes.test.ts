@@ -12,7 +12,7 @@ import * as brawlerRankingsPage from "../../app/rankings/brawlers/page";
 import * as clubRankingsPage from "../../app/rankings/clubs/page";
 import * as playerRankingsPage from "../../app/rankings/page";
 import { loadBrawlerRankingPage, loadClubRankingPage, loadPlayerRankingPage } from "../../app/rankings/_lib/loadRankings";
-import { server } from "../setup/msw";
+import { server } from "../../../shared/tests/setup/msw";
 
 /*
  * 홈 · 목록 · 랭킹 · 사이트맵은 빌드 때 만들어 두지 않고 요청 때 그려 CDN 에만 잠깐 둔다(이슈 #238). Amplify 는 인스턴스마다 Next 캐시를

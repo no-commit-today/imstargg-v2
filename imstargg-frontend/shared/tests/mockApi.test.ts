@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { spawn, type ChildProcess } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { server } from "../setup/msw";
-import tags from "./api/tags.json";
+import { server } from "./setup/msw";
+import tags from "./fixtures/api/tags.json";
 
 const PORT = 4011;
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -33,7 +34,7 @@ async function json(path: string, init?: RequestInit): Promise<any> {
 beforeAll(async () => {
   // MSW 를 쓰지 않는다: 공용 setup 이 켠 가로채기를 끄고 진짜 서버 프로세스에 진짜 fetch.
   server.close();
-  child = spawn(process.execPath, ["scripts/e2e-mock-api.mjs", "--port", String(PORT)], {
+  child = spawn(process.execPath, [fileURLToPath(new URL("./mockApi.mjs", import.meta.url)), "--port", String(PORT)], {
     stdio: "ignore",
   });
   await waitForHealth();

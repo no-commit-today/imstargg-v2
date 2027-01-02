@@ -3,11 +3,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { server } from "../../../tests/setup/msw";
+import { server } from "../../../../shared/tests/setup/msw";
 import { renderWithRouter } from "../../../tests/setup/nextRouter";
 import type { RenewalResponse } from "@/domains/renewal/dto";
 import { EntityNotFound } from "./EntityNotFound";
-import { isListOpen, markListOpen, takeListOpen } from "./listOpen";
+import { isListOpen, markListOpen, takeListOpen } from "@/features/renewal/listOpen";
 
 const TAG = "#88J8Q9RPV";
 const URL_ = "*/v1/players/%2388J8Q9RPV/renewal";

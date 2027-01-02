@@ -4,10 +4,10 @@ vi.mock("@/lib/http/client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/http/client")>()),
   apiFetch: vi.fn(),
 }));
-vi.mock("next/navigation", () => ({ unstable_rethrow: vi.fn() }));
+vi.mock("@/lib/http/rethrow", () => ({ rethrowIfNextError: vi.fn() }));
 
-import { unstable_rethrow } from "next/navigation";
 import { apiFetch } from "@/lib/http/client";
+import { rethrowIfNextError } from "@/lib/http/rethrow";
 import { eventApi } from "@/domains/event/api";
 
 const mockedApiFetch = vi.mocked(apiFetch);
@@ -15,7 +15,7 @@ const mockedApiFetch = vi.mocked(apiFetch);
 describe("eventApi 경쟁전 맵 풀", () => {
   beforeEach(() => {
     mockedApiFetch.mockReset();
-    vi.mocked(unstable_rethrow).mockReset();
+    vi.mocked(rethrowIfNextError).mockReset();
     vi.spyOn(console, "warn").mockImplementation(() => {});
   });
 
@@ -45,7 +45,7 @@ describe("eventApi 경쟁전 맵 풀", () => {
   it("Next 내부 오류는 삼키지 않고 다시 던진다", async () => {
     const internal = new Error("NEXT_REDIRECT");
     mockedApiFetch.mockRejectedValueOnce(internal);
-    vi.mocked(unstable_rethrow).mockImplementationOnce((e) => {
+    vi.mocked(rethrowIfNextError).mockImplementationOnce((e) => {
       throw e;
     });
     await expect(eventApi.rankedOrEmpty()).rejects.toBe(internal);

@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
  * 상태와 Location 을 본다. Location 은 상대 주소일 수 있어 사이트 주소에 맞춰 풀어 경로 · 쿼리를 따로 비교한다.
  */
 
-const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../fixtures/api/tags.json"), "utf8")) as Record<string, string>;
+const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../../../shared/tests/fixtures/api/tags.json"), "utf8")) as Record<string, string>;
 const BASE = "http://127.0.0.1:3100";
 const OLD = [
   { from: "/players", to: "/rankings" },

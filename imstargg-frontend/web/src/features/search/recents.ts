@@ -8,7 +8,7 @@ import { playerQueries } from "@/domains/player/queries";
 import { isNotFound } from "@/lib/http/errors";
 import type { RecentEntry, RecentType } from "@/lib/recentEntry";
 import { addRecent, clearRecents, deleteRecent, updateRecent } from "@/web/recentSearchStorage";
-import { recentOf, type RecentInput } from "./recentOf";
+import { recentOf, type RecentInput } from "@/features/search/recentOf";
 import { emit, getServerSnapshot, getSnapshot, subscribe } from "./recentStore";
 
 // ── 열 때 최신 값 받기 ──

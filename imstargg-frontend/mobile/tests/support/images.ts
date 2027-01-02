@@ -30,7 +30,7 @@ const BLANK = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQ
 export async function serveImages(page: Page, { blank = false }: { blank?: boolean } = {}): Promise<void> {
   await page.route("https://cdn.imstargg.com/**", (route) => {
     const [, folder, file] = /^\/(.+)\/([^/]+)$/.exec(new URL(route.request().url()).pathname)!;
-    const path = `../design-mockups/project/img/${IMAGES[folder!]}${file}`;
+    const path = `../../design-mockups/project/img/${IMAGES[folder!]}${file}`;
     return route.fulfill(blank && !existsSync(path) ? { contentType: "image/png", body: BLANK } : { path });
   });
 }

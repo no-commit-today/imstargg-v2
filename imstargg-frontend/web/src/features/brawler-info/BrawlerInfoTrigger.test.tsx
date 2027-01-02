@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { server } from "../../../tests/setup/msw";
+import { server } from "../../../../shared/tests/setup/msw";
 import { renderWithProviders } from "../../../tests/setup/renderWithProviders";
 import { BrawlerInfoTrigger } from "./BrawlerInfoTrigger";
 

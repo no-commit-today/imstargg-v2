@@ -1,6 +1,6 @@
 """KoBrawl·Pretendard 를 KS X 1001 한글 + Latin 서브셋 WOFF2 로 변환한다.
 
-실행 (imstargg-frontend 디렉토리에서):
+실행 (imstargg-frontend/web 디렉토리에서):
     uv run --with fonttools --with brotli python scripts/subset_fonts.py <PretendardVariable.woff2 경로>
 
 산출물은 app/fonts/ 에 커밋한다. 원본: src/web/og/fonts/(KoBrawl — OG 이미지가 런타임에 그대로 읽는다),

@@ -1,10 +1,10 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BRAWLER_ROLES, roleIconUrl } from "@/domains/brawler/labels";
 
 const ROOT = resolve(__dirname, "../..");
-const SOURCE_DIRS = ["src", "app"];
+const SOURCE_DIRS = ["src", "app", "../shared/src"];
 const SOURCE_EXTENSIONS = [".ts", ".tsx", ".css"];
 const ASSET_PATH = /\/assets\/[A-Za-z0-9_.\- ]+\.(?:png|webp|svg)/g;
 
@@ -21,7 +21,7 @@ function referencedAssets(): Map<string, string[]> {
   for (const dir of SOURCE_DIRS) {
     for (const file of sourceFiles(join(ROOT, dir))) {
       for (const match of readFileSync(file, "utf8").match(ASSET_PATH) ?? []) {
-        references.set(match, [...(references.get(match) ?? []), file.slice(ROOT.length + 1)]);
+        references.set(match, [...(references.get(match) ?? []), relative(ROOT, file)]);
       }
     }
   }

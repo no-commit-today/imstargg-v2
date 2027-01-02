@@ -8,7 +8,7 @@ import type { BattleEvent } from "@/domains/event/model";
 import type { Player } from "@/domains/player/model";
 import type { SearchView } from "@/features/search/runSearch";
 import { RECENTS_KEY } from "@/web/recentSearchStorage";
-import { server } from "../../../tests/setup/msw";
+import { server } from "../../../../shared/tests/setup/msw";
 import { renderWithPendingNavigation } from "../../../tests/setup/pendingNavigation";
 import { renderWithRouter } from "../../../tests/setup/nextRouter";
 import { SearchScreen } from "./SearchScreen";

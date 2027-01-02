@@ -25,6 +25,6 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 120_000,
     },
-    { command: "node ../design-mockups/tools/boards.mjs --port 3202", url: `${boards}/AppHome.dc.html`, reuseExistingServer: false },
+    { command: "node ../../design-mockups/tools/boards.mjs --port 3202", url: `${boards}/AppHome.dc.html`, reuseExistingServer: false },
   ],
 });

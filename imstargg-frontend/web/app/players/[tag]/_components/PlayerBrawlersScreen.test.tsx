@@ -5,7 +5,7 @@ import { delay, http, HttpResponse } from "msw";
 import type { BrawlerRarity, BrawlerRole } from "@/domains/brawler/dto";
 import type { PlayerBrawler } from "@/domains/player/model";
 import { toPlayerSeasonStats } from "@/domains/statistics/player";
-import { server } from "../../../../tests/setup/msw";
+import { server } from "../../../../../shared/tests/setup/msw";
 import { renderWithProviders } from "../../../../tests/setup/renderWithProviders";
 import { PlayerBrawlersScreen } from "./PlayerBrawlersScreen";
 

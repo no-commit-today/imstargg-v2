@@ -9,7 +9,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const EVENT = "/events/15001330"; // 브롤볼 · 인기 급증
 const BRAWLER = "/brawlers/16000001"; // 콜트
-const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../fixtures/api/tags.json"), "utf8")) as Record<string, string>;
+const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../../../shared/tests/fixtures/api/tags.json"), "utf8")) as Record<string, string>;
 const PLAYER = `/players/${encodeURIComponent(TAGS.playerOk)}`;
 
 async function open(page: Page, target: string, width: number) {

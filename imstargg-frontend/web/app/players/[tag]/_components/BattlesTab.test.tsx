@@ -5,7 +5,7 @@ import { delay, http, HttpResponse } from "msw";
 import type { BattleResponse } from "@/domains/battle/dto";
 import { toBattle } from "@/domains/battle/model";
 import { hydrateAt } from "../../../../tests/setup/hydrateAt";
-import { server } from "../../../../tests/setup/msw";
+import { server } from "../../../../../shared/tests/setup/msw";
 import { renderWithProviders } from "../../../../tests/setup/renderWithProviders";
 import { BattlesTab } from "./BattlesTab";
 

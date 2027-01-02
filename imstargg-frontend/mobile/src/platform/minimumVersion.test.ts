@@ -1,7 +1,7 @@
 import { focusManager } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react-native";
 import { Platform } from "react-native";
-import published from "../../../imstargg-frontend/public/mobile/minimum-version.json";
+import published from "../../../web/public/mobile/minimum-version.json";
 import appConfig from "../../app.config.js";
 import appJson from "../../app.json";
 import { mockApi } from "../../tests/setup/api";

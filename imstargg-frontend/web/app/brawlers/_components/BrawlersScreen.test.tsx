@@ -7,7 +7,7 @@ import { toBrawler } from "@/domains/brawler/model";
 import { toBrawlerResultStats } from "@/domains/statistics/model";
 import type { StatsPatch } from "@/domains/statistics/patch";
 import type { PatchWinRates } from "@/domains/statistics/winRateChange";
-import { server } from "../../../tests/setup/msw";
+import { server } from "../../../../shared/tests/setup/msw";
 import { hydrateAt } from "../../../tests/setup/hydrateAt";
 import { renderWithProviders } from "../../../tests/setup/renderWithProviders";
 import { BrawlersScreen } from "./BrawlersScreen";

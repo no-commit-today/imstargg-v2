@@ -22,7 +22,7 @@ async function healthy() {
 
 let server = null;
 if (!(await healthy())) {
-  const script = path.join(path.dirname(fileURLToPath(import.meta.url)), "e2e-mock-api.mjs");
+  const script = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../shared/tests/mockApi.mjs");
   server = spawn(process.execPath, [script, "--port", String(PORT)], { stdio: "inherit" });
   server.on("exit", (code) => {
     if (code) {

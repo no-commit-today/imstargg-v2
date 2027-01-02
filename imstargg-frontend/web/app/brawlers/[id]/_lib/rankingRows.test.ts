@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { toBrawlerRanking, type BrawlerRanking } from "@/domains/ranking/model";
-import rankings from "../../../../tests/fixtures/api/rankings/brawlers.json";
+import rankings from "../../../../../shared/tests/fixtures/api/rankings/brawlers.json";
 import { COUNTRY_OPTIONS, fullRankingHref, topRankings } from "./rankingRows";
 
 const list: BrawlerRanking[] = rankings.content.map((r) => toBrawlerRanking(r as Parameters<typeof toBrawlerRanking>[0]));

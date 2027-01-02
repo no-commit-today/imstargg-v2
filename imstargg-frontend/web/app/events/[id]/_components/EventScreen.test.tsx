@@ -7,7 +7,7 @@ import type { BattleEvent } from "@/domains/event/model";
 import { toBrawlerRankStats, toBrawlerResultStats } from "@/domains/statistics/model";
 import type { StatsPatch } from "@/domains/statistics/patch";
 import { RECENTS_KEY, readRecents } from "@/web/recentSearchStorage";
-import { server } from "../../../../tests/setup/msw";
+import { server } from "../../../../../shared/tests/setup/msw";
 import { hydrateAt } from "../../../../tests/setup/hydrateAt";
 import { fakeRouter, renderWithRouter, RouterProvider } from "../../../../tests/setup/nextRouter";
 import type { EventPageData } from "../_lib/loadEventPage";

@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const APP = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const DS = path.join(APP, "../design-system/project");
+const DS = path.join(APP, "../../design-system/project");
 const OUT = path.join(APP, "src/ds/tokens.ts");
 const tokens = JSON.parse(fs.readFileSync(path.join(DS, "tokens.json"), "utf8"));
 const bundle = fs.readFileSync(path.join(DS, "components/bundle.css"), "utf8");

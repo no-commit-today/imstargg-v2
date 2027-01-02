@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { http, HttpResponse, type JsonBodyType } from "msw";
-import { server } from "../../../../tests/setup/msw";
+import { server } from "../../../../../shared/tests/setup/msw";
 import { loadBrawlerPage } from "./loadBrawlerPage";
 
 const brawler = (id: number, ko: string) => ({

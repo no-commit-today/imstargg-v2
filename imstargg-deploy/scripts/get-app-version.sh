@@ -118,8 +118,8 @@ case "$app" in
     }
     ;;
   imstargg-frontend)
-    version="$(read_package_json_version "${repo_dir}/imstargg-frontend/package.json")" || {
-      echo "Package version not found: imstargg-frontend/package.json" >&2
+    version="$(read_package_json_version "${repo_dir}/imstargg-frontend/web/package.json")" || {
+      echo "Package version not found: imstargg-frontend/web/package.json" >&2
       exit 66
     }
     ;;

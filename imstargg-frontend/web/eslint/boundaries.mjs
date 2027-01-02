@@ -1,7 +1,7 @@
-// 층별 `no-restricted-imports` 설정을 만든다(설계 4절 표). `src` 의 여섯 층과 `app` 이 한 블록씩이다.
+// 층별 `no-restricted-imports` 설정을 만든다(설계 4절 표). 웹의 층(boundaryBlocks)과 모바일 앱과 함께 읽는 ../shared 의 층(sharedBoundaryBlocks)이다.
 // 같은 규칙이 뒤 블록에 덮여 사라지지 않도록 층마다 한 블록에 금지 패턴을 모두 합친다.
 // 별칭(`@/…`)과 패키지만 본다. 상대 경로 우회 · 도메인 사이 방향 · 다른 최상위 경로의 `_components` · `_lib` ·
-// 층이 아닌 `src` 폴더는 tests/architecture.test.ts 가 잡는다.
+// 층이 아닌 `src` 폴더 · shared 가 웹의 파일을 부르는 것은 tests/architecture.test.ts 가 잡는다.
 
 const ALIAS = {
   lib: ["@/lib", "@/lib/**"],
@@ -35,6 +35,7 @@ const ALLOWED = {
   ds: ["lib", "ds"],
   domains: ["lib", "domains"],
   features: ["lib", "web", "ds", "domains", "features"],
+  sharedFeatures: ["lib", "domains", "features"],
   shell: ["lib", "web", "ds", "features", "domains", "shell"],
   app: ["lib", "web", "ds", "domains", "features", "shell"],
 };
@@ -45,6 +46,7 @@ const FILES = {
   ds: ["src/ds/**/*.{ts,tsx}"],
   domains: ["src/domains/**/*.{ts,tsx}"],
   features: ["src/features/**/*.{ts,tsx}"],
+  sharedFeatures: ["src/features/**/*.{ts,tsx}"],
   shell: ["src/shell/**/*.{ts,tsx}"],
   app: ["app/**/*.{ts,tsx}"],
 };
@@ -63,6 +65,7 @@ const PACKAGES = {
   ds: [...QUERY, "next/navigation", "next/image", "@next/*"],
   domains: [...REACT, ...NEXT, ...UI],
   features: [...UI_NO_ICONS],
+  sharedFeatures: [...REACT, ...NEXT, ...QUERY, ...UI],
   shell: [...QUERY, ...UI_NO_ICONS],
   // app 은 패키지를 가리지 않는다(설계 4절: src 전체 + 같은 경로).
   app: [],
@@ -82,8 +85,8 @@ export function restrict(layer, opts = {}) {
     (p) => !(opts.allowPackages ?? []).includes(p),
   );
   const patterns = [
-    group(forbiddenAlias, `${layer} 층이 import 할 수 있는 층은 ${ALLOWED[layer].join(" · ")} 뿐입니다 (imstargg-frontend/AGENTS.md 의 "층")`),
-    ...(packages.length ? [group(packages, `${layer} 층에서 쓸 수 없는 패키지입니다 (imstargg-frontend/AGENTS.md 의 "층")`)] : []),
+    group(forbiddenAlias, `${layer} 층이 import 할 수 있는 층은 ${ALLOWED[layer].join(" · ")} 뿐입니다 (imstargg-frontend/web/AGENTS.md 의 "층")`),
+    ...(packages.length ? [group(packages, `${layer} 층에서 쓸 수 없는 패키지입니다 (imstargg-frontend/web/AGENTS.md 의 "층")`)] : []),
     ...(opts.extraPatterns ?? []),
   ];
   return {
@@ -92,21 +95,6 @@ export function restrict(layer, opts = {}) {
     rules: { "no-restricted-imports": ["error", { patterns }] },
   };
 }
-
-/**
- * 모바일 앱(imstargg-mobile)이 이름을 적어 함께 읽는 src/features 의 파일. lib · domains 와 이 목록의 파일만 부른다
- * (tests/architecture.test.ts). 릴리즈 도구(.claude/skills/release-management/scripts/_config.py)의 목록과 같아야 한다.
- * 모바일 앱의 린트도 이 목록을 읽는다. 그때 웹의 node_modules 가 없을 수 있어 이 파일은 패키지를 import 하지 않는다.
- */
-export const SHARED_FEATURE_FILES = [
-  "src/features/best-events/bestEvents.ts",
-  "src/features/owned-brawlers/ownedRows.ts",
-  "src/features/renewal/listOpen.ts",
-  "src/features/search/groupText.ts",
-  "src/features/search/recentOf.ts",
-  "src/features/search/runSearch.ts",
-  "src/features/search/searchView.ts",
-];
 
 /** 모바일 앱에 없거나 뜻이 다른 전역. */
 const WEB_ONLY_GLOBALS = [
@@ -125,10 +113,9 @@ const WEB_ONLY_GLOBALS = [
   "process",
 ];
 
-/** 모바일 앱이 함께 읽는 코드의 전역. env.ts 는 모바일 앱이 자기 파일로 갈아 끼우므로 뺀다. */
 const sharedGlobals = {
-  files: [...FILES.lib, ...FILES.domains, ...SHARED_FEATURE_FILES],
-  ignores: ["**/*.test.{ts,tsx}", "src/lib/env.ts"],
+  files: ["src/**/*.{ts,tsx}"],
+  ignores: ["**/*.test.{ts,tsx}"],
   rules: {
     "no-restricted-globals": [
       "error",
@@ -142,8 +129,7 @@ const sharedGlobals = {
 };
 
 export const boundaryBlocks = [
-  sharedGlobals,
-  // lib: next 는 http/rethrow.ts 의 next/navigation 하나만(아래 블록).
+  // lib: 앱마다 자기 것을 두는 env · http/rethrow 뿐이다. next 는 http/rethrow.ts 의 next/navigation 하나만(아래 블록).
   restrict("lib", { ignores: ["**/*.test.{ts,tsx}", "src/lib/http/rethrow.ts"] }),
   restrict("lib", {
     files: ["src/lib/http/rethrow.ts"],
@@ -154,16 +140,22 @@ export const boundaryBlocks = [
   restrict("web", { ignores: ["**/*.test.{ts,tsx}", "src/web/providers/ThemeProvider.tsx"] }),
   restrict("web", { files: ["src/web/providers/ThemeProvider.tsx"], allowPackages: ["next-themes"] }),
   restrict("ds"),
-  // domains: react · react-query 는 queries.ts 만.
-  restrict("domains", {
-    ignores: ["**/*.test.{ts,tsx}", "src/domains/*/queries.ts"],
-    extraPackages: ["@tanstack/*"],
-  }),
-  restrict("domains", { files: ["src/domains/*/queries.ts"], allowPackages: ["react"] }),
   restrict("features"),
   // shell: domains/*/api 는 값도 타입도 부르지 않는다(타입만 허용은 구조 테스트가 본다).
   restrict("shell", {
     extraPatterns: [group(["@/domains/*/api", "@/domains/*/api/**"], "shell 은 domains/*/api 를 import 하지 않습니다")],
   }),
   restrict("app"),
+];
+
+export const sharedBoundaryBlocks = [
+  sharedGlobals,
+  restrict("lib"),
+  // domains: react · react-query 는 queries.ts 만.
+  restrict("domains", {
+    ignores: ["**/*.test.{ts,tsx}", "src/domains/*/queries.ts"],
+    extraPackages: ["@tanstack/*"],
+  }),
+  restrict("domains", { files: ["src/domains/*/queries.ts"], allowPackages: ["react"] }),
+  restrict("sharedFeatures"),
 ];

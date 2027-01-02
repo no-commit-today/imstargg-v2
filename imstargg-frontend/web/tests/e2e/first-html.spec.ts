@@ -11,7 +11,7 @@ import { expect, test } from "@playwright/test";
  * - 브롤러 상세의 패치 · 트로피 구간을 바꿔도 이 쪽의 RSC 요청(`_rsc`)이 없다(이벤트 · 티어는 brawler-detail.spec).
  */
 
-const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../fixtures/api/tags.json"), "utf8")) as Record<string, string>;
+const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../../../shared/tests/fixtures/api/tags.json"), "utf8")) as Record<string, string>;
 const player = (tab = "") => `/players/${encodeURIComponent(TAGS.playerOk)}${tab}`;
 const BRAWLER = "/brawlers/16000001";
 

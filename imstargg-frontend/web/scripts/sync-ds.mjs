@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const FRONT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const REPO = path.resolve(FRONT, "..");
+const REPO = path.resolve(FRONT, "../..");
 const DS = path.join(REPO, "design-system");
 const check = process.argv.includes("--check");
 

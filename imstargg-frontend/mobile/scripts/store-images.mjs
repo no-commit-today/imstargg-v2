@@ -22,7 +22,7 @@ const FEATURE = { width: 1024, height: 500, limit: 15 * MB };
 const PHONE = { width: 1080, height: 1920, limit: 8 * MB };
 const SCALE = 2.5;
 /** 디자인 시스템의 밝은 테마 색. */
-const { tokens } = JSON.parse(readFileSync(path.join(ROOT, "../design-system/project/tokens.json"), "utf8")).color;
+const { tokens } = JSON.parse(readFileSync(path.join(ROOT, "../../design-system/project/tokens.json"), "utf8")).color;
 const [BRAND, INK] = ["brand", "ink"].map((name) => tokens.find((token) => token.name === name).value).map((value) => value.light ?? value);
 /** 안드로이드의 상태 줄. 어두운 띠만 선다. */
 const STATUS = 24;
@@ -131,7 +131,7 @@ async function drawFeature() {
   </style>
   <div class="tiles">${tile("loss", "패")}${tile("win", "승")}${tile("loss", "패")}${tile("win", "승")}${tile("win", "승")}${tile("next")}</div>
   다음 판, 조금 더 이기고 싶다면
-  <img src="${embed("../design-system/project/assets/Logos/logo-black.svg", "image/svg+xml")}" width="240">`);
+  <img src="${embed("../../design-system/project/assets/Logos/logo-black.svg", "image/svg+xml")}" width="240">`);
   await page.evaluate(() => Promise.all([document.fonts.ready, document.images[0].decode()]));
   return page.screenshot();
 }

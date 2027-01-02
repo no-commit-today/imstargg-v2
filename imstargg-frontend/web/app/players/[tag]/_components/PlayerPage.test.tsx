@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import type { BattleResponse } from "@/domains/battle/dto";
 import { toBattle } from "@/domains/battle/model";
 import type { RenewalResponse } from "@/domains/renewal/dto";
-import { server } from "../../../../tests/setup/msw";
+import { server } from "../../../../../shared/tests/setup/msw";
 import { RouterProvider, renderWithRouter } from "../../../../tests/setup/nextRouter";
 import { BattlesTab } from "./BattlesTab";
 import { PlayerPage } from "./PlayerPage";

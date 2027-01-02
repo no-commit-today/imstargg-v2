@@ -20,9 +20,9 @@ import { formatNumber, formatPercent } from "@/lib/format";
 import type { RecentEntry, RecentType } from "@/lib/recentEntry";
 import { routes } from "@/lib/routes";
 import { isTagQuery, normalizeTag } from "@/lib/tag";
-import { SEARCH_GROUP_LABEL, searchGroupEmptyText, searchGroupFailedText, type SearchGroupKey } from "./groupText";
-import { recentOf, type RecentInput } from "./recentOf";
-import type { BrawlerSearchRow, GroupState, SearchView } from "./runSearch";
+import { SEARCH_GROUP_LABEL, searchGroupEmptyText, searchGroupFailedText, type SearchGroupKey } from "@/features/search/groupText";
+import { recentOf, type RecentInput } from "@/features/search/recentOf";
+import type { BrawlerSearchRow, GroupState, SearchView } from "@/features/search/runSearch";
 
 /*
  * 통합 검색 드롭다운의 뷰 모델: 검색 결과 · 받는 중 · 최근 검색을 묶음과 줄(SearchDropdownGroup)로 만든다.

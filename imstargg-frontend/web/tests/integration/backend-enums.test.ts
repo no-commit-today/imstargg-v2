@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
  * 백엔드 enum(core-enum) 과 프런트 유니온을 손으로 맞춘다. 어긋나면 여기서 짚는다(PR 검사는 core-enum 변경에도 프런트를 돌린다).
  * 프런트에 일부러 없는 값만 INTENDED_MISSING 에 적는다. 모르는 값이 운영에 와도 화면은 찾는 함수가 한 칸만 비운다.
  */
-const FRONT = join(__dirname, "../..");
-const ENUMS = join(FRONT, "../imstargg-backend/core/core-enum/src/main/kotlin/com/imstargg/core/enums");
+const SHARED = join(__dirname, "../../../shared");
+const ENUMS = join(SHARED, "../../imstargg-backend/core/core-enum/src/main/kotlin/com/imstargg/core/enums");
 
 /** enum class 의 상수 이름들(첫 `;` 또는 `}` 앞까지, 들여쓰기 한 단계의 대문자 이름). */
 function kotlinEnumValues(file: string): string[] {
@@ -20,7 +20,7 @@ function kotlinEnumValues(file: string): string[] {
 
 /** `export type 이름 = "A" | "B" ...;` 의 문자열 값들. */
 function tsUnionValues(file: string, name: string): string[] {
-  const text = readFileSync(join(FRONT, file), "utf8");
+  const text = readFileSync(join(SHARED, file), "utf8");
   const body = new RegExp(`export type ${name} =([^;]+);`).exec(text)?.[1];
   if (!body) throw new Error(`${file} 에 ${name} 유니온이 없다`);
   return [...body.matchAll(/"([^"]+)"/g)].map((m) => m[1]);

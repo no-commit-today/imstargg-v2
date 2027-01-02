@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { http, HttpResponse } from "msw";
-import { server } from "../../../tests/setup/msw";
+import { server } from "../../../../shared/tests/setup/msw";
 import { loadEventsPage } from "./loadEventsPage";
 
 const mode = (id: number, ko: string, resultType: "RESULT" | "RANK" | null, colorKey: string | null = null) => ({

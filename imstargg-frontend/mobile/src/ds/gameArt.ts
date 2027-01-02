@@ -1,4 +1,4 @@
-// 만든 파일이다. 고치지 않는다(pnpm art:sync). 원본: imstargg-frontend/public/assets · design-mockups/project/img
+// 만든 파일이다. 고치지 않는다(pnpm art:sync). 원본: imstargg-frontend/web/public/assets · design-mockups/project/img
 
 /** 공유 코드가 돌려주는 웹 경로 → 앱에 넣은 그림. */
 export const GAME_ART = {

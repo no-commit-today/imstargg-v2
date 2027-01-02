@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
-import { server } from "../../../tests/setup/msw";
+import { server } from "../../../../shared/tests/setup/msw";
 import { loadSearchPage, searchQueryOf } from "./loadSearchPage";
 
 // 합성 값만 쓴다(태그는 게임 태그 문자 [0289CGJLPQRUVY]).

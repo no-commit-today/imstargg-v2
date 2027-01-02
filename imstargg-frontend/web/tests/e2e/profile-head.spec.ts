@@ -8,7 +8,7 @@ import { expect, test, type Page } from "@playwright/test";
  * 갱신 응답만 바꿔 여섯 상태를 만든다. 지난 갱신은 가장 긴 글자(날짜 '2026.11.24')가 나오도록 30일 전이다.
  */
 
-const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../fixtures/api/tags.json"), "utf8")) as Record<string, string>;
+const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../../../shared/tests/fixtures/api/tags.json"), "utf8")) as Record<string, string>;
 const WIDTHS = [360, 390, 430];
 const MIN_NAME_WIDTH = 100;
 const DAY_MS = 86_400_000;

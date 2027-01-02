@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { server } from "../../tests/setup/msw";
+import { server } from "../../../shared/tests/setup/msw";
 import { renderWithRouter } from "../../tests/setup/nextRouter";
 import BrawlersPage, { metadata as brawlersMetadata } from "./brawlers/page";
 import ClubsPage, { metadata as clubsMetadata } from "./clubs/page";

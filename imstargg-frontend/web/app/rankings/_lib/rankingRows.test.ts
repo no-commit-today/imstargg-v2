@@ -7,9 +7,9 @@ import {
   type ClubRanking,
   type PlayerRanking,
 } from "@/domains/ranking/model";
-import brawlerRankings from "../../../tests/fixtures/api/rankings/brawlers.json";
-import clubRankings from "../../../tests/fixtures/api/rankings/clubs.json";
-import playerRankings from "../../../tests/fixtures/api/rankings/players.json";
+import brawlerRankings from "../../../../shared/tests/fixtures/api/rankings/brawlers.json";
+import clubRankings from "../../../../shared/tests/fixtures/api/rankings/clubs.json";
+import playerRankings from "../../../../shared/tests/fixtures/api/rankings/players.json";
 import {
   COUNTRY_OPTIONS,
   brawlerOptions,

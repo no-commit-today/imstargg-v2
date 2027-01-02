@@ -7,7 +7,7 @@ import { playerQueries } from "@/domains/player/queries";
 import { statsQueries } from "@/domains/statistics/queries";
 import type { StatsTierRange } from "@/domains/statistics/ranges";
 import { useDebouncedValue } from "@/web/useDebouncedValue";
-import { runSearch, type SearchFetchers, type SearchView } from "./runSearch";
+import { runSearch, type SearchFetchers, type SearchView } from "@/features/search/runSearch";
 
 /** 드롭다운 묶음마다 보이는 줄 수. 플레이어 · 클럽 미리보기 쿼리(`searchPreview`, 키 `search(q, 5)`)와 같다. */
 export const PREVIEW_LIMIT = 5;

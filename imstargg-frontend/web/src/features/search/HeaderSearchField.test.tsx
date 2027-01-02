@@ -4,7 +4,7 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { delay, http, HttpResponse } from "msw";
-import { server } from "../../../tests/setup/msw";
+import { server } from "../../../../shared/tests/setup/msw";
 import { fakeRouter, renderWithRouter, RouterProvider } from "../../../tests/setup/nextRouter";
 import { renderWithPendingNavigation } from "../../../tests/setup/pendingNavigation";
 import { RECENTS_KEY } from "@/web/recentSearchStorage";

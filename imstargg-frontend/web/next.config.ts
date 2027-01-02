@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import packageJson from "./package.json";
 
@@ -28,6 +29,16 @@ const CDN_ONLY_SOURCES = [
 const CDN_CACHE_CONTROL = "s-maxage=60, stale-while-revalidate=60";
 
 const nextConfig: NextConfig = {
+  // 모바일 앱과 함께 읽는 코드(../shared)는 이 폴더 밖에 있고 설치한 것이 없다. 함께 변환하고, 거기서 부르는 패키지는 웹의 것에서만 찾는다.
+  // 위 폴더에서 찾게 두면 폴더를 나누기 전에 설치한 imstargg-frontend/node_modules 가 남은 곳에서 낡은 사본이 섞인다.
+  experimental: { externalDir: true },
+  webpack(config) {
+    config.module.rules.push({
+      include: path.join(__dirname, "../shared"),
+      resolve: { modules: [path.join(__dirname, "node_modules")] },
+    });
+    return config;
+  },
   env: {
     NEXT_PUBLIC_APP_VERSION: packageJson.version,
   },

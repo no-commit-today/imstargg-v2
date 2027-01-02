@@ -1,6 +1,6 @@
 """앱에 넣을 글꼴을 만든다. 본문 글꼴은 웹의 woff2 에서 만들어 글자 범위가 웹과 같고, 게임 글꼴은 원본을 그대로 옮긴다.
 
-실행 (imstargg-mobile 에서):
+실행 (imstargg-frontend/mobile 에서):
     uv run --with fonttools==4.60.1 --with brotli==1.1.0 python scripts/make_fonts.py
 
 React Native 는 woff2 를 읽지 못하고, iOS 는 같은 이름의 파일들에서 굵기로 고른다. 그래서 굵기마다 파일을 하나씩 만든다.
@@ -17,9 +17,9 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
 ROOT = Path(__file__).resolve().parent.parent
-FRONTEND = ROOT.parent / "imstargg-frontend"
-SANS_SOURCE = FRONTEND / "app" / "fonts" / "PretendardVariable-subset.woff2"
-GAME_SOURCE = FRONTEND / "src" / "web" / "og" / "fonts" / "KoBrawl_Gothic40.otf"
+WEB = ROOT.parent / "web"
+SANS_SOURCE = WEB / "app" / "fonts" / "PretendardVariable-subset.woff2"
+GAME_SOURCE = WEB / "src" / "web" / "og" / "fonts" / "KoBrawl_Gothic40.otf"
 OUT = ROOT / "src" / "ds" / "fonts"
 
 SANS = "ImstarggSans"

@@ -5,8 +5,8 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const LOGOS = path.join(root, "../design-system/project/assets/Logos");
-const MARKS = path.join(root, "../design-mockups/project/img/app");
+const LOGOS = path.join(root, "../../design-system/project/assets/Logos");
+const MARKS = path.join(root, "../../design-mockups/project/img/app");
 const PLATE = "#16181d";
 const SIZE = 1024;
 /** 안드로이드 앞 그림은 108dp 가운데 62dp 다(안전한 원 66dp 안). 시안 AppIcon. */

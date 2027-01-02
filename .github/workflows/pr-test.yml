@@ -31,25 +31,21 @@ jobs:
               - 'imstargg-backend/**'
               - '.github/workflows/pr-test.yml'
             frontend:
-              - 'imstargg-frontend/**'
+              - 'imstargg-frontend/web/**'
+              - 'imstargg-frontend/shared/**'
               - 'imstargg-backend/core/core-enum/**'
               - 'design-system/**'
-              - '.claude/skills/release-management/scripts/_config.py'
               - '.github/workflows/pr-test.yml'
             admin-frontend:
               - 'imstargg-admin-frontend/**'
               - '.github/workflows/pr-test.yml'
             mobile:
-              - 'imstargg-mobile/**'
-              - 'imstargg-frontend/src/lib/**'
-              - 'imstargg-frontend/src/domains/**'
-              - 'imstargg-frontend/src/features/**'
-              - 'imstargg-frontend/tests/fixtures/api/**'
-              - 'imstargg-frontend/eslint/boundaries.mjs'
-              - 'imstargg-frontend/app/fonts/**'
-              - 'imstargg-frontend/src/web/og/fonts/**'
-              - 'imstargg-frontend/public/assets/**'
-              - 'imstargg-frontend/public/mobile/**'
+              - 'imstargg-frontend/mobile/**'
+              - 'imstargg-frontend/shared/**'
+              - 'imstargg-frontend/web/app/fonts/**'
+              - 'imstargg-frontend/web/src/web/og/fonts/**'
+              - 'imstargg-frontend/web/public/assets/**'
+              - 'imstargg-frontend/web/public/mobile/**'
               - 'design-system/**'
               - 'design-mockups/project/img/**'
               - '.github/workflows/pr-test.yml'
@@ -99,7 +95,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: imstargg-frontend
+        working-directory: imstargg-frontend/web
     steps:
       - uses: actions/checkout@v7
 
@@ -113,7 +109,7 @@ jobs:
         with:
           node-version: '24'
           cache: pnpm
-          cache-dependency-path: imstargg-frontend/pnpm-lock.yaml
+          cache-dependency-path: imstargg-frontend/web/pnpm-lock.yaml
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -167,7 +163,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: imstargg-mobile
+        working-directory: imstargg-frontend/mobile
     steps:
       - uses: actions/checkout@v7
 
@@ -175,14 +171,14 @@ jobs:
         uses: pnpm/action-setup@v6
         with:
           # version 을 함께 주면 멈춘다. 판은 packageManager 가 정한다
-          package_json_file: imstargg-mobile/package.json
+          package_json_file: imstargg-frontend/mobile/package.json
 
       - name: Setup Node.js 24
         uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: pnpm
-          cache-dependency-path: imstargg-mobile/pnpm-lock.yaml
+          cache-dependency-path: imstargg-frontend/mobile/pnpm-lock.yaml
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

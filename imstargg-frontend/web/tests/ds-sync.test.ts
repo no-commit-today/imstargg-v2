@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ROOT = path.resolve(__dirname, "..");
-const DS = path.resolve(ROOT, "../design-system");
+const DS = path.resolve(ROOT, "../../design-system");
 const read = (p: string) => fs.readFileSync(path.join(ROOT, p), "utf8");
 
 describe("디자인 시스템 동기화", () => {

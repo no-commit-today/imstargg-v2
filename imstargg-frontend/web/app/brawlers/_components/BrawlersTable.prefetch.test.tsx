@@ -7,7 +7,7 @@ import { RouterContext } from "next/dist/shared/lib/router-context.shared-runtim
 import type { NextRouter } from "next/router";
 import type { Brawler } from "@/domains/brawler/model";
 import { DEFAULT_BRAWLER_SORT, type BrawlerStatsRow } from "@/domains/statistics/brawlerRows";
-import { server } from "../../../tests/setup/msw";
+import { server } from "../../../../shared/tests/setup/msw";
 import { renderWithProviders } from "../../../tests/setup/renderWithProviders";
 import { BrawlersTable } from "./BrawlersTable";
 

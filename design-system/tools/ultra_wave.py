@@ -25,7 +25,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 CSS = ROOT / "css" / "BrawlerAvatar.css"
-APP = ROOT.parent / "imstargg-mobile" / "assets"
+APP = ROOT.parent / "imstargg-frontend" / "mobile" / "assets"
 APP_CELL = 16  # 앱의 그림에서 칸 하나의 픽셀
 COLS, ROWS, FRAMES, PERIOD = 20, 9, 40, 2.0
 LAG = 0.1  # 옆 칸과의 시간 차(초)

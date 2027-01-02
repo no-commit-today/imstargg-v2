@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT = path.join(TOOLS, '../project');
-const FRONT_ASSETS = path.join(TOOLS, '../../imstargg-frontend/public/assets');
+const FRONT_ASSETS = path.join(TOOLS, '../../imstargg-frontend/web/public/assets');
 
 const escape = (value) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const LITERALS = { true: true, false: false };

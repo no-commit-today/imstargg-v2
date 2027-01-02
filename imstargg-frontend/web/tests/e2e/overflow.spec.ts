@@ -10,7 +10,7 @@ import { expect, test, type Page } from "@playwright/test";
  * 상세로 바뀌는 때가 있다(그 두 태그의 없음 화면 폭은 그 스펙의 직렬 묶음이 잰다).
  */
 
-const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../fixtures/api/tags.json"), "utf8")) as Record<string, string>;
+const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../../../shared/tests/fixtures/api/tags.json"), "utf8")) as Record<string, string>;
 const WIDTHS = [360, 743, 744, 1024, 1440];
 const enc = encodeURIComponent;
 const q = (query: string) => `/search?q=${enc(query)}`;

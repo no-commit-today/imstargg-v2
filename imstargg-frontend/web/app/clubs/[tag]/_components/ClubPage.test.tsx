@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import type { RenewalResponse } from "@/domains/renewal/dto";
 import { addRecent, clearRecents, readRecents } from "@/web/recentSearchStorage";
-import { server } from "../../../../tests/setup/msw";
+import { server } from "../../../../../shared/tests/setup/msw";
 import { renderWithRouter } from "../../../../tests/setup/nextRouter";
 import { ClubPage } from "./ClubPage";
 

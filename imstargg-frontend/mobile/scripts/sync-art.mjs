@@ -9,9 +9,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const APP = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const REPO = path.join(APP, "..");
-const WEB_SRC = path.join(REPO, "imstargg-frontend/src");
-const WEB_ART = path.join(REPO, "imstargg-frontend/public/assets");
+const REPO = path.join(APP, "../..");
+const SHARED_SRC = path.join(APP, "../shared/src");
+const WEB_ART = path.join(APP, "../web/public/assets");
 const MOCKUP_ART = path.join(REPO, "design-mockups/project/img");
 const DS = path.join(REPO, "design-system");
 const ART = "assets/game";
@@ -124,10 +124,10 @@ function stop(reason) {
 
 const pathSources = ["domains", "features", "lib"].flatMap((dir) =>
   fs
-    .readdirSync(path.join(WEB_SRC, dir), { recursive: true })
+    .readdirSync(path.join(SHARED_SRC, dir), { recursive: true })
     .map((file) => `${dir}/${file}`)
     .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"))
-    .filter((file) => fs.readFileSync(path.join(WEB_SRC, file), "utf8").includes("/assets/")),
+    .filter((file) => fs.readFileSync(path.join(SHARED_SRC, file), "utf8").includes("/assets/")),
 );
 const moved = [...new Set([...pathSources, ...PATH_SOURCES])].filter((file) => pathSources.includes(file) !== PATH_SOURCES.includes(file));
 if (moved.length) {
@@ -141,7 +141,7 @@ const art = [
 
 // 함수가 만드는 경로는 시험이 보고, 글자로 적힌 경로는 여기서 본다. 앱은 모르는 경로를 말없이 비워 둔다
 const written = PATH_SOURCES.flatMap((file) =>
-  [...fs.readFileSync(path.join(WEB_SRC, file), "utf8").matchAll(/["'`]\/assets\/([^"'`$]+\.\w+)["'`]/g)].map(([, name]) => ({ file, name })),
+  [...fs.readFileSync(path.join(SHARED_SRC, file), "utf8").matchAll(/["'`]\/assets\/([^"'`$]+\.\w+)["'`]/g)].map(([, name]) => ({ file, name })),
 );
 const unknown = written.filter(({ name }) => !art.some(([known]) => known === name));
 if (unknown.length) {
@@ -188,7 +188,7 @@ const header = (source) => `// 만든 파일이다. 고치지 않는다(pnpm art
 const table = (note, name, rows, type) => `/** ${note} */\nexport const ${name} = {\n${rows.map((row) => `  ${row},\n`).join("")}}${type};\n`;
 
 const gameArt =
-  header("imstargg-frontend/public/assets · design-mockups/project/img") +
+  header("imstargg-frontend/web/public/assets · design-mockups/project/img") +
   table(
     "공유 코드가 돌려주는 웹 경로 → 앱에 넣은 그림.",
     "GAME_ART",

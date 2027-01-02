@@ -1,5 +1,8 @@
 {
-  "$schema": "https://unpkg.com/knip@5/schema.json",
-  "ignore": ["tests/architecture.fixtures/**"],
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": { "ignore": ["tests/architecture.fixtures/**"] },
+    "../shared": { "entry": ["{src,tests}/**/*.test.{ts,tsx}"], "project": ["**/*.{mjs,ts,tsx}"] }
+  },
   "ignoreExportsUsedInFile": true
 }

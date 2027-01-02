@@ -1,34 +1,34 @@
 """python3 -B -m unittest 로 이 폴더에서 돌린다."""
 import unittest
 
-from _config import APPS, DIRECT_PATH_MAP, repo_root
+from _config import APPS, DIRECT_PATH_MAP, repo_root, version_file
 from detect_changed_apps import map_to_apps
-
-SHARED_FEATURES = "imstargg-frontend/src/features/"
 
 
 class MapToAppsTest(unittest.TestCase):
     def apps(self, *paths):
         return map_to_apps(list(paths))["apps"]
 
-    def test_shared_web_code_changes_both(self):
+    def test_shared_code_changes_both(self):
         for path in (
-            "src/lib/time.ts",
-            "src/domains/battle/summary.ts",
-            "src/features/search/runSearch.ts",
-            "public/assets/icon_trophy.webp",
+            "shared/src/lib/time.ts",
+            "shared/src/domains/battle/summary.ts",
+            "shared/src/features/search/runSearch.ts",
+            "web/public/assets/icon_trophy.webp",
         ):
             with self.subTest(path):
                 self.assertEqual(["frontend", "mobile"], self.apps(f"imstargg-frontend/{path}"))
 
-    def test_shared_web_test_changes_only_frontend(self):
-        self.assertEqual(["frontend"], self.apps("imstargg-frontend/src/lib/time.test.ts"))
+    def test_shared_test_changes_only_frontend(self):
+        for path in ("src/lib/time.test.ts", "tests/mockApi.mjs"):
+            with self.subTest(path):
+                self.assertEqual(["frontend"], self.apps(f"imstargg-frontend/shared/{path}"))
 
     def test_other_web_code_changes_only_frontend(self):
-        self.assertEqual(["frontend"], self.apps("imstargg-frontend/app/page.tsx"))
+        self.assertEqual(["frontend"], self.apps("imstargg-frontend/web/app/page.tsx"))
 
     def test_mobile_changes_only_mobile(self):
-        self.assertEqual(["mobile"], self.apps("imstargg-mobile/src/app/index.tsx"))
+        self.assertEqual(["mobile"], self.apps("imstargg-frontend/mobile/src/app/index.tsx"))
 
     def test_specific_prefix_comes_first(self):
         prefixes = [prefix for prefix, _ in DIRECT_PATH_MAP]
@@ -40,11 +40,11 @@ class MapToAppsTest(unittest.TestCase):
         for _, apps in DIRECT_PATH_MAP:
             self.assertLessEqual(set(apps), set(APPS))
 
-    def test_shared_feature_files_exist(self):
-        files = [prefix for prefix, _ in DIRECT_PATH_MAP if prefix.startswith(SHARED_FEATURES)]
-        self.assertTrue(files)
-        for path in files:
-            self.assertTrue((repo_root() / path).is_file(), path)
+    def test_paths_exist(self):
+        for path in [prefix for prefix, _ in DIRECT_PATH_MAP]:
+            self.assertTrue((repo_root() / path).is_dir(), path)
+        for app in APPS.values():
+            self.assertTrue(version_file(app).is_file(), app.version_file_rel)
 
 
 if __name__ == "__main__":

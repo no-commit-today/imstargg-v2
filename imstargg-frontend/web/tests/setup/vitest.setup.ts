@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
-import { server } from "./msw";
+import { server } from "../../../shared/tests/setup/msw";
 
 // jsdom provides its own AbortSignal that Node's undici Request constructor
 // rejects with "Expected signal to be an instance of AbortSignal" (cross-realm).

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { http, HttpResponse } from "msw";
 import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { server } from "../../../tests/setup/msw";
+import { server } from "../../../../shared/tests/setup/msw";
 import { renderWithRouter } from "../../../tests/setup/nextRouter";
 import type { RenewalResponse } from "@/domains/renewal/dto";
 import { RenewalButton } from "./RenewalButton";

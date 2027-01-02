@@ -10,7 +10,7 @@ import { expect, test, type Page } from "@playwright/test";
  * - 360 · 390 · 743 · 744 · 1023 · 1024 · 1440 가로 넘침 0(멤버 전부 · 분포 보기 포함), 744 미만 누르는 대상 44px 이상.
  */
 
-const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../fixtures/api/tags.json"), "utf8")) as Record<string, string>;
+const TAGS = JSON.parse(readFileSync(path.join(__dirname, "../../../shared/tests/fixtures/api/tags.json"), "utf8")) as Record<string, string>;
 const url = (tag: string) => `/clubs/${encodeURIComponent(tag)}`;
 const OK = url(TAGS.clubOk);
 const WIDTHS = [360, 390, 743, 744, 1023, 1024, 1440];
