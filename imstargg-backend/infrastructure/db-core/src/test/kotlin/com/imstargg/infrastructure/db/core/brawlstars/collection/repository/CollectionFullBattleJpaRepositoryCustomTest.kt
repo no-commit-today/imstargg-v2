@@ -48,18 +48,46 @@ class CollectionFullBattleJpaRepositoryCustomTest(
         assertThat(sut.findAllBattleKeys(listOf(day), emptyList())).isEmpty()
     }
 
+    @Test
+    fun `그날 나온 이벤트를 중복 없이 주고 종류가 없는 전투도 본다`() {
+        // given
+        val battleAt = Instant.parse("2026-12-13T03:00:00Z")
+        sut.saveAll(
+            listOf(
+                aFullBattle(battleKey = "a", battleAt = battleAt),
+                aFullBattle(battleKey = "b", battleAt = battleAt),
+                aFullBattle(battleKey = "no-type", battleAt = battleAt, eventBrawlStarsId = 15000002L, type = null, eventMap = null),
+                aFullBattle(battleKey = "friendly", battleAt = battleAt, eventBrawlStarsId = 15000003L, type = "friendly"),
+                aFullBattle(battleKey = "next-day", battleAt = Instant.parse("2026-12-14T03:00:00Z"), eventBrawlStarsId = 15000004L),
+            ),
+        )
+        sut.flush()
+
+        // when
+        val result = sut.findDistinctEvents(battleDate = day, excludedType = "friendly")
+
+        // then
+        assertThat(result).containsExactlyInAnyOrder(
+            CollectionFullBattleEvent(eventBrawlStarsId = 15000001L, eventModeBrawlStarsId = 24L, eventMap = "map"),
+            CollectionFullBattleEvent(eventBrawlStarsId = 15000002L, eventModeBrawlStarsId = 24L, eventMap = null),
+        )
+    }
+
     private fun aFullBattle(
         battleKey: String,
         battleAt: Instant,
+        eventBrawlStarsId: Long = 15000001L,
+        type: String? = "ranked",
+        eventMap: String? = "map",
     ) = CollectionFullBattleEntity(
         battleKey = battleKey,
         battleAt = battleAt,
-        eventBrawlStarsId = 15000001L,
+        eventBrawlStarsId = eventBrawlStarsId,
         eventModeBrawlStarsId = 24L,
         eventMode = "duels",
-        eventMap = "map",
+        eventMap = eventMap,
         mode = "duels",
-        type = "ranked",
+        type = type,
         result = "victory",
         battleRank = null,
         duration = 95,
