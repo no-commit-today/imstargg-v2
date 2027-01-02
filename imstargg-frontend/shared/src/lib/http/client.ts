@@ -69,7 +69,9 @@ export async function apiFetch<T>(path: string, opts: FetchOpts = {}): Promise<T
   );
   for (let i = 0; ; i++) {
     try {
-      return await attempt<T>(path, init);
+      // Next 는 한 렌더 안의 같은 GET 을 묶어 첫 실패를 다시 돌려준다. 다시 시도할 때만 keepalive 로 묶기에서 뺀다(서버에서는 다른 효과가 없다).
+      // signal 로는 안 된다: ISR 이 다시 그릴 때 Next 가 떼어 낸다. 시도마다 새 객체인 것은 Next 가 받은 init 에서 next 를 지우기 때문이다.
+      return await attempt<T>(path, { ...init, keepalive: i > 0 });
     } catch (e) {
       const retriable = e instanceof ServerError || e instanceof NetworkError;
       if (!retriable || i >= retry || opts.signal?.aborted) throw e;
