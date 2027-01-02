@@ -22,19 +22,21 @@ This file provides guidance to coding agents working with code in this repositor
 imstargg-v2/
 ├── imstargg-backend/           # Spring Boot + Kotlin 백엔드
 │   └── core/
-│       ├── core-api            # 사용자용 REST API (프론트엔드: imstargg-frontend, imstargg-mobile)
+│       ├── core-api            # 사용자용 REST API (프론트엔드: imstargg-frontend 의 web, mobile)
 │       ├── core-admin          # 관리자용 REST API (프론트엔드: imstargg-admin-frontend)
 │       ├── core-worker         # 백그라운드 워커 (배틀/플레이어 동기화 등)
 │       └── core-batch          # 배치 작업 (스케줄링/집계 등)
-├── imstargg-frontend/          # Next.js + TypeScript — core-api 클라이언트
-├── imstargg-mobile/            # Expo(React Native) + TypeScript — core-api 클라이언트(모바일 앱). 웹의 src/lib · src/domains 를 함께 쓴다
+├── imstargg-frontend/          # core-api 클라이언트. 설치는 web 과 mobile 이 각자 한다
+│   ├── web/                    # Next.js + TypeScript — 웹
+│   ├── mobile/                 # Expo(React Native) + TypeScript — 모바일 앱
+│   └── shared/                 # 웹과 모바일 앱이 함께 읽는 데이터 · 계산 코드와 시험 데이터
 ├── imstargg-admin-frontend/    # Next.js + TypeScript — core-admin 클라이언트
 └── imstargg-tools/            # 에이전트용 도구 모음
 ```
 
 **API 변경 시 동기화**: 백엔드 API 스펙(요청/응답 DTO, 경로, 상태코드 등)이 변경되면 대응되는 프론트엔드에 반드시 반영
 
-- `core-api` 변경 → `imstargg-frontend`, `imstargg-mobile`
+- `core-api` 변경 → `imstargg-frontend` 의 `shared`(요청 · 응답 · 계산)와 `web`, `mobile`(화면)
 - `core-admin` 변경 → `imstargg-admin-frontend`
 
 ## GitHub 이슈
@@ -69,8 +71,9 @@ imstargg-v2/
 ## 하위 AGENTS.md 참조
 
 - `imstargg-backend/AGENTS.md` - 백엔드 빌드, 테스트, 아키텍처
-- `imstargg-frontend/AGENTS.md` - 사용자 프론트엔드 개발 가이드
-- `imstargg-mobile/AGENTS.md` - 모바일 앱 개발 가이드
+- `imstargg-frontend/web/AGENTS.md` - 웹 개발 가이드
+- `imstargg-frontend/mobile/AGENTS.md` - 모바일 앱 개발 가이드
+- `imstargg-frontend/shared/AGENTS.md` - 웹과 모바일 앱이 함께 읽는 코드의 규칙
 - `imstargg-admin-frontend/AGENTS.md` - 관리자 프론트엔드 개발 가이드
 - `imstargg-tools/AGENTS.md` - 에이전트용 도구 사용 지침
 

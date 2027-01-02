@@ -1,7 +1,7 @@
 # 모바일 앱의 부품은 UI 라이브러리 없이 직접 만들고, 떠 있는 창은 앱 뿌리의 한 층에 그린다
 
 - 날짜: 2026-12-28
-- 지금 규칙이 있는 곳: `imstargg-mobile/AGENTS.md` 의 부품 절
+- 지금 규칙이 있는 곳: `imstargg-frontend/mobile/AGENTS.md` 의 부품 절
 - 상세: [디자인 값과 기본 부품 계획](../../superpowers/plans/2026-12-28-mobile-design-parts.md) '정한 것', [모바일 앱 설계](../../superpowers/specs/2026-12-27-mobile-app-design.md) 6절
 
 ## 1. 모바일 앱의 부품은 UI 라이브러리 없이 직접 만든다

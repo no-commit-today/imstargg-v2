@@ -1,0 +1,42 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*", "../shared/src/*"],
+      "react": ["./node_modules/@types/react/index.d.ts"],
+      "@tanstack/react-query": ["./node_modules/@tanstack/react-query/build/modern/index.d.ts"],
+      "@testing-library/react": ["./node_modules/@testing-library/react"],
+      "msw": ["./node_modules/msw"],
+      "msw/node": ["./node_modules/msw/node"],
+      "vitest": ["./node_modules/vitest"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts",
+    "../shared/**/*.ts",
+    "../shared/**/*.tsx"
+  ],
+  "exclude": ["node_modules", "tests/architecture.fixtures"]
+}
