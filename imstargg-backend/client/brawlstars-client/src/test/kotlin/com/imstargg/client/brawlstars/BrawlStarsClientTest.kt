@@ -4,6 +4,7 @@ import com.imstargg.client.brawlstars.response.BattleResultBannedBrawlerResponse
 import com.imstargg.client.brawlstars.response.BattleResultPlayerModeStatResponse
 import com.imstargg.client.brawlstars.response.BattleResultPlayerStatsResponse
 import com.imstargg.client.brawlstars.response.BattleResultResponse
+import com.imstargg.client.brawlstars.response.ClubResponse
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowableOfType
 import org.junit.jupiter.api.AfterEach
@@ -194,6 +195,50 @@ class BrawlStarsClientTest {
         val result = sut.getClub("#2U8CVLQQ9")
 
         assertThat(result.isFamilyFriendly).isFalse()
+    }
+
+    private fun getClubWithDescription(descriptionField: String): ClubResponse {
+        server
+            .expect(requestTo("http://localhost/v1/clubs/%232U8CVLQQ9"))
+            .andRespond(
+                withSuccess(
+                    """
+                    {
+                      "tag": "#2U8CVLQQ9",
+                      "name": "Club",
+                      $descriptionField
+                      "type": "open",
+                      "badgeId": 8000000,
+                      "requiredTrophies": 0,
+                      "trophies": 300000,
+                      "members": []
+                    }
+                    """.trimIndent(),
+                    MediaType.APPLICATION_JSON,
+                ),
+            )
+        return sut.getClub("#2U8CVLQQ9")
+    }
+
+    @Test
+    fun `클럽 설명이 있으면 그대로 읽는다`() {
+        val result = getClubWithDescription(""""description": "환영합니다",""")
+
+        assertThat(result.description).isEqualTo("환영합니다")
+    }
+
+    @Test
+    fun `클럽 설명이 없으면 빈 문자열로 읽는다`() {
+        val result = getClubWithDescription("")
+
+        assertThat(result.description).isEmpty()
+    }
+
+    @Test
+    fun `클럽 설명이 null 이면 빈 문자열로 읽는다`() {
+        val result = getClubWithDescription(""""description": null,""")
+
+        assertThat(result.description).isEmpty()
     }
 
     @Test
