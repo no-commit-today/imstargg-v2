@@ -7,8 +7,10 @@ import com.imstargg.api.user.domain.UserSessionToken
 import com.imstargg.core.enums.user.UserProvider
 import com.imstargg.infrastructure.db.core.test.CleanUp
 import com.imstargg.infrastructure.db.core.test.fixture.UserEntityFixture.Companion.aUserEntity
-import com.imstargg.infrastructure.db.core.user.UserEntity
+import com.imstargg.infrastructure.db.core.test.fixture.UserIdentityEntityFixture.Companion.aUserIdentityEntity
+import com.imstargg.infrastructure.db.core.user.UserIdentityEntity
 import com.imstargg.infrastructure.db.core.user.UserSessionEntity
+import com.imstargg.infrastructure.db.core.user.repository.UserIdentityJpaRepository
 import com.imstargg.infrastructure.db.core.user.repository.UserJpaRepository
 import com.imstargg.infrastructure.db.core.user.repository.UserSessionJpaRepository
 import org.assertj.core.api.Assertions.assertThat
@@ -22,6 +24,7 @@ import java.time.Instant
 
 class UserRepositoryTest(
     private val userJpaRepository: UserJpaRepository,
+    private val userIdentityJpaRepository: UserIdentityJpaRepository,
     private val userSessionJpaRepository: UserSessionJpaRepository,
     private val transactionManager: PlatformTransactionManager,
     private val cleanUp: CleanUp,
@@ -39,7 +42,9 @@ class UserRepositoryTest(
     fun `첫 로그인이 겹쳐 유니크 인덱스에 걸리면 이미 있는 사용자로 로그인된다`() {
         // given
         val sut =
-            userRepository(userJpaRepository = RacingUserJpaRepository(userJpaRepository, ::signUpInOtherTransaction))
+            userRepository(
+                userIdentityJpaRepository = SignUpRacingRepository(userIdentityJpaRepository, ::signUpInOtherTransaction),
+            )
 
         // when
         val result = sut.login(providerUserId = providerUserId, ageConfirmed = true, token = token, now = now)
@@ -48,6 +53,30 @@ class UserRepositoryTest(
         assertThat(userJpaRepository.count()).isEqualTo(1)
         assertThat(userSessionJpaRepository.findAll().single().tokenHash).isEqualTo(result.token.hash())
         assertThat(sut.findUserId(token, now)).isEqualTo(userJpaRepository.findAll().single().id)
+    }
+
+    @Test
+    fun `로그인과 탈퇴가 겹쳐 사용자가 먼저 지워지면 새 사용자로 가입된다`() {
+        // given
+        userRepository().login(providerUserId = providerUserId, ageConfirmed = true, token = UserSessionToken("before"), now = now)
+        val withdrawn = userJpaRepository.findAll().single()
+        val sut =
+            userRepository(
+                userIdentityJpaRepository =
+                    WithdrawalRacingRepository(userIdentityJpaRepository) {
+                        inOtherTransaction { userRepository().withdraw(withdrawn.id!!) }
+                    },
+            )
+
+        // when
+        sut.login(providerUserId = providerUserId, ageConfirmed = true, token = token, now = now)
+
+        // then
+        val user = userJpaRepository.findAll().single()
+        val identity = userIdentityJpaRepository.findAll().single()
+        assertThat(user.id).isNotEqualTo(withdrawn.id)
+        assertThat(identity.user.id).isEqualTo(user.id)
+        assertThat(userSessionJpaRepository.findAll().single().tokenHash).isEqualTo(token.hash())
     }
 
     @Test
@@ -155,17 +184,21 @@ class UserRepositoryTest(
     ): UserLogin? = TransactionTemplate(transactionManager).execute { sut.extendSession(token, now) }
 
     private fun userRepository(
-        userJpaRepository: UserJpaRepository = this.userJpaRepository,
+        userIdentityJpaRepository: UserIdentityJpaRepository = this.userIdentityJpaRepository,
         userSessionJpaRepository: UserSessionJpaRepository = this.userSessionJpaRepository,
     ) = UserRepository(
         userJpaRepository = userJpaRepository,
+        userIdentityJpaRepository = userIdentityJpaRepository,
         userSessionJpaRepository = userSessionJpaRepository,
         properties = UserSessionProperties(),
         transactionManager = transactionManager,
     )
 
     private fun signUpInOtherTransaction() {
-        inOtherTransaction { userJpaRepository.save(aUserEntity().withProviderUserId(providerUserId.value).build()) }
+        inOtherTransaction {
+            val user = userJpaRepository.save(aUserEntity().build())
+            userIdentityJpaRepository.save(aUserIdentityEntity(user).withProviderUserId(providerUserId.value).build())
+        }
     }
 
     private fun deleteSessionInOtherTransaction() {
@@ -179,21 +212,32 @@ class UserRepositoryTest(
     }
 
     /** 첫 조회 때만 다른 트랜잭션이 먼저 가입을 끝내게 해, 경합을 늘 같은 순서로 만든다 */
-    private class RacingUserJpaRepository(
-        private val delegate: UserJpaRepository,
+    private class SignUpRacingRepository(
+        private val delegate: UserIdentityJpaRepository,
         private val beforeFirstFind: () -> Unit,
-    ) : UserJpaRepository by delegate {
+    ) : UserIdentityJpaRepository by delegate {
         private var first = true
 
-        override fun findWithLockByProviderAndProviderUserId(
+        override fun findByProviderAndProviderUserId(
             provider: UserProvider,
             providerUserId: String,
-        ): UserEntity? {
-            if (!first) return delegate.findWithLockByProviderAndProviderUserId(provider, providerUserId)
+        ): UserIdentityEntity? {
+            if (!first) return delegate.findByProviderAndProviderUserId(provider, providerUserId)
             first = false
             beforeFirstFind()
             return null
         }
+    }
+
+    /** 로그인 수단을 찾은 직후에 다른 트랜잭션이 탈퇴를 끝내게 해, 겹친 탈퇴를 늘 같은 순서로 만든다 */
+    private class WithdrawalRacingRepository(
+        private val delegate: UserIdentityJpaRepository,
+        private val afterFind: () -> Unit,
+    ) : UserIdentityJpaRepository by delegate {
+        override fun findByProviderAndProviderUserId(
+            provider: UserProvider,
+            providerUserId: String,
+        ): UserIdentityEntity? = delegate.findByProviderAndProviderUserId(provider, providerUserId).also { afterFind() }
     }
 
     /** 세션을 찾은 직후에 다른 트랜잭션이 그 행을 지우게 해, 겹친 로그아웃을 늘 같은 순서로 만든다 */
