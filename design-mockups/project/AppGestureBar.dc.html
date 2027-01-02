@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>기기 제스처 막대 — 안드로이드</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- 기기가 그리는 자리다. 앱은 화면의 바탕을 이 자리까지 칠하고 내용은 두지 않는다. -->
+<div style="display: flex; justify-content: center; align-items: flex-end; height: 24px; padding-bottom: var(--space-8); box-sizing: border-box" aria-hidden="true"><span style="width: 108px; height: 5px; border-radius: var(--radius-pill); background: var(--ink)"></span></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":412,"height":24}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

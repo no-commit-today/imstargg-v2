@@ -12,6 +12,7 @@
 | core-batch | 0.1.0 |
 | core-worker | 0.1.0 |
 | frontend | 0.1.0 |
+| mobile | 1.0.0-SNAPSHOT (출시 전) |
 
 ## 변경 사항
 
@@ -26,6 +27,9 @@
 
 ### frontend 0.1.0
 - (변경 사항)
+
+### mobile 1.0.0 (versionCode 1)
+- (변경 사항. Play 에 올리지 않는 릴리즈면 이 절을 뺀다)
 
 ## ⚠️ Breaking Changes
 

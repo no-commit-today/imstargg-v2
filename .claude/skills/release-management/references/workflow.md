@@ -99,9 +99,9 @@
    ```bash
    python3 scripts/current_versions.py
    ```
-   각 앱이 SNAPSHOT 인지 finalized 인지 확인. SNAPSHOT 앱들이 finalize 대상.
+   각 앱이 SNAPSHOT 인지 finalized 인지 확인. SNAPSHOT 앱들이 finalize 대상. 단 mobile 은 이번 릴리즈에서 Play 에 올릴 때만 대상이다([모바일 앱](version-rules.md#모바일-앱)).
 
-2. **모두 finalized 면** [이슈 확인](#이슈-확인)을 거쳐 미반영 변경과 관련 이슈가 있으면 보고하고 종료한다. 버전·노트·인덱스를 새로 만들지 않는다.
+2. **finalize 대상이 없으면**(mobile 만 SNAPSHOT 으로 남은 때도 같다) [이슈 확인](#이슈-확인)을 거쳐 미반영 변경과 관련 이슈가 있으면 보고하고 종료한다. 버전·노트·인덱스를 새로 만들지 않는다.
 
 3. **develop → main 의 변경 history 수집**
    ```bash
@@ -129,7 +129,7 @@
    - 사용자에게 검수 요청 → 노트 본문 수정 가능
 
 7. **승인되면 실행**
-   - 각 SNAPSHOT 앱에 대해:
+   - finalize 대상인 앱마다:
      ```bash
      python3 scripts/finalize_version.py <app>
      ```
@@ -175,6 +175,8 @@
 
    현재가 SNAPSHOT 이라면 (있으면 안 됨, main 에는) → 사용자에게 경고.
 
+   **mobile 은 건너뛴다.** `main` 의 mobile SNAPSHOT 은 정상이고, hotfix 로 Play 에 올리지 않는다. 공유 코드를 고치면 mobile 도 바뀐 앱으로 잡히지만 bump · finalize 를 하지 않는다.
+
 4. **CalVer 결정** — 같은 달의 다음 N
 
 5. **노트 생성** — 제목/내용에 "hotfix" 표시
@@ -199,7 +201,7 @@
 2. `docs/release/README.md` 의 "## 인덱스" 첫 줄 — 마지막 릴리즈 (prepare 가 맨 위에 더한다)
 3. `git log origin/main..HEAD --merges --oneline` — develop 누적 머지 (또는 PR)
 4. **다음 prepare 시 예상 결과 미리보기**:
-   - SNAPSHOT 앱들의 finalized 후보 (X.Y.Z-SNAPSHOT → X.Y.Z)
+   - SNAPSHOT 앱들의 finalized 후보 (X.Y.Z-SNAPSHOT → X.Y.Z). mobile 은 Play 에 올릴 때만 후보다
    - 다음 CalVer 후보 (`YYYY.MM.<N+1>`)
 
 5. 텍스트 요약 출력. 예:
@@ -209,6 +211,7 @@
      core-batch  0.1.0
      core-worker 0.1.0
      frontend    0.2.0-SNAPSHOT
+     mobile      1.0.0-SNAPSHOT (출시 전)
 
    마지막 릴리즈: 2026.05.0 (2026-05-02)
    develop 누적: 3 PRs
@@ -226,6 +229,8 @@
 | 케이스 | 처리 |
 |---|---|
 | 변경된 앱 없음 (docs 만 수정 등) | bump: "변경 없음" 알림, 종료 |
+| 공유 코드(`imstargg-frontend/shared/src`) 변경 | frontend 와 mobile 둘 다. 테스트 파일만 바뀌었으면 frontend 만 |
+| Play 에 올리지 않는 릴리즈 | mobile 은 SNAPSHOT 유지. 노트의 버전 표에 `1.0.0-SNAPSHOT (출시 전)` 또는 `1.1.0-SNAPSHOT (스토어에 올리지 않음)` 으로 적는다 |
 | 라이브러리 모듈 변경만 | 의존하는 모든 bootable (core-api/core-batch/core-worker) 에 같은 종류 bump |
 | 모든 앱 finalized 상태 (이전 prepare 직후) | bump: 변경 앱만 판단 / prepare: 이슈와 미반영 변경 검토 후 버전·노트 생성 없이 종료 |
 | 이미 격상된 SNAPSHOT 에 더 작은 변경 | 변경 없음 (현 버전 유지) |

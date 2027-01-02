@@ -44,7 +44,7 @@ TERRAIN_CAUSES = frozenset({
 # Causes the object, metadata and frame rules can record.
 OBJECT_CAUSES = frozenset({
     "spawn_trio", "spawn_ffa", "spawn_pve", "sd6", "box4_trio", "respawn67_unscreened", "gem_5v5", "hotzone", "hotzone_2v2",
-    "heist_safe", "paintball_ball", "superhockey_puck", "cooking_wok", "counterlight", "mechavan_track", "spawn_hunter", "no8:GemGrab", "no8:Bounty", "no8:BrawlBall", "ball_5v5", "volley",
+    "heist_safe", "paintball_ball", "superhockey_puck", "twin_objective", "cooking_wok", "counterlight", "mechavan_track", "spawn_hunter", "no8:GemGrab", "no8:Bounty", "no8:BrawlBall", "ball_5v5", "volley",
     "goal_art_unscreened", "goal_pos_ambiguous", "goal_mode_unscreened", "ctf", "payload", "mode_obj", "Q", "teleport_cf", "teleport_de",
     "springboard", "healing", "meta_t", "meta_c", "unknown_symbol", "unknown_metadata", "multiframe", "order_obj_tile",
 })
@@ -78,9 +78,10 @@ SHOWDOWN_LETTER = {"Showdown": "1", "DuoShowdown": "2", "TrioShowdown": "3"}
 FFA_MODES = frozenset({"Takedown", "Extraction", "DeathmatchFFA", "LoadedShowdown", "LoadedDuoShowdown",
                        "LargeShowdown", "LargeShowdownDuo"})
 LOADED_SHOWDOWN_MODES = frozenset({"LoadedShowdown", "LoadedDuoShowdown"})  # whose maps hold the solo, duo and trio '3's
-PVE_MODES = frozenset({"BigGame", "BossFight", "RoboRumble", "CoopCooking", "MechaVan"})
+PVE_MODES = frozenset({"BigGame", "BossFight", "MegaBoss", "MegaBoss2P", "MegaBoss5P", "MegaBoss20P", "RoboRumble", "CoopCooking",
+                       "MechaVan"})
 LARGE_SHOWDOWN_MODES = frozenset({"LargeShowdown", "LargeShowdownDuo"})
-UNSCREENED_RESPAWN_MODES = frozenset({"VolleyBrawl", "PaintBall", "Deathmatch5v5", "SuperHockey"})
+UNSCREENED_RESPAWN_MODES = frozenset({"GemGrab2v2", "VolleyBrawl", "PaintBall", "Deathmatch5v5", "SuperHockey"})
 MODE_MARKERS = frozenset("g5<>+-9!?(")
 TRACK_MODES = frozenset({"Payload", "MechaVan"})  # whose 'b' track and '8' cart are one plan, not terrain
 COOKING_MODES = frozenset({"Cooking", "CoopCooking"})
@@ -125,16 +126,23 @@ OBJECTIVES = {
     "KingOfHill2v2": Objective(None, "icon_hotzone", (10, -2), "hotzone_2v2"),
     "Heist": Objective(SAFE, "heist_safe", (10, 10), "heist_safe"),
     "PaintBall": Objective(BALL, None, (0, 0), "paintball_ball"),
+    # Modes without a screen that play as a screened one, whose object they take (twin_objective).
+    "GemGrab2v2": Objective(HOLE, "spawn_hole", (10, 10), "twin_objective"),
+    "BrawlBall2v2": Objective(BALL, BRAWL_BALL, (0, 0), "twin_objective"),
+    "BrawlBallV2": Objective(BALL, BRAWL_BALL, (0, 0), "twin_objective"),
+    "AirHockey2v2": Objective(BALL, BRAWL_BALL, (0, 0), "twin_objective"),
 }
 NO8 = {"GemGrab": "no8:GemGrab", "GemGrab5v5": "no8:GemGrab", "Bounty": "no8:Bounty",
-       "BrawlBall": "no8:BrawlBall", "AirHockey": "no8:BrawlBall"}
+       "BrawlBall": "no8:BrawlBall", "BrawlBallV2": "no8:BrawlBall", "AirHockey": "no8:BrawlBall"}
 VOLLEYBALL = "icon_hud_volleyball"
 CENTRE_BALL_5V5 = (BRAWL_BALL, 590, 590)
 GOALS_3V3 = ((GOAL1, 120, 40), (GOAL2, 120, 600))
 GOAL_SIZE_3V3 = (21, 33)  # the only grid the 3v3 positions were measured on
 GOALS_5V5 = ((GOAL2, 260, 420), (GOAL1, 920, 420))
-GOAL_SPOTS = {"BrawlBall": GOALS_3V3, "AirHockey": GOALS_3V3, "SuperHockey": GOALS_3V3, "BrawlBall5v5": GOALS_5V5}
-UNSCREENED_GOAL_MODES = frozenset({"SuperHockey"})  # goals drawn as AirHockey without a screen of their own
+GOAL_SPOTS = {"BrawlBall": GOALS_3V3, "AirHockey": GOALS_3V3, "SuperHockey": GOALS_3V3, "BrawlBall2v2": GOALS_3V3,
+              "BrawlBallV2": GOALS_3V3, "AirHockey2v2": GOALS_3V3, "BrawlBall5v5": GOALS_5V5, "AirHockey5v5": GOALS_5V5}
+# Goals drawn as those of Brawl Ball and Brawl Hockey, without a screen of their own.
+UNSCREENED_GOAL_MODES = frozenset({"SuperHockey", "BrawlBall2v2", "BrawlBallV2", "AirHockey2v2", "AirHockey5v5"})
 BASKET_SIZE = (21, 33)
 BASKET_COURT = (("basketball_line_blue", 0, 330), ("basketball_hoop_blue", 20, 330), ("icon_hud_basketball", 200, 330),
                 ("basketball_hoop_red", 400, 330), ("basketball_line_red", 420, 330))
@@ -1043,8 +1051,15 @@ class _Builder:
             name, tx, ty = CENTRE_BALL_5V5
             self.hit("ball_5v5", {"name": name, "at": [tx, ty]}, (tx // 20, ty // 20))
             self.object_items += self.absolute("8", name, tx, ty)
-        if mode == "BasketBrawl":
+        if mode == "AirHockey5v5" and not has8:
+            (default, tx, ty), column = CENTRE_BALL_5V5, BALL
+            name = self.theme_row.get(column) or default
+            self.hit("twin_objective", {"name": name, "at": [tx, ty]}, (tx // 20, ty // 20))
+            self.object_items += self.absolute("8", name, tx, ty, column=column)
+        if mode in ("BasketBrawl", "BasketBrawl2v2"):
             if (self.w, self.h) == BASKET_SIZE:
+                if mode == "BasketBrawl2v2":
+                    self.hit("twin_objective", {"items": [list(item) for item in BASKET_COURT]})
                 for name, tx, ty in BASKET_COURT:
                     self.object_items += self.absolute("basket", name, tx, ty)
             else:

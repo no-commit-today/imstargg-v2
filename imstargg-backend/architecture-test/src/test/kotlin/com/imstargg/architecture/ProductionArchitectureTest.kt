@@ -65,6 +65,11 @@ class ProductionArchitectureTest {
     }
 
     @Test
+    fun `운영의 패키지는 돌아가며 의존하지 않는다`() {
+        assertNoPackageCycles(basePackage = PRODUCTION_BASE_PACKAGE, excludedPackage = EXAMPLE_BASE_PACKAGE)
+    }
+
+    @Test
     fun `운영은 네 앱을 모두 읽는다`() {
         val read = readApps(PRODUCTION_BASE_PACKAGE)
 

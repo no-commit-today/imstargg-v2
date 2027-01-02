@@ -2,7 +2,7 @@
 
 - 작성일: 2026-12-27
 - 대상: `imstargg-backend` 의 core-api · db-core · core-enum · architecture-test
-- 상태: 승인(2026-12-27). 외부 검토(codex `gpt-6.3-astra` · agy Gemini Carbon)를 반영했다. 결정 13은 구현 계획과 함께, 결정 7 · 15는 구현한 뒤 세션 연장을 넣으며 바꿔 승인받았다
+- 상태: 승인(2026-12-27). 외부 검토(codex `gpt-6.3-astra` · agy Gemini Carbon)를 반영했다. 결정 13은 구현 계획과 함께, 결정 7 · 15는 구현한 뒤 세션 연장을 넣으며 바꿔 승인받았다. 결정 11은 2026-12-28 에 사용자가 바꿨다
 - 기준 코드: `develop` `32336b1e`
 
 결정마다 누가 정했는지 적는다. **사용자**는 대화에서 정한 것, **제안**은 이 문서가 정해 승인을 받아야 하는 것이다.
@@ -60,8 +60,8 @@
 | 8 | 구글이 주는 정보 가운데 `sub`(구글의 고유 식별자)만 저장한다 | 제안 | 구글은 `sub` 만 식별자로 쓰라고 한다. 이메일은 쓸 데가 없다. 대신 문의가 와도 이메일로 사용자를 찾지 못한다. **가장 되돌리기 비싼 결정이다**: 나중에 이메일이 필요해지면 이미 가입한 사람의 것은 다시 로그인할 때만 얻을 수 있다 |
 | 9 | 처음 로그인할 때 만 14세 이상 확인이 없으면 가입시키지 않고, 서버가 막는다 | 제안 | 구글 계정에는 보호자가 만든 14세 미만 자녀 계정이 있고, 토큰으로는 나이를 알 수 없다. 화면에서만 막으면 확인 없이 가입된 사용자가 생길 수 있다 |
 | 10 | 로그인과 가입은 엔드포인트 하나다 | 제안 | 버튼을 누를 때는 가입했는지 알 수 없다. 나누면 화면이 두 API 의 실패를 엮어야 한다 |
-| 11 | 사용자 테이블 하나에 로그인 제공자와 제공자 쪽 식별자를 함께 둔다 | 제안 | 로그인 수단이 사용자마다 하나다. 한 사용자에 여러 수단을 잇게 되면 그때 테이블을 나눈다. 다른 테이블은 사용자 ID 만 가리켜 그때 바뀌지 않는다. 그전까지 다른 수단을 더하면 같은 사람도 수단마다 다른 사용자다 |
-| 12 | 탈퇴하면 사용자와 세션을 바로 지운다 | 제안 | 남겨 둘 까닭이 없다. 다시 로그인하면 새 사용자다 |
+| 11 | 로그인 수단(제공자와 제공자 쪽 식별자)은 사용자와 다른 테이블에 두고, 한 사용자에 여러 개 이을 수 있게 한다. 도메인은 `user` 하나 그대로다 | 사용자 | 처음 안은 사용자 테이블 하나에 함께 두고 나중에 나누는 것이었다. 두 번째 수단을 더한 뒤에 나누면 같은 사람이 수단마다 다른 사용자로 이미 가입해 있어 그 데이터까지 합쳐야 한다. 지금은 가입한 사람이 없어 옮길 것이 없다. 이름은 `account` 가 아니라 `identity` 다. `account` 는 백분위에서 플레이어를 세는 말로 이미 쓴다. 수단을 잇고 끊는 API 는 아직 없다 |
+| 12 | 탈퇴하면 사용자 · 로그인 수단 · 세션을 바로 지운다 | 제안 | 남겨 둘 까닭이 없다. 다시 로그인하면 새 사용자다 |
 | 13 | 토큰 확인은 `nimbus-jose-jwt` 에 맡긴다 | 제안 | 처음 안은 구글의 `google-api-client` 였다. 계획을 쓰며 둘을 돌려 보니(2026-12-27) 구글 것은 공개키 요청의 시간 제한 20초를 바꿀 설정이 없고, 꾸며 낸 토큰에 제각각인 예외를 던지고, Guava 등 의존 20여 개가 딸려 온다. Nimbus 는 시간 제한 · 알고리즘 고정 · 필수 값 검사가 설정이고 딸려 오는 의존이 없다. 구글 문서는 범용 JWT 라이브러리도 된다고 한다. 대신 발급자 · `azp` 검사는 우리가 짜고 버전을 손으로 올린다. Spring Security 의 `NimbusJwtDecoder` 도 돌려 봤다: 안은 같은 Nimbus 이고 버전을 Boot 가 맞춰 주지만, 모르는 `kid` 마다 구글에 다시 묻고(20번에 20번) `exp` 가 없는 토큰을 기본으로 통과시켜 같은 설정을 결국 손으로 한다 |
 | 14 | nonce 는 쓰지 않는다 | 제안 | 구글 문서에서 선택 항목이다. 쓰려면 로그인 전 상태를 서버가 들어야 한다. 대신 ID 토큰 원문을 가로챈 사람은 만료(1시간 남짓) 전에 그것으로 로그인할 수 있고, 그렇게 생긴 세션은 쓰는 동안 이어진다. 이 위험은 받아들인다. codex 는 반대했다(로그인 시도마다 한 번 쓰는 값을 서버에 두자) |
 | 15 | 살아 있는 세션은 사용자마다 10개까지고, 넘으면 오래 쓰지 않은 것부터 지운다 | 제안 | 상한이 없으면 ID 토큰 하나를 되풀이해 보내 세션을 끝없이 만들 수 있다. 대신 열한 번째 기기에서 로그인하면 가장 오래 쓰지 않은 기기가 로그아웃된다 |
@@ -81,7 +81,7 @@
 | `api.user.implement` | 구글 ID 토큰 확인(라이브러리는 이 안에서만 쓴다), 사용자 · 세션 저장소, 토큰 만들기와 해시, 7장의 설정 클래스(`config` 에 두면 도메인이 import 할 수 없다) |
 | `api.user.domain` | 사용자 · 세션 모델 |
 | `api.config` | `WebMvcConfig` 에 해석기 등록과 CORS 변경 |
-| `infrastructure.db.core.user` | `UserEntity`, `UserSessionEntity` 와 JPA 저장소 |
+| `infrastructure.db.core.user` | `UserEntity`, `UserIdentityEntity`, `UserSessionEntity` 와 JPA 저장소 |
 | `core.enums.user` | `UserProvider { GOOGLE }` |
 
 - `ApiUser` 를 `support` 에 두는 까닭: `user` 에 두면 로그인을 요구하는 모든 도메인이 `user` 를 import 해야 한다. 해석기는 쿠키와 세션을 알아야 해서 `user` 에 두고, `config` 가 등록만 한다(`config` 는 도메인을 import 할 수 있다).
@@ -118,7 +118,7 @@ fun get(user: ApiUser): …   // 로그인하지 않았으면 401, 했으면 use
    - 4096자를 넘으면 읽지 않는다(정상 토큰은 1~2KB 로 알려져 있다).
    - 서명, 발급자(`accounts.google.com` 또는 `https://accounts.google.com`), 대상(`aud` = 우리 client ID), 만료, 비어 있지 않은 `sub`.
    - **요청한 쪽(`azp`)이 있으면 그것도 우리 client ID 여야 한다.** 구글 클라우드의 서비스 계정은 대상을 마음대로 적은 ID 토큰을 받을 수 있어, 대상만 보면 사람이 아닌 계정이 가입한다. 라이브러리는 `azp` 와 발급자를 보지 않으므로 우리가 본다. 나중에 앱을 더하면 앱의 client ID 도 허용한다.
-2. (`GOOGLE`, `sub`)로 사용자를 찾아 그 행을 잠근다. 없고 `ageConfirmed` 가 false 면 403 으로 끝내고 **아무것도 저장하지 않는다**. true 면 사용자를 만든다.
+2. (`GOOGLE`, `sub`)로 로그인 수단을 찾아 그 사용자 행을 잠근다. 없고 `ageConfirmed` 가 false 면 403 으로 끝내고 **아무것도 저장하지 않는다**. true 면 사용자와 로그인 수단을 만든다. 로그인 수단을 찾고 잠그는 사이에 탈퇴가 끝났으면 없는 것으로 본다.
 3. 그 사용자의 끝난 세션과, 살아 있는 세션 가운데 상한(10개)을 넘기게 되는, 오래 쓰지 않은 것을 지우고 새 세션을 만든다.
 4. 토큰을 쿠키로 준다.
 
@@ -156,14 +156,23 @@ fun get(user: ApiUser): …   // 로그인하지 않았으면 401, 했으면 use
 ```sql
 create table if not exists users
 (
-    user_id          bigint generated always as identity primary key,
+    user_id    bigint generated always as identity primary key,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+create table if not exists user_identity
+(
+    user_identity_id bigint generated always as identity primary key,
+    user_id          bigint       not null,
     provider         varchar(32)  not null,
     provider_user_id varchar(255) not null,
     created_at       timestamptz  not null default now(),
     updated_at       timestamptz  not null default now()
 );
-create unique index if not exists uk_users__provider__provider_user_id
-    on users (provider, provider_user_id);
+create unique index if not exists uk_user_identity__provider__provider_user_id
+    on user_identity (provider, provider_user_id);
+create index if not exists ix_user_identity__user_id on user_identity (user_id);
 
 create table if not exists user_session
 (
@@ -179,7 +188,8 @@ create index if not exists ix_user_session__user_id on user_session (user_id);
 ```
 
 - `user` 는 PostgreSQL 과 H2 의 예약어라 테이블만 `users` 로 한다. 엔티티와 다른 이름은 `user` 다.
-- `schema.sql`, `db/migration/V{날짜}__create_users.sql`, 엔티티의 `@Table` 인덱스를 함께 맞춘다(백엔드 지침).
+- 처음에는 로그인 수단이 `users` 안에 있었다(`V261227__create_users.sql`). `V261228__split_user_identity.sql` 이 나눈다.
+- `schema.sql`, `db/migration` 의 증분 파일, 엔티티의 `@Table` 인덱스를 함께 맞춘다(백엔드 지침).
 - 14세 확인은 열을 두지 않는다. 확인 없이는 사용자가 생기지 않으므로 `created_at` 이 가입한 때이자 확인을 받은 때다. 본인이 누른 확인이고 나이를 검증한 것은 아니다.
 - 세션은 사용자와 내부 조인으로 읽는다. 지연 로딩 프록시에서 사용자 ID 만 꺼내면 `users` 를 읽지 않아, 사용자가 없는 세션이 통과한다.
 - 끝난 세션을 치우는 배치는 두지 않는다. 다시 로그인할 때 치우고, 돌아오지 않는 사용자의 줄은 남는다. 사용자마다 많아야 10줄이라 용량 문제가 되지 않는다.
@@ -190,9 +200,9 @@ create index if not exists ix_user_session__user_id on user_session (user_id);
 - `app.user.session.valid-period`: 세션 기간. 로그인하거나 마지막으로 연장한 때부터 센다. 기본 `90d`. 하루보다 길어야 연장된다. `app.user.session.cap`: 사용자마다 살아 있는 세션의 상한. 기본 `10`.
 - **사람이 할 일(구글 콘솔)**
   1. **구글 클라우드 프로젝트를 개발용과 운영용으로 따로 만든다.** 구글 정책이 배포 단계마다 프로젝트를 나누라고 한다(로그인만 쓰는 앱도 해당).
-  2. 프로젝트마다 OAuth 동의 화면을 만든다. 범위는 기본(`openid` · `email` · `profile`)만 쓴다. 개인정보처리방침 주소 칸이 있다(`https://imstargg.com/privacy`). 개발용에는 로그인해 볼 본인 계정을 테스트 사용자로 넣는다.
+  2. 프로젝트마다 OAuth 동의 화면을 만든다. 범위는 기본(`openid` · `email` · `profile`)만 쓴다. 개인정보처리방침 주소 칸이 있다(`https://imstargg.com/privacy`). 기본 범위만 쓰면 게시하기 전에도 테스트 사용자를 넣지 않고 로그인할 수 있다.
   3. 프로젝트마다 웹 클라이언트를 하나씩 만든다. 개발용의 승인된 JavaScript 원본은 `http://localhost` 와 `http://localhost:3000`(구글 문서가 둘 다 넣으라고 한다). 운영용은 원본을 비워 두고, 버튼을 공개할 때 `https://imstargg.com` 을 넣는다.
-  4. 두 클라이언트 ID 를 알려 준다. 개발용은 8장의 로컬 확인에, 운영용은 main 릴리스 전에 필요하다. 그전의 구현과 자동 시험은 임시 값으로 된다.
+  4. 두 클라이언트 ID 를 알려 준다. 개발용은 8장의 로컬 확인에, 운영용은 버튼을 공개하기 전까지 필요하다. 그전에는 임시 값으로 배포해도 앱은 뜨고 로그인만 되지 않는다. 2026-12-28 에 둘 다 만들어 넣었다.
 
 ## 8. 시험
 
@@ -207,7 +217,8 @@ create index if not exists ix_user_session__user_id on user_session (user_id);
   - 연장: 하루가 지났으면 만료가 늦춰지고 같은 토큰의 쿠키가 온다. 끝난 세션은 연장되지 않는다. 로그아웃이 먼저 지운 세션은 되살아나지 않고 예외도 없다.
   - `ApiUser`: 시험용으로 만든 다른 컨트롤러에서 쿠키가 없으면 401, 있으면 그 사용자의 ID 가 온다. `ApiUser` 가 없는 API 는 잘못된 쿠키가 와도 그대로 응답한다.
   - 로그아웃: 그 세션만 지워지고, 쿠키 없이 불러도 204.
-  - 탈퇴: 사용자와 모든 세션이 지워지고, 다시 로그인하면 새 사용자다.
+  - 로그인 수단: 한 사용자에 이어진 어느 수단으로 와도 같은 사용자로 로그인된다.
+  - 탈퇴: 사용자와 로그인 수단과 모든 세션이 지워지고, 다시 로그인하면 새 사용자다. 로그인이 겹쳐 탈퇴가 먼저 끝나면 새로 가입된다.
   - 첫 로그인이 겹쳐 유니크 인덱스에 걸리면 이미 있는 사용자로 로그인된다.
 - **CORS**: 허용 출처의 `DELETE` 사전 요청이 통과하고 credentials 머리말이 있다. 허용하지 않은 출처의 사전 요청과, 사전 요청 없이 바로 보낸 `POST /v1/auth/logout` 은 403 이고 세션이 그대로다.
 - **구조 검사**: `DOMAINS`, `ALLOWED_RELATIONS`(`user` 는 의존 없음), 도메인 수가 이름에 적힌 `RelationsTest` 를 고친다. `AppModulesTest` 의 '넷'은 예제 코드의 수라 그대로 둔다.
@@ -216,6 +227,7 @@ create index if not exists ix_user_session__user_id on user_session (user_id);
 ## 9. 배포와 되돌리기
 
 - 순서: 마이그레이션 → core-api. 새 테이블 둘뿐이라 지금 앱에 영향이 없다. core-api 만 minor 로 올린다.
+- 로그인 수단을 나누는 `V261228__split_user_identity.sql` 도 core-api 배포 전에 적용한다. 적용한 뒤 배포 전까지 옛 앱은 로그인과 로그인 확인이 실패하지만, 가입한 사람이 없어 겪을 사람이 없다. 다른 API 는 이 테이블을 읽지 않는다. core-api 만 patch 로 올린다.
 - 배포해도 운영에서 가입하는 사람은 없다. 운영용 클라이언트에 허용된 원본이 없어 사람이 ID 토큰을 받을 페이지가 없고, 서비스 계정이 만든 토큰은 `azp` 검사에 막힌다(5.1). 그래서 이번에는 개인정보처리방침을 고치지 않는다.
 - 배포 뒤 확인: `GET /v1/me` 가 401 이고, 지금 화면들의 API 응답이 그대로인지 본다. 며칠 뒤 `users` 가 비어 있는지도 본다.
 - 되돌리기: core-api 를 앞 판으로. 테이블은 남겨도 해가 없다.
@@ -229,7 +241,8 @@ create index if not exists ix_user_session__user_id on user_session (user_id);
 - 실제 iPhone 의 Safari 에서 로그인이 며칠 유지되는지 잰다. 연장(5.2)이 7일 안에 다시 온 사람을 유지하는지도 함께 본다. 7일 넘게 쉰 사람까지 유지하려면 API 를 `imstargg.com` 아래로 받아야 한다. 쿠키만 사라진 세션은 DB 에 남아 상한 10개에 세지만, 오래 쓰지 않은 것부터 지우므로 쓰고 있는 다른 기기보다 먼저 지워진다.
 - 화면이 `GET /v1/me` 를 부르지 않으면 세션이 연장되지 않는다. 로그인한 사람의 화면은 열 때마다 부르게 한다.
 - 개인정보처리방침: "회원 가입 없이"(개요)와 "회원 가입을 요구하지 않으며"(수집 항목)를 고치고, 구글 식별자 수집 · 세션 쿠키 · 보관 기간 · 탈퇴 · 로그에 남을 수 있는 식별자와 로그의 보관 기간(5.1장)을 더한다. 사람이 확인한다.
-- 구글 콘솔에서 운영용 클라이언트의 원본을 등록하고 동의 화면을 게시한다. 동의 화면에 서비스 이름이나 로고를 보이려면 구글의 브랜드 확인을 받아야 하므로 일정에 넣는다.
+- 구글 콘솔에서 운영용 클라이언트의 원본을 등록하고 동의 화면을 게시한다. 구글은 6개월 동안 쓰지 않은 클라이언트를 지우므로(30일 전에 메일이 온다) 그대로 있는지 먼저 본다. 동의 화면에 서비스 이름이나 로고를 보이려면 구글의 브랜드 확인을 받아야 하므로 일정에 넣는다.
+- 두 번째 로그인 수단을 더하면, 그것을 공개하기 전에 이미 가입한 사용자에 잇는 방법(로그인한 상태에서 더하기)을 만든다. 없으면 같은 사람이 수단마다 다른 사용자로 가입한다.
 - 탈퇴할 때 그 기능의 사용자 데이터를 어떻게 지울지 정한다. `user` 는 다른 도메인을 부르지 않는다.
 
 ## 11. 도메인 정의에서 바뀌는 것
@@ -241,22 +254,22 @@ create index if not exists ix_user_session__user_id on user_session (user_id);
 | user 기능 | (없음) | 구글 로그인(처음이면 가입), 로그아웃, 로그인 확인, 탈퇴 |
 | user 분류 | (없음) | generic |
 | user 패키지 | (없음) | `user`(core-api, db-core, core-enum의 로그인 제공자) |
-| user 개념 | (없음) | 사용자(로그인한 사람. 게임 계정인 플레이어와 다르다), 세션(로그인 상태 하나. 기기마다 따로다) |
+| user 개념 | (없음) | 사용자(로그인한 사람. 게임 계정인 플레이어와 다르다), 로그인 수단(제공자와 그 식별자의 짝. 한 사용자에 여럿일 수 있다), 세션(로그인 상태 하나. 기기마다 따로다) |
 | user 외부 | (없음) | 구글 로그인 — 구글이 발급한 ID 토큰을 확인해 사용자의 식별자를 받는다 |
 | user 규칙 | (없음) | 로그인 제공자의 식별자만 저장한다. 이메일·이름·사진은 저장하지 않는다 |
 | user 규칙 | (없음) | 만 14세 이상임을 확인해야 가입된다 |
 | user 규칙 | (없음) | 세션은 쓰는 동안 연장되고, 90일 동안 오지 않으면 끝난다. 사용자마다 10개까지이고, 넘으면 오래 쓰지 않은 것부터 끝난다 |
-| user 규칙 | (없음) | 탈퇴하면 사용자와 세션을 바로 지운다. 다시 로그인하면 새 사용자다 |
+| user 규칙 | (없음) | 탈퇴하면 사용자·로그인 수단·세션을 바로 지운다. 다시 로그인하면 새 사용자다 |
 
 다른 도메인의 줄과 관계 표는 바뀌지 않는다. 사용자를 가리키는 도메인이 생기면 그때 관계를 더한다.
 
 ## 12. 함께 고칠 문서
 
 - `docs/superdomain/DOMAIN.md`(11장), `docs/superglossary/glossary.md`
-  - 등록할 단어: 사용자 `user`(플레이어와 구분), 세션 `session`(로그인 상태), 제공자 `provider`(로그인을 맡는 바깥 서비스), 탈퇴 `withdraw`(삭제 `delete` 와 구분), 연장 `extend`(갱신 `renewal` 과 구분)
+  - 등록할 단어: 사용자 `user`(플레이어와 구분), 세션 `session`(로그인 상태), 제공자 `provider`(로그인을 맡는 바깥 서비스), 탈퇴 `withdraw`(삭제 `delete` 와 구분), 로그인 수단 `identity`(사용자 `user` · 백분위의 계정 `account` 와 구분), 연장 `extend`(갱신 `renewal` 과 구분)
 - `imstargg-backend/AGENTS.md`: 도메인 목록, 로그인을 요구하는 방법(`ApiUser`)
 - `imstargg-backend/architecture-test/README.md`: 허용 관계
-- 결정 기록(ADR) 하나: "구글 로그인은 core-api 가 ID 토큰을 확인하고, 세션은 DB 에 둔다". 결정 1 · 3 · 5 · 11 을 담는다.
+- 결정 기록(ADR) 하나: "구글 로그인은 core-api 가 ID 토큰을 확인하고, 세션은 DB 에 둔다". 결정 1 · 3 · 5 와 처음의 11 을 담는다. 바뀐 11 은 "사용자의 로그인 수단은 사용자와 다른 테이블에 둔다"에 따로 적는다.
 
 ## 13. 구현에 맡기는 것
 

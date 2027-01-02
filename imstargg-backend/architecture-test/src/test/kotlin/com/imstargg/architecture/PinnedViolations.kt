@@ -19,7 +19,9 @@ fun assertPinned(
     val diff = comparePinned(found, pinned)
     if (diff.isSame) return
     throw AssertionError(
-        "고정 목록과 다르다.\n" +
+        "구조 검사의 고정 목록과 다르다. 새 위반은 목록에 더하지 말고 코드를 고치고, 사라진 항목은 목록에서 지운다.\n" +
+            "목록에 있던 파일을 옮겨 둘이 짝으로 나왔으면 목록의 경로만 고친다.\n" +
+            "규칙의 뜻: imstargg-backend/architecture-test/README.md\n" +
             describe("added(목록에 없는 새 위반)", diff.added) + "\n" +
             describe("vanished(목록에 있는데 사라진 항목)", diff.vanished),
     )

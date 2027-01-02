@@ -1091,14 +1091,25 @@ create index if not exists ix_feedback__checked__submittedat
 -- users table
 create table if not exists users
 (
-    user_id          bigint generated always as identity primary key,
+    user_id    bigint generated always as identity primary key,
+    created_at timestamptz not null default now(),
+    updated_at timestamptz not null default now()
+);
+
+-- user_identity table
+-- 사용자의 로그인 수단. 한 사용자에 여럿일 수 있다.
+create table if not exists user_identity
+(
+    user_identity_id bigint generated always as identity primary key,
+    user_id          bigint       not null,
     provider         varchar(32)  not null,
     provider_user_id varchar(255) not null,
     created_at       timestamptz  not null default now(),
     updated_at       timestamptz  not null default now()
 );
-create unique index if not exists uk_users__provider__provider_user_id
-    on users (provider, provider_user_id);
+create unique index if not exists uk_user_identity__provider__provider_user_id
+    on user_identity (provider, provider_user_id);
+create index if not exists ix_user_identity__user_id on user_identity (user_id);
 
 -- user_session table
 create table if not exists user_session

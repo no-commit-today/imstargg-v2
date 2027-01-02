@@ -17,7 +17,7 @@ sealed interface BrawlStarsApiFailure {
         override val exception: HttpClientErrorException.NotFound,
     ) : BrawlStarsApiFailure
 
-    /** 공식 API 가 점검 중이다(503). 점검을 이미 등록했다 */
+    /** 공식 API 가 점검 중이다(503). 점검 등록은 분류기가 이미 했다(등록이 실패해도 이 값이다) */
     data class UnderMaintenance(
         override val exception: HttpServerErrorException.ServiceUnavailable,
     ) : BrawlStarsApiFailure

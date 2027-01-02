@@ -1,0 +1,67 @@
+/* 앱 보드의 틀에만 쓰는 규칙. 웹 보드는 불러오지 않는다. 디자인 시스템 부품이 앱에서 다른 것은 디자인 시스템의 부품 CSS 에 있다(뿌리의 data-platform).
+   안드로이드와 iOS 가 함께 쓰고, 기기마다 다른 값은 data-platform 으로 가른다. 결정 기록 94 · 96 · 97장. */
+
+/* 기기 상태 줄은 늘 어두운 띠로 남고, 아래로 읽으면 메뉴 줄만 그 뒤로 숨는다. 높이는 견본 기기의 값이고 실제로는 기기가 알려 준다. */
+.l-top { position: sticky; top: 0; z-index: 20; }
+.l-page { --app-status-h: 40px; }
+.l-page[data-platform="ios"] { --app-status-h: 62px; }
+
+/* 브롤러 상세의 목차: 표 머리줄이 붙던 자리(--table-sticky-top, DataTable)에 붙어 따라오고, 읽는 절이 켜진다. 이 화면은 목차만 붙고 표 머리줄은 붙지 않는다. */
+.l-toc { position: sticky; top: var(--table-sticky-top); z-index: 10; margin: calc(-1 * var(--space-12)) calc(-1 * var(--gutter-mobile)) 0; padding: 0 var(--gutter-mobile); background: var(--canvas); }
+.l-page:has(.l-toc) .isg-table th { position: relative; top: auto; }
+.l-page:has(.l-toc) section[id] { scroll-margin-top: calc(var(--table-sticky-top) + var(--touch-min) + var(--space-8)); }
+
+/* 브롤러 머리의 긴 이름(결정 기록 103장, 답을 기다린다): 이름 칸보다 길면 글자를 13 까지 줄여 온전히 보이고, 그래도 넘칠 때만 줄임표다. 글자 폭(글자 크기의 배수)은 보드가 --name-em 으로 준다.
+   이름 칸은 카드에서 색 면과 여백, 정보 버튼(44)과 그 앞의 틈을 뺀 것이다. 버튼이 늦게 와도 이름의 크기가 바뀌지 않는다. */
+.l-hero-fit .isg-hero__card { container-type: inline-size; }
+.l-hero-fit .isg-hero__name { font-size: clamp(13px, calc((100cqw - var(--hero-art) - var(--hero-cut) - var(--space-4) - var(--space-12) - var(--space-2) - var(--touch-min)) / var(--name-em)), var(--fs-name)); }
+
+/* 전투 행(디자인 시스템에 없는 조립): 줄 어디를 눌러도 펼친다. 버튼은 그대로 하나이고 누르는 범위만 줄 전체다. */
+.l-battle__row { position: relative; }
+.l-battle__row > .isg-table__toggle::after { content: ""; position: absolute; inset: 0; cursor: pointer; }
+.l-battle__row:has(> .isg-table__toggle:active) { background: var(--surface-hover); }
+
+/* ── 95장: 셀렉트를 연 모습 · 불러오는 중 · 연결 없음 · 업데이트 · 시작 화면 · 아이콘 ── */
+/* 기기 한 화면. 제스처 막대는 내용 위에 얹힌다 */
+.l-screen { position: relative; height: 100vh; overflow: hidden; }
+.l-gesture { position: absolute; right: 0; bottom: 0; left: 0; z-index: 30; }
+
+/* 불러오는 중: 덩어리가 글자 줄과 같은 자리를 차지한다(값이 와도 아래가 밀리지 않는다) */
+.l-wait { display: grid; gap: var(--space-6); min-width: 0; }
+.l-wait > .isg-skeleton { height: 14px; }
+.l-wait > .isg-skeleton + .isg-skeleton { height: 12px; }
+.l-wait-select { align-self: center; border-radius: var(--radius-12); }
+.l-wait-band { display: grid; align-content: center; gap: var(--space-4); height: 40px; padding: 0 var(--space-8); }
+.l-wait-band > .isg-skeleton { height: 14px; }
+.l-wait-band > .isg-skeleton + .isg-skeleton { height: 12px; }
+
+/* 시작 화면: 그림 폭 160 은 기기가 잘라 내는 원(192) 안이다 */
+.l-splash { background: var(--header-bg); --ink: var(--header-ink); }
+.l-splash__mark { position: absolute; inset: 0; width: 160px; height: 160px; margin: auto; }
+
+/* 아이콘 보드 */
+.l-icons { display: grid; gap: var(--space-24); padding: var(--space-32); background: var(--canvas); color: var(--ink); font-family: var(--font-sans); }
+.l-icons__big { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-24); }
+.l-icons__homes { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-24); }
+.l-big, .l-app { display: grid; justify-items: center; align-content: start; gap: var(--space-8); margin: 0; text-align: center; }
+.l-big > figcaption { max-width: 240px; color: var(--ink-2); word-break: keep-all; }
+.l-big__art { position: relative; display: grid; place-items: center; width: 216px; height: 216px; }
+.l-big__art > img { width: 100%; height: 100%; }
+.l-big__art--layers { background: var(--header-bg); }
+.l-big__art--layers > img, .l-big__art--mono > img { width: calc(100% * 62 / 108); height: calc(100% * 62 / 108); }
+.l-big__safe { position: absolute; width: calc(100% * 66 / 108); height: calc(100% * 66 / 108); border: 1px dashed var(--header-ink-2); border-radius: var(--radius-pill); box-sizing: border-box; }
+.l-big__art--mono { background: var(--surface); }
+.l-apps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-8); }
+.l-app > figcaption { color: var(--ink); }
+.l-app__note { margin: 0; color: var(--ink-2); word-break: keep-all; }
+.l-app__icon { display: grid; place-items: center; overflow: hidden; width: 60px; height: 60px; }
+.l-app__icon > img { width: calc(100% * 62 / 72); height: calc(100% * 62 / 72); }
+.l-app__icon--circle { background: var(--header-bg); border-radius: var(--radius-pill); }
+.l-app__icon--squircle { background: var(--header-bg); border-radius: var(--radius-16); }
+.l-app__icon--themed { background: var(--fill-hover); border-radius: var(--radius-pill); }
+.l-app__icon--themed-dark { background: var(--header-field); border-radius: var(--radius-pill); }
+.l-app__icon--ios > img { width: 100%; height: 100%; }
+.l-app__icon--ios-tinted { background: var(--header-bg); border-radius: var(--radius-16); }
+.l-files { width: 100%; border-collapse: collapse; }
+.l-files :is(th, td) { padding: var(--space-8) var(--space-12) var(--space-8) 0; text-align: left; vertical-align: top; word-break: keep-all; }
+.l-files td:nth-child(2) { white-space: nowrap; color: var(--ink-2); }

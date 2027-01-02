@@ -89,6 +89,7 @@
 | 랭킹 | ranking |  |  | 국가별 순위표. 등수 하나는 순위(rank) |
 | 레벨 | level |  |  | 단계 값(경험치·프레스티지·파워 레벨) |
 | 로그 | log |  |  | 기록 로그. 로깅의 log와 같은 영문 |
+| 로그인 수단 | identity |  |  | 사용자가 로그인하는 길 하나(제공자와 provider_user_id 의 짝). 한 사용자에 여럿일 수 있다. 사용자(user)와 구분하고, 백분위에서 플레이어를 세는 계정(account)으로 부르지 않는다 |
 | 로보 럼블 | robo rumble |  |  | 게임 모드(bestRoboRumbleTime) |
 | 로비 | lobby |  |  | 한 전투에 모인 참가자 묶음(봇 판정) |
 | 로테이션 | rotation |  |  | 지금 열려 있는 이벤트 목록 |
@@ -112,6 +113,7 @@
 | 모드 | mode |  |  | 게임 모드(젬 그랩 등) |
 | 모드 수치 | mode stat |  |  | 전투 응답이 모드에 따라 주는 값 하나(modeStat: 유형 type 과 값 value). 공식 API 필드 이름을 그대로 쓰는 합성어 예외이며, 통계의 금지 표기 stat 과 다른 뜻이다 |
 | 모디파이어 | modifier |  |  | 이벤트 특수 규칙 |
+| 모바일 앱 | mobile |  |  | 휴대폰에 설치하는 앱(imstargg-frontend/mobile). 배포 단위를 가리키는 앱(core-api·core-batch 등)과 구분하고, 이 뜻의 이름에 app 만 쓰지 않는다. 스토어의 앱 ID `com.imstargg.app`, Expo Router 의 폴더 `src/app`, 앱 시안의 이름(`design-mockups` 의 `App*` 보드 · `app.css` · `img/app`)은 예외다 |
 | 모자람 | shortage |  |  | 한 틱이 필요한 수의 플레이어를 채우지 못함(shortage ticks). 없음(missing)과 다르다 |
 | 목록 | list |  |  | 여러 건을 한 번에 주는 응답·화면 |
 | 몰림 | cluster |  |  | 봇 팀의 트로피 몰림(봇 판정) |
@@ -147,6 +149,7 @@
 | 봇 | bot |  |  | 매치메이킹 봇 |
 | 부 | vice |  |  | 부회장(VICE_PRESIDENT)의 부 |
 | 부모 | parent |  |  | 커밋의 바로 앞 커밋(parentShas). 병합 커밋은 부모가 여럿이다. 무비클립에서는 자식을 담은 무비클립이고, 행렬과 색 변환을 부모부터 곱한다 |
+| 부품 | part |  |  | 화면을 이루는 되풀이되는 조각(모바일 앱의 갤러리와 견주기 시험 `test:parts`). 문서 안의 자리(part) · 코드의 컴포넌트(component)와 구분한다 |
 | 분류 | classify |  |  | 제목으로 글의 유형을 정함. classifier 는 활용형 |
 | 분모 | denominator |  |  | 백분위를 셀 때 나누는 수. 가중한 계정 수(추정한 풀의 계정 수)다 |
 | 분위수 | quantile |  |  | 분포를 위에서부터 세어 정한 몫에 닿는 값(요약 로그의 중앙값 · 상위 10% · 상위 1%). 몫이 아니라 값이다. 백분위(percentile)와 구분한다 |
@@ -262,7 +265,7 @@
 | 읽기 | read |  |  | 원본을 읽어 온 위치(last_read_battle_id). 조회 쪽이 가장 새 세대를 DB 에서 읽어 오는 일에도 쓴다(latest-generation-read-interval) |
 | 임시 | staging |  |  | 재집계한 값을 바꾸기 전에 두는 자리 |
 | 있는 | existing |  |  | 이미 저장돼 있는 것(existingTags, existingReadMs) |
-| 자리 | part |  |  | 문서 안에서 값이 놓이는 곳의 표기(`description.VALUE1`, `buffy.cooldown`) |
+| 자리 | part |  |  | 문서 안에서 값이 놓이는 곳의 표기(`description.VALUE1`, `buffy.cooldown`). 화면을 이루는 부품(part)과 구분한다 |
 | 재사용 대기 | cooldown |  |  | 가젯을 다시 쓸 수 있을 때까지의 시간(초) |
 | 재시도 | retry |  |  | 실패한 일을 잠깐 쉬고 다시 함(전체 수집 전투의 저장이 유니크 충돌·일시 오류일 때, retryCount 는 다시 한 수) |
 | 재장전 | recharge |  | reload | 탄환이 다시 차는 시간. 게임 데이터의 열 이름(`RechargeTime`)을 따른다. 다시 읽기(reload)와 구분한다 |

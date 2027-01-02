@@ -4,7 +4,7 @@ Usage:
     python3 current_versions.py [--app APP]
 
 Output (JSON to stdout):
-    {"core-api": "0.1.0", "core-batch": "0.1.0", "core-worker": "0.1.0", "frontend": "0.1.0"}
+    {"core-api": "0.1.0", "core-batch": "0.1.0", "core-worker": "0.1.0", "frontend": "0.1.0", "mobile": "0.1.0"}
 
 Or with --app, just that one app's version as a plain string.
 """

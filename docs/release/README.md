@@ -16,10 +16,12 @@
 | core-api | `imstargg-backend/gradle.properties` `coreApiVersion` |
 | core-batch | `imstargg-backend/gradle.properties` `coreBatchVersion` |
 | core-worker | `imstargg-backend/gradle.properties` `coreWorkerVersion` |
-| frontend | `imstargg-frontend/package.json` `version` |
+| frontend | `imstargg-frontend/web/package.json` `version` |
+| mobile | `imstargg-frontend/mobile/package.json` `version`(정수 버전은 `imstargg-frontend/mobile/app.json` 의 `android.versionCode`). Play 에 올리는 릴리즈에서만 확정한다 |
 
 ## 인덱스
 
+- [2027.01.0](2027.01.0.md) — 2027-01-02. core-api **1.11.1**, core-batch **1.11.0**, core-worker **1.5.7**, frontend **1.16.1**. 서버에서 API 요청이 한 번 실패하면 실제로 다시 요청하고(#292), 로테이션에 없는 미등록 이벤트도 알린다(#301). 설명이 없는 클럽을 저장한다(#297). 처리방침과 약관이 모바일 앱도 다룬다(#294, 앱은 출시 전). 프런트를 web · mobile · shared 로 나눈다(#299, Amplify 콘솔의 앱 경로 변경 필요). 마이그레이션 `V261228`
 - [2026.12.25](2026.12.25.md) — 2026-12-28. core-batch **1.10.1**(나머지 셋은 그대로). 받은 로테이션에 끝난 이벤트가 섞여 있으면 새 목록이 올 때까지 다시 받아, 끝난 이벤트가 한 시간 동안 '현재 진행 중'에 남지 않게 한다(#281). 마이그레이션 없음
 - [2026.12.24](2026.12.24.md) — 2026-12-28. core-api **1.11.0**, core-batch **1.10.0**, frontend **1.16.0**(core-worker 는 그대로). 랭킹에 오른 플레이어 · 클럽의 프로필을 매일 받고(#274), 목록에서 누르면 바로 불러온다(#275). 브롤러 상세에 잘 맞는 이벤트를 보이고 이벤트 셀렉트를 뺀다(#278). 구글 로그인 API 를 더한다(#276, 화면과 client ID 는 추후). 마이그레이션 `V261227`
 - [2026.12.23](2026.12.23.md) — 2026-12-27. frontend **1.15.1**(백엔드 셋은 그대로). 듀얼 전적의 접힌 행에 내 나머지 브롤러 둘과 트로피 변동(브롤러들의 합)을 보인다(#269). 마이그레이션 없음

@@ -1,6 +1,6 @@
 // lucide-react 1.11.0 아이콘 → design-system/icons/<name>.svg
 // usage: node design-system/tools/lucide.mjs <name> [<name> ...]
-// 원본: imstargg-frontend/node_modules/lucide-react (ISC). 다른 곳에 설치돼 있으면 LUCIDE_ICONS 로 icons 폴더를 준다
+// 원본: imstargg-frontend/web/node_modules/lucide-react (ISC). 다른 곳에 설치돼 있으면 LUCIDE_ICONS 로 icons 폴더를 준다
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +9,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(here, '..', 'icons');
 const SRC =
   process.env.LUCIDE_ICONS ||
-  path.join(here, '..', '..', 'imstargg-frontend', 'node_modules', 'lucide-react', 'dist', 'esm', 'icons');
+  path.join(here, '..', '..', 'imstargg-frontend', 'web', 'node_modules', 'lucide-react', 'dist', 'esm', 'icons');
 
 const names = process.argv.slice(2);
 if (!names.length) {

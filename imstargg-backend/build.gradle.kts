@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
 plugins {
     kotlin("jvm")
     kotlin("plugin.spring") apply false
@@ -90,6 +92,10 @@ subprojects {
     tasks.withType<Test>().configureEach {
         systemProperty("kotlin-logging.logStartupMessage", "false")
         jvmArgs("-XX:+EnableDynamicAgentLoading")
+        // 기본값(SHORT)은 실패한 테스트의 예외 이름과 줄만 찍는다. 단언의 메시지까지 콘솔과 CI 로그에 나오게 한다
+        testLogging {
+            exceptionFormat = TestExceptionFormat.FULL
+        }
     }
 
     tasks.register<Test>("unitTest") {

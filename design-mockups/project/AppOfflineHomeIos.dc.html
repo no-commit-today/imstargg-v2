@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>연결 없음 — 홈 — iOS</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="l-page" data-platform="ios" data-theme="{{theme}}" data-board="mobile">
+  <div class="l-top"><dc-import name="AppTopBarIos" current="none" home="{{true}}" hint-size="100%,110px"></dc-import></div>
+  <section class="isg-home" data-shape="mobile" aria-labelledby="home-title"><img class="isg-home__art isg-home__art--left" src="/_blob/1712a9a71438c297db3850e46768d4fa" alt=""><img class="isg-home__art isg-home__art--right" src="/_blob/fef1d472f16b3438897f3617eeef8e87" alt=""><div class="isg-home__in"><img class="isg-home__logo" src="/_blob/9b49ffa29fcaf6f38711e683283558ea" alt="ImStarGG"><h1 id="home-title" class="isg-home__say">브롤스타즈 전적 · 브롤러 통계</h1><div class="isg-home__box"><form class="isg-home__form" role="search" action="AppSearchIos.dc.html"><label class="isg-search"><span class="isg-iconswap"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></span><input class="isg-search__input" type="search" name="q" placeholder="#태그 또는 이름" aria-label="통합 검색"><button class="isg-search__clear isg-btn isg-btn--icon" type="button" aria-label="지우기"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></label><button class="isg-btn isg-btn--primary" type="submit">검색</button></form><div class="isg-home__guide"><button class="isg-btn isg-btn--text" type="button" aria-haspopup="dialog"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>태그 찾는 법</button></div></div></div></section>
+  <main class="l-main-mobile l-stack-24" style="flex: 1; padding-top: var(--space-20); padding-bottom: var(--space-40)">
+    <div class="isg-card" data-shape="mobile"><div class="isg-state" data-type="offline"><img class="isg-state__pin" src="/_blob/31dc634303430e75dd6b4ebf310c86f4" alt=""><p class="isg-state__msg" role="status">인터넷에 연결되지 않았어요</p><button class="isg-btn isg-btn--secondary" type="button">다시 시도</button></div></div>
+  </main>
+  <dc-import name="AppFooterIos" hint-size="100%,270px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":402,"height":888}}'>
+class Component extends DCLogic {
+  rail = (rail) => {
+    if (!rail) return;
+    const moving = () => {
+      const moves = [...rail.children].flatMap((list) => list.getAnimations()), width = rail.firstElementChild.getBoundingClientRect().width;
+      if (!moves.length || !width) return null; // 움직임 줄이기: 스크롤로 민다
+      const { duration, delay = 0 } = moves[0].effect.getComputedTiming();
+      return { moves, width, delay, lap: Number(duration) };
+    };
+    const flow = (to) => {
+      const m = moving();
+      if (!m) return false;
+      const at = ((to((Math.max(0, m.moves[0].currentTime - m.delay) / m.lap) * m.width) % m.width) + m.width) % m.width;
+      for (const move of m.moves) move.currentTime = m.delay + (at / m.width) * m.lap;
+      return true;
+    };
+    const flowBy = (by) => flow((flowed) => flowed + by);
+    let mouse = null, finger = null, frame = 0, glidingUntil = 0, ignoreClickUntil = 0;
+    const pause = () => { rail.dataset.paused = 'true'; }, resume = () => { delete rail.dataset.paused; };
+    // 놓은 빠르기에서 스스로 흐르는 빠르기로 서서히 이어 간다: 서 있다가 다시 떠나지 않는다. CSS 가 멈춰 두면(올린 마우스 · 포커스) 그대로 멎는다
+    const coast = (from) => {
+      resume();
+      const m = moving(), own = m && m.moves[0].playState !== 'paused' ? m.width / m.lap : 0, extra = from - own;
+      pause();
+      const decay = Math.min(325, rail.clientWidth / Math.abs(extra)), until = (rest) => Math.max(0, decay * Math.log(Math.abs(extra) / rest));
+      const start = performance.now(), duration = until(0.002);
+      let gone = 0;
+      glidingUntil = start + until(0.1);
+      const step = () => {
+        const t = Math.min(performance.now() - start, duration), distance = own * t + extra * decay * (1 - Math.exp(-t / decay));
+        flowBy(distance - gone); gone = distance;
+        if (t < duration) frame = requestAnimationFrame(step); else resume();
+      };
+      frame = requestAnimationFrame(step);
+    };
+    const press = (id, x, y, t) => {
+      const caught = performance.now() < glidingUntil;
+      cancelAnimationFrame(frame); glidingUntil = 0; pause();
+      return { id, x, y, at: t, caught, dragging: false, trail: [{ t, x }] };
+    };
+    const drag = (p, x, t) => {
+      const by = p.x - x;
+      p.dragging = true; p.x = x; p.trail = [...p.trail.filter((q) => t - q.t <= 100), { t, x }];
+      if (!flowBy(by)) rail.scrollLeft += by;
+    };
+    // 밀었거나, 미끄러지는 줄을 잡았거나, 0.5초 넘게 누르고 있던 것은 누른 것이 아니다: 카드의 링크로 가지 않는다
+    const released = (p, held) => { if (p.dragging || p.caught || held) ignoreClickUntil = performance.now() + 500; };
+    const on = (type, act, options) => rail.addEventListener(type, act, options);
+    // 마우스: 놓으면 바로 다시 흐른다(줄 위면 올린 것으로 멈춰 있다)
+    on('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button === 0) mouse = press(e.pointerId, e.clientX, e.clientY, e.timeStamp); });
+    on('pointermove', (e) => {
+      if (!mouse || mouse.id !== e.pointerId || (!mouse.dragging && Math.abs(e.clientX - mouse.x) < 5)) return;
+      if (!mouse.dragging) rail.setPointerCapture(e.pointerId);
+      drag(mouse, e.clientX, e.timeStamp);
+    });
+    const releaseMouse = (e) => { if (mouse && mouse.id === e.pointerId) { released(mouse); mouse = null; resume(); } };
+    on('pointerup', releaseMouse); on('pointercancel', releaseMouse);
+    on('pointerleave', (e) => { if (mouse && !mouse.dragging) releaseMouse(e); });
+    // 손가락: 터치 이벤트로 듣는다. iOS 의 포인터 이벤트는 세로로 조금만 흔들려도 취소되고, 처음 움직일 때 막지 않으면 쪽 스크롤이 손가락을 가져간다
+    const touchOf = (e) => [...e.changedTouches].find((touch) => finger && touch.identifier === finger.id);
+    const letGo = (speed) => { finger = null; coast(speed); };
+    on('touchstart', (e) => {
+      if (e.touches.length > 1) { if (finger) letGo(0); return; }
+      const touch = e.changedTouches[0];
+      if (moving()) finger = press(touch.identifier, touch.clientX, touch.clientY, e.timeStamp);
+    }, { passive: true });
+    on('touchmove', (e) => {
+      const touch = touchOf(e);
+      if (!touch) return;
+      if (!finger.dragging) {
+        const x = Math.abs(touch.clientX - finger.x), y = Math.abs(touch.clientY - finger.y);
+        if (Math.max(x, y) < 5) return;
+        if (y >= x) { letGo(0); return; }
+      }
+      if (e.cancelable) e.preventDefault();
+      drag(finger, touch.clientX, e.timeStamp);
+    }, { passive: false });
+    on('touchend', (e) => {
+      if (!touchOf(e)) return;
+      const p = finger, recent = p.trail.filter((q) => e.timeStamp - q.t <= 100), a = recent[0], b = recent[recent.length - 1];
+      released(p, e.timeStamp - p.at > 500);
+      letGo(p.dragging && a && b.t > a.t ? (a.x - b.x) / (b.t - a.t) : 0);
+    });
+    on('touchcancel', (e) => { if (touchOf(e)) letGo(0); });
+    // 트랙패드의 옆 밀기
+    on('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && flowBy(e.deltaX)) e.preventDefault(); }, { passive: false });
+    on('click', (e) => { if (e.detail && performance.now() < ignoreClickUntil) { ignoreClickUntil = 0; e.preventDefault(); e.stopPropagation(); } }, true);
+    on('dragstart', (e) => e.preventDefault());
+    on('contextmenu', (e) => { if (finger) e.preventDefault(); });
+  };
+  renderVals() {
+    return { ...this.screenVals(), ...this.appVals() };
+  }
+  // 앱: 같은 기기의 보드끼리 잇는 링크
+  appVals() {
+    const to = (name) => 'App' + name + 'Ios.dc.html';
+    return {
+      go: {
+        home: to('Home'), search: to('SearchRecent'), player: to('Player'), playerBrawlers: to('PlayerBrawlers'),
+        playerNotFound: to('PlayerNotFound'), club: to('Club'), meta: to('Meta'), brawler: to('Brawler'),
+        maps: to('Maps'), map: to('Map'), ranking: to('Ranking'), about: to('About')
+      }
+    };
+  }
+  screenVals() {
+    return { theme: this.props.theme ?? 'light', rail: this.rail };
+  }
+}
+</script>
+</body>
+</html>

@@ -3,11 +3,15 @@ package com.imstargg.worker.brawlstars.implement
 import com.imstargg.CoreWorkerContextTest
 import com.imstargg.infrastructure.db.core.brawlstars.system.repository.BrawlStarsApiMaintenanceJpaRepository
 import com.imstargg.infrastructure.db.core.test.CleanUp
+import com.imstargg.worker.brawlstars.implement.maintenance.BrawlStarsApiMaintenanceAutoRegistrar
+import io.mockk.every
+import io.mockk.mockk
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
+import org.springframework.transaction.CannotCreateTransactionException
 import org.springframework.web.client.HttpClientErrorException
 import org.springframework.web.client.HttpServerErrorException
 import org.springframework.web.client.ResourceAccessException
@@ -56,6 +60,20 @@ class BrawlStarsApiFailureClassifierTest(
 
         // then
         assertThat(brawlStarsApiMaintenanceRepository.count()).isEqualTo(1)
+    }
+
+    @Test
+    fun `503 에서 점검 등록이 던져도 UnderMaintenance 로 가른다`() {
+        // given
+        val registrar = mockk<BrawlStarsApiMaintenanceAutoRegistrar>()
+        every { registrar.register() } throws CannotCreateTransactionException("connection timeout")
+        val ex = serviceUnavailable()
+
+        // when
+        val result = BrawlStarsApiFailureClassifier(registrar).classify(ex)
+
+        // then
+        assertThat(result).isEqualTo(BrawlStarsApiFailure.UnderMaintenance(ex as HttpServerErrorException.ServiceUnavailable))
     }
 
     @Test

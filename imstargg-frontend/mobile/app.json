@@ -1,0 +1,74 @@
+{
+  "expo": {
+    "name": "ImStarGG",
+    "slug": "imstargg-mobile",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "imstargg",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.imstargg.app",
+      "versionCode": 1,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE",
+        "android.permission.ACCESS_WIFI_STATE"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#16181d",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.imstargg.app"
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "asyncRoutes": false,
+          "sitemap": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#16181d",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160
+        }
+      ],
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              "./src/ds/fonts/KoBrawlGothic40.otf",
+              {
+                "fontFamily": "ImstarggSans",
+                "fontDefinitions": [
+                  { "path": "./src/ds/fonts/ImstarggSans-400.ttf", "weight": 400 },
+                  { "path": "./src/ds/fonts/ImstarggSans-500.ttf", "weight": 500 },
+                  { "path": "./src/ds/fonts/ImstarggSans-600.ttf", "weight": 600 },
+                  { "path": "./src/ds/fonts/ImstarggSans-700.ttf", "weight": 700 },
+                  { "path": "./src/ds/fonts/ImstarggSans-800.ttf", "weight": 800 }
+                ]
+              }
+            ]
+          },
+          "ios": {
+            "fonts": ["./src/ds/fonts"]
+          }
+        }
+      ]
+    ]
+  }
+}
