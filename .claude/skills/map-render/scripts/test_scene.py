@@ -836,6 +836,38 @@ class ObjectiveTest(unittest.TestCase):
         self.assertNotIn("goal_mode_unscreened", causes(build_objects(grid_with("8", 3, 4), mode="AirHockey",
                                                                        themes=[puck], names=names)))
 
+    def test_the_modes_without_a_screen_take_the_objective_of_their_screened_twin(self):
+        for mode, name, at in (("GemGrab2v2", "hub_spawn_hole", [70, 90]), ("BrawlBall2v2", "icon_hud_brawl_ball", [60, 80]),
+                               ("BrawlBallV2", "icon_hud_brawl_ball", [60, 80]), ("AirHockey2v2", "icon_hud_brawl_ball", [60, 80])):
+            with self.subTest(mode):
+                result = build_objects(grid_with("8", 3, 4), mode=mode)
+                self.assertEqual(placed(result, ("object",)), [(name, at)])
+                self.assertEqual(hit(result, "twin_objective", mode)["cells"], [[3, 4]])
+                self.assertEqual("goal_mode_unscreened" in causes(result), mode != "GemGrab2v2")
+        self.assertEqual(causes(build_objects(["6"], mode="GemGrab2v2")) & {"respawn67_unscreened", "unknown_symbol"},
+                         {"respawn67_unscreened"})
+        self.assertIn("no8:BrawlBall", causes(build_objects(grid_with("6", 3, 4), mode="BrawlBallV2")))
+
+    def test_5v5_hockey_puts_the_theme_puck_and_goals_where_5v5_brawl_ball_does(self):
+        puck = theme(ball="icon_hud_brawl_ball_airhockey")
+        names = OBJECT_NAMES | {"icon_hud_brawl_ball_airhockey"}
+        rows = ["." * 60 for _ in range(60)]
+        ball = build_objects(rows, mode="BrawlBall5v5", themes=[puck], names=names)
+        hockey = build_objects(rows, mode="AirHockey5v5", themes=[puck], names=names)
+        self.assertEqual(placed(hockey, ("goal",)), placed(ball, ("goal",)))
+        self.assertEqual(placed(hockey, ("object",)), [("icon_hud_brawl_ball_airhockey", [590, 590])])
+        self.assertEqual(hit(hockey, "twin_objective", "AirHockey5v5")["decision"],
+                         {"name": "icon_hud_brawl_ball_airhockey", "at": [590, 590]})
+        self.assertIn("goal_mode_unscreened", causes(hockey))
+
+    def test_2v2_basket_brawl_has_the_court_of_3v3_and_asks_for_approval(self):
+        rows = ["." * 21 for _ in range(33)]
+        court = placed(build_objects(rows, mode="BasketBrawl"))
+        result = build_objects(rows, mode="BasketBrawl2v2")
+        self.assertEqual(placed(result), court)
+        self.assertEqual(len(court), 5)
+        self.assertIn("twin_objective", causes(result))
+
     def test_empty_theme_columns_use_the_default_art(self):
         bare = theme(hole="", ball="", safe="")
         for mode, name in (("GemGrab", "spawn_hole"), ("BrawlBall", "icon_hud_brawl_ball"), ("Heist", "heist_safe")):
@@ -1069,7 +1101,7 @@ class MarkerTest(unittest.TestCase):
                 unknown = hit(result, "unknown_symbol")
                 self.assertEqual((unknown["group"], unknown["decision"], unknown["cells"]),
                                  (f"{mode}:3", {"code": "3", "mode": mode, "draw": "none"}, [[2, 0]]))
-        for mode in ("BigGame", "BossFight", "MegaBoss5P", "RoboRumble", "CoopCooking", "MechaVan"):
+        for mode in ("BigGame", "BossFight", "MegaBoss", "MegaBoss2P", "MegaBoss5P", "MegaBoss20P", "RoboRumble", "CoopCooking", "MechaVan"):
             with self.subTest(mode):
                 result = build_objects(["12"], mode=mode)
                 self.assertEqual(placed(result), [("icon_hud_spawn_team", [0, 0])])
@@ -1937,7 +1969,7 @@ class HitsAndIndexTest(unittest.TestCase):
             dict(rows=["8"], mode="CTF"), dict(rows=["8bb"], mode="Payload"), dict(rows=["346"], mode="TrioShowdown"),
             dict(rows=["14"], mode="Takedown"), dict(rows=["12"], mode="BossFight"),
             dict(rows=["86"], mode="SuperHockey"), dict(rows=["8"], mode="Cooking"), dict(rows=["8b"], mode="MechaVan"),
-            dict(rows=["12"], mode="HunterSurvivor"),
+            dict(rows=["12"], mode="HunterSurvivor"), dict(rows=["8"], mode="GemGrab2v2"),
         ]
         emitted = set()
         for kw in samples:

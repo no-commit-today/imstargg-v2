@@ -39,14 +39,17 @@ TILE_VALUES = {"StatusEffect": {"S": "SnowTileSlow", "w": "TileSpeedUp", "z": "T
 
 # The modes whose maps were reviewed; any other mode stops its maps (unknown-mode).
 KNOWN_MODES = frozenset({
-    "AirHockey", "Arena", "BasketBrawl", "BigGame", "BombHeist", "BossFight", "Bounty", "BrawlBall", "BrawlBall5v5", "CTF",
+    "AirHockey", "AirHockey2v2", "AirHockey5v5", "Arena", "BasketBrawl", "BasketBrawl2v2", "BigGame", "BombHeist",
+    "BossFight", "Bounty", "BrawlBall", "BrawlBall2v2", "BrawlBall5v5", "BrawlBallV2", "CTF",
     "Cooking", "CoopCooking", "Deathmatch", "Deathmatch5v5", "DeathmatchFFA", "DuoShowdown", "Extraction", "GemGrab",
-    "GemGrab5v5", "Heist", "HunterSurvivor", "Invasion", "KillConfirmed", "KingOfHill", "KingOfHill2v2",
+    "GemGrab2v2", "GemGrab5v5", "Heist", "HunterSurvivor", "Invasion", "KillConfirmed", "KingOfHill", "KingOfHill2v2",
     "Knockout", "Knockout2v2", "Knockout5v5",
-    "LargeShowdown", "LargeShowdownDuo", "LoadedDuoShowdown", "LoadedShowdown", "MechaVan", "MegaBoss5P", "PaintBall", "Payload",
+    "LargeShowdown", "LargeShowdownDuo", "LoadedDuoShowdown", "LoadedShowdown", "MechaVan",
+    "MegaBoss", "MegaBoss2P", "MegaBoss5P", "MegaBoss20P", "PaintBall", "Payload",
     "RoboRumble", "SearchAndDestroy", "Showdown", "SuperHockey", "TagTeam", "Takedown", "TreasureHunt", "TrioShowdown", "VolleyBrawl"})
 # The modes whose markers carry an id in the metadata, and the code of those markers.
-MARKER_CODES = {"Invasion": "g", "BombHeist": "g", "Cooking": "8", "CoopCooking": "8", "SearchAndDestroy": "g8"}
+MARKER_CODES = {"Invasion": "g", "BombHeist": "g", "Cooking": "8", "CoopCooking": "8", "SearchAndDestroy": "g8",
+                "SuperHockey": "g", "BrawlBallV2": "g", "MegaBoss": "g"}
 
 # The columns the layout and scene rules read: a table without one stops instead of drawing from blanks.
 LOCATION_COLUMNS = ("Name", "Map", "LocationTheme", "GameModeVariation", "Disabled", "TID",
