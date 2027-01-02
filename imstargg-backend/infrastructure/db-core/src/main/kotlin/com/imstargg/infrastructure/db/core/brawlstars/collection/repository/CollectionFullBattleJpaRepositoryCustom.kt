@@ -8,4 +8,10 @@ interface CollectionFullBattleJpaRepositoryCustom {
         battleDates: Collection<LocalDate>,
         battleKeys: Collection<String>,
     ): Set<String>
+
+    /** 그날 전투에 나온 이벤트를 중복 없이 준다. 종류가 [excludedType] 인 전투는 보지 않고, 종류가 없는 전투는 본다. */
+    fun findDistinctEvents(
+        battleDate: LocalDate,
+        excludedType: String,
+    ): List<CollectionFullBattleEvent>
 }
