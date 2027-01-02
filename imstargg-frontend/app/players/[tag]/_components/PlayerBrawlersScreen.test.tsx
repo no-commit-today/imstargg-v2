@@ -71,11 +71,15 @@ function useStats(replies: Record<string, Reply>) {
   return calls;
 }
 
-function renderScreen(stats: typeof TROPHY_31 | null = TROPHY_31, trophyPercentiles: Readonly<Record<number, string>> = {}) {
+function renderScreen(
+  stats: typeof TROPHY_31 | null = TROPHY_31,
+  trophyPercentiles: Readonly<Record<number, string>> = {},
+  ownedBrawlers: PlayerBrawler[] = OWNED,
+) {
   return renderWithProviders(
     <PlayerBrawlersScreen
       tag={TAG}
-      owned={OWNED}
+      owned={ownedBrawlers}
       brawlPassSeasons={[31, 30, 29]}
       rankedSeasons={[11, 10]}
       stats={stats ? { season: 31, value: toPlayerSeasonStats(stats) } : null}
@@ -274,6 +278,15 @@ describe("PlayerBrawlersScreen", () => {
     expect(within(detail).getByText("88-52-2")).toBeInTheDocument();
     expect(within(detail).getByText("1,298")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "콜트 빌드 정보" })).toHaveLength(2);
+  });
+
+  it("버피를 가진 종류의 보유 칸은 빌드 칸 이름 끝에 '· 버피' 가 붙는다", () => {
+    useStats({});
+    const buffy = (type: string, isOwned: boolean) => ({ item: { type, imageUrl: null }, owned: isOwned });
+    const buffies = { gadget: buffy("GADGET", true), starPower: buffy("STAR_POWER", false), hyperCharge: buffy("HYPER_CHARGE", false) };
+    renderScreen(TROPHY_31, {}, [{ ...owned(COLT, 1248), buffies }]);
+    const build = screen.getByRole("button", { name: "콜트 빌드 정보" });
+    expect(within(build).getByRole("img", { name: "가젯 1 보유 · 버피" })).toBeInTheDocument();
   });
 
   describe("트로피 상위", () => {

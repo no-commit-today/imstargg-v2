@@ -93,7 +93,56 @@ export function restrict(layer, opts = {}) {
   };
 }
 
+/**
+ * 모바일 앱(imstargg-mobile)이 이름을 적어 함께 읽는 src/features 의 파일. lib · domains 와 이 목록의 파일만 부른다
+ * (tests/architecture.test.ts). 릴리즈 도구(.claude/skills/release-management/scripts/_config.py)의 목록과 같아야 한다.
+ * 모바일 앱의 린트도 이 목록을 읽는다. 그때 웹의 node_modules 가 없을 수 있어 이 파일은 패키지를 import 하지 않는다.
+ */
+export const SHARED_FEATURE_FILES = [
+  "src/features/best-events/bestEvents.ts",
+  "src/features/owned-brawlers/ownedRows.ts",
+  "src/features/renewal/listOpen.ts",
+  "src/features/search/groupText.ts",
+  "src/features/search/recentOf.ts",
+  "src/features/search/runSearch.ts",
+  "src/features/search/searchView.ts",
+];
+
+/** 모바일 앱에 없거나 뜻이 다른 전역. */
+const WEB_ONLY_GLOBALS = [
+  "window",
+  "document",
+  "navigator",
+  "location",
+  "history",
+  "localStorage",
+  "sessionStorage",
+  "indexedDB",
+  "matchMedia",
+  "getComputedStyle",
+  "addEventListener",
+  "removeEventListener",
+  "process",
+];
+
+/** 모바일 앱이 함께 읽는 코드의 전역. env.ts 는 모바일 앱이 자기 파일로 갈아 끼우므로 뺀다. */
+const sharedGlobals = {
+  files: [...FILES.lib, ...FILES.domains, ...SHARED_FEATURE_FILES],
+  ignores: ["**/*.test.{ts,tsx}", "src/lib/env.ts"],
+  rules: {
+    "no-restricted-globals": [
+      "error",
+      {
+        globals: WEB_ONLY_GLOBALS.map((name) => ({ name, message: "모바일 앱이 함께 읽는 코드에서는 쓰지 않습니다" })),
+        // globalThis.localStorage 처럼 돌아가는 것도 막는다.
+        checkGlobalObject: true,
+      },
+    ],
+  },
+};
+
 export const boundaryBlocks = [
+  sharedGlobals,
   // lib: next 는 http/rethrow.ts 의 next/navigation 하나만(아래 블록).
   restrict("lib", { ignores: ["**/*.test.{ts,tsx}", "src/lib/http/rethrow.ts"] }),
   restrict("lib", {

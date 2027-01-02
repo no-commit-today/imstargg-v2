@@ -60,8 +60,8 @@ function orEmptyOrNull<T>(result: PromiseSettledResult<T>, empty: T): T | null {
 
 /**
  * 백분위만: Next 의 제어 신호만 다시 던지고 그 밖의 거절은 모두 null 이다.
- * `ApiError`(404 · 5xx · 네트워크 · 머리 전 시간 초과)뿐 아니라 apiFetch 가 감싸지 않는 본문 읽기 실패
- * (머리 뒤 본문을 읽다 상한에 끊김, JSON 이 아닌 200)와 모델로 옮기다 난 실패(모양이 다른 200)도 백분위 없음이다.
+ * `ApiError`(404 · 5xx · 네트워크 · 시간 초과. 본문을 받다 끊긴 것도 NetworkError 다)뿐 아니라
+ * apiFetch 가 감싸지 않는 JSON 이 아닌 200 과 모델로 옮기다 난 실패(모양이 다른 200)도 백분위 없음이다.
  * 실패는 화면에 드러나지 않으므로(줄이 조용히 없다) 경고 한 줄로 남긴다: 오류의 종류 · 메시지 · 원인(시간 초과는 원인이 TimeoutError).
  */
 function percentileOrNull(result: PromiseSettledResult<PlayerPercentile>, tag: string): PlayerPercentile | null {

@@ -8,8 +8,6 @@ import {
   brawlerSearchRow,
   clubSearchRow,
   eventSearchRow,
-  orderedPlayers,
-  pagedQueryOf,
   playerSearchRow,
   searchHeading,
   visibleGroups,
@@ -138,21 +136,6 @@ describe("clubSearchRow · brawlerSearchRow · eventSearchRow", () => {
       modeKey: "heist",
     });
     expect(eventSearchRow({ ...event, mode: null })).toMatchObject({ modeName: null, modeIconUrl: null, modeKey: null });
-  });
-});
-
-describe("pagedQueryOf · orderedPlayers", () => {
-  it("더 보기 무한 쿼리의 검색어는 서버가 첫 쪽을 부른 글자다: 이름 검색은 검색어, 태그 검색은 정규화한 태그", () => {
-    expect(pagedQueryOf(view({}))).toBe("콜트");
-    expect(pagedQueryOf(view({ query: "#2pq9l8yv", mode: "tag", tag: "#2PQ9L8YV" }))).toBe("#2PQ9L8YV");
-    expect(pagedQueryOf(view({ query: "2pq9l8yv", mode: "bareTag", tag: "#2PQ9L8YV" }))).toBe("#2PQ9L8YV");
-  });
-
-  it("이름 검색은 이름이 꼭 맞는 플레이어를 맨 앞에(다시 받아 순서가 바뀌어도 같다), 태그 검색은 그대로", () => {
-    const a = player({ tag: "#A", name: "콜트장인" });
-    const b = player({ tag: "#B", name: "콜트" });
-    expect(orderedPlayers(view({}), [a, b]).map((p) => p.tag)).toEqual(["#B", "#A"]);
-    expect(orderedPlayers(view({ mode: "tag", tag: "#B" }), [a, b]).map((p) => p.tag)).toEqual(["#A", "#B"]);
   });
 });
 

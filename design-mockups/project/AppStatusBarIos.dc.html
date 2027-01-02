@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>기기 상태 줄 — iOS</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- 기기가 그리는 자리다. 앱은 헤더의 바탕을 이 자리까지 올려 칠하고 내용은 두지 않는다. 높이는 견본 기기의 값이고 실제로는 기기가 알려 준다. -->
+<div style="background: var(--header-bg); color: var(--header-ink); font-family: var(--font-sans)" aria-hidden="true">
+  <div class="data-strong" style="display: grid; grid-template-columns: 1fr 126px 1fr; align-items: center; height: 62px">
+    <span style="text-align: center">9:41</span>
+    <span style="height: 37px; border-radius: var(--radius-pill); background: var(--header-field)"></span>
+    <span style="display: flex; align-items: center; justify-content: center; gap: var(--space-6)"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"></rect><rect x="5" y="5" width="3" height="7" rx="1"></rect><rect x="10" y="2" width="3" height="10" rx="1"></rect><rect x="15" y="0" width="3" height="12" rx="1"></rect></svg><svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 4.2a10 10 0 0 1 14 0"></path><path d="M4.6 7.3a5.6 5.6 0 0 1 7.8 0"></path><path d="M8.5 10.5h.01"></path></svg><svg width="27" height="13" viewBox="0 0 27 13" fill="none" stroke="currentColor" aria-hidden="true"><rect x=".5" y=".5" width="22" height="12" rx="3.5" opacity=".5"></rect><rect x="2.5" y="2.5" width="18" height="8" rx="2" fill="currentColor" stroke="none"></rect><path d="M25 4.5v4" stroke-width="2" stroke-linecap="round" opacity=".5"></path></svg></span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":402,"height":62}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

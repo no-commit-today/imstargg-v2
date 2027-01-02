@@ -1,4 +1,5 @@
-import { RECENTS_KEY, readRecents, type RecentEntry } from "@/web/recentSearchStorage";
+import type { RecentEntry } from "@/lib/recentEntry";
+import { RECENTS_KEY, readRecents } from "@/web/recentSearchStorage";
 
 /*
  * 최근 검색 저장소(localStorage)를 useSyncExternalStore 로 읽는 모듈 단위 구독. 같은 탭의 쓰기는 emit 으로, 다른 탭은 storage 이벤트로 알린다.

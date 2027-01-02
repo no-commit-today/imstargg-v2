@@ -19,3 +19,14 @@ export function formatCompactNumber(n: number): string {
 export function formatPercent(rate: number): string {
   return `${(rate * 100).toFixed(1)}%`;
 }
+
+/** 비율(0~1)을 정수 퍼센트로(0.604 → 60). 셀 수 없으면 null. 글자 · 도넛 · 이름표가 같은 반올림을 쓴다. */
+export function percentInt(rate: number | null): number | null {
+  return rate === null ? null : Math.round(rate * 100);
+}
+
+/** 비율(0~1)을 정수 퍼센트 글자로("60%"). 셀 수 없으면 '–'. */
+export function formatPercentInt(rate: number | null): string {
+  const pct = percentInt(rate);
+  return pct === null ? "–" : `${pct}%`;
+}

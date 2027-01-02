@@ -4,8 +4,12 @@ import {
   countedBattleResult,
   findPlayerInBattle,
   playerTrophyChange,
+  resultCountText,
   summarizeBattles,
+  summarizeModes,
+  summarizeRecentBattles,
 } from "@/domains/battle/summary";
+import type { BrawlerRole } from "@/domains/brawler/dto";
 
 function player(tag: string, trophyChange: number | null = null): BattlePlayer {
   return {
@@ -143,5 +147,144 @@ describe("playerTrophyChange", () => {
 
   it("전투에도 브롤러에도 변동이 없으면(경쟁전) null", () => {
     expect(playerTrophyChange(resultBattle("victory"), "#A")).toBeNull();
+  });
+});
+
+const ME = "#ME";
+
+/** 내가 그 브롤러로 한 전투. id 가 null 이면 등록되지 않은 브롤러다. */
+function withBrawler(b: Battle, id: number | null, role: BrawlerRole = "TANK"): Battle {
+  const me = player(ME);
+  const brawler = id === null ? null : { id, name: `브롤러${id}`, rarity: "RARE" as const, role, portraitImageUrl: null, pinImageUrl: null };
+  return { ...b, teams: [[{ ...me, brawler: { ...me.brawler, brawler } }], ...b.teams.slice(1)] };
+}
+
+function withMode(b: Battle, modeId: number): Battle {
+  return { ...b, event: { id: 1, modeId, modeColorKey: "heist", modeName: `모드${modeId}`, modeIconUrl: `m/${modeId}`, mapName: "맵" } };
+}
+
+const times = (count: number, b: Battle): Battle[] => Array.from({ length: count }, () => b);
+
+describe("summarizeRecentBattles", () => {
+  it("센 전투로 승패 · 승률 · 많이 쓴 브롤러 셋 · 역할 일곱의 전투 수를 만든다(무승부는 승률에서 뺀다)", () => {
+    const s = summarizeRecentBattles(
+      [
+        withBrawler(resultBattle("victory"), 1, "DAMAGE_DEALER"),
+        withBrawler(resultBattle("victory"), 1, "DAMAGE_DEALER"),
+        withBrawler(resultBattle("defeat"), 1, "DAMAGE_DEALER"),
+        withBrawler(resultBattle("victory"), 2, "SUPPORT"),
+        withBrawler(resultBattle("defeat"), 2, "SUPPORT"),
+        withBrawler(resultBattle("draw"), 3),
+        withBrawler(resultBattle("victory"), 4),
+        withBrawler(resultBattle(null), 5, "CONTROLLER"), // 결과가 없는 전투는 세지 않는다
+      ],
+      ME,
+    );
+    expect(s).toMatchObject({ counted: 7, victories: 4, draws: 1, defeats: 2, winRate: 4 / 6 });
+    expect(s?.topBrawlers.map((t) => [t.brawler.id, t.counted, t.victories, t.draws, t.defeats, t.winRate])).toEqual([
+      [1, 3, 2, 0, 1, 2 / 3],
+      [2, 2, 1, 0, 1, 0.5],
+      [3, 1, 0, 1, 0, null],
+    ]);
+    expect(s?.roles).toEqual([
+      { role: "TANK", counted: 2 },
+      { role: "DAMAGE_DEALER", counted: 3 },
+      { role: "ASSASSIN", counted: 0 },
+      { role: "MARKSMAN", counted: 0 },
+      { role: "ARTILLERY", counted: 0 },
+      { role: "CONTROLLER", counted: 0 },
+      { role: "SUPPORT", counted: 2 },
+    ]);
+  });
+
+  it("앞의 25판을 자른 뒤에 센다", () => {
+    const list = [...times(5, resultBattle(null)), ...times(25, resultBattle("victory"))];
+    expect(summarizeRecentBattles(list, ME)?.counted).toBe(20);
+  });
+
+  it("브롤러를 모르는 전투는 승패에는 들고 브롤러 · 역할에는 들지 않는다", () => {
+    const s = summarizeRecentBattles([withBrawler(resultBattle("victory"), null)], ME);
+    expect(s).toMatchObject({ counted: 1, victories: 1, topBrawlers: [] });
+    expect(s?.roles.map((r) => r.counted)).toEqual([0, 0, 0, 0, 0, 0, 0]);
+  });
+
+  it("전투 수가 같으면 먼저 나온 쪽이 앞이다", () => {
+    const list = [9, 2, 7, 2, 9, 7].map((id) => withBrawler(resultBattle("victory"), id));
+    expect(summarizeRecentBattles(list, ME)?.topBrawlers.map((t) => t.brawler.id)).toEqual([9, 2, 7]);
+  });
+
+  it("트로피 변동은 센 전투의 합이고, 듀얼은 브롤러마다의 합이 들며, 25판 뒤는 세지 않고, 걸린 판이 없으면 null", () => {
+    const trophyBattle = (result: Battle["result"], trophyChange: number | null): Battle => ({ ...resultBattle(result), trophyChange });
+    const duel: Battle = { ...resultBattle("victory"), mode: "DUELS", teams: [[player(ME, 8), player(ME, 8), player(ME, 6)], [player("#B", -4)]] };
+    const trophyChange = (battles: Battle[]) => summarizeRecentBattles(battles, ME)?.trophyChange;
+    expect(trophyChange([trophyBattle("victory", 8), trophyBattle("defeat", -6), trophyBattle("victory", null), trophyBattle(null, 100)])).toBe(2);
+    expect(trophyChange([duel, trophyBattle("defeat", -6)])).toBe(16);
+    expect(trophyChange([...times(25, trophyBattle("defeat", -1)), trophyBattle("victory", 100)])).toBe(-25);
+    expect(trophyChange([trophyBattle("victory", null)])).toBeNull();
+  });
+
+  it("트로피가 걸린 판의 합이 0 이면 null 이 아니라 0 이다", () => {
+    const list: Battle[] = [
+      { ...resultBattle("victory"), trophyChange: 8 },
+      { ...resultBattle("defeat"), trophyChange: -8 },
+    ];
+    expect(summarizeRecentBattles(list, ME)?.trophyChange).toBe(0);
+  });
+
+  it("센 전투가 없으면 null", () => {
+    expect(summarizeRecentBattles([], ME)).toBeNull();
+    expect(summarizeRecentBattles([resultBattle(null)], ME)).toBeNull();
+  });
+});
+
+describe("summarizeModes", () => {
+  it("이벤트 모드 번호로 묶어 많은 차례 다섯과 그 밖의 묶음을 만든다", () => {
+    const s = summarizeModes([
+      ...[5, 2, 2, 17, 20, 45, 46].map((modeId) => withMode(resultBattle("victory"), modeId)),
+      withMode(resultBattle("defeat"), 2),
+      withMode(resultBattle(null), 3), // 세지 않는다
+    ]);
+    expect(s?.modes[0]).toEqual({ key: "2", name: "모드2", colorKey: "heist", iconUrl: "m/2", counted: 3, victories: 2, draws: 0, defeats: 1, winRate: 2 / 3 });
+    expect(s?.modes.map((m) => m.key)).toEqual(["2", "5", "17", "20", "45"]);
+    expect(s?.rest).toEqual({ modes: 1, counted: 1 });
+  });
+
+  it("다섯 밖의 전투 수는 모드 수가 아니라 그 모드들의 전투를 더한 값이다", () => {
+    const list = [2, 5, 17, 20, 45, 46].flatMap((modeId) => times(2, withMode(resultBattle("victory"), modeId)));
+    expect(summarizeModes(list)?.rest).toEqual({ modes: 1, counted: 2 });
+  });
+
+  it("전투 수가 같으면 먼저 나온 쪽이 앞이다", () => {
+    const list = [9, 2, 0, 2, 9, 0].map((modeId) => withMode(resultBattle("victory"), modeId));
+    expect(summarizeModes(list)?.modes.map((m) => m.key)).toEqual(["9", "2", "0"]);
+  });
+
+  it("이벤트나 모드 번호가 없으면 전투 모드로 묶고 그 이름을 쓴다", () => {
+    const noMode: Battle = {
+      ...resultBattle("draw"),
+      event: { id: 1, modeId: null, modeColorKey: null, modeName: null, modeIconUrl: null, mapName: "맵" },
+    };
+    expect(summarizeModes([resultBattle("victory"), noMode])).toEqual({
+      modes: [{ key: "GEM_GRAB", name: "젬그랩", colorKey: null, iconUrl: null, counted: 2, victories: 1, draws: 1, defeats: 0, winRate: 1 }],
+      rest: null,
+    });
+  });
+
+  it("앞의 25판을 자른 뒤에 센다", () => {
+    const list = [...times(5, resultBattle(null)), ...times(25, resultBattle("victory"))];
+    expect(summarizeModes(list)?.modes.map((m) => m.counted)).toEqual([20]);
+  });
+
+  it("센 전투가 없으면 null", () => {
+    expect(summarizeModes([])).toBeNull();
+    expect(summarizeModes([resultBattle(null)])).toBeNull();
+  });
+});
+
+describe("resultCountText", () => {
+  it("무승부는 있을 때만 적는다", () => {
+    expect(resultCountText({ victories: 15, draws: 0, defeats: 10 })).toBe("15승 10패");
+    expect(resultCountText({ victories: 7, draws: 4, defeats: 10 })).toBe("7승 4무 10패");
+    expect(resultCountText({ victories: 0, draws: 1, defeats: 0 })).toBe("0승 1무 0패");
   });
 });

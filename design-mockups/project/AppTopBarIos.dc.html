@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>앱 위 한 줄 — iOS</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div>
+<!-- 상태 줄은 늘 남는다: 숨는 메뉴 줄이 이 뒤로 올라간다 -->
+<div style="position: relative; z-index: 21"><dc-import name="AppStatusBarIos" hint-size="100%,62px"></dc-import></div>
+<header class="isg-header" data-shape="mobile" data-hidden="{{hidden}}" style="font-family: var(--font-sans)">
+  <div class="isg-header__bar isg-header__mobile">
+    <sc-if value="{{showBack}}" hint-placeholder-val="{{false}}"><button class="isg-btn isg-btn--icon" type="button" aria-label="뒤로" style="color: var(--header-ink)"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button></sc-if>
+    <sc-if value="{{showLogo}}" hint-placeholder-val="{{true}}"><a class="isg-header__logo" href="{{go.home}}"><img src="/_blob/4246f4bc4c3245cc2a741a6886c26b32" alt="ImStarGG"></a></sc-if>
+    <nav class="isg-header__nav" aria-label="주 메뉴">
+    <a class="isg-header__nav-link" href="{{menu.brawlers}}" aria-current="{{cur.brawlers}}"><span class="isg-header__nav-label" data-label="브롤러">브롤러</span></a>
+    <a class="isg-header__nav-link" href="{{menu.events}}" aria-current="{{cur.events}}"><span class="isg-header__nav-label" data-label="이벤트">이벤트</span></a>
+    <a class="isg-header__nav-link" href="{{menu.ranking}}" aria-current="{{cur.ranking}}"><span class="isg-header__nav-label" data-label="랭킹">랭킹</span></a>
+    </nav>
+    <sc-if value="{{showSearch}}" hint-placeholder-val="{{true}}"><a class="isg-btn isg-btn--icon" href="{{go.search}}" aria-label="통합 검색"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></a></sc-if>
+  </div>
+</header>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"back":{"editor":"boolean","default":false},"current":{"editor":"enum","options":["brawlers","events","ranking","none"],"default":"none"},"detail":{"editor":"boolean","default":false},"home":{"editor":"boolean","default":false},"search":{"editor":"boolean","default":true},"hidden":{"editor":"boolean","default":false},"$preview":{"width":402,"height":110}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { ...this.screenVals(), ...this.appVals() };
+  }
+  // 앱: 같은 기기의 보드끼리 잇는 링크
+  appVals() {
+    const to = (name) => 'App' + name + 'Ios.dc.html';
+    return {
+      // back: 안쪽 화면. 기기에 뒤로 가기가 없어 그린다
+      showBack: this.props.back === true,
+      go: {
+        home: to('Home'), search: to('SearchRecent'), player: to('Player'), playerBrawlers: to('PlayerBrawlers'),
+        playerNotFound: to('PlayerNotFound'), club: to('Club'), meta: to('Meta'), brawler: to('Brawler'),
+        maps: to('Maps'), map: to('Map'), ranking: to('Ranking'), about: to('About')
+      }
+    };
+  }
+  screenVals() {
+    // current: 켜진 메뉴. 플레이어 · 문서 화면은 아무것도 켜지 않는다.
+    // detail: 상세 화면(브롤러 상세 · 이벤트 상세 · 클럽)이 켜는 부모 메뉴. 지금 쪽이 아니라 목록으로 가므로 aria-current="true" 다. 모양은 같다.
+    // home: 홈은 로고와 검색이 히어로에 있어 메뉴만 둔다(첫 글자의 시작선은 디자인 시스템 AppHeader 가 맞춘다). search: 검색 결과 화면은 검색 칸이 본문 첫 줄이라 아이콘을 뺀다.
+    // hidden: 아래로 읽는 동안 숨은 모양. 위로 올리면 바로 나온다(0.2초, 움직임 줄이기면 움직임 없이).
+    const current = this.props.current ?? 'none';
+    const home = this.props.home === true;
+    const page = (k) => (current === k ? (this.props.detail === true ? 'true' : 'page') : undefined);
+    const menu = (k, name) => (page(k) === 'page' ? '#top' : 'App' + name + 'Ios.dc.html');
+    return {
+      menu: { brawlers: menu('brawlers', 'Meta'), events: menu('events', 'Maps'), ranking: menu('ranking', 'Ranking') },
+      cur: { brawlers: page('brawlers'), events: page('events'), ranking: page('ranking') },
+      showLogo: !home, showSearch: !home && this.props.search !== false,
+      hidden: this.props.hidden === true ? 'true' : undefined
+    };
+  }
+}
+</script>
+</body>
+</html>

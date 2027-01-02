@@ -1,4 +1,4 @@
-<!-- @dsCard group="기초" height=1120 -->
+<!-- @dsCard group="기초" height=1600 -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -11,7 +11,8 @@
   .pv-label { margin: 0 0 var(--space-8); font-size: 12px; line-height: 16px; color: var(--ink-3); }
   .pv-room-long { min-height: 440px; }
   .pv-room-events { min-height: 300px; }
-  .pv-room-short { min-height: 160px; }
+  .pv-room-short { min-height: 180px; }
+  .pv-room-app { min-height: 440px; }
 </style>
 </head>
 <body>
@@ -66,6 +67,25 @@
         <ul class="isg-menu isg-float" role="listbox" id="patch-list" aria-label="패치">
           <li class="isg-menu__opt" role="option" aria-selected="true"><svg data-icon="check" class="isg-icon--sm"></svg>11월 11일 패치</li>
           <li class="isg-menu__opt" role="option" aria-selected="false"><svg data-icon="check" class="isg-icon--sm"></svg>11월 3일 패치</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="pv-room-app" data-platform="android">
+    <p class="pv-label">열림 · 앱(안드로이드) · 줄 48px, 긴 목록은 일곱 줄 반</p>
+    <div class="pv-row">
+      <div class="isg-select-wrap">
+        <button class="isg-select" type="button" aria-haspopup="listbox" aria-expanded="true" aria-controls="app-list"><span class="isg-sr">브롤러 </span><img class="isg-select__img" src="@pin/쉘리" alt=""><span class="isg-select__value">쉘리</span><svg data-icon="chevron-down"></svg></button>
+        <ul class="isg-menu isg-float" role="listbox" id="app-list" aria-label="브롤러" data-long>
+          <li class="isg-menu__opt" role="option" aria-selected="true"><svg data-icon="check" class="isg-icon--sm"></svg><img class="isg-menu__img" src="@pin/쉘리" alt="">쉘리</li>
+          <li class="isg-menu__opt" role="option" aria-selected="false"><svg data-icon="check" class="isg-icon--sm"></svg><img class="isg-menu__img" src="@pin/콜트" alt="">콜트</li>
+          <li class="isg-menu__opt" role="option" aria-selected="false"><svg data-icon="check" class="isg-icon--sm"></svg><img class="isg-menu__img" src="@pin/불" alt="">불</li>
+          <li class="isg-menu__opt" role="option" aria-selected="false"><svg data-icon="check" class="isg-icon--sm"></svg><img class="isg-menu__img" src="@pin/브록" alt="">브록</li>
+          <li class="isg-menu__opt" role="option" aria-selected="false"><svg data-icon="check" class="isg-icon--sm"></svg><img class="isg-menu__img" src="@pin/스파이크" alt="">스파이크</li>
+          <li class="isg-menu__opt" role="option" aria-selected="false"><svg data-icon="check" class="isg-icon--sm"></svg><img class="isg-menu__img" src="@pin/엘 프리모" alt="">엘 프리모</li>
+          <li class="isg-menu__opt" role="option" aria-selected="false"><svg data-icon="check" class="isg-icon--sm"></svg><img class="isg-menu__img" src="@pin/다이너마이크" alt="">다이너마이크</li>
+          <li class="isg-menu__opt" role="option" aria-selected="false"><svg data-icon="check" class="isg-icon--sm"></svg><img class="isg-menu__img" src="@pin/모티스" alt="">모티스</li>
+          <li class="isg-menu__opt" role="option" aria-selected="false"><svg data-icon="check" class="isg-icon--sm"></svg><img class="isg-menu__img" src="@pin/크로우" alt="">크로우</li>
         </ul>
       </div>
     </div>

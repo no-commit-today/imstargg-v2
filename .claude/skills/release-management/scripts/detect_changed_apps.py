@@ -32,7 +32,7 @@ import json
 import subprocess
 import sys
 
-from _config import DIRECT_PATH_MAP, LIBRARY_AFFECTS, LIBRARY_PATHS, repo_root
+from _config import DIRECT_PATH_MAP, LIBRARY_AFFECTS, LIBRARY_PATHS, WEB_TEST_SUFFIXES, repo_root
 
 
 def _git_diff_names(args: list[str]) -> list[str]:
@@ -63,22 +63,28 @@ def changed_files(base: str) -> tuple[list[str], bool]:
     return sorted(files), base_resolved
 
 
+def direct_apps(path: str) -> list[str] | None:
+    """처음 맞는 경로의 앱들. 빈 목록은 관리하지 않는 앱, None 은 적어 두지 않은 경로다."""
+    for prefix, apps in DIRECT_PATH_MAP:
+        if path.startswith(prefix):
+            if path.startswith("imstargg-frontend/") and path.endswith(WEB_TEST_SUFFIXES):
+                return [app for app in apps if app != "mobile"]
+            return apps
+    return None
+
+
 def map_to_apps(files: list[str]) -> dict:
     affected: set[str] = set()
     library_changes: list[str] = []
     ignored: list[str] = []
 
     for f in files:
-        matched_direct = False
-        for prefix, apps in DIRECT_PATH_MAP:
-            if f.startswith(prefix):
-                if apps:
-                    affected.update(apps)
-                else:
-                    ignored.append(f)
-                matched_direct = True
-                break
-        if matched_direct:
+        apps = direct_apps(f)
+        if apps is not None:
+            if apps:
+                affected.update(apps)
+            else:
+                ignored.append(f)
             continue
 
         # Library / shared backend module?

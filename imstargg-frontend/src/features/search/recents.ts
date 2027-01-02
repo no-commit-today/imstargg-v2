@@ -6,14 +6,8 @@ import { clubQueries } from "@/domains/club/queries";
 import { eventQueries } from "@/domains/event/queries";
 import { playerQueries } from "@/domains/player/queries";
 import { isNotFound } from "@/lib/http/errors";
-import {
-  addRecent,
-  clearRecents,
-  deleteRecent,
-  updateRecent,
-  type RecentEntry,
-  type RecentType,
-} from "@/web/recentSearchStorage";
+import type { RecentEntry, RecentType } from "@/lib/recentEntry";
+import { addRecent, clearRecents, deleteRecent, updateRecent } from "@/web/recentSearchStorage";
 import { recentOf, type RecentInput } from "./recentOf";
 import { emit, getServerSnapshot, getSnapshot, subscribe } from "./recentStore";
 

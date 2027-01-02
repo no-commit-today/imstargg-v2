@@ -18,7 +18,7 @@ export const metadata: Metadata = buildMetadata({
   path: "/terms",
 });
 
-const LAST_UPDATED = "2026년 6월 17일";
+const LAST_UPDATED = "2027년 1월 1일";
 const FAN_CONTENT_POLICY = "https://www.supercell.com/fan-content-policy";
 
 // 보드 TermsDesktop · TermsMobile 의 글자 단계. 744 에서 바뀌는 쌍은 DS 의 모양별 변수를 쓴다.
@@ -35,8 +35,9 @@ const SECTIONS: readonly { id: string; title: string; body: ReactNode }[] = [
     title: "서비스 소개",
     body: (
       <p className="isg-prose">
-        본 약관은 ImStarGG(이하 “사이트”)가 제공하는 브롤스타즈 통계 조회 서비스의 이용 조건과 절차, 이용자와 사이트의
-        권리·의무를 규정합니다. 이용자가 사이트를 이용함으로써 본 약관에 동의한 것으로 간주합니다.
+        본 약관은 ImStarGG(웹사이트와 모바일 앱을 함께 이르며, 이하 “사이트”)가 제공하는 브롤스타즈 통계 조회 서비스의
+        이용 조건과 절차, 이용자와 사이트의 권리·의무를 규정합니다. 이용자가 사이트를 이용함으로써 본 약관에 동의한 것으로
+        간주합니다.
       </p>
     ),
   },
@@ -68,7 +69,7 @@ const SECTIONS: readonly { id: string; title: string; body: ReactNode }[] = [
     body: (
       <p className="isg-prose">
         브롤스타즈(Brawl Stars) 및 관련 명칭, 로고, 캐릭터, 이미지 등 게임 관련 지식재산권은 모두 Supercell에
-        귀속됩니다. ImStarGG는 Supercell과 무관한 비공식 팬 사이트이며, Supercell의{" "}
+        귀속됩니다. ImStarGG는 Supercell과 무관한 비공식 팬 사이트 및 앱이며, Supercell의{" "}
         <a className={INLINK} href={FAN_CONTENT_POLICY} target="_blank" rel="noopener noreferrer">
           팬 콘텐츠 정책
         </a>

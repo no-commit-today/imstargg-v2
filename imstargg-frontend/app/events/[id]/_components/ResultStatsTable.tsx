@@ -14,11 +14,12 @@ import {
   TableRoleName,
   TierBadge,
   ToggleHeader,
-  type TableSort,
 } from "@/ds/components";
 import { METRIC_DESCRIPTION } from "@/domains/statistics/metricDescriptions";
+import type { ResultSortKey, ResultStatsRow } from "@/domains/statistics/resultRows";
+import type { TableSort } from "@/lib/sort";
 import { useRowMove } from "@/web/useRowMove";
-import { toResultRowView, type ResultSortKey, type ResultStatRow } from "../_lib/resultRows";
+import { toResultRowView } from "../_lib/resultRows";
 import { STATS_TITLE_ID } from "./StatsParts";
 
 /** 744 미만에서 보이는 열: 브롤러 · 티어 · 승률 · 픽률 · 펼침. */
@@ -26,7 +27,7 @@ const MOBILE_COLUMNS = 5;
 
 export interface ResultStatsTableProps {
   /** 정렬한 행. 순위는 이 순서다. */
-  rows: readonly ResultStatRow[];
+  rows: readonly ResultStatsRow[];
   sort: TableSort<ResultSortKey>;
   onSort: (next: TableSort<ResultSortKey>) => void;
   /** 조건을 바꾸는 중(앞 표를 보이는 동안). */

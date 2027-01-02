@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>연결 없음 — 안드로이드</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/imstargg/tokens.css">
+<link rel="stylesheet" href="ds/imstargg/components/bundle.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+/* 쪽 전체 상태는 디자인 시스템 StateView(isg-state--page)다. 조절에 따라 한 가지만 보인다 */
+[data-kind="player"] .l-k-club, [data-kind="club"] .l-k-player { display: none; }
+[data-state="ready"] .l-s:not(.l-s-ready), [data-state="running"] .l-s:not(.l-s-running),
+[data-state="failed"] .l-s:not(.l-s-failed), [data-state="missing"] .l-s:not(.l-s-missing) { display: none; }
+[data-guide="closed"] .l-guide { display: none; }
+</style>
+</helmet>
+<div class="l-page l-screen" data-platform="android" data-theme="{{theme}}" data-board="mobile">
+  <div class="l-top"><dc-import name="AppTopBar" current="none" hint-size="100%,88px"></dc-import></div>
+  <main class="l-main-mobile " style="flex: 1; padding-top: var(--space-16); padding-bottom: var(--space-32)">
+    <div class="isg-state isg-state--page" data-type="error" data-shape="mobile">
+      <span class="isg-state__art"><img class="" src="/_blob/31dc634303430e75dd6b4ebf310c86f4" alt="" width="128" height="128"></span>
+      <h1 class="isg-state__title">인터넷에 연결되지 않았어요</h1>
+      <div class="isg-state__actions"><button class="isg-btn isg-btn--primary" type="button"><svg class="isg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>다시 시도</button></div>
+    </div>
+  </main>
+  <div class="l-gesture"><dc-import name="AppGestureBar" hint-size="100%,24px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":412,"height":915}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { ...this.screenVals(), ...this.appVals() };
+  }
+  // 앱: 같은 기기의 보드끼리 잇는 링크
+  appVals() {
+    const to = (name) => 'App' + name + '.dc.html';
+    return {
+      go: {
+        home: to('Home'), search: to('SearchRecent'), player: to('Player'), playerBrawlers: to('PlayerBrawlers'),
+        playerNotFound: to('PlayerNotFound'), club: to('Club'), meta: to('Meta'), brawler: to('Brawler'),
+        maps: to('Maps'), map: to('Map'), ranking: to('Ranking'), about: to('About')
+      }
+    };
+  }
+  screenVals() {
+    return { theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

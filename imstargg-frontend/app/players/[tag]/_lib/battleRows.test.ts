@@ -181,6 +181,11 @@ describe("toBattleRow — 결과형", () => {
     expect(toBattleRow(battle({ type }), ME).typeTag).toBe(tag);
   });
 
+  it("이벤트의 모드 이름과 전투 모드의 이름이 다르면 이벤트의 것을 쓴다", () => {
+    const event = { id: 15000050, modeId: 5, modeColorKey: "brawl-ball", modeName: "5대5 브롤볼", modeIconUrl: "mode/5", mapName: "넓은 경기장" } as const;
+    expect(toBattleRow(battle({ event, mode: "BRAWL_BALL" }), ME).mode.name).toBe("5대5 브롤볼");
+  });
+
   it("이벤트가 없으면 전투 모드 이름 · 색 키 없음 · 맵 이름 없음", () => {
     const r = toBattleRow(battle({ event: null, mode: "BRAWL_BALL" }), ME);
     expect(r.mode).toEqual({ name: "브롤볼", key: null, iconUrl: null });
@@ -196,7 +201,6 @@ describe("toBattleRow — 전투 수치", () => {
     if (panel?.type !== "versus") throw new Error("versus");
     return panel;
   };
-  const ratios = (teams: BattlePlayer[][]) => versusPanel(teams).teams.map((t) => t.players.map((x) => x.stats?.damageRatio));
 
   it("내 수치는 내 태그로 찾은 팀원의 값이고, 낭독 글은 원래 값이다", () => {
     expect(toBattleRow(battle({ teams: [[other("#AAA", [1, 1, 100]), me([6, 2, 58340])], [other("#CCC", [9, 9, 900])]] }), ME).stats).toEqual({
@@ -229,14 +233,6 @@ describe("toBattleRow — 전투 수치", () => {
     const teams = [[me([2, 1, 300])], [other("#CCC", [1, 2, 200])]];
     expect(toBattleRow(battle({ teams, ...over }), ME).stats?.kills).toBe(2);
     expect(versusPanel(teams, over).hasStats).toBe(true);
-  });
-
-  it("막대 비율은 두 팀을 합친 최댓값이 기준이다", () => {
-    expect(ratios([[me([1, 1, 50000]), other("#AAA", [1, 1, 25000])], [other("#CCC", [1, 1, 100000])]])).toEqual([[0.5, 0.25], [1]]);
-  });
-
-  it("두 팀의 피해량이 모두 0 이면 비율이 없다", () => {
-    expect(ratios([[me([1, 0, 0])], [other("#CCC", [0, 1, 0])]])).toEqual([[null], [null]]);
   });
 
   it("아무에게도 값이 없으면 hasStats 가 거짓이고, 일부에게만 있으면 참이며 빈 팀원은 null 이다", () => {

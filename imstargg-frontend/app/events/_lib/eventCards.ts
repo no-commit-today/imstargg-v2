@@ -1,5 +1,6 @@
 import type { BattleEvent, RotationEvent } from "@/domains/event/model";
 import type { EventModeKey } from "@/domains/event/modeKey";
+import { soonestEvents } from "@/domains/event/rotation";
 import { routes } from "@/lib/routes";
 import { remainingLabel } from "@/lib/time";
 
@@ -39,10 +40,7 @@ export function toEventCard(event: BattleEvent, remaining: string | null = null)
  * 다만 서버가 그릴 때(`renderedAt`) 이미 끝난 것은 맨 뒤로 보낸다. 브라우저 시각(`now`)으로 나누지 않는다: 보는 동안 카드가 자리를 옮기지 않게.
  */
 export function rotationCards(rotation: readonly RotationEvent[], { now, renderedAt }: { now: number; renderedAt: number }): EventCardView[] {
-  const ended = (r: RotationEvent) => Number(Date.parse(r.endTime) <= renderedAt);
-  return [...rotation]
-    .sort((a, b) => ended(a) - ended(b) || Date.parse(a.endTime) - Date.parse(b.endTime))
-    .map((r) => toEventCard(r.event, remainingLabel(r.endTime, now)));
+  return soonestEvents(rotation, renderedAt).map((r) => toEventCard(r.event, remainingLabel(r.endTime, now)));
 }
 
 /**

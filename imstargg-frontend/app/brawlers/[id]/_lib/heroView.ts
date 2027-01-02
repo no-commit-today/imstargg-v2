@@ -1,5 +1,6 @@
 import { rarityLabel, roleLabel } from "@/domains/brawler/labels";
 import type { Brawler } from "@/domains/brawler/model";
+import { findBrawlerRow } from "@/domains/statistics/brawlerRows";
 import type { BrawlerResultStats } from "@/domains/statistics/model";
 import type { StatsTier } from "@/domains/statistics/tier";
 import { formatNumber, formatPercent } from "@/lib/format";
@@ -25,16 +26,16 @@ export interface HeroMetrics {
  * 머리는 '데이터가 부족해요' 다(데이터 공백 문서 `docs/superpowers/specs/2026-12-07-frontend-redesign-data-gaps.md` 2절).
  */
 export function heroMetrics(stats: BrawlerResultStats, brawlerId: number): HeroMetrics | null {
-  const item = stats.items.find((i) => i.brawler?.id === brawlerId);
-  if (!item || item.tier === null) return null;
+  const row = findBrawlerRow(stats.items, brawlerId);
+  if (row === null) return null;
   return {
-    tier: item.tier,
-    tierScore: formatNumber(item.tierScore),
-    winRate: formatPercent(item.winRate),
-    pickRate: formatPercent(item.pickRate),
-    starPlayerRate: formatPercent(item.starPlayerRate),
-    battles: formatNumber(item.battleCount),
-    banRate: item.banRate === null ? null : formatPercent(item.banRate),
+    tier: row.tier,
+    tierScore: formatNumber(row.tierScore),
+    winRate: formatPercent(row.winRate),
+    pickRate: formatPercent(row.pickRate),
+    starPlayerRate: formatPercent(row.starPlayerRate),
+    battles: formatNumber(row.battleCount),
+    banRate: row.banRate === null ? null : formatPercent(row.banRate),
   };
 }
 

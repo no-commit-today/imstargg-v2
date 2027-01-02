@@ -1,6 +1,6 @@
 import { env } from "@/lib/env";
+import { rethrowIfNextError } from "@/lib/http/rethrow";
 import { NetworkError, ServerError, toApiError } from "./errors";
-import { rethrowIfNextError } from "./rethrow";
 
 export type FetchOpts = {
   method?: "GET" | "POST";
@@ -18,7 +18,15 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function attempt<T>(path: string, init: RequestInit): Promise<T> {
+/** 시도 하나의 신호: 부른 쪽의 취소에 상한 시간을 더한다. 상한을 정하지 않은 웹은 받은 신호 그대로다. */
+function attemptSignal(signal: AbortSignal | undefined): AbortSignal | undefined {
+  if (!env.REQUEST_TIMEOUT_MS) return signal;
+  const timeout = AbortSignal.timeout(env.REQUEST_TIMEOUT_MS);
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
+async function attempt<T>(path: string, request: RequestInit): Promise<T> {
+  const init = { ...request, signal: attemptSignal(request.signal ?? undefined) };
   let res: Response;
   try {
     res = await fetch(`${env.NEXT_PUBLIC_API_BASE_URL}${path}`, init);
@@ -28,7 +36,16 @@ async function attempt<T>(path: string, init: RequestInit): Promise<T> {
   }
   if (!res.ok) throw await toApiError(res, path);
   if (res.status === 204) return undefined as T;
-  return (await res.json()) as T;
+  let body: string;
+  try {
+    body = await res.text();
+  } catch (e) {
+    // 본문을 받는 중에 끊겼다(상한 시간 · 취소 · 연결 끊김).
+    rethrowIfNextError(e);
+    throw new NetworkError(path, e);
+  }
+  // JSON 이 아니거나 빈 본문이면 SyntaxError 그대로 던진다.
+  return JSON.parse(body) as T;
 }
 
 export async function apiFetch<T>(path: string, opts: FetchOpts = {}): Promise<T> {
@@ -45,6 +62,8 @@ export async function apiFetch<T>(path: string, opts: FetchOpts = {}): Promise<T
     next: opts.next,
   };
   const retry = Math.min(
+    // 서버에서만 다시 시도한다. React Native 에는 window 가 있어 모바일 앱은 브라우저처럼 0 이다.
+    // eslint-disable-next-line no-restricted-globals
     opts.retry ?? (method === "GET" && typeof window === "undefined" ? RETRY_DELAYS_MS.length : 0),
     RETRY_DELAYS_MS.length,
   );

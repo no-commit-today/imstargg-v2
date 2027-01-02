@@ -17,11 +17,10 @@ import { rankedRankLabel } from "@/domains/enums/rankedRank";
 import type { BattleEvent } from "@/domains/event/model";
 import type { Player } from "@/domains/player/model";
 import { formatNumber, formatPercent } from "@/lib/format";
-import { hasFinalConsonant } from "@/lib/korean";
+import type { RecentEntry, RecentType } from "@/lib/recentEntry";
 import { routes } from "@/lib/routes";
 import { isTagQuery, normalizeTag } from "@/lib/tag";
-import type { RecentEntry, RecentType } from "@/web/recentSearchStorage";
-import { SEARCH_GROUP_LABEL, searchGroupFailedText, type SearchGroupKey } from "./groupText";
+import { SEARCH_GROUP_LABEL, searchGroupEmptyText, searchGroupFailedText, type SearchGroupKey } from "./groupText";
 import { recentOf, type RecentInput } from "./recentOf";
 import type { BrawlerSearchRow, GroupState, SearchView } from "./runSearch";
 
@@ -38,11 +37,6 @@ export interface SearchPanelModel {
   label: string;
   /** 고른 줄이 없을 때의 알림. 없으면 "검색 결과 N개", 빈 글자면 알리지 않는다. */
   summary?: string;
-}
-
-/** 받침이 있으면 '이', 없으면 '가'(숫자는 읽는 소리, 그 밖의 글자는 '가'). */
-function particleIGa(word: string): "이" | "가" {
-  return hasFinalConsonant(word) ? "이" : "가";
 }
 
 const trophies = (n: number) => (
@@ -175,7 +169,7 @@ function group<T>(
       label: SEARCH_GROUP_LABEL[key],
       count: opts.count?.(state.items, state.hasMore),
       items: rows,
-      empty: `'${opts.query}'${particleIGa(opts.query)} 들어간 ${SEARCH_GROUP_LABEL[key]}${particleIGa(SEARCH_GROUP_LABEL[key])} 없어요`,
+      empty: searchGroupEmptyText(key, opts.query),
     },
     rows,
   };

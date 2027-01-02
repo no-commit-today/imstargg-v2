@@ -2,27 +2,27 @@
 
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Button, StateView, type TableSort } from "@/ds/components";
+import { Button, StateView } from "@/ds/components";
 import type { BrawlerResultStats } from "@/domains/statistics/model";
 import type { StatsPatch } from "@/domains/statistics/patch";
 import { isDefaultStatsFilter, sameStatsFilter, statsQueries, toStatsFilter, type StatsFilter } from "@/domains/statistics/queries";
 import { DEFAULT_TIER_RANGE } from "@/domains/statistics/ranges";
-import { StatsFilterBar } from "@/features/stats-filter/StatsFilterBar";
-import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
-import { formatNumber } from "@/lib/format";
-import { AdUnit } from "@/web/ads/AdUnit";
-import { AD_SLOTS } from "@/web/ads/slots";
-import { hasBanRate } from "@/domains/statistics/banRate";
 import {
   DEFAULT_RESULT_SORT,
   highestDiffRows,
   joinResultRows,
   sortResultRows,
-  toResultRowView,
   visibleResultSort,
-  type ResultRowView,
   type ResultSortKey,
-} from "../_lib/resultRows";
+} from "@/domains/statistics/resultRows";
+import { StatsFilterBar } from "@/features/stats-filter/StatsFilterBar";
+import { useStatsFilter } from "@/features/stats-filter/useStatsFilter";
+import { formatNumber } from "@/lib/format";
+import type { TableSort } from "@/lib/sort";
+import { AdUnit } from "@/web/ads/AdUnit";
+import { AD_SLOTS } from "@/web/ads/slots";
+import { hasBanRate } from "@/domains/statistics/banRate";
+import { toResultRowView, type ResultRowView } from "../_lib/resultRows";
 import { MapHero, type MapHeroEvent, type MapHeroMeta } from "./MapHero";
 import { ResultStatsTable } from "./ResultStatsTable";
 import { LoadingRows, StateCard, StatsTitle } from "./StatsParts";

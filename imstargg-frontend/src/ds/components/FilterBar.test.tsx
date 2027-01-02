@@ -2,7 +2,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { SortOrder } from "./DataTable";
+import type { SortOrder } from "@/lib/sort";
 import { FilterBar, FilterSort, Filters } from "./FilterBar";
 
 /** jsdom 은 배치를 하지 않아 크기가 0 이다. 줄의 스크롤 값을 직접 정한다. */

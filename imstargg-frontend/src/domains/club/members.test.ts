@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { clubStats, sortMembers, trophyDistribution } from "@/domains/club/members";
+import {
+  clubStats,
+  DEFAULT_MEMBER_SORT,
+  requiredTrophiesIndex,
+  sortMembers,
+  trophyDistribution,
+} from "@/domains/club/members";
 import type { ClubMember } from "@/domains/club/model";
 
 const m = (overrides: Partial<ClubMember> = {}): ClubMember => ({
@@ -14,33 +20,46 @@ const m = (overrides: Partial<ClubMember> = {}): ClubMember => ({
 });
 
 describe("sortMembers", () => {
-  it("orders by role rank PRESIDENT > VICE_PRESIDENT > SENIOR > MEMBER > UNKNOWN", () => {
-    const input = [
+  const ms = [
+    m({ tag: "#A", role: "MEMBER", trophies: 300 }),
+    m({ tag: "#B", role: "PRESIDENT", trophies: 100 }),
+    m({ tag: "#C", role: "SENIOR", trophies: 500 }),
+    m({ tag: "#D", role: "UNKNOWN", trophies: 200 }),
+    m({ tag: "#E", role: "MEMBER", trophies: 400 }),
+  ];
+  const tags = (list: ClubMember[]) => list.map((x) => x.tag);
+
+  it("기본은 트로피 높은 순(보드 '트로피 ▾')", () => {
+    expect(DEFAULT_MEMBER_SORT).toEqual({ key: "trophies", order: "descending" });
+    expect(tags(sortMembers(ms, DEFAULT_MEMBER_SORT))).toEqual(["#C", "#E", "#A", "#D", "#B"]);
+  });
+
+  it("역할 내림차순은 회장 → 부회장 → 시니어 → 멤버 → 모름, 같으면 트로피 높은 순", () => {
+    const everyRole = [
       m({ tag: "#1", role: "MEMBER" }),
       m({ tag: "#2", role: "PRESIDENT" }),
       m({ tag: "#3", role: "UNKNOWN" }),
       m({ tag: "#4", role: "SENIOR" }),
       m({ tag: "#5", role: "VICE_PRESIDENT" }),
     ];
-    expect(sortMembers(input).map((x) => x.tag)).toEqual([
-      "#2", "#5", "#4", "#1", "#3",
-    ]);
+    expect(tags(sortMembers(everyRole, { key: "role", order: "descending" }))).toEqual(["#2", "#5", "#4", "#1", "#3"]);
+    expect(tags(sortMembers(ms, { key: "role", order: "descending" }))).toEqual(["#B", "#C", "#E", "#A", "#D"]);
   });
 
-  it("breaks ties by trophies descending", () => {
-    const input = [
-      m({ tag: "#a", role: "MEMBER", trophies: 100 }),
-      m({ tag: "#b", role: "MEMBER", trophies: 300 }),
-      m({ tag: "#c", role: "MEMBER", trophies: 200 }),
-    ];
-    expect(sortMembers(input).map((x) => x.tag)).toEqual(["#b", "#c", "#a"]);
+  it("오름차순은 내림차순의 차례를 뒤집는다", () => {
+    expect(tags(sortMembers(ms, { key: "trophies", order: "ascending" }))).toEqual(["#B", "#D", "#A", "#E", "#C"]);
+    expect(tags(sortMembers(ms, { key: "role", order: "ascending" }))).toEqual(["#D", "#A", "#E", "#C", "#B"]);
   });
 
-  it("does not mutate the input array", () => {
-    const input = [m({ tag: "#a", role: "MEMBER" }), m({ tag: "#b", role: "PRESIDENT" })];
-    const original = input.map((x) => x.tag);
-    sortMembers(input);
-    expect(input.map((x) => x.tag)).toEqual(original);
+  it("트로피가 같으면 내림차순은 받은 차례, 오름차순은 그 반대다", () => {
+    const tied = [m({ tag: "#1" }), m({ tag: "#2" }), m({ tag: "#3" })];
+    expect(tags(sortMembers(tied, { key: "trophies", order: "descending" }))).toEqual(["#1", "#2", "#3"]);
+    expect(tags(sortMembers(tied, { key: "trophies", order: "ascending" }))).toEqual(["#3", "#2", "#1"]);
+  });
+
+  it("받은 배열을 바꾸지 않는다", () => {
+    sortMembers(ms, { key: "role", order: "ascending" });
+    expect(tags(ms)).toEqual(["#A", "#B", "#C", "#D", "#E"]);
   });
 });
 
@@ -72,6 +91,47 @@ describe("trophyDistribution", () => {
     expect(counts["4–6만"]).toBe(1);
     expect(counts["18–20만"]).toBe(1);
     expect(counts["20만+"]).toBe(2);
+  });
+
+  const counted = (members: ClubMember[]) => trophyDistribution(members).map((b) => [b.label, b.count]);
+
+  it("바깥 0명 구간은 뺀다", () => {
+    expect(counted([m({ trophies: 60500 }), m({ trophies: 45000 }), m({ trophies: 30000 })])).toEqual([
+      ["6–8만", 1],
+      ["4–6만", 1],
+      ["2–4만", 1],
+    ]);
+  });
+
+  it("사이의 0명 구간은 남긴다(축이 끊기지 않게)", () => {
+    expect(counted([m({ trophies: 45000 }), m({ trophies: 5000 })])).toEqual([
+      ["4–6만", 1],
+      ["2–4만", 0],
+      ["2만 미만", 1],
+    ]);
+  });
+
+  it("한 구간에만 멤버가 있으면 그 구간 하나다", () => {
+    expect(counted([m({ trophies: 41000 }), m({ trophies: 59000 })])).toEqual([["4–6만", 2]]);
+  });
+});
+
+describe("requiredTrophiesIndex", () => {
+  /** 6–8만 · 4–6만 · 2–4만. */
+  const buckets = trophyDistribution([m({ trophies: 60500 }), m({ trophies: 45000 }), m({ trophies: 30000 })]);
+
+  it("필요 트로피가 0 이면 null", () => {
+    expect(requiredTrophiesIndex(buckets, 0)).toBeNull();
+  });
+
+  it("필요 트로피 이상인 구간들 바로 아래다. 경계 사이 값이면 그 값을 품은 구간의 위다", () => {
+    expect(requiredTrophiesIndex(buckets, 40000)).toBe(2);
+    expect(requiredTrophiesIndex(buckets, 50000)).toBe(1);
+  });
+
+  it("가장 높은 구간보다 높으면 맨 위, 가장 낮은 구간보다 낮으면 맨 아래(구간 수)", () => {
+    expect(requiredTrophiesIndex(buckets, 100000)).toBe(0);
+    expect(requiredTrophiesIndex(buckets, 10000)).toBe(3);
   });
 });
 

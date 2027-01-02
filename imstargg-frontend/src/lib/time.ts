@@ -2,7 +2,7 @@ export function formatRelativeTime(iso: string, nowMs: number = Date.now()): str
   const ts = new Date(iso).getTime();
   const diff = Math.max(0, nowMs - ts);
   const sec = Math.floor(diff / 1000);
-  if (sec < 30) return "방금 전";
+  if (sec < 60) return "방금 전";
   const min = Math.floor(sec / 60);
   if (min < 60) return `${min}분 전`;
   const hr = Math.floor(min / 60);

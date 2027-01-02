@@ -3,6 +3,7 @@ import { builtinModules } from "node:module";
 import path from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
+import { SHARED_FEATURE_FILES } from "../eslint/boundaries.mjs";
 
 /**
  * 층·도메인 경계 검사 (설계 `docs/superpowers/specs/2026-12-08-frontend-redesign-implementation-design.md` 4절). TypeScript Compiler API 로 import · `export … from` ·
@@ -67,6 +68,7 @@ export type Report = {
   sharedHtml: string[];
   domainFiles: string[];
   libNext: string[];
+  sharedFeatures: string[];
 };
 
 const posix = (p: string) => p.split(path.sep).join("/");
@@ -311,7 +313,34 @@ function findCycles(files: Map<string, FileInfo>): string[] {
   return out;
 }
 
-export function analyze(root: string, roots: string[]): Report {
+const SHARED_FEATURE_FIX = "고칠 곳: eslint/boundaries.mjs 의 SHARED_FEATURE_FILES";
+
+/** 모바일 앱이 함께 읽는 src/features 파일(`shared`)은 lib · domains 와 서로만 부른다. 외부 패키지는 없고, 타입만이어도 같다. .tsx 도 두지 않는다. */
+function sharedFeatureViolations(files: Map<string, FileInfo>, shared: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const rel of shared) {
+    const f = files.get(rel);
+    if (!f) {
+      out.push(`${rel} → (파일): 파일이 없다. ${SHARED_FEATURE_FIX}`);
+      continue;
+    }
+    // src/lib 와 같다: JSX 는 react 를 import 하지 않아도 react 를 쓰므로 확장자로 막는다.
+    if (rel.endsWith(".tsx")) out.push(`${rel} → (파일): 모바일 앱이 함께 읽는 파일에 .tsx 를 두지 않는다. ${SHARED_FEATURE_FIX}`);
+    for (const imp of f.imports) {
+      if (imp.external) {
+        out.push(`${rel} → ${imp.spec}: 모바일 앱이 함께 읽는 파일은 외부 패키지를 쓰지 않는다. ${SHARED_FEATURE_FIX}`);
+        continue;
+      }
+      if (!imp.target) continue; // 찾지 못한 파일은 층 규칙이 짚는다
+      const { layer } = placeOf(imp.target);
+      if (layer !== "lib" && layer !== "domains" && !shared.includes(imp.target))
+        out.push(`${rel} → ${imp.target}: 모바일 앱이 함께 읽는 파일은 lib · domains 와 서로만 import 한다. ${SHARED_FEATURE_FIX}`);
+    }
+  }
+  return out;
+}
+
+export function analyze(root: string, roots: string[], shared: readonly string[] = []): Report {
   const host = ts.sys;
   const files = new Map<string, FileInfo>();
   for (const r of roots) {
@@ -325,7 +354,7 @@ export function analyze(root: string, roots: string[]): Report {
     }
   }
 
-  const rep: Report = { layer: [], domain: [], cycles: [], useClient: [], searchParams: [], sharedHtml: [], domainFiles: [], libNext: [] };
+  const rep: Report = { layer: [], domain: [], cycles: [], useClient: [], searchParams: [], sharedHtml: [], domainFiles: [], libNext: [], sharedFeatures: [] };
   for (const f of [...files.values()].sort((a, b) => a.rel.localeCompare(b.rel))) {
     const from = placeOf(f.rel);
     for (const imp of f.imports) {
@@ -361,19 +390,30 @@ export function analyze(root: string, roots: string[]): Report {
       rep.sharedHtml.push(`${f.rel} → searchParams: 같은 HTML 을 내보내는 주소는 searchParams 를 읽지 않는다`);
     if (from.layer === "domains" && f.rel.endsWith(".tsx"))
       rep.domainFiles.push(`${f.rel} → (파일): src/domains 에 .tsx 를 두지 않는다`);
+    // JSX 는 react 를 import 하지 않아도 react 를 쓰므로 확장자로 막는다.
+    if (from.layer === "lib" && f.rel.endsWith(".tsx"))
+      rep.layer.push(`${f.rel} → (파일): src/lib 에 .tsx 를 두지 않는다`);
     if (from.layer === "unknown")
       rep.layer.push(`${f.rel} → (파일): src 아래 층(lib · web · ds · domains · features · shell)이 아닌 자리`);
   }
   rep.cycles = findCycles(files);
+  rep.sharedFeatures = sharedFeatureViolations(files, shared);
   return rep;
 }
 
 const REPO_ROOT = path.resolve(__dirname, "..");
 const FIXTURE_ROOT = path.resolve(__dirname, "architecture.fixtures");
-const real = analyze(REPO_ROOT, SCOPED_ROOTS);
+const RELEASE_CONFIG = path.resolve(REPO_ROOT, "../.claude/skills/release-management/scripts/_config.py");
+const real = analyze(REPO_ROOT, SCOPED_ROOTS, SHARED_FEATURE_FILES);
 
 describe("검사기 자체 (tests/architecture.fixtures)", () => {
-  const r = analyze(FIXTURE_ROOT, ["src", "app"]);
+  const r = analyze(FIXTURE_ROOT, ["src", "app"], [
+    "src/features/shared/good.ts",
+    "src/features/shared/goodToo.ts",
+    "src/features/shared/bad.ts",
+    "src/features/shared/Jsx.tsx",
+    "src/features/shared/gone.ts",
+  ]);
   const has = (list: string[], needle: string) => list.some((v) => v.includes(needle));
   const all = [...r.layer, ...r.domain, ...r.useClient, ...r.libNext, ...r.domainFiles, ...r.searchParams, ...r.sharedHtml, ...r.cycles];
   const about = (file: string) => all.filter((v) => v.startsWith(file));
@@ -417,6 +457,21 @@ describe("검사기 자체 (tests/architecture.fixtures)", () => {
     expect(has(r.layer, "src/features/y/Radix.tsx → radix-ui")).toBe(true);
   });
 
+  it("모바일 앱이 함께 읽는 파일: web · 목록 밖의 파일 · 외부 패키지는 타입만이어도 막고, .tsx 와 없는 파일도 짚는다", () => {
+    expect(r.sharedFeatures.map((v) => v.split(":")[0])).toEqual([
+      "src/features/shared/bad.ts → src/web/store.ts",
+      "src/features/shared/bad.ts → src/features/shared/notListed.ts",
+      "src/features/shared/bad.ts → react",
+      "src/features/shared/Jsx.tsx → (파일)",
+      "src/features/shared/gone.ts → (파일)",
+    ]);
+    expect(r.sharedFeatures.filter((v) => !v.endsWith("eslint/boundaries.mjs 의 SHARED_FEATURE_FILES"))).toEqual([]);
+  });
+
+  it("lib 의 .tsx 는 react 를 import 하지 않아도 막는다", () => {
+    expect(has(r.layer, "src/lib/Jsx.tsx → (파일)")).toBe(true);
+  });
+
   it("app: 다른 최상위 경로의 _components 는 막고 같은 경로(하위 포함)는 허용한다", () => {
     expect(has(r.layer, "app/brawlers/Cross.tsx → app/rankings/_components/R.tsx")).toBe(true);
     expect(about("app/brawlers/[id]/Own.tsx")).toEqual([]);
@@ -454,4 +509,13 @@ describe("경계 규칙 (src · app 전체)", () => {
     expect(real.domainFiles).toEqual([]));
   it("src/lib 의 next import 는 src/lib/http/rethrow.ts 의 next/navigation 만", () =>
     expect(real.libNext).toEqual([]));
+  it("모바일 앱이 함께 읽는 src/features 파일(SHARED_FEATURE_FILES)은 lib · domains 와 서로만 import 한다", () =>
+    expect(real.sharedFeatures).toEqual([]));
+  it("릴리즈 도구의 src/features 목록은 SHARED_FEATURE_FILES 와 같다", () => {
+    const lines = readFileSync(RELEASE_CONFIG, "utf8").matchAll(/^\s*\("imstargg-frontend\/(src\/features\/[^"]*)"/gm);
+    expect(
+      [...lines].map(([, file]) => file).sort(),
+      `${SHARED_FEATURE_FIX} 와 .claude/skills/release-management/scripts/_config.py 의 DIRECT_PATH_MAP`,
+    ).toEqual([...SHARED_FEATURE_FILES].sort());
+  });
 });

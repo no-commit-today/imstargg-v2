@@ -22,18 +22,19 @@ This file provides guidance to coding agents working with code in this repositor
 imstargg-v2/
 ├── imstargg-backend/           # Spring Boot + Kotlin 백엔드
 │   └── core/
-│       ├── core-api            # 사용자용 REST API (프론트엔드: imstargg-frontend)
+│       ├── core-api            # 사용자용 REST API (프론트엔드: imstargg-frontend, imstargg-mobile)
 │       ├── core-admin          # 관리자용 REST API (프론트엔드: imstargg-admin-frontend)
 │       ├── core-worker         # 백그라운드 워커 (배틀/플레이어 동기화 등)
 │       └── core-batch          # 배치 작업 (스케줄링/집계 등)
 ├── imstargg-frontend/          # Next.js + TypeScript — core-api 클라이언트
+├── imstargg-mobile/            # Expo(React Native) + TypeScript — core-api 클라이언트(모바일 앱). 웹의 src/lib · src/domains 를 함께 쓴다
 ├── imstargg-admin-frontend/    # Next.js + TypeScript — core-admin 클라이언트
 └── imstargg-tools/            # 에이전트용 도구 모음
 ```
 
 **API 변경 시 동기화**: 백엔드 API 스펙(요청/응답 DTO, 경로, 상태코드 등)이 변경되면 대응되는 프론트엔드에 반드시 반영
 
-- `core-api` 변경 → `imstargg-frontend`
+- `core-api` 변경 → `imstargg-frontend`, `imstargg-mobile`
 - `core-admin` 변경 → `imstargg-admin-frontend`
 
 ## GitHub 이슈
@@ -53,7 +54,7 @@ imstargg-v2/
 
 | 브랜치 | 역할 | 갱신 방식 |
 |---|---|---|
-| `main` | 운영 배포 대상. finalized 버전(SemVer) | `develop` → `main` PR 병합 + 배포 봇 이미지 태그 커밋 |
+| `main` | 운영 배포 대상. finalized 버전(SemVer). 모바일 앱은 Play 에 올리는 릴리즈에서만 확정하므로 SNAPSHOT 으로 남을 수 있다 | `develop` → `main` PR 병합 + 배포 봇 이미지 태그 커밋 |
 | `develop` | 통합 개발 브랜치. SNAPSHOT 버전 | 기능 브랜치 PR 병합 (+ 필요 시 `main` backmerge) |
 | `feature/<번호>-<slug>` | 기능 개발 | `develop`에서 분기 → `develop`로 PR |
 | `hotfix/<번호>-<slug>` | 운영 긴급 수정 | `main`에서 분기 → `main` 반영 후 `develop` backmerge |
@@ -61,14 +62,15 @@ imstargg-v2/
 - **명명**. 새 작업 브랜치는 `{type}/{issue_number}-{slug}`로 짓는다. 접두사는 변경 성격에 따라 `feature/`, `fix/`, `refactor/`, `docs/`, `chore/`, `hotfix/` 중 고른다. 이슈 번호는 `#` 없이, 설명은 kebab-case로 쓴다. 같은 이슈에 `feature/201-ban-rate`, `chore/201-ban-cronjob`, `feature/201-ban-rate-screen`처럼 여러 브랜치를 쓸 수 있다.
 - 이슈를 생략하거나 번호를 아직 받지 못하면 `{type}/{slug}`를 쓴다. 이미 공유한 브랜치·PR은 이름을 바꾸거나 다시 열지 않고 PR 본문에 번호를 추가한다.
 
-**흐름**: `develop`에서 기능 브랜치 분기 → 작업 → `develop`로 PR(`pr-test.yml` 이 변경 영역만 검사한다: backend 는 ktlint·테스트, frontend 는 타입·린트·knip·테스트, admin-frontend 는 타입·린트, tools 는 테스트. 두 프런트의 빌드는 CI 에 없다) → 배포 준비되면 `develop` → `main` PR → 병합 후 `Deploy` 워크플로로 백엔드 앱(core-api/worker/batch) 수동 배포.
+**흐름**: `develop`에서 기능 브랜치 분기 → 작업 → `develop`로 PR(`pr-test.yml` 이 변경 영역만 검사한다: backend 는 ktlint·테스트, frontend 는 타입·린트·knip·테스트, admin-frontend 는 타입·린트, mobile 은 디자인 값·글꼴·그림이 원본과 같은지와 타입·린트·knip·테스트·번들·라이선스 목록·안드로이드 프리빌드, tools 는 테스트. 두 웹 프런트의 빌드는 CI 에 없다) → 배포 준비되면 `develop` → `main` PR → 병합 후 `Deploy` 워크플로로 백엔드 앱(core-api/worker/batch) 수동 배포.
 
-**커밋·버전**: 커밋은 Conventional Commits(`feat:` `fix:` `refactor:` `docs:` `chore:` `ci:`, scope 예 `ci(deploy):`). 버전은 앱별 독립 SemVer(`develop`=SNAPSHOT, `main`=finalized) — bump·main PR 준비·hotfix·릴리즈 노트는 `/release` 스킬로 자동화(`.claude/skills/release-management/`). core-admin·admin-frontend 는 버전 관리 대상 외.
+**커밋·버전**: 커밋은 Conventional Commits(`feat:` `fix:` `refactor:` `docs:` `chore:` `ci:`, scope 예 `ci(deploy):`). 버전은 앱별 독립 SemVer(`develop`=SNAPSHOT, `main`=finalized, 모바일 앱은 Play 에 올릴 때만 finalized) — bump·main PR 준비·hotfix·릴리즈 노트는 `/release` 스킬로 자동화(`.claude/skills/release-management/`). core-admin·admin-frontend 는 버전 관리 대상 외.
 
 ## 하위 AGENTS.md 참조
 
 - `imstargg-backend/AGENTS.md` - 백엔드 빌드, 테스트, 아키텍처
 - `imstargg-frontend/AGENTS.md` - 사용자 프론트엔드 개발 가이드
+- `imstargg-mobile/AGENTS.md` - 모바일 앱 개발 가이드
 - `imstargg-admin-frontend/AGENTS.md` - 관리자 프론트엔드 개발 가이드
 - `imstargg-tools/AGENTS.md` - 에이전트용 도구 사용 지침
 

@@ -4,7 +4,8 @@ import { useId, type ReactNode } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { BrawlerAvatar, Button, Card, DataTable, Dialog, MetricDescription, NameCell, Skeleton, StateView, TableRow } from "@/ds/components";
-import { CARD_ROWS, toMatchupView, type MatchupRow } from "../_lib/matchupRows";
+import type { MatchupRow } from "@/domains/statistics/matchupRows";
+import { CARD_ROWS, toMatchupView } from "../_lib/matchupRows";
 
 export type MatchupColumns = {
   /** 첫 열: '상대' 또는 '팀원'. */

@@ -52,3 +52,6 @@ a.isg-recent__top:active { background: var(--fill-hover); box-shadow: 0 0 0 var(
   .isg-recent__tops { gap: 0; }
   .isg-recent__top { min-height: var(--touch-min); }
 }
+
+/* 앱: 불러오는 중의 덩어리가 글자 줄과 같은 자리를 차지한다(ProfileHero 와 같다) */
+[data-platform] .isg-recent__title:has(> .isg-skeleton) { display: flow-root; }

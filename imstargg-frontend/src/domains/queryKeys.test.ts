@@ -7,6 +7,11 @@ describe("queryKeys", () => {
     expect(queryKeys.player.renewal("%232PP").slice(0, 2)).toEqual(["player", "#2PP"]);
   });
 
+  // 묶이지 않으면 갱신이 끝나도 옛 백분위가 남는다
+  it("백분위 키도 태그 단위로 묶인다", () => {
+    expect(queryKeys.player.percentile("2pp")).toEqual([...queryKeys.player.byTag("#2PP"), "percentile"]);
+  });
+
   it("클럽 키도 태그 단위로 묶인다", () => {
     expect(queryKeys.club.detail("2pp").slice(0, 2)).toEqual(["club", "#2PP"]);
     expect(queryKeys.club.renewal("#2PP").slice(0, 2)).toEqual(queryKeys.club.byTag("2pp"));

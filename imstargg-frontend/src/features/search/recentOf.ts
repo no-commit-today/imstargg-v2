@@ -3,8 +3,8 @@ import type { Brawler } from "@/domains/brawler/model";
 import type { Club } from "@/domains/club/model";
 import type { BattleEvent } from "@/domains/event/model";
 import type { Player } from "@/domains/player/model";
+import type { RecentEntry } from "@/lib/recentEntry";
 import { normalizeTag } from "@/lib/tag";
-import type { RecentEntry } from "@/web/recentSearchStorage";
 
 export type RecentInput = Omit<RecentEntry, "addedAt">;
 

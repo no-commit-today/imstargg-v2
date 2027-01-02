@@ -7,7 +7,7 @@
 각 앱은 SemVer 2.0 의 `MAJOR.MINOR.PATCH` 또는 SNAPSHOT 형태:
 
 - `0.1.0` — finalized (운영 배포 가능 상태)
-- `0.1.0-SNAPSHOT` — develop 단계 (다음 main PR 에서 finalize 될 후보)
+- `0.1.0-SNAPSHOT` — develop 단계 (다음 main PR 에서 finalize 될 후보. mobile 은 예외, [모바일 앱](#모바일-앱))
 
 ## SNAPSHOT bump 매트릭스
 
@@ -55,6 +55,35 @@
 
 - 영향 받는 앱: core-api, core-batch, core-worker
 - core-admin 은 관리 대상 외이므로 영향 받아도 무시
+
+## 웹과 모바일 앱이 함께 쓰는 코드
+
+`imstargg-frontend/` 의 `src/lib/`, `src/domains/`, `public/assets/` 와 이름을 적은 `src/features` 파일은 모바일 앱에도 들어간다. 바뀌면 frontend 와 mobile 둘 다 같은 종류로 bump 한다. 목록은 `scripts/_config.py` 의 `DIRECT_PATH_MAP` 이다.
+
+- 웹의 테스트 파일(`*.test.ts`, `*.test.tsx`)만 바뀌었으면 frontend 만 bump 한다.
+
+## 모바일 앱
+
+- mobile 은 Play 에 올리는 릴리즈에서만 SNAPSHOT 을 뗀다. 올리지 않는 릴리즈에서는 `main` 에도 SNAPSHOT 으로 남는다.
+- 버전을 정할 때 'Play 에 올린다' 는 정식 출시를 말한다. 내부 · 비공개 테스트에는 SNAPSHOT 인 채로 `versionCode` 만 올려 보내고, 정식으로 옮기는 릴리즈에서 뗀다. 테스트를 통과한 AAB 를 그대로 옮기고 다시 만들지 않는다. 앱과 스토어에는 처음부터 `-SNAPSHOT` 없이 보인다(`imstargg-mobile/app.config.js` 가 뗀다). 올리는 차례는 [스토어에 올리기](../../../../imstargg-mobile/docs/store.md)에 있다.
+- 처음 출시하기 전까지는 `1.0.0-SNAPSHOT` 이다. major kind 라 어떤 bump 도 바꾸지 않는다.
+- 노트의 버전 표에는 남겨 둔 버전 뒤에 까닭을 붙여 `1.0.0-SNAPSHOT (출시 전)` 으로 적는다(첫 출시 뒤에는 `1.1.0-SNAPSHOT (스토어에 올리지 않음)`).
+- SNAPSHOT 으로 남은 앱이 mobile 뿐이고 이번에 Play 에 올리지 않으면 릴리즈 노트를 만들지 않는다. mobile 만 Play 에 올리는 릴리즈에서는 노트를 만든다.
+- hotfix 에서는 mobile 의 bump · finalize 를 건너뛴다.
+- 스토어가 요구하는 정수 버전은 `imstargg-mobile/app.json` 의 `android.versionCode` 다. AAB 를 올릴 때마다 만들기 전에 하나씩 올려 커밋한다(첫 업로드는 1). 노트에는 `1.1.0 (versionCode 4)` 로 적는다.
+
+### 더는 쓸 수 없는 버전
+
+앱은 켤 때와 돌아올 때 웹의 `imstargg-frontend/public/mobile/minimum-version.json` 을 읽는다. 적힌 것보다 낮은 버전에는 업데이트 안내만 보인다. 옛 버전이 더는 돌지 않을 때만 값을 올린다.
+
+1. 새 버전을 Play 에 올린다.
+2. 모든 사용자가 받을 수 있는지 확인한다. 단계적 출시면 100% 가 된 뒤다.
+3. 파일의 값을 새 버전으로 고쳐 웹을 배포한다.
+
+- 차례가 바뀌면 받을 것이 없는 안내에 갇힌다. 값은 기기마다 따로이므로 올린 스토어의 것만 고친다.
+- 파일의 모양은 `{ "android": "1.0.0", "ios": "1.0.0" }` 이다. 출시한 옛 버전이 계속 읽으므로 두 이름을 바꾸거나 지우지 않는다. 다른 칸을 더하는 것은 된다.
+- 값은 숫자 셋이다. SNAPSHOT 이나 다른 모양을 적으면 아무도 막지 않는다.
+- 파일만 바뀌면 frontend 만 bump 한다.
 
 ## 무시되는 변경
 

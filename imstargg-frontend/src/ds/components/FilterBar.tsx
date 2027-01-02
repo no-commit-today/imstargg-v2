@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import clsx from "clsx";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide } from "lucide-react";
-import { nextSortOrder, type SortOrder } from "./DataTable";
+import { nextSortOrder, type SortOrder } from "@/lib/sort";
 
 type Fade = "start" | "end" | "both";
 

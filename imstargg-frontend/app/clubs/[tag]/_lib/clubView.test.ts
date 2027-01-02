@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Club, ClubMember } from "@/domains/club/model";
-import {
-  DEFAULT_MEMBER_SORT,
-  sortMemberRows,
-  toClubHead,
-  toClubRecords,
-  toDistribution,
-  toMemberRow,
-} from "./clubView";
+import { toClubHead, toClubRecords, toDistribution, toMemberRow } from "./clubView";
 
 const member = (o: Partial<ClubMember> = {}): ClubMember => ({
   tag: "#M",
@@ -67,37 +60,6 @@ describe("toClubRecords", () => {
     expect(k.average).toBeNull();
     expect(k.members).toBe("0/30");
     expect(k.vacancies).toBe("빈자리 30");
-  });
-});
-
-describe("sortMemberRows", () => {
-  const ms = [
-    member({ tag: "#A", role: "MEMBER", trophies: 300 }),
-    member({ tag: "#B", role: "PRESIDENT", trophies: 100 }),
-    member({ tag: "#C", role: "SENIOR", trophies: 500 }),
-    member({ tag: "#D", role: "UNKNOWN", trophies: 200 }),
-    member({ tag: "#E", role: "MEMBER", trophies: 400 }),
-  ];
-  const tags = (list: ClubMember[]) => list.map((m) => m.tag);
-
-  it("기본은 트로피 높은 순(보드 '트로피 ▾')", () => {
-    expect(DEFAULT_MEMBER_SORT).toEqual({ key: "trophies", order: "descending" });
-    expect(tags(sortMemberRows(ms, DEFAULT_MEMBER_SORT))).toEqual(["#C", "#E", "#A", "#D", "#B"]);
-  });
-
-  it("역할 내림차순은 회장 → 부회장 → 시니어 → 멤버 → 모름, 같으면 트로피 높은 순", () => {
-    expect(tags(sortMemberRows(ms, { key: "role", order: "descending" }))).toEqual(["#B", "#C", "#E", "#A", "#D"]);
-  });
-
-  it("오름차순은 내림차순의 차례를 뒤집는다", () => {
-    expect(tags(sortMemberRows(ms, { key: "trophies", order: "ascending" }))).toEqual(["#B", "#D", "#A", "#E", "#C"]);
-    expect(tags(sortMemberRows(ms, { key: "role", order: "ascending" }))).toEqual(["#D", "#A", "#E", "#C", "#B"]);
-  });
-
-  it("받은 배열을 바꾸지 않는다", () => {
-    const before = tags(ms);
-    sortMemberRows(ms, { key: "role", order: "ascending" });
-    expect(tags(ms)).toEqual(before);
   });
 });
 
