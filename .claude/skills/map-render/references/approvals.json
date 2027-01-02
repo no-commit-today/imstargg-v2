@@ -1501,6 +1501,644 @@
         ]
       },
       "approvedOn": "2026-12-20"
+    },
+    {
+      "cause": "meta_c",
+      "group": "BrawlBallV2",
+      "fingerprint": "184ebb75d103c196",
+      "decision": {
+        "draw": "none",
+        "key": "c"
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "BrawlBallV2",
+      "fingerprint": "fe33b6eb8c5a82a1",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "g"
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "twin_objective",
+      "group": "GemGrab2v2",
+      "fingerprint": "421156e121b2f727",
+      "decision": {
+        "name": "spawn_hole",
+        "offset": [
+          10,
+          10
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "fence_mid_vs_bot",
+      "group": "airhockey_",
+      "fingerprint": "18ea68435fbf28e6",
+      "decision": {
+        "base": "indestructible_fence_tile",
+        "use": "mid_1"
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "goal_mode_unscreened",
+      "group": "AirHockey2v2",
+      "fingerprint": "df9581a19c0ffa68",
+      "decision": {
+        "names": [
+          "brawl_ball_goal_football_red",
+          "brawl_ball_goal_football_blue"
+        ],
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "goal_mode_unscreened",
+      "group": "AirHockey5v5",
+      "fingerprint": "4748318a27061dce",
+      "decision": {
+        "names": [
+          "airhockeyisland_bb_goal_red",
+          "airhockeyisland_bb_goal_blue"
+        ],
+        "at": [
+          [
+            260,
+            420
+          ],
+          [
+            920,
+            420
+          ]
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "goal_mode_unscreened",
+      "group": "BrawlBallV2",
+      "fingerprint": "44156d025bf0b175",
+      "decision": {
+        "names": [
+          "brawl_ball_goal_football_red",
+          "brawl_ball_goal_football_blue"
+        ],
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "goal_mode_unscreened",
+      "group": "BrawlBallV2",
+      "fingerprint": "944d64627df80aba",
+      "decision": {
+        "names": [
+          "brawl_ball_goal_red",
+          "brawl_ball_goal_blue"
+        ],
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "no8:BrawlBall",
+      "group": "BrawlBallV2",
+      "fingerprint": "1f83bf2ee1c46c80",
+      "decision": {
+        "name": "icon_hud_brawl_ball",
+        "offset": [
+          0,
+          0
+        ],
+        "cell": "centre"
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "twin_objective",
+      "group": "AirHockey2v2",
+      "fingerprint": "3b744cf8050e54c3",
+      "decision": {
+        "name": "icon_hud_brawl_ball_airhockey",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "twin_objective",
+      "group": "AirHockey5v5",
+      "fingerprint": "88fb9dc50c630d33",
+      "decision": {
+        "name": "icon_hud_brawl_ball_airhockey",
+        "at": [
+          590,
+          590
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "twin_objective",
+      "group": "BasketBrawl2v2",
+      "fingerprint": "6e6acc55cba968db",
+      "decision": {
+        "items": [
+          [
+            "basketball_line_blue",
+            0,
+            330
+          ],
+          [
+            "basketball_hoop_blue",
+            20,
+            330
+          ],
+          [
+            "icon_hud_basketball",
+            200,
+            330
+          ],
+          [
+            "basketball_hoop_red",
+            400,
+            330
+          ],
+          [
+            "basketball_line_red",
+            420,
+            330
+          ]
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "unknown_symbol",
+      "group": "MegaBoss2P:3",
+      "fingerprint": "5a441652cd7fde55",
+      "decision": {
+        "code": "3",
+        "mode": "MegaBoss2P",
+        "draw": "none"
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "unknown_symbol",
+      "group": "MegaBoss:3",
+      "fingerprint": "ad0ec6bc1a0d6dac",
+      "decision": {
+        "code": "3",
+        "mode": "MegaBoss",
+        "draw": "none"
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "blend8",
+      "group": "madevilmanor_",
+      "fingerprint": "393c1c5639f8f67c",
+      "decision": {
+        "blend8": "additive"
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "goal_mode_unscreened",
+      "group": "BrawlBall2v2",
+      "fingerprint": "5e479e718f3a94de",
+      "decision": {
+        "names": [
+          "brawl_ball_goal_red",
+          "brawl_ball_goal_blue"
+        ],
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "goal_mode_unscreened",
+      "group": "BrawlBall2v2",
+      "fingerprint": "810111c4f5b50592",
+      "decision": {
+        "names": [
+          "brawl_ball_goal_football_red",
+          "brawl_ball_goal_football_blue"
+        ],
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "mode_obj",
+      "group": "MegaBoss",
+      "fingerprint": "69f940b8b6b117d7",
+      "decision": {
+        "draw": "none",
+        "codes": [
+          "g"
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "no8:BrawlBall",
+      "group": "BrawlBallV2",
+      "fingerprint": "6b7cdc9f3d6003dc",
+      "decision": {
+        "name": "icon_hud_brawl_ball_football",
+        "offset": [
+          0,
+          0
+        ],
+        "cell": "centre"
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "twin_objective",
+      "group": "BrawlBall2v2",
+      "fingerprint": "4cc3f748c0a61ef4",
+      "decision": {
+        "name": "icon_hud_brawl_ball_football",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "twin_objective",
+      "group": "BrawlBall2v2",
+      "fingerprint": "8ac1423579501314",
+      "decision": {
+        "name": "icon_hud_brawl_ball",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "E_default_noart",
+      "group": "arcade_",
+      "fingerprint": "d13fd48b2589e071",
+      "decision": {
+        "base": "fence_tile",
+        "use": "unprefixed"
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "goal_mode_unscreened",
+      "group": "BrawlBallV2",
+      "fingerprint": "38c5e5c4ccbd6041",
+      "decision": {
+        "names": [
+          "brawl_ball_goal_stuntshow_red",
+          "brawl_ball_goal_stuntshow_blue"
+        ],
+        "at": [
+          [
+            120,
+            40
+          ],
+          [
+            120,
+            600
+          ]
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "no8:BrawlBall",
+      "group": "BrawlBallV2",
+      "fingerprint": "f6d388c0c49aec38",
+      "decision": {
+        "name": "icon_hud_pinball",
+        "offset": [
+          0,
+          0
+        ],
+        "cell": "centre"
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15000925",
+      "fingerprint": "f6a8bb46a0351d72",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15001034",
+      "fingerprint": "0b27bf862b4abc10",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15001035",
+      "fingerprint": "a018cb2ce3df41a3",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15001041",
+      "fingerprint": "8b43d6010bbaa111",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15001078",
+      "fingerprint": "b3b84b62d1bfe5fc",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15001080",
+      "fingerprint": "1ca6c61cb39ccdd5",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15001082",
+      "fingerprint": "7dace159b1e169b1",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15001114",
+      "fingerprint": "d51c462aedb57c07",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15001115",
+      "fingerprint": "9bb34aceda3120fd",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15001116",
+      "fingerprint": "09662824d93b8c19",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15001117",
+      "fingerprint": "9852c6e83316587f",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15001118",
+      "fingerprint": "30ac592de56f3d20",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15001183",
+      "fingerprint": "eb50aeb12f591ef7",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15001184",
+      "fingerprint": "5e79b940378a7714",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15001185",
+      "fingerprint": "0d6aeeb734b10466",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15001186",
+      "fingerprint": "bdd21de75b96388f",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15001187",
+      "fingerprint": "3c48f83d83d4f645",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "ob_nonisland",
+      "group": "15001235",
+      "fingerprint": "b3bdde696bb1460b",
+      "decision": {
+        "ocean": [
+          31,
+          151,
+          223
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "twin_objective",
+      "group": "BrawlBallV2",
+      "fingerprint": "7fa68c7b2ac50d70",
+      "decision": {
+        "name": "icon_hud_brawl_ball_football",
+        "offset": [
+          0,
+          0
+        ]
+      },
+      "approvedOn": "2027-01-02"
+    },
+    {
+      "cause": "unknown_metadata",
+      "group": "15001263",
+      "fingerprint": "0bb66ee7264728ed",
+      "decision": {
+        "metadata": "ignored",
+        "key": "id"
+      },
+      "approvedOn": "2027-01-02"
     }
   ]
 }
