@@ -112,7 +112,7 @@
 | 모드 | mode |  |  | 게임 모드(젬 그랩 등) |
 | 모드 수치 | mode stat |  |  | 전투 응답이 모드에 따라 주는 값 하나(modeStat: 유형 type 과 값 value). 공식 API 필드 이름을 그대로 쓰는 합성어 예외이며, 통계의 금지 표기 stat 과 다른 뜻이다 |
 | 모디파이어 | modifier |  |  | 이벤트 특수 규칙 |
-| 모바일 앱 | mobile |  |  | 휴대폰에 설치하는 앱(imstargg-mobile). 배포 단위를 가리키는 앱(core-api·core-batch 등)과 구분하고, 이 뜻의 이름에 app 만 쓰지 않는다. 스토어의 앱 ID `com.imstargg.app`, Expo Router 의 폴더 `src/app`, 앱 시안의 이름(`design-mockups` 의 `App*` 보드 · `app.css` · `img/app`)은 예외다 |
+| 모바일 앱 | mobile |  |  | 휴대폰에 설치하는 앱(imstargg-frontend/mobile). 배포 단위를 가리키는 앱(core-api·core-batch 등)과 구분하고, 이 뜻의 이름에 app 만 쓰지 않는다. 스토어의 앱 ID `com.imstargg.app`, Expo Router 의 폴더 `src/app`, 앱 시안의 이름(`design-mockups` 의 `App*` 보드 · `app.css` · `img/app`)은 예외다 |
 | 모자람 | shortage |  |  | 한 틱이 필요한 수의 플레이어를 채우지 못함(shortage ticks). 없음(missing)과 다르다 |
 | 목록 | list |  |  | 여러 건을 한 번에 주는 응답·화면 |
 | 몰림 | cluster |  |  | 봇 팀의 트로피 몰림(봇 판정) |

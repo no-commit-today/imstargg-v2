@@ -279,7 +279,7 @@ ImStarGG의 첫 버전이에요.
 
 ### 6-7. 정식 출시
 
-1. 우리가 버전을 확정하고 릴리즈 노트를 쓴다([버전 규칙](../../.claude/skills/release-management/references/version-rules.md#모바일-앱)).
+1. 우리가 버전을 확정하고 릴리즈 노트를 쓴다([버전 규칙](../../../.claude/skills/release-management/references/version-rules.md#모바일-앱)).
 2. 사용자가 '테스트 및 출시 → 프로덕션' 에서 나라에 대한민국을 고르고, '새 버전 만들기' → '라이브러리에서 추가' 로 비공개 테스트에서 통과한 파일을 고른다.
 3. '다음' → '프로덕션 출시 시작' 을 누른다. **첫 출시는 일부에게만 먼저 낼 수 없다.** 고른 나라의 모두에게 간다([9859348]).
 
@@ -303,7 +303,7 @@ ImStarGG의 첫 버전이에요.
 그 판의 소스맵이 있어야 한다. 올릴 때마다 `~/imstargg-release/<버전>-<번호>/` 에 남기고 지우지 않는다.
 
 ```bash
-# imstargg-mobile 에서. 복사한 글이 클립보드에 있어야 한다
+# imstargg-frontend/mobile 에서. 복사한 글이 클립보드에 있어야 한다
 pbpaste > ~/imstargg-release/1.0.0-1/stack.txt
 gunzip -k ~/imstargg-release/1.0.0-1/index.android.bundle.map.gz   # 처음 한 번만
 node node_modules/.pnpm/node_modules/metro-symbolicate/src/index.js ~/imstargg-release/1.0.0-1/index.android.bundle.map < ~/imstargg-release/1.0.0-1/stack.txt

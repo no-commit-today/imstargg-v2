@@ -33,8 +33,8 @@ description: 이 모노레포(imstargg-v2)의 SemVer + SNAPSHOT 버전 관리와
 | core-api | imstargg-backend/gradle.properties | coreApiVersion |
 | core-batch | imstargg-backend/gradle.properties | coreBatchVersion |
 | core-worker | imstargg-backend/gradle.properties | coreWorkerVersion |
-| frontend | imstargg-frontend/package.json | version |
-| mobile | imstargg-mobile/package.json | version |
+| frontend | imstargg-frontend/web/package.json | version |
+| mobile | imstargg-frontend/mobile/package.json | version |
 
 core-admin / imstargg-admin-frontend 는 관리 대상 외.
 

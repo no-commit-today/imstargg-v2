@@ -1,13 +1,13 @@
-# imstargg-mobile
+# imstargg-frontend/mobile
 
-브롤스타즈 통계 모바일 앱. Expo SDK 58(React Native) · Expo Router · TanStack Query 5. 안드로이드를 먼저 내고 같은 코드로 iOS 를 나중에 낸다. 설계는 저장소 `docs/superpowers/specs/2026-12-27-mobile-app-design.md`, 결정은 `docs/superdomain/adr/2026-12-28-mobile-app-expo-reads-web-source.md` 에 있다.
+브롤스타즈 통계 모바일 앱. Expo SDK 58(React Native) · Expo Router · TanStack Query 5. 안드로이드를 먼저 내고 같은 코드로 iOS 를 나중에 낸다. 설계는 저장소 `docs/superpowers/specs/2026-12-27-mobile-app-design.md`, 결정은 `docs/superdomain/adr/2026-12-28-mobile-app-expo-reads-web-source.md` 에 있다. 데이터 · 계산은 웹과 함께 `../shared` 를 읽는다. 작업 전에 [그쪽 지침](../shared/AGENTS.md)도 읽는다.
 
 ## 명령
 
 모두 이 폴더에서 pnpm 으로 부른다.
 
 ```bash
-pnpm preview          # 웹의 픽스처 API(4020)를 띄우고 브라우저 미리보기를 http://localhost:8090 에 연다
+pnpm preview          # 픽스처 API(4020)를 띄우고 브라우저 미리보기를 http://localhost:8090 에 연다
 pnpm iphone           # 아이폰의 Expo Go 로 여는 QR 코드를 띄운다. 운영 API 를 부른다
 pnpm typecheck        # tsc --noEmit
 pnpm lint             # ESLint(층 경계 포함)
@@ -60,7 +60,7 @@ node scripts/check-fonts.mjs   # 앱의 글꼴이 지금 웹의 글꼴에서 만
 
 ## 부품
 
-UI 라이브러리 없이 직접 만든다. 까닭은 [결정 기록](../docs/superdomain/adr/2026-12-28-mobile-own-parts-root-overlay.md)에 있다.
+UI 라이브러리 없이 직접 만든다. 까닭은 [결정 기록](../../docs/superdomain/adr/2026-12-28-mobile-own-parts-root-overlay.md)에 있다.
 
 - 색과 글자는 `src/ds/tokens.ts` 의 이름으로만 쓴다. 없으면 `scripts/sync-ds.mjs` 에 원본의 자리를 더한다. 간격과 크기는 토큰이 있으면 토큰을, 없으면 시안의 숫자를 쓴다. 토큰 · `.webp` · 글꼴은 스크립트로만 만든다.
 - 글자는 `~/ds/Text` 와 `~/ds/GameText`, 입력은 `~/ds/SearchField` 와 `~/ds/TextArea` 로만 그린다. 기기의 자동 확대는 끄고 앱이 1 ~ 1.3 배를 곱한다. 글자를 담는 폭과 높이도 `useFontScale()` 로 셈한다.
@@ -87,18 +87,17 @@ UI 라이브러리 없이 직접 만든다. 까닭은 [결정 기록](../docs/su
 
 ## 웹과 함께 쓰는 코드
 
-- `@/lib/*` 와 `@/domains/*` 는 `../imstargg-frontend/src` 의 파일이다. 고치면 웹도 바뀐다. 웹의 검사도 함께 돌린다.
+- `@/…` 는 `../shared/src` 의 파일이다. 고치면 웹도 바뀐다. 웹의 검사도 함께 돌린다.
 - 별칭은 `tsconfig.json` 의 `paths` 한 곳에만 적는다. Metro 와 Jest 가 그것을 읽는다. `react` 의 두 줄은 순서와 `/index` 를 바꾸지 않는다(앞은 타입 검사, 뒤는 Metro · Jest 가 쓴다).
-- 갈아 끼우는 파일은 둘이다: `@/lib/env` → `src/platform/env.ts`, `@/lib/http/rethrow` → `src/platform/rethrow.ts`.
-- 웹의 `src/features` 에서는 웹의 `eslint/boundaries.mjs` 의 `SHARED_FEATURE_FILES` 에 적힌 파일만 쓴다. React 나 브라우저에 기대는 파일은 쓸 수 없다.
-- 새 파일은 그 목록과 릴리즈 도구의 `.claude/skills/release-management/scripts/_config.py`(`DIRECT_PATH_MAP`)에 먼저 적고, `tsconfig.json` 의 `paths` 에 한 줄을 더한다. 목록 밖의 파일을 부르면 앱의 린트가, 두 목록이 다르면 웹의 구조 테스트가 실패한다.
+- 자기 것으로 갈아 끼우는 파일은 둘이다: `@/lib/env` → `src/platform/env.ts`, `@/lib/http/rethrow` → `src/platform/rethrow.ts`.
+- 웹과 함께 쓸 규칙은 `../shared/src` 로 옮기면 바로 부를 수 있다. 어디에 두는지는 shared 지침의 층 표를 따른다.
 
 ## 테스트
 
 - 단위 · 화면 테스트는 대상 옆 `*.test.ts(x)`. `src/app` 의 테스트만 `tests/` 에 둔다. Expo Router 가 `src/app` 의 파일을 모두 경로로 읽어 번들에 넣기 때문이고, 린트가 막는다.
 - `tests/` 에는 준비 파일, `src/app` 의 테스트, E2E, 부품 견주기를 둔다.
 - 네트워크 경계(`fetch`)만 `tests/setup/api.ts` 의 `mockApi` 로 막는다. 화면은 `tests/setup/render.tsx` 의 `renderScreen` 으로 그린다(`await` 한다).
-- 픽스처는 웹의 것을 `@fixtures/*` 로 읽는다.
+- 픽스처는 `../shared/tests/fixtures/api` 를 `@fixtures/*` 로 읽는다.
 - 이동까지 보는 시험은 `tests/setup/router.tsx` 의 `openAt` 을 쓴다. 안의 `renderRouter` 가 가짜 시계를 켜므로 `setTimeout` 으로 기다리면 시간 초과다. 켜진 시계는 같은 파일의 다음 시험에도 남아 `renderScreen` 의 시험과 섞지 않는다.
 - E2E 는 `tests/support/e2e.ts` 의 `test` · `expect` 로 쓴다. 바깥 요청을 막고 그림을 저장소의 것으로 답한다. 갱신을 요청하는 시험은 픽스처 API 의 상태를 바꾸므로 종류마다 한 파일(플레이어 `journey.spec.ts`, 클럽 `club.spec.ts`)에만 둔다.
 - 최근 검색과 보내지 않은 의견은 모듈의 메모리에 있어 같은 파일의 다음 시험에 남는다. 쓰는 화면의 시험은 `clearRecents()` · `clearUnsent()` 로 시작한다.
@@ -163,6 +162,6 @@ adb logcat -s ReactNativeJS AndroidRuntime   # 꺼지거나 멈춘 까닭
 
 ## 금지
 
-- 저장소 루트에 `package.json` · `pnpm-workspace.yaml` · lockfile 을 만들지 않는다. 웹의 빌드가 루트를 작업 폴더로 잡는다.
+- 저장소 루트와 `imstargg-frontend/` 에 `package.json` · `pnpm-workspace.yaml` · lockfile 을 만들지 않는다. 웹의 빌드가 그곳을 작업 폴더로 잡는다.
 - 저장소는 공개다. 서명 키와 `.env*` 를 커밋하지 않는다.
 - 안드로이드에서만 되는 라이브러리를 쓰지 않는다.

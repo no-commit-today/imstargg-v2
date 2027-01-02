@@ -175,7 +175,7 @@
 
    현재가 SNAPSHOT 이라면 (있으면 안 됨, main 에는) → 사용자에게 경고.
 
-   **mobile 은 건너뛴다.** `main` 의 mobile SNAPSHOT 은 정상이고, hotfix 로 Play 에 올리지 않는다. 웹의 공유 코드를 고치면 mobile 도 바뀐 앱으로 잡히지만 bump · finalize 를 하지 않는다.
+   **mobile 은 건너뛴다.** `main` 의 mobile SNAPSHOT 은 정상이고, hotfix 로 Play 에 올리지 않는다. 공유 코드를 고치면 mobile 도 바뀐 앱으로 잡히지만 bump · finalize 를 하지 않는다.
 
 4. **CalVer 결정** — 같은 달의 다음 N
 
@@ -229,7 +229,7 @@
 | 케이스 | 처리 |
 |---|---|
 | 변경된 앱 없음 (docs 만 수정 등) | bump: "변경 없음" 알림, 종료 |
-| 웹의 공유 코드(`src/lib` 등) 변경 | frontend 와 mobile 둘 다. 테스트 파일만 바뀌었으면 frontend 만 |
+| 공유 코드(`imstargg-frontend/shared/src`) 변경 | frontend 와 mobile 둘 다. 테스트 파일만 바뀌었으면 frontend 만 |
 | Play 에 올리지 않는 릴리즈 | mobile 은 SNAPSHOT 유지. 노트의 버전 표에 `1.0.0-SNAPSHOT (출시 전)` 또는 `1.1.0-SNAPSHOT (스토어에 올리지 않음)` 으로 적는다 |
 | 라이브러리 모듈 변경만 | 의존하는 모든 bootable (core-api/core-batch/core-worker) 에 같은 종류 bump |
 | 모든 앱 finalized 상태 (이전 prepare 직후) | bump: 변경 앱만 판단 / prepare: 이슈와 미반영 변경 검토 후 버전·노트 생성 없이 종료 |

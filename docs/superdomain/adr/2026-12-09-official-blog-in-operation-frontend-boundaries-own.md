@@ -1,7 +1,7 @@
 # 공식 블로그는 operation 이 맡고, 프런트의 도메인 경계는 백엔드와 따로 프런트 지침이 정한다
 
 - 날짜: 2026-12-09
-- 지금 규칙이 있는 곳: [DOMAIN.md](../DOMAIN.md)의 brawlstars·operation 섹션, [프런트 지침](../../../imstargg-frontend/AGENTS.md)의 도메인 사이 규칙
+- 지금 규칙이 있는 곳: [DOMAIN.md](../DOMAIN.md)의 brawlstars·operation 섹션, [프런트 지침](../../../imstargg-frontend/shared/AGENTS.md)의 도메인 사이 규칙
 
 ## 1. 공식 블로그의 글 수집·변경 이력·변경 알림은 operation 이 맡고, 공식 API 의 스펙 변화 알림은 brawlstars 에 남는다
 brawlstars 의 외부는 공식 API 하나다.
